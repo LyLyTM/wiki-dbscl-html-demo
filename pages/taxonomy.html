@@ -1,110 +1,1334 @@
-<!DOCTYPE html>
-<html lang="vi"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Phân loại · Biosphere Wiki ĐBSCL</title><meta name="description" content="Phân loại · Biosphere Wiki ĐBSCL — Biosphere Wiki ĐBSCL — wiki côn trùng và thực vật Đồng bằng sông Cửu Long">
-<link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/base.css">
-<link rel="stylesheet" href="../css/components.css"><link rel="stylesheet" href="../css/fluid.css">
-<link rel="stylesheet" href="../css/pages.css"></head>
-<body><a class="skip" href="#main">Bỏ qua điều hướng</a>
-<header class="site" data-partial="header"></header>
-<main id="main" class="shell">
-<div class="page-hero reveal"><p class="eyebrow">Phân loại · P-03</p><h1>Cây sự sống của đồng bằng</h1>
-<p class="lead">Từ ngành đến loài trong một cây duy nhất: côn trùng ruộng lúa, nhện thiên địch, cây ngập nước, rừng ngập mặn và nấm bệnh — mỗi nút gắn tên khoa học, tên Việt và đường dẫn tới hồ sơ loài đã duyệt.</p>
-<p class="row"><span class="tag">Ngành → Lớp → Bộ → Họ → Chi → Loài</span><span class="tag soft">Tên đồng nghĩa tra chung một chỗ</span><span class="tag soft">Chống chu trình khi biên tập</span></p></div>
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>P08 — Cây phân loại &amp; Siêu dữ liệu (/phan-loai) — Biosphere Wiki ĐBSCL</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-strong': '#0D6847',
+        'on-primary-strong': '#FFFFFF',
+        'primary': '#188058',
+        'on-primary': '#FFFFFF',
+        'accent': '#52A882',
+        'on-accent': '#161B19',
+        'surface': '#FAF6ED',
+        'on-surface': '#161B19',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#161B19',
+        'on-surface-muted': '#5A635E',
+        'outline': '#E5DFD2',
+        'error': '#C94040',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        '3xl': '64px',
+        'shell-padding': '32px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .glass-nav {
+      background-color: color-mix(in srgb, #FAF6ED 92%, transparent);
+      backdrop-filter: blur(12px);
+    }
+    .soft-card {
+      box-shadow: 0 8px 24px color-mix(in srgb, #161B19 4%, transparent);
+    }
+    .mindmap-grid {
+      background-image: radial-gradient(color-mix(in srgb, #E5DFD2 75%, transparent) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="../css/fluid.css">
+  <link rel="stylesheet" href="../css/stitch-bridge.css">
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
-<section><div class="grid cards-zone">
-<div class="card stat reveal"><b>3</b><span class="muted">giới chính trong demo: Động vật chân khớp · Thực vật · Nấm</span></div>
-<div class="card stat reveal"><b>9</b><span class="muted">bộ côn trùng và nhện thường gặp trên ruộng, vườn, kênh rạch</span></div>
-<div class="card stat reveal"><b>6</b><span class="muted">họ thực vật tiêu biểu của đồng lũ, rừng tràm và ven biển</span></div>
-<div class="card stat reveal"><b>1</b><span class="muted">breadcrumb duy nhất cho mỗi loài — không hai cây song song</span></div>
-</div><p class="small muted">Số liệu trên là khung minh họa của bản demo; cây thật nối cơ sở dữ liệu phân loại khi port, chỉ hiển thị nút đã duyệt cho khách (BR-02).</p></section>
+  <!-- Shell Header -->
+  <header class="sticky top-0 z-30 glass-nav border-b border-outline">
+    <div class="max-w-[1360px] mx-auto px-xl h-[68px] flex items-center justify-between gap-lg">
+      <a href="../index.html" class="flex items-center gap-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded">
+        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
+        <span class="font-body text-title-md text-on-surface" data-design-text-token="title-md">Biosphere Wiki ĐBSCL</span>
+      </a>
 
-<section class="split"><div class="card reveal"><h2>Cây phân loại sâu</h2>
-<p class="muted">Mở từng nhánh từ ngành xuống họ và loài ví dụ. Loài có hồ sơ mẫu được liên kết trực tiếp.</p>
-<ul class="tree">
-<li><strong>Arthropoda</strong> — Chân khớp<ul class="tree">
-<li><strong>Insecta</strong> — Côn trùng<ul class="tree">
-<li><strong>Hemiptera</strong> — Cánh nửa<ul class="tree">
-<li>Delphacidae — Rầy thân mềm<ul class="tree"><li><a href="species.html?id=ray-nau"><em>Nilaparvata lugens</em> — Rầy nâu</a></li><li><em>Sogatella furcifera</em> — Rầy lưng trắng</li></ul></li>
-<li>Alydidae — Bọ xít chân dài<ul class="tree"><li><a href="species.html?id=bo-xit-hoi"><em>Leptocorisa acuta</em> — Bọ xít hôi hại bông lúa</a></li></ul></li>
-<li>Cicadellidae — Rầy lá, rầy xanh đuôi đen</li></ul></li>
-<li><strong>Lepidoptera</strong> — Bướm và ngài<ul class="tree">
-<li>Crambidae — Sâu cuốn lá nhỏ, sâu đục thân</li>
-<li>Noctuidae — Sâu keo, sâu xanh da láng</li>
-<li>Papilionidae — Bướm phượng vườn cây ăn trái</li></ul></li>
-<li><strong>Hymenoptera</strong> — Ong, kiến<ul class="tree">
-<li>Braconidae — Ong ký sinh sâu hại lúa</li>
-<li>Apidae — Ong mật, ong bầu thụ phấn</li>
-<li>Formicidae — Kiến vàng vườn cây</li></ul></li>
-<li><strong>Odonata</strong> — Chuồn chuồn<ul class="tree">
-<li>Libellulidae — Chuồn chuồn ngô, chuồn chuồn ớt</li>
-<li>Coenagrionidae — Chuồn chuồn kim ven kênh</li></ul></li>
-<li><strong>Coleoptera</strong> — Cánh cứng<ul class="tree">
-<li>Coccinellidae — Bọ rùa bắt rầy</li>
-<li>Curculionidae — Sâu đục, bọ vòi voi</li></ul></li>
-<li><strong>Diptera</strong> — Ruồi, muỗi<ul class="tree">
-<li>Tephritidae — Ruồi đục trái cây ăn trái</li>
-<li>Syrphidae — Ruồi giả ong thụ phấn</li></ul></li>
-<li><strong>Orthoptera</strong> — Châu chấu, cào cào, dế</li>
-</ul></li>
-<li><strong>Arachnida</strong> — Nhện<ul class="tree">
-<li>Araneae — Nhện săn mồi và giăng lưới<ul class="tree">
-<li>Lycosidae<ul class="tree"><li><a href="species.html?id=nhen-soi"><em>Pardosa pseudoannulata</em> — Nhện sói</a></li></ul></li>
-<li>Tetragnathidae — Nhện hàm dài ven ruộng</li></ul></li></ul></li>
-</ul></li>
-<li><strong>Plantae</strong> — Thực vật<ul class="tree">
-<li>Poales · <strong>Poaceae</strong> — Hòa thảo<ul class="tree"><li><a href="species.html?id=lua-mua-noi"><em>Oryza sativa</em> — Lúa, lúa mùa nổi</a></li><li>Cỏ lác, cỏ chỉ bờ ruộng</li></ul></li>
-<li>Proteales · <strong>Nelumbonaceae</strong> — Sen<ul class="tree"><li><em>Nelumbo nucifera</em> — Sen hồng Đồng Tháp</li></ul></li>
-<li>Myrtales · <strong>Myrtaceae</strong> — Sim<ul class="tree"><li><a href="species.html?id=tram"><em>Melaleuca cajuputi</em> — Tràm</a></li></ul></li>
-<li>Malpighiales · <strong>Rhizophoraceae</strong> — Đước ven biển ngập mặn</li>
-<li>Arecales · <strong>Arecaceae</strong> — Dừa, dừa nước ven sông</li>
-<li>Alismatales · <strong>Araceae</strong> — Bèo, môn nước kênh rạch</li>
-</ul></li>
-<li><strong>Fungi</strong> — Nấm<ul class="tree">
-<li>Ascomycota · Magnaporthales<ul class="tree"><li><a href="species.html?id=dao-on"><em>Pyricularia oryzae</em> — Nấm đạo ôn lúa</a></li></ul></li>
-<li>Basidiomycota — Nấm rơm, nấm mối mùa mưa</li>
-</ul></li>
-</ul></div>
+      <nav aria-label="Điều hướng chính" class="hidden lg:flex items-center gap-xl">
+        <a href="explore.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Tra cứu</a>
+        <a href="#mindmap" class="font-body text-label-lg text-primary-strong font-medium transition-colors duration-state-change" aria-current="page" data-design-text-token="label-lg">Phân loại</a>
+        <a href="map.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Bản đồ</a>
+        <a href="ask.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Hỏi đáp</a>
+        <a href="../index.html#atlas-review" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Atlas</a>
+      </nav>
 
-<div class="stack">
-<div class="card reveal"><h3>Đọc một breadcrumb</h3>
-<p class="crumb small">Arthropoda → Insecta → Hemiptera → Delphacidae → <em>Nilaparvata</em> → <a href="species.html?id=ray-nau"><em>Nilaparvata lugens</em></a></p>
-<p class="muted">Mỗi bậc trả lời một câu hỏi: thuộc ngành nào, lớp nào, bộ nào — và cuối cùng là loài nào. Hồ sơ loài luôn hiển thị breadcrumb này để người đọc không lạc giữa tên Việt và tên khoa học.</p>
-<p><a class="link" href="explore.html">Lọc loài theo nhóm ở Khám phá</a> · <a class="link" href="map.html">Xem phân bố trên bản đồ</a></p></div>
-<div class="card reveal"><h3>Tên đồng nghĩa và tên thường gọi</h3>
-<p class="muted">Một loài, nhiều tên: tên khoa học hiện hành, tên đồng nghĩa cũ trong tài liệu, tên Việt chuẩn và tên địa phương theo tỉnh. Tra bất kỳ tên nào cũng về cùng một hồ sơ.</p>
-<p class="row"><span class="tag"><em>Pyricularia oryzae</em></span><span class="tag soft">đồng nghĩa: <em>Magnaporthe oryzae</em></span><span class="tag soft">Đạo ôn · Cháy lá lúa</span></p>
-<p class="row"><span class="tag"><em>Melaleuca cajuputi</em></span><span class="tag soft">Tràm · Tràm gió</span></p></div>
-<div class="card reveal"><h3>Quy tắc biên tập cây</h3>
-<p class="muted">Không trùng tên khoa học dưới cùng một nút cha; không tạo chu trình (nút con không thể là tổ tiên của chính nó); đổi tên phải giữ đồng nghĩa cũ để liên kết và trích dẫn không gãy; xóa nút chỉ khi không còn loài con đã duyệt.</p></div>
-<div class="card reveal" data-role-min="contributor"><h3>Biên tập cây</h3><p class="muted">Thêm/sửa/xóa nút, chống trùng tên cùng cha và chống chu trình. Chỉ role đóng góp trở lên thấy khối này trong demo.</p>
-<p><a class="link" href="contribute.html">Đề xuất thêm nút phân loại</a></p></div>
-</div></section>
+      <div class="flex items-center gap-sm shrink-0">
+        <button type="button" class="hidden md:inline-flex items-center gap-sm px-md py-xs min-h-10 rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+          <span class="font-body text-label-sm" data-design-text-token="label-sm">Tìm kiếm</span>
+          <kbd class="px-xs rounded bg-surface border border-outline font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">Ctrl K</kbd>
+        </button>
+        <a href="login.html" class="inline-flex items-center justify-center px-md py-xs min-h-10 rounded font-body text-label-lg text-primary-strong hover:bg-surface-card transition-colors duration-state-change" data-design-text-token="label-lg">
+          Đăng nhập
+        </a>
+        <a href="register.html" class="inline-flex items-center justify-center px-lg py-xs min-h-10 rounded bg-primary text-on-primary font-body text-label-lg hover:bg-primary-strong transition-colors duration-state-change" data-design-text-token="label-lg">
+          Đăng ký
+        </a>
+      </div>
+    </div>
+  </header>
 
-<section><h2>Bộ và họ nổi bật của đồng bằng</h2>
-<div class="grid cards-zone">
-<article class="card reveal"><div class="art g1" role="img" aria-label="Ảnh minh họa bộ Cánh nửa"></div><span class="tag">Hemiptera · Cánh nửa</span><h3>Rầy và bọ xít ruộng lúa</h3><p class="muted">Rầy nâu, rầy lưng trắng, bọ xít hôi — nhóm sâu hại chích hút quan trọng nhất của vụ lúa, đồng thời là mồi của nhện sói và ong ký sinh.</p><p><a class="link" href="species.html?id=ray-nau">Hồ sơ rầy nâu</a></p></article>
-<article class="card reveal"><div class="art g3" role="img" aria-label="Ảnh minh họa bộ Cánh vảy"></div><span class="tag">Lepidoptera · Cánh vảy</span><h3>Bướm, sâu cuốn lá, sâu đục thân</h3><p class="muted">Ấu trùng hại lá và thân lúa, cây ăn trái; trưởng thành là loài thụ phấn và chỉ thị sinh cảnh vườn — hai mặt của cùng một bộ.</p><p><a class="link" href="explore.html">Xem loài côn trùng</a></p></article>
-<article class="card reveal"><div class="art g4" role="img" aria-label="Ảnh minh họa bộ Cánh màng"></div><span class="tag">Hymenoptera · Cánh màng</span><h3>Ong ký sinh và ong thụ phấn</h3><p class="muted">Thiên địch thầm lặng của sâu hại và lực lượng thụ phấn cho vườn cây ăn trái — lý do phun thuốc sớm thường phản tác dụng.</p><p><a class="link" href="ask.html">Hỏi AI về thiên địch</a></p></article>
-<article class="card reveal"><div class="art g2" role="img" aria-label="Ảnh minh họa bộ Chuồn chuồn"></div><span class="tag">Odonata · Chuồn chuồn</span><h3>Chuồn chuồn chỉ thị nước sạch</h3><p class="muted">Ấu trùng sống dưới nước, trưởng thành săn mồi trên không; mật độ chuồn chuồn phản ánh chất lượng nước mặt ruộng và kênh rạch.</p><p><a class="link" href="identify.html">Nhận diện qua ảnh</a></p></article>
-<article class="card reveal"><div class="art g2" role="img" aria-label="Ảnh minh họa họ Hòa thảo"></div><span class="tag">Poaceae · Hòa thảo</span><h3>Lúa và cỏ đồng lũ</h3><p class="muted">Từ lúa mùa nổi vươn theo mực nước đến cỏ bờ ruộng trú thiên địch — họ cây nền của sinh kế và hệ sinh thái nông nghiệp ĐBSCL.</p><p><a class="link" href="species.html?id=lua-mua-noi">Hồ sơ lúa mùa nổi</a></p></article>
-<article class="card reveal"><div class="art g1" role="img" aria-label="Ảnh minh họa họ Sim"></div><span class="tag">Myrtaceae · Sim</span><h3>Tràm và rừng ngập nước</h3><p class="muted">Rừng tràm giữ nước phèn, làm nơi trú ngụ của cò, diệc, trích; lá tràm cho tinh dầu — cây sinh cảnh kiêm cây kinh tế.</p><p><a class="link" href="species.html?id=tram">Hồ sơ tràm</a></p></article>
-</div></section>
+  <main id="mindmap" class="flex-1 pb-2xl">
+    <!-- Page Header -->
+    <section class="border-b border-outline bg-surface-card/60">
+      <div class="max-w-[1360px] mx-auto px-xl py-lg flex flex-col lg:flex-row lg:items-end justify-between gap-lg">
+        <div class="flex flex-col gap-xs">
+          <nav aria-label="Breadcrumb" class="flex items-center gap-xs font-body text-label-sm text-on-surface-muted">
+            <a href="../index.html" class="hover:text-primary-strong">Trang chủ</a>
+            <span aria-hidden="true">›</span>
+            <span class="text-on-surface font-medium">Phân loại học &amp; Siêu dữ liệu</span>
+          </nav>
+          <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">
+            Cây sơ đồ tư duy phân loại &amp; Bộ dữ liệu ĐBSCL
+          </h1>
+          <p class="font-body text-body-md text-on-surface-muted tabular-nums">
+            Trực quan hóa 6 cấp phân loại (Ngành → Lớp → Bộ → Họ → Chi → Loài) dạng sơ đồ tư duy thực thể sinh học &amp; siêu dữ liệu Darwin Core
+          </p>
+        </div>
 
-<section class="split"><div class="reveal"><p class="eyebrow">Bậc phân loại</p><h2>Tám bậc, một ngôn ngữ chung</h2>
-<p class="lead">Tên khoa học hai phần (chi + loài) là “chứng minh thư” của sinh vật; các bậc trên nó cho biết họ hàng gần xa. Wiki giữ đủ bậc để tài liệu, dataset và bản đồ nói cùng một ngôn ngữ.</p></div>
-<div class="table-wrap reveal"><table><thead><tr><th>Bậc</th><th>Ví dụ rầy nâu</th><th>Ví dụ sen</th></tr></thead><tbody>
-<tr><td>Giới</td><td>Animalia</td><td>Plantae</td></tr>
-<tr><td>Ngành</td><td>Arthropoda</td><td>Tracheophyta</td></tr>
-<tr><td>Lớp</td><td>Insecta</td><td>Magnoliopsida</td></tr>
-<tr><td>Bộ</td><td>Hemiptera</td><td>Proteales</td></tr>
-<tr><td>Họ</td><td>Delphacidae</td><td>Nelumbonaceae</td></tr>
-<tr><td>Chi</td><td><em>Nilaparvata</em></td><td><em>Nelumbo</em></td></tr>
-<tr><td>Loài</td><td><em>Nilaparvata lugens</em></td><td><em>Nelumbo nucifera</em></td></tr>
-</tbody></table></div></section>
+        <div class="flex flex-wrap items-center gap-sm shrink-0">
+          <button type="button" id="tax-export-json" data-rbac-func="F_EXPORT_DWC" class="inline-flex items-center gap-xs px-md py-xs min-h-10 rounded bg-surface-card border border-outline text-on-surface hover:border-primary font-body text-label-lg transition-colors">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">data_object</span>
+            <span>Tải JSON-LD</span>
+          </button>
+          <button type="button" id="tax-export-csv" data-rbac-func="F_EXPORT_DWC" class="inline-flex items-center gap-xs px-lg py-xs min-h-10 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg transition-colors">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+            <span>Xuất Darwin Core (CSV)</span>
+          </button>
+        </div>
+      </div>
+    </section>
 
-<p class="notice">Chưa chắc loài mình gặp thuộc nhánh nào? <a href="identify.html">Nhận diện bằng ảnh</a> để AI gợi ý, hoặc <a href="contribute.html">gửi ghi nhận</a> để người kiểm duyệt xếp vào cây giúp bạn.</p>
-</main>
-<footer class="site" data-partial="footer"></footer>
-<script src="../js/roles.js"></script><script src="../js/app.js"></script>
+    <div class="max-w-[1360px] mx-auto px-xl py-lg flex flex-col gap-lg">
+
+      <!-- 1. Top Dataset KPI Strip (4 cards) -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-md items-stretch">
+        <div class="bg-surface-card border border-outline rounded-lg p-md flex flex-col gap-xs soft-card">
+          <span class="font-body text-label-sm text-on-surface-muted">Tổng đơn vị phân loại (Taxon)</span>
+          <span class="font-mono text-headline-md text-on-surface tabular-nums">1.842</span>
+          <span class="font-body text-label-sm text-primary-strong">14 Ngành · 38 Lớp · 112 Bộ</span>
+        </div>
+        <div class="bg-surface-card border border-outline rounded-lg p-md flex flex-col gap-xs soft-card">
+          <span class="font-body text-label-sm text-on-surface-muted">Loài đã kiểm duyệt 4 mắt</span>
+          <span class="font-mono text-headline-md text-primary-strong tabular-nums">1.310</span>
+          <span class="font-body text-label-sm text-on-surface-muted">Phủ 13 tỉnh lưu vực ĐBSCL</span>
+        </div>
+        <div class="bg-surface-card border border-outline rounded-lg p-md flex flex-col gap-xs soft-card">
+          <span class="font-body text-label-sm text-on-surface-muted">Độ phủ chuẩn Darwin Core</span>
+          <span class="font-mono text-headline-md text-on-surface tabular-nums">98,4%</span>
+          <span class="font-body text-label-sm text-primary-strong">Đầy đủ TaxonID &amp; tọa độ WGS84</span>
+        </div>
+        <div class="bg-surface-card border border-outline rounded-lg p-md flex flex-col gap-xs soft-card">
+          <span class="font-body text-label-sm text-on-surface-muted">Hồ sơ quan sát thực địa</span>
+          <span class="font-mono text-headline-md text-on-surface tabular-nums">28.450</span>
+          <span class="font-body text-label-sm text-on-surface-muted">Liên kết GBIF &amp; Crossref DOI</span>
+        </div>
+      </section>
+
+      <!-- 2. Interactive 6-Rank Biological Entity Mind-Map Canvas (Ngành -> Lớp -> Bộ -> Họ -> Chi -> Loài) -->
+      <section class="bg-surface-card border border-outline rounded-lg overflow-hidden soft-card">
+        <!-- Mind-map Toolbar -->
+        <div class="px-lg py-sm border-b border-outline bg-surface flex flex-wrap items-center justify-between gap-md">
+          <div class="flex flex-wrap items-center gap-xs" role="tablist" aria-label="Chọn giới sinh vật">
+            <span class="font-body text-label-lg text-on-surface font-medium mr-xs">Sơ đồ thực thể:</span>
+            <button type="button" role="tab" aria-selected="true" data-branch-tab="animalia" class="branch-tab px-sm py-xs rounded bg-primary text-on-primary font-body text-label-sm font-medium transition-colors">Động vật (782)</button>
+            <button type="button" role="tab" aria-selected="false" data-branch-tab="plantae" class="branch-tab px-sm py-xs rounded bg-surface-card border border-outline text-on-surface-muted hover:text-on-surface font-body text-label-sm transition-colors">Thực vật (410)</button>
+            <button type="button" role="tab" aria-selected="false" data-branch-tab="fungi" class="branch-tab px-sm py-xs rounded bg-surface-card border border-outline text-on-surface-muted hover:text-on-surface font-body text-label-sm transition-colors">Nấm &amp; Bệnh lý (118)</button>
+          </div>
+          <div class="flex items-center gap-xs">
+            <span id="active-lineage-badge" class="font-mono text-mono-sm text-primary-strong bg-primary/10 px-sm py-xs rounded">Nhánh đang chọn: Nilaparvata lugens</span>
+            <button type="button" id="zoom-out-btn" class="inline-flex items-center justify-center w-8 h-8 rounded border border-outline bg-surface-card text-on-surface hover:border-primary" aria-label="Thu nhỏ">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">remove</span>
+            </button>
+            <span id="zoom-label" class="font-mono text-mono-sm text-on-surface-muted px-xs tabular-nums">100%</span>
+            <button type="button" id="zoom-in-btn" class="inline-flex items-center justify-center w-8 h-8 rounded border border-outline bg-surface-card text-on-surface hover:border-primary" aria-label="Phóng to">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Rank Header Strip -->
+        <div class="px-lg py-xs border-b border-outline bg-surface/50 overflow-x-auto">
+          <div class="min-w-[1140px] grid grid-cols-6 gap-md font-mono text-mono-sm text-on-surface-muted uppercase">
+            <span>1. Ngành (Phylum)</span>
+            <span>2. Lớp (Class)</span>
+            <span>3. Bộ (Order)</span>
+            <span>4. Họ (Family)</span>
+            <span>5. Chi (Genus)</span>
+            <span>6. Loài (Species)</span>
+          </div>
+        </div>
+
+        <!-- Thanh đóng/mở nhánh phân cấp tương tác & Tìm nhanh Taxon -->
+        <div class="px-lg py-sm border-b border-outline bg-surface flex flex-wrap items-center justify-between gap-sm">
+          <div class="flex flex-wrap items-center gap-xs">
+            <span class="font-body text-label-sm font-medium text-on-surface">Cây phân cấp đóng/mở nhánh:</span>
+            <button type="button" id="tax-tree-expand-all" class="px-sm py-xs rounded border border-outline bg-surface-card text-on-surface hover:border-primary font-body text-label-sm">Mở tất cả nhánh</button>
+            <button type="button" id="tax-tree-collapse-all" class="px-sm py-xs rounded border border-outline bg-surface-card text-on-surface-muted hover:border-primary font-body text-label-sm">Thu gọn tất cả</button>
+          </div>
+          <div class="flex items-center gap-xs w-full sm:w-auto">
+            <span class="material-symbols-outlined text-[18px] text-on-surface-muted" aria-hidden="true">search</span>
+            <input id="taxon-quick-search" type="search" placeholder="Tìm nhanh taxon (vd: Nilaparvata, Tràm...)" class="px-sm py-xs min-h-9 rounded border border-outline bg-surface-card text-on-surface font-body text-label-sm focus:border-primary w-full sm:w-[260px]">
+          </div>
+        </div>
+        <div id="taxonomy-tree-wrap" class="px-lg py-md border-b border-outline bg-surface/40"></div>
+
+        <!-- Node-Graph Canvas with Straight Rounded-Elbow SVG Connectors -->
+        <div class="mindmap-grid p-md overflow-x-auto">
+          <div id="mindmap-zoom-container" class="origin-top-left transition-transform duration-150">
+
+            <!-- BRANCH 1: ANIMALIA (Động vật) -->
+            <div id="branch-animalia" class="branch-panel relative w-[1140px] h-[480px] mx-auto">
+              <svg viewBox="0 0 1140 480" fill="none" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+                <!-- Secondary / Sibling Lines -->
+                <path d="M 172 166 H 178 Q 188 166 188 176 V 260 Q 188 270 198 270 H 204" stroke="#5A635E" stroke-opacity="0.35" stroke-width="1.5"></path>
+                <path d="M 172 386 H 178 Q 188 386 188 376 V 364 Q 188 354 198 354 H 204" stroke="#5A635E" stroke-opacity="0.35" stroke-width="1.5"></path>
+                <path d="M 172 386 H 178 Q 188 386 188 396 V 424 Q 188 434 198 434 H 204" stroke="#5A635E" stroke-opacity="0.35" stroke-width="1.5"></path>
+                <path d="M 364 126 H 370 Q 380 126 380 136 V 160 Q 380 170 390 170 H 396" stroke="#5A635E" stroke-opacity="0.35" stroke-width="1.5"></path>
+                <path d="M 364 270 H 396" stroke="#5A635E" stroke-opacity="0.35" stroke-width="1.5"></path>
+                <path d="M 364 354 H 396" stroke="#5A635E" stroke-opacity="0.35" stroke-width="1.5"></path>
+                <path d="M 364 434 H 396" stroke="#5A635E" stroke-opacity="0.35" stroke-width="1.5"></path>
+                <path d="M 556 90 H 562 Q 572 90 572 100 V 136 Q 572 146 582 146 H 588" stroke="#5A635E" stroke-opacity="0.35" stroke-width="1.5"></path>
+                <path d="M 556 270 H 588" stroke="#5A635E" stroke-opacity="0.35" stroke-width="1.5"></path>
+                <path d="M 556 354 H 588" stroke="#5A635E" stroke-opacity="0.35" stroke-width="1.5"></path>
+                <path d="M 556 434 H 588" stroke="#5A635E" stroke-opacity="0.35" stroke-width="1.5"></path>
+                <path d="M 748 70 H 754 Q 764 70 764 80 V 120 Q 764 130 774 130 H 780" stroke="#5A635E" stroke-opacity="0.35" stroke-width="1.5"></path>
+                <path d="M 748 270 H 780" stroke="#5A635E" stroke-opacity="0.35" stroke-width="1.5"></path>
+                <path d="M 748 354 H 780" stroke="#5A635E" stroke-opacity="0.35" stroke-width="1.5"></path>
+                <path d="M 748 434 H 780" stroke="#5A635E" stroke-opacity="0.35" stroke-width="1.5"></path>
+                <path d="M 940 54 H 946 Q 956 54 956 64 V 112 Q 956 122 966 122 H 972" stroke="#5A635E" stroke-opacity="0.35" stroke-width="1.5"></path>
+                <path d="M 940 130 H 946 Q 956 130 956 140 V 184 Q 956 194 966 194 H 972" stroke="#5A635E" stroke-opacity="0.35" stroke-width="1.5"></path>
+                <path d="M 940 270 H 972" stroke="#5A635E" stroke-opacity="0.35" stroke-width="1.5"></path>
+                <path d="M 940 354 H 972" stroke="#5A635E" stroke-opacity="0.35" stroke-width="1.5"></path>
+                <path d="M 940 434 H 972" stroke="#5A635E" stroke-opacity="0.35" stroke-width="1.5"></path>
+
+                <!-- Active Lineage Path (Arthropoda -> Insecta -> Hemiptera -> Delphacidae -> Nilaparvata -> N. lugens) -->
+                <path d="M 172 166 H 178 Q 188 166 188 156 V 136 Q 188 126 198 126 H 204" stroke="#188058" stroke-width="2.5"></path>
+                <path d="M 364 126 H 370 Q 380 126 380 116 V 100 Q 380 90 390 90 H 396" stroke="#188058" stroke-width="2.5"></path>
+                <path d="M 556 90 H 562 Q 572 90 572 80 V 80 Q 572 70 582 70 H 588" stroke="#188058" stroke-width="2.5"></path>
+                <path d="M 748 70 H 754 Q 764 70 764 60 V 64 Q 764 54 774 54 H 780" stroke="#188058" stroke-width="2.5"></path>
+                <path d="M 940 54 H 972" stroke="#188058" stroke-width="2.5"></path>
+              </svg>
+
+              <!-- Rank 1: Ngành -->
+              <div class="absolute left-[12px] top-[140px] w-[160px] px-sm py-xs rounded-full bg-primary text-on-primary border border-primary-strong flex items-center justify-between gap-xs">
+                <div class="min-w-0">
+                  <p class="font-headline italic text-label-lg leading-tight">Arthropoda</p>
+                  <p class="font-body text-label-sm text-on-primary">Chân khớp · 598</p>
+                </div>
+                <span class="w-2.5 h-2.5 rounded-full bg-surface-card shrink-0"></span>
+              </div>
+              <div class="absolute left-[12px] top-[360px] w-[160px] px-sm py-xs rounded-full bg-surface-card border border-outline flex items-center justify-between gap-xs">
+                <div class="min-w-0">
+                  <p class="font-headline italic text-label-lg text-on-surface leading-tight">Chordata</p>
+                  <p class="font-body text-label-sm text-on-surface-muted">Dây sống · 184</p>
+                </div>
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+              </div>
+
+              <!-- Rank 2: Lớp -->
+              <div class="absolute left-[204px] top-[100px] w-[160px] px-sm py-xs rounded-full bg-primary text-on-primary border border-primary-strong flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-surface-card shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg leading-tight">Insecta</p>
+                  <p class="font-body text-label-sm text-on-primary">Côn trùng · 456</p>
+                </div>
+                <span class="w-2.5 h-2.5 rounded-full bg-surface-card shrink-0"></span>
+              </div>
+              <div class="absolute left-[204px] top-[244px] w-[160px] px-sm py-xs rounded-full bg-surface-card border border-outline flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg text-on-surface leading-tight">Arachnida</p>
+                  <p class="font-body text-label-sm text-on-surface-muted">Hình nhện · 142</p>
+                </div>
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+              </div>
+              <div class="absolute left-[204px] top-[328px] w-[160px] px-sm py-xs rounded-full bg-surface-card border border-outline flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg text-on-surface leading-tight">Actinopterygii</p>
+                  <p class="font-body text-label-sm text-on-surface-muted">Cá vây tia · 126</p>
+                </div>
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+              </div>
+              <div class="absolute left-[204px] top-[408px] w-[160px] px-sm py-xs rounded-full bg-surface-card border border-outline flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg text-on-surface leading-tight">Aves</p>
+                  <p class="font-body text-label-sm text-on-surface-muted">Lớp Chim · 58</p>
+                </div>
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+              </div>
+
+              <!-- Rank 3: Bộ -->
+              <div class="absolute left-[396px] top-[64px] w-[160px] px-sm py-xs rounded-full bg-primary text-on-primary border border-primary-strong flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-surface-card shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg leading-tight">Hemiptera</p>
+                  <p class="font-body text-label-sm text-on-primary">Cánh nửa · 94</p>
+                </div>
+                <span class="w-2.5 h-2.5 rounded-full bg-surface-card shrink-0"></span>
+              </div>
+              <div class="absolute left-[396px] top-[144px] w-[160px] px-sm py-xs rounded-full bg-surface-card border border-outline flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg text-on-surface leading-tight">Coleoptera</p>
+                  <p class="font-body text-label-sm text-on-surface-muted">Cánh cứng · 198</p>
+                </div>
+              </div>
+              <div class="absolute left-[396px] top-[244px] w-[160px] px-sm py-xs rounded-full bg-surface-card border border-outline flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg text-on-surface leading-tight">Araneae</p>
+                  <p class="font-body text-label-sm text-on-surface-muted">Bộ Nhện · 118</p>
+                </div>
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+              </div>
+              <div class="absolute left-[396px] top-[328px] w-[160px] px-sm py-xs rounded-full bg-surface-card border border-outline flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg text-on-surface leading-tight">Siluriformes</p>
+                  <p class="font-body text-label-sm text-on-surface-muted">Bộ Cá nheo · 48</p>
+                </div>
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+              </div>
+              <div class="absolute left-[396px] top-[408px] w-[160px] px-sm py-xs rounded-full bg-surface-card border border-outline flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg text-on-surface leading-tight">Gruiformes</p>
+                  <p class="font-body text-label-sm text-on-surface-muted">Bộ Sếu · 12</p>
+                </div>
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+              </div>
+
+              <!-- Rank 4: Họ -->
+              <div class="absolute left-[588px] top-[44px] w-[160px] px-sm py-xs rounded-full bg-primary text-on-primary border border-primary-strong flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-surface-card shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg leading-tight">Delphacidae</p>
+                  <p class="font-body text-label-sm text-on-primary">Họ Rầy · 18</p>
+                </div>
+                <span class="w-2.5 h-2.5 rounded-full bg-surface-card shrink-0"></span>
+              </div>
+              <div class="absolute left-[588px] top-[120px] w-[160px] px-sm py-xs rounded-full bg-surface-card border border-outline flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg text-on-surface leading-tight">Cicadellidae</p>
+                  <p class="font-body text-label-sm text-on-surface-muted">Rầy xanh · 24</p>
+                </div>
+              </div>
+              <div class="absolute left-[588px] top-[244px] w-[160px] px-sm py-xs rounded-full bg-surface-card border border-outline flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg text-on-surface leading-tight">Lycosidae</p>
+                  <p class="font-body text-label-sm text-on-surface-muted">Nhện sói · 32</p>
+                </div>
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+              </div>
+              <div class="absolute left-[588px] top-[328px] w-[160px] px-sm py-xs rounded-full bg-surface-card border border-outline flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg text-on-surface leading-tight">Pangasiidae</p>
+                  <p class="font-body text-label-sm text-on-surface-muted">Họ Cá tra · 12</p>
+                </div>
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+              </div>
+              <div class="absolute left-[588px] top-[408px] w-[160px] px-sm py-xs rounded-full bg-surface-card border border-outline flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg text-on-surface leading-tight">Gruidae</p>
+                  <p class="font-body text-label-sm text-on-surface-muted">Họ Sếu · 2</p>
+                </div>
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+              </div>
+
+              <!-- Rank 5: Chi -->
+              <div class="absolute left-[780px] top-[28px] w-[160px] px-sm py-xs rounded-full bg-primary text-on-primary border border-primary-strong flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-surface-card shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg leading-tight">Nilaparvata</p>
+                  <p class="font-body text-label-sm text-on-primary">Chi Rầy nâu · 4</p>
+                </div>
+                <span class="w-2.5 h-2.5 rounded-full bg-surface-card shrink-0"></span>
+              </div>
+              <div class="absolute left-[780px] top-[104px] w-[160px] px-sm py-xs rounded-full bg-surface-card border border-outline flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg text-on-surface leading-tight">Sogatella</p>
+                  <p class="font-body text-label-sm text-on-surface-muted">Rầy lưng trắng · 3</p>
+                </div>
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+              </div>
+              <div class="absolute left-[780px] top-[244px] w-[160px] px-sm py-xs rounded-full bg-surface-card border border-outline flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg text-on-surface leading-tight">Pardosa</p>
+                  <p class="font-body text-label-sm text-on-surface-muted">Chi Nhện sói · 9</p>
+                </div>
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+              </div>
+              <div class="absolute left-[780px] top-[328px] w-[160px] px-sm py-xs rounded-full bg-surface-card border border-outline flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg text-on-surface leading-tight">Pangasianodon</p>
+                  <p class="font-body text-label-sm text-on-surface-muted">Cá tra dầu · 2</p>
+                </div>
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+              </div>
+              <div class="absolute left-[780px] top-[408px] w-[160px] px-sm py-xs rounded-full bg-surface-card border border-outline flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg text-on-surface leading-tight">Grus</p>
+                  <p class="font-body text-label-sm text-on-surface-muted">Chi Sếu · 1</p>
+                </div>
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+              </div>
+
+              <!-- Rank 6: Loài -->
+              <button type="button" data-taxon="DBSCL-TX-00142" class="taxon-node absolute left-[972px] top-[24px] w-[164px] p-xs pr-sm rounded-full bg-primary-strong text-on-primary-strong border-2 border-accent flex items-center gap-xs text-left cursor-pointer">
+                <img src="../assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/image_2.png" alt="Rầy nâu" class="w-10 h-10 rounded-full object-cover border border-surface-card shrink-0">
+                <div class="min-w-0">
+                  <p class="font-body text-label-lg font-medium leading-tight">Rầy nâu</p>
+                  <p class="font-headline italic text-label-sm text-on-primary-strong">N. lugens</p>
+                </div>
+              </button>
+              <button type="button" data-taxon="DBSCL-TX-00143" class="taxon-node absolute left-[972px] top-[96px] w-[164px] px-sm py-xs rounded-full bg-surface-card border border-outline hover:border-primary flex items-center gap-xs text-left cursor-pointer">
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+                <div class="min-w-0">
+                  <p class="font-body text-label-lg text-on-surface leading-tight">Rầy nâu nhỏ</p>
+                  <p class="font-headline italic text-label-sm text-on-surface-muted">N. bakeri</p>
+                </div>
+              </button>
+              <button type="button" data-taxon="DBSCL-TX-00148" class="taxon-node absolute left-[972px] top-[168px] w-[164px] px-sm py-xs rounded-full bg-surface-card border border-outline hover:border-primary flex items-center gap-xs text-left cursor-pointer">
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+                <div class="min-w-0">
+                  <p class="font-body text-label-lg text-on-surface leading-tight">Rầy lưng trắng</p>
+                  <p class="font-headline italic text-label-sm text-on-surface-muted">S. furcifera</p>
+                </div>
+              </button>
+              <button type="button" data-taxon="DBSCL-TX-00195" class="taxon-node absolute left-[972px] top-[244px] w-[164px] p-xs pr-sm rounded-full bg-surface-card border border-outline hover:border-primary flex items-center gap-xs text-left cursor-pointer transition-colors">
+                <img src="../assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/image_3.png" alt="Nhện sói" class="w-10 h-10 rounded-full object-cover border border-outline shrink-0">
+                <div class="min-w-0">
+                  <p class="font-body text-label-lg text-on-surface leading-tight">Nhện sói</p>
+                  <p class="font-headline italic text-label-sm text-on-surface-muted">P. pseudoannulata</p>
+                </div>
+              </button>
+              <button type="button" data-taxon="DBSCL-TX-00215" class="taxon-node absolute left-[972px] top-[328px] w-[164px] p-xs pr-sm rounded-full bg-surface-card border border-outline hover:border-primary flex items-center gap-xs text-left cursor-pointer transition-colors">
+                <img src="../assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/inline_1.png" alt="Cá tra dầu" class="w-10 h-10 rounded-full object-cover border border-outline shrink-0">
+                <div class="min-w-0">
+                  <p class="font-body text-label-lg text-on-surface leading-tight">Cá tra dầu</p>
+                  <p class="font-headline italic text-label-sm text-on-surface-muted">P. gigas</p>
+                </div>
+              </button>
+              <button type="button" data-taxon="DBSCL-TX-00018" class="taxon-node absolute left-[972px] top-[408px] w-[164px] p-xs pr-sm rounded-full bg-surface-card border border-outline hover:border-primary flex items-center gap-xs text-left cursor-pointer transition-colors">
+                <img src="../assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/image_4.png" alt="Sếu đầu đỏ" class="w-10 h-10 rounded-full object-cover border border-outline shrink-0">
+                <div class="min-w-0">
+                  <p class="font-body text-label-lg text-on-surface leading-tight">Sếu đầu đỏ</p>
+                  <p class="font-headline italic text-label-sm text-on-surface-muted">G. antigone</p>
+                </div>
+              </button>
+            </div>
+
+            <!-- BRANCH 2: PLANTAE (Thực vật) -->
+            <div id="branch-plantae" class="branch-panel relative w-[1140px] h-[360px] mx-auto" hidden>
+              <svg viewBox="0 0 1140 360" fill="none" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+                <!-- Tracheophyta (172, 166) -> Magnoliopsida (204, 106) & Liliopsida (204, 306) -->
+                <path d="M 172 166 H 178 Q 188 166 188 156 V 116 Q 188 106 198 106 H 204" stroke="#188058" stroke-width="2.5"></path>
+                <path d="M 172 166 H 178 Q 188 166 188 176 V 296 Q 188 306 198 306 H 204" stroke="#5A635E" stroke-opacity="0.35" stroke-width="1.5"></path>
+                <!-- Magnoliopsida (364, 106) -> Myrtales (58), Proteales (138), Malpighiales (218) -->
+                <path d="M 364 106 H 370 Q 380 106 380 96 V 68 Q 380 58 390 58 H 396" stroke="#188058" stroke-width="2.5"></path>
+                <path d="M 364 106 H 370 Q 380 106 380 116 V 128 Q 380 138 390 138 H 396" stroke="#5A635E" stroke-opacity="0.35" stroke-width="1.5"></path>
+                <path d="M 364 106 H 370 Q 380 106 380 116 V 208 Q 380 218 390 218 H 396" stroke="#5A635E" stroke-opacity="0.35" stroke-width="1.5"></path>
+                <path d="M 364 306 H 396" stroke="#5A635E" stroke-opacity="0.35" stroke-width="1.5"></path>
+                <!-- Orders -> Families -> Genera -> Species -->
+                <path d="M 556 58 H 588" stroke="#188058" stroke-width="2.5"></path>
+                <path d="M 748 58 H 780" stroke="#188058" stroke-width="2.5"></path>
+                <path d="M 940 58 H 972" stroke="#188058" stroke-width="2.5"></path>
+                <path d="M 556 138 H 588 M 748 138 H 780 M 940 138 H 972" stroke="#5A635E" stroke-opacity="0.35" stroke-width="1.5"></path>
+                <path d="M 556 218 H 588 M 748 218 H 780 M 940 218 H 972" stroke="#5A635E" stroke-opacity="0.35" stroke-width="1.5"></path>
+                <path d="M 556 306 H 588 M 748 306 H 780 M 940 306 H 972" stroke="#5A635E" stroke-opacity="0.35" stroke-width="1.5"></path>
+              </svg>
+
+              <!-- Rank 1 -->
+              <div class="absolute left-[12px] top-[140px] w-[160px] px-sm py-xs rounded-full bg-primary text-on-primary border border-primary-strong flex items-center justify-between gap-xs">
+                <div class="min-w-0">
+                  <p class="font-headline italic text-label-lg leading-tight">Tracheophyta</p>
+                  <p class="font-body text-label-sm text-on-primary">Thực vật có mạch · 410</p>
+                </div>
+                <span class="w-2.5 h-2.5 rounded-full bg-surface-card shrink-0"></span>
+              </div>
+              <!-- Rank 2 -->
+              <div class="absolute left-[204px] top-[80px] w-[160px] px-sm py-xs rounded-full bg-primary text-on-primary border border-primary-strong flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-surface-card shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg leading-tight">Magnoliopsida</p>
+                  <p class="font-body text-label-sm text-on-primary">Hai lá mầm · 284</p>
+                </div>
+                <span class="w-2.5 h-2.5 rounded-full bg-surface-card shrink-0"></span>
+              </div>
+              <div class="absolute left-[204px] top-[280px] w-[160px] px-sm py-xs rounded-full bg-surface-card border border-outline flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg text-on-surface leading-tight">Liliopsida</p>
+                  <p class="font-body text-label-sm text-on-surface-muted">Một lá mầm · 126</p>
+                </div>
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+              </div>
+              <!-- Rank 3 -->
+              <div class="absolute left-[396px] top-[32px] w-[160px] px-sm py-xs rounded-full bg-primary text-on-primary border border-primary-strong flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-surface-card shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg leading-tight">Myrtales</p>
+                  <p class="font-body text-label-sm text-on-primary">Bộ Sim · 38</p>
+                </div>
+                <span class="w-2.5 h-2.5 rounded-full bg-surface-card shrink-0"></span>
+              </div>
+              <div class="absolute left-[396px] top-[112px] w-[160px] px-sm py-xs rounded-full bg-surface-card border border-outline flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg text-on-surface leading-tight">Proteales</p>
+                  <p class="font-body text-label-sm text-on-surface-muted">Bộ Quắn hoa · 6</p>
+                </div>
+              </div>
+              <div class="absolute left-[396px] top-[192px] w-[160px] px-sm py-xs rounded-full bg-surface-card border border-outline flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg text-on-surface leading-tight">Malpighiales</p>
+                  <p class="font-body text-label-sm text-on-surface-muted">Bộ Sơ ri · 44</p>
+                </div>
+              </div>
+              <div class="absolute left-[396px] top-[280px] w-[160px] px-sm py-xs rounded-full bg-surface-card border border-outline flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg text-on-surface leading-tight">Poales</p>
+                  <p class="font-body text-label-sm text-on-surface-muted">Bộ Hòa thảo · 86</p>
+                </div>
+              </div>
+              <!-- Rank 4 -->
+              <div class="absolute left-[588px] top-[32px] w-[160px] px-sm py-xs rounded-full bg-primary text-on-primary border border-primary-strong flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-surface-card shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg leading-tight">Myrtaceae</p>
+                  <p class="font-body text-label-sm text-on-primary">Họ Sim · 14</p>
+                </div>
+                <span class="w-2.5 h-2.5 rounded-full bg-surface-card shrink-0"></span>
+              </div>
+              <div class="absolute left-[588px] top-[112px] w-[160px] px-sm py-xs rounded-full bg-surface-card border border-outline flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg text-on-surface leading-tight">Nelumbonaceae</p>
+                  <p class="font-body text-label-sm text-on-surface-muted">Họ Sen · 2</p>
+                </div>
+              </div>
+              <div class="absolute left-[588px] top-[192px] w-[160px] px-sm py-xs rounded-full bg-surface-card border border-outline flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg text-on-surface leading-tight">Rhizophoraceae</p>
+                  <p class="font-body text-label-sm text-on-surface-muted">Họ Đước · 11</p>
+                </div>
+              </div>
+              <div class="absolute left-[588px] top-[280px] w-[160px] px-sm py-xs rounded-full bg-surface-card border border-outline flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg text-on-surface leading-tight">Poaceae</p>
+                  <p class="font-body text-label-sm text-on-surface-muted">Họ Lúa · 64</p>
+                </div>
+              </div>
+              <!-- Rank 5 -->
+              <div class="absolute left-[780px] top-[32px] w-[160px] px-sm py-xs rounded-full bg-primary text-on-primary border border-primary-strong flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-surface-card shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg leading-tight">Melaleuca</p>
+                  <p class="font-body text-label-sm text-on-primary">Chi Tràm · 4</p>
+                </div>
+                <span class="w-2.5 h-2.5 rounded-full bg-surface-card shrink-0"></span>
+              </div>
+              <div class="absolute left-[780px] top-[112px] w-[160px] px-sm py-xs rounded-full bg-surface-card border border-outline flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg text-on-surface leading-tight">Nelumbo</p>
+                  <p class="font-body text-label-sm text-on-surface-muted">Chi Sen · 1</p>
+                </div>
+              </div>
+              <div class="absolute left-[780px] top-[192px] w-[160px] px-sm py-xs rounded-full bg-surface-card border border-outline flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg text-on-surface leading-tight">Rhizophora</p>
+                  <p class="font-body text-label-sm text-on-surface-muted">Chi Đước · 3</p>
+                </div>
+              </div>
+              <div class="absolute left-[780px] top-[280px] w-[160px] px-sm py-xs rounded-full bg-surface-card border border-outline flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg text-on-surface leading-tight">Oryza</p>
+                  <p class="font-body text-label-sm text-on-surface-muted">Chi Lúa · 6</p>
+                </div>
+              </div>
+              <!-- Rank 6 -->
+              <button type="button" data-taxon="DBSCL-TX-00084" class="taxon-node absolute left-[972px] top-[28px] w-[164px] p-xs pr-sm rounded-full bg-primary-strong text-on-primary-strong border-2 border-accent flex items-center gap-xs text-left cursor-pointer">
+                <img src="../assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/image_5.png" alt="Tràm gió" class="w-10 h-10 rounded-full object-cover border border-surface-card shrink-0">
+                <div class="min-w-0">
+                  <p class="font-body text-label-lg font-medium leading-tight">Tràm gió</p>
+                  <p class="font-headline italic text-label-sm text-on-primary-strong">M. cajuputi</p>
+                </div>
+              </button>
+              <button type="button" data-taxon="DBSCL-TX-00288" class="taxon-node absolute left-[972px] top-[108px] w-[164px] p-xs pr-sm rounded-full bg-surface-card border border-outline hover:border-primary flex items-center gap-xs text-left cursor-pointer">
+                <img src="../assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/image_6.png" alt="Sen hồng" class="w-10 h-10 rounded-full object-cover border border-outline shrink-0">
+                <div class="min-w-0">
+                  <p class="font-body text-label-lg text-on-surface leading-tight">Sen hồng</p>
+                  <p class="font-headline italic text-label-sm text-on-surface-muted">N. nucifera</p>
+                </div>
+              </button>
+              <button type="button" data-taxon="DBSCL-TX-00309" class="taxon-node absolute left-[972px] top-[188px] w-[164px] p-xs pr-sm rounded-full bg-surface-card border border-outline hover:border-primary flex items-center gap-xs text-left cursor-pointer">
+                <img src="../assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/image_7.png" alt="Đước đôi" class="w-10 h-10 rounded-full object-cover border border-outline shrink-0">
+                <div class="min-w-0">
+                  <p class="font-body text-label-lg text-on-surface leading-tight">Đước đôi</p>
+                  <p class="font-headline italic text-label-sm text-on-surface-muted">R. apiculata</p>
+                </div>
+              </button>
+              <button type="button" data-taxon="DBSCL-TX-00350" class="taxon-node absolute left-[972px] top-[276px] w-[164px] p-xs pr-sm rounded-full bg-surface-card border border-outline hover:border-primary flex items-center gap-xs text-left cursor-pointer">
+                <img src="../assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/image_8.png" alt="Lúa mùa nổi" class="w-10 h-10 rounded-full object-cover border border-outline shrink-0">
+                <div class="min-w-0">
+                  <p class="font-body text-label-lg text-on-surface leading-tight">Lúa mùa nổi</p>
+                  <p class="font-headline italic text-label-sm text-on-surface-muted">O. sativa</p>
+                </div>
+              </button>
+            </div>
+
+            <!-- BRANCH 3: FUNGI & PATHOGENS (Nấm & Bệnh lý) -->
+            <div id="branch-fungi" class="branch-panel relative w-[1140px] h-[300px] mx-auto" hidden>
+              <svg viewBox="0 0 1140 300" fill="none" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+                <!-- Ascomycota (172, 94) -> Sordariomycetes (204, 94) -->
+                <path d="M 172 94 H 204" stroke="#188058" stroke-width="2.5"></path>
+                <path d="M 172 246 H 204" stroke="#5A635E" stroke-opacity="0.35" stroke-width="1.5"></path>
+                <!-- Sordariomycetes (364, 94) -> Magnaporthales (58) & Hypocreales (146) -->
+                <path d="M 364 94 H 370 Q 380 94 380 84 V 68 Q 380 58 390 58 H 396" stroke="#188058" stroke-width="2.5"></path>
+                <path d="M 364 94 H 370 Q 380 94 380 104 V 136 Q 380 146 390 146 H 396" stroke="#5A635E" stroke-opacity="0.35" stroke-width="1.5"></path>
+                <path d="M 364 246 H 396" stroke="#5A635E" stroke-opacity="0.35" stroke-width="1.5"></path>
+                <!-- Active Path -->
+                <path d="M 556 58 H 588 M 748 58 H 780 M 940 58 H 972" stroke="#188058" stroke-width="2.5"></path>
+                <!-- Secondary Paths -->
+                <path d="M 556 146 H 588 M 748 146 H 780 M 940 146 H 972" stroke="#5A635E" stroke-opacity="0.35" stroke-width="1.5"></path>
+                <path d="M 556 246 H 588 M 748 246 H 780 M 940 246 H 972" stroke="#5A635E" stroke-opacity="0.35" stroke-width="1.5"></path>
+              </svg>
+
+              <!-- Rank 1 -->
+              <div class="absolute left-[12px] top-[68px] w-[160px] px-sm py-xs rounded-full bg-primary text-on-primary border border-primary-strong flex items-center justify-between gap-xs">
+                <div class="min-w-0">
+                  <p class="font-headline italic text-label-lg leading-tight">Ascomycota</p>
+                  <p class="font-body text-label-sm text-on-primary">Nấm túi · 74</p>
+                </div>
+                <span class="w-2.5 h-2.5 rounded-full bg-surface-card shrink-0"></span>
+              </div>
+              <div class="absolute left-[12px] top-[220px] w-[160px] px-sm py-xs rounded-full bg-surface-card border border-outline flex items-center justify-between gap-xs">
+                <div class="min-w-0">
+                  <p class="font-headline italic text-label-lg text-on-surface leading-tight">Basidiomycota</p>
+                  <p class="font-body text-label-sm text-on-surface-muted">Nấm đảm · 44</p>
+                </div>
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+              </div>
+              <!-- Rank 2 -->
+              <div class="absolute left-[204px] top-[68px] w-[160px] px-sm py-xs rounded-full bg-primary text-on-primary border border-primary-strong flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-surface-card shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg leading-tight">Sordariomycetes</p>
+                  <p class="font-body text-label-sm text-on-primary">Lớp Nấm nhân · 48</p>
+                </div>
+                <span class="w-2.5 h-2.5 rounded-full bg-surface-card shrink-0"></span>
+              </div>
+              <div class="absolute left-[204px] top-[220px] w-[160px] px-sm py-xs rounded-full bg-surface-card border border-outline flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg text-on-surface leading-tight">Agaricomycetes</p>
+                  <p class="font-body text-label-sm text-on-surface-muted">Nấm tán · 32</p>
+                </div>
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+              </div>
+              <!-- Rank 3 -->
+              <div class="absolute left-[396px] top-[32px] w-[160px] px-sm py-xs rounded-full bg-primary text-on-primary border border-primary-strong flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-surface-card shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg leading-tight">Magnaporthales</p>
+                  <p class="font-body text-label-sm text-on-primary">Bộ Đạo ôn · 14</p>
+                </div>
+                <span class="w-2.5 h-2.5 rounded-full bg-surface-card shrink-0"></span>
+              </div>
+              <div class="absolute left-[396px] top-[120px] w-[160px] px-sm py-xs rounded-full bg-surface-card border border-outline flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg text-on-surface leading-tight">Hypocreales</p>
+                  <p class="font-body text-label-sm text-on-surface-muted">Nấm ký sinh · 22</p>
+                </div>
+              </div>
+              <div class="absolute left-[396px] top-[220px] w-[160px] px-sm py-xs rounded-full bg-surface-card border border-outline flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg text-on-surface leading-tight">Cantharellales</p>
+                  <p class="font-body text-label-sm text-on-surface-muted">Khô vằn · 16</p>
+                </div>
+              </div>
+              <!-- Rank 4 -->
+              <div class="absolute left-[588px] top-[32px] w-[160px] px-sm py-xs rounded-full bg-primary text-on-primary border border-primary-strong flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-surface-card shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg leading-tight">Magnaporthaceae</p>
+                  <p class="font-body text-label-sm text-on-primary">Họ Đạo ôn · 8</p>
+                </div>
+                <span class="w-2.5 h-2.5 rounded-full bg-surface-card shrink-0"></span>
+              </div>
+              <div class="absolute left-[588px] top-[120px] w-[160px] px-sm py-xs rounded-full bg-surface-card border border-outline flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg text-on-surface leading-tight">Clavicipitaceae</p>
+                  <p class="font-body text-label-sm text-on-surface-muted">Họ Than đen · 9</p>
+                </div>
+              </div>
+              <div class="absolute left-[588px] top-[220px] w-[160px] px-sm py-xs rounded-full bg-surface-card border border-outline flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg text-on-surface leading-tight">Ceratobasidiaceae</p>
+                  <p class="font-body text-label-sm text-on-surface-muted">Họ Khô vằn · 6</p>
+                </div>
+              </div>
+              <!-- Rank 5 -->
+              <div class="absolute left-[780px] top-[32px] w-[160px] px-sm py-xs rounded-full bg-primary text-on-primary border border-primary-strong flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-surface-card shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg leading-tight">Magnaporthe</p>
+                  <p class="font-body text-label-sm text-on-primary">Chi Đạo ôn · 3</p>
+                </div>
+                <span class="w-2.5 h-2.5 rounded-full bg-surface-card shrink-0"></span>
+              </div>
+              <div class="absolute left-[780px] top-[120px] w-[160px] px-sm py-xs rounded-full bg-surface-card border border-outline flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg text-on-surface leading-tight">Ustilaginoidea</p>
+                  <p class="font-body text-label-sm text-on-surface-muted">Than đen · 2</p>
+                </div>
+              </div>
+              <div class="absolute left-[780px] top-[220px] w-[160px] px-sm py-xs rounded-full bg-surface-card border border-outline flex items-center justify-between gap-xs">
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-headline italic text-label-lg text-on-surface leading-tight">Rhizoctonia</p>
+                  <p class="font-body text-label-sm text-on-surface-muted">Chi Khô vằn · 4</p>
+                </div>
+              </div>
+              <!-- Rank 6 -->
+              <button type="button" data-taxon="DBSCL-TX-00412" class="taxon-node absolute left-[972px] top-[28px] w-[164px] p-xs pr-sm rounded-full bg-primary-strong text-on-primary-strong border-2 border-accent flex items-center gap-xs text-left cursor-pointer">
+                <img src="../assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/image_9.png" alt="Bệnh đạo ôn lúa" class="w-10 h-10 rounded-full object-cover border border-surface-card shrink-0">
+                <div class="min-w-0">
+                  <p class="font-body text-label-lg font-medium leading-tight">Đạo ôn lúa</p>
+                  <p class="font-headline italic text-label-sm text-on-primary-strong">M. oryzae</p>
+                </div>
+              </button>
+              <button type="button" data-taxon="DBSCL-TX-00418" class="taxon-node absolute left-[972px] top-[120px] w-[164px] px-sm py-xs rounded-full bg-surface-card border border-outline hover:border-primary flex items-center gap-xs text-left cursor-pointer">
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+                <div class="min-w-0">
+                  <p class="font-body text-label-lg text-on-surface leading-tight">Bệnh hoa cúc</p>
+                  <p class="font-headline italic text-label-sm text-on-surface-muted">U. virens</p>
+                </div>
+              </button>
+              <button type="button" data-taxon="DBSCL-TX-00425" class="taxon-node absolute left-[972px] top-[220px] w-[164px] px-sm py-xs rounded-full bg-surface-card border border-outline hover:border-primary flex items-center gap-xs text-left cursor-pointer">
+                <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+                <div class="min-w-0">
+                  <p class="font-body text-label-lg text-on-surface leading-tight">Khô vằn lúa</p>
+                  <p class="font-headline italic text-label-sm text-on-surface-muted">R. solani</p>
+                </div>
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Dataset Statistics & Darwin Core Metadata Inspector (2 Columns 6/6) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-stretch">
+
+        <!-- Left 6 cols: Thống kê trực quan Dataset -->
+        <section class="lg:col-span-6 bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-md soft-card h-full">
+          <div class="flex items-center justify-between gap-sm">
+            <h2 class="font-headline text-headline-md text-on-surface">Thống kê phân bổ Dataset</h2>
+            <span class="font-mono text-mono-sm text-primary-strong bg-primary/10 px-sm py-xs rounded">1.310 loài</span>
+          </div>
+
+          <div class="flex flex-col gap-sm">
+            <div class="flex flex-col gap-xs">
+              <div class="flex justify-between font-body text-label-sm">
+                <span class="text-on-surface font-medium">Côn trùng (Insecta)</span>
+                <span class="font-mono text-on-surface-muted tabular-nums">640 · 48,9%</span>
+              </div>
+              <div class="h-2.5 w-full rounded-full bg-surface border border-outline overflow-hidden">
+                <div class="h-full bg-primary-strong w-[49%] rounded-full"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-xs">
+              <div class="flex justify-between font-body text-label-sm">
+                <span class="text-on-surface font-medium">Thực vật (Plantae)</span>
+                <span class="font-mono text-on-surface-muted tabular-nums">410 · 31,3%</span>
+              </div>
+              <div class="h-2.5 w-full rounded-full bg-surface border border-outline overflow-hidden">
+                <div class="h-full bg-primary w-[31%] rounded-full"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-xs">
+              <div class="flex justify-between font-body text-label-sm">
+                <span class="text-on-surface font-medium">Thiên địch có ích</span>
+                <span class="font-mono text-on-surface-muted tabular-nums">142 · 10,8%</span>
+              </div>
+              <div class="h-2.5 w-full rounded-full bg-surface border border-outline overflow-hidden">
+                <div class="h-full bg-accent w-[11%] rounded-full"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-xs">
+              <div class="flex justify-between font-body text-label-sm">
+                <span class="text-on-surface font-medium">Nấm &amp; Bệnh lý cây trồng</span>
+                <span class="font-mono text-on-surface-muted tabular-nums">118 · 9,0%</span>
+              </div>
+              <div class="h-2.5 w-full rounded-full bg-surface border border-outline overflow-hidden">
+                <div class="h-full bg-error w-[9%] rounded-full"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- IUCN Summary Grid -->
+          <div class="mt-auto pt-md border-t border-outline grid grid-cols-5 gap-xs text-center">
+            <div class="p-sm rounded bg-surface border border-outline">
+              <span class="font-mono text-mono-sm text-primary-strong">LC</span>
+              <p class="font-mono text-title-md text-on-surface tabular-nums">1.124</p>
+            </div>
+            <div class="p-sm rounded bg-surface border border-outline">
+              <span class="font-mono text-mono-sm text-on-surface-muted">NE</span>
+              <p class="font-mono text-title-md text-on-surface tabular-nums">118</p>
+            </div>
+            <div class="p-sm rounded bg-surface border border-outline">
+              <span class="font-mono text-mono-sm text-error">VU</span>
+              <p class="font-mono text-title-md text-on-surface tabular-nums">48</p>
+            </div>
+            <div class="p-sm rounded bg-surface border border-outline">
+              <span class="font-mono text-mono-sm text-error">EN</span>
+              <p class="font-mono text-title-md text-on-surface tabular-nums">15</p>
+            </div>
+            <div class="p-sm rounded bg-surface border border-outline">
+              <span class="font-mono text-mono-sm text-error">CR</span>
+              <p class="font-mono text-title-md text-on-surface tabular-nums">5</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right 6 cols: Siêu dữ liệu Darwin Core của Node đang chọn -->
+        <section class="lg:col-span-6 bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-md soft-card h-full">
+          <div class="flex items-center justify-between gap-sm">
+            <h2 class="font-headline text-headline-md text-on-surface">Siêu dữ liệu chuẩn Darwin Core</h2>
+            <a id="dwc-species-link" href="species-360.html?id=ray-nau" class="font-body text-label-lg text-primary-strong hover:underline shrink-0">Mở hồ sơ 360° →</a>
+          </div>
+
+          <div class="overflow-x-auto border border-outline rounded flex-1">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-surface border-b border-outline">
+                  <th class="px-md py-xs font-mono text-mono-sm text-on-surface-muted">Trường Darwin Core</th>
+                  <th class="px-md py-xs font-body text-label-sm text-on-surface-muted">Giá trị siêu dữ liệu</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline font-mono text-mono-sm">
+                <tr>
+                  <td class="px-md py-xs text-on-surface-muted">dwc:taxonID</td>
+                  <td id="dwc-taxon-id" class="px-md py-xs text-primary-strong">DBSCL-TX-00142</td>
+                </tr>
+                <tr>
+                  <td class="px-md py-xs text-on-surface-muted">dwc:scientificName</td>
+                  <td id="dwc-sci-name" class="px-md py-xs text-on-surface">Nilaparvata lugens (Stål, 1854)</td>
+                </tr>
+                <tr>
+                  <td class="px-md py-xs text-on-surface-muted">dwc:taxonRank</td>
+                  <td id="dwc-rank" class="px-md py-xs text-on-surface">species (Loài)</td>
+                </tr>
+                <tr>
+                  <td class="px-md py-xs text-on-surface-muted">dwc:higherClassification</td>
+                  <td id="dwc-classification" class="px-md py-xs text-on-surface">Animalia | Arthropoda | Insecta | Hemiptera | Delphacidae</td>
+                </tr>
+                <tr>
+                  <td class="px-md py-xs text-on-surface-muted">gbif:backboneKey</td>
+                  <td id="dwc-gbif" class="px-md py-xs text-primary-strong">2048912</td>
+                </tr>
+                <tr>
+                  <td class="px-md py-xs text-on-surface-muted">dwc:nomenclaturalCode</td>
+                  <td id="dwc-code" class="px-md py-xs text-on-surface">ICZN</td>
+                </tr>
+                <tr>
+                  <td class="px-md py-xs text-on-surface-muted">dcterms:license</td>
+                  <td class="px-md py-xs text-on-surface">CC BY-NC 4.0</td>
+                </tr>
+                <tr>
+                  <td class="px-md py-xs text-on-surface-muted">dcterms:modified</td>
+                  <td class="px-md py-xs text-on-surface">2026-03-12T08:30:00Z</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- 4. Chất lượng Dữ liệu & Lịch sử Phiên bản Kiểm duyệt 4 mắt (2 Columns 6/6) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-stretch">
+
+        <!-- Left 6 cols: Độ phủ Siêu dữ liệu & Khoảng trống dữ liệu -->
+        <section class="lg:col-span-6 bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-md soft-card h-full">
+          <div class="flex items-center justify-between gap-sm">
+            <h2 class="font-headline text-headline-md text-on-surface">Độ phủ Siêu dữ liệu</h2>
+            <span class="font-mono text-mono-sm text-primary-strong bg-primary/10 px-sm py-xs rounded">Kiểm chuẩn DwC-A</span>
+          </div>
+
+          <div class="flex flex-col gap-sm">
+            <div class="flex flex-col gap-xs">
+              <div class="flex justify-between font-body text-label-sm">
+                <span class="text-on-surface font-medium">Tọa độ WGS84 xác thực</span>
+                <span class="font-mono text-primary-strong tabular-nums">98,4%</span>
+              </div>
+              <div class="h-2 w-full rounded-full bg-surface border border-outline overflow-hidden">
+                <div class="h-full bg-primary-strong w-[98%] rounded-full"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-xs">
+              <div class="flex justify-between font-body text-label-sm">
+                <span class="text-on-surface font-medium">Ảnh tiêu bản đạt chuẩn hiển vi / thực địa</span>
+                <span class="font-mono text-primary-strong tabular-nums">91,2%</span>
+              </div>
+              <div class="h-2 w-full rounded-full bg-surface border border-outline overflow-hidden">
+                <div class="h-full bg-primary w-[91%] rounded-full"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-xs">
+              <div class="flex justify-between font-body text-label-sm">
+                <span class="text-on-surface font-medium">Tài liệu tham khảo Crossref DOI</span>
+                <span class="font-mono text-on-surface-muted tabular-nums">87,6%</span>
+              </div>
+              <div class="h-2 w-full rounded-full bg-surface border border-outline overflow-hidden">
+                <div class="h-full bg-accent w-[88%] rounded-full"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-xs">
+              <div class="flex justify-between font-body text-label-sm">
+                <span class="text-on-surface font-medium">Mã vạch DNA / GenBank (COI &amp; ITS)</span>
+                <span class="font-mono text-on-surface-muted tabular-nums">42,8%</span>
+              </div>
+              <div class="h-2 w-full rounded-full bg-surface border border-outline overflow-hidden">
+                <div class="h-full bg-accent w-[43%] rounded-full"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-auto pt-md border-t border-outline flex flex-col gap-xs">
+            <span class="font-body text-label-sm font-medium text-on-surface">Khoảng trống dữ liệu cần bổ sung</span>
+            <div class="flex flex-wrap gap-xs">
+              <span class="px-sm py-xs rounded bg-error text-on-error font-body text-label-sm">Thiếu ghi nhận Bạc Liêu vụ Hè Thu</span>
+              <span class="px-sm py-xs rounded bg-surface border border-outline text-on-surface font-body text-label-sm">Thiếu ảnh trứng cận cảnh N. lugens</span>
+              <span class="px-sm py-xs rounded bg-surface border border-outline text-on-surface font-body text-label-sm">Cần mã GenBank lúa mùa nổi</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right 6 cols: Lịch sử Phiên bản Dataset & Kiểm duyệt 4 mắt -->
+        <section class="lg:col-span-6 bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-md soft-card h-full">
+          <div class="flex items-center justify-between gap-sm">
+            <h2 class="font-headline text-headline-md text-on-surface">Lịch sử Phiên bản &amp; Kiểm duyệt 4 mắt</h2>
+            <span class="font-mono text-mono-sm text-on-surface-muted">v2.4.1 (Mới nhất)</span>
+          </div>
+
+          <div class="flex flex-col divide-y divide-outline border border-outline rounded flex-1">
+            <div class="p-md flex flex-col gap-xs">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="font-mono text-mono-sm text-primary-strong font-medium">v2.4.1 · DOI: 10.5281/dbscl.2026.241</span>
+                <span class="px-xs py-0.5 rounded bg-primary/10 text-primary-strong font-body text-label-sm">Đã kiểm chứng</span>
+              </div>
+              <p class="font-body text-body-md text-on-surface">Cập nhật 48 hồ sơ Rầy nâu &amp; Nhện sói vùng Tứ giác Long Xuyên, đối chiếu GBIF Backbone 2026.</p>
+              <span class="font-mono text-mono-sm text-on-surface-muted">Duyệt: TS. Nguyễn Văn An · TS. Lê Thị Minh · 12/03/2026</span>
+            </div>
+
+            <div class="p-md flex flex-col gap-xs">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="font-mono text-mono-sm text-on-surface font-medium">v2.4.0 · DOI: 10.5281/dbscl.2026.240</span>
+                <span class="px-xs py-0.5 rounded bg-surface border border-outline text-on-surface-muted font-body text-label-sm">Lưu trữ</span>
+              </div>
+              <p class="font-body text-body-md text-on-surface">Bổ sung 118 đơn vị nấm bệnh lúa &amp; cây ăn trái, chuẩn hóa trường dcterms:license.</p>
+              <span class="font-mono text-mono-sm text-on-surface-muted">Duyệt: PGS. Trần Hữu Đức · ThS. Phạm Quốc Bảo · 24/02/2026</span>
+            </div>
+
+            <div class="p-md flex flex-col gap-xs">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="font-mono text-mono-sm text-on-surface font-medium">v2.3.8 · DOI: 10.5281/dbscl.2026.238</span>
+                <span class="px-xs py-0.5 rounded bg-surface border border-outline text-on-surface-muted font-body text-label-sm">Lưu trữ</span>
+              </div>
+              <p class="font-body text-body-md text-on-surface">Ẩn tọa độ chi tiết 5 loài IUCN CR (Sếu đầu đỏ, Cá tra dầu) theo quy chế bảo vệ.</p>
+              <span class="font-mono text-mono-sm text-on-surface-muted">Duyệt: Hội đồng Viện · 05/01/2026</span>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- 5. Ma trận Phân bổ 13 Tỉnh ĐBSCL × Nhóm Sinh vật -->
+      <section class="bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-md soft-card">
+        <div class="flex flex-wrap items-center justify-between gap-sm">
+          <div>
+            <h2 class="font-headline text-headline-md text-on-surface">Ma trận Phân bổ 13 Tỉnh ĐBSCL</h2>
+            <p class="font-body text-body-md text-on-surface-muted">Số lượng loài đã kiểm duyệt và tổng hồ sơ quan sát thực địa theo từng tỉnh lưu vực</p>
+          </div>
+          <span class="font-mono text-mono-sm text-primary-strong bg-primary/10 px-sm py-xs rounded">Tổng: 28.450 quan sát</span>
+        </div>
+
+        <div class="overflow-x-auto border border-outline rounded">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-surface border-b border-outline font-body text-label-sm text-on-surface-muted">
+                <th class="px-md py-sm">Tỉnh / Thành phố</th>
+                <th class="px-md py-sm text-right">Côn trùng</th>
+                <th class="px-md py-sm text-right">Thực vật</th>
+                <th class="px-md py-sm text-right">Thiên địch</th>
+                <th class="px-md py-sm text-right">Nấm &amp; Bệnh</th>
+                <th class="px-md py-sm text-right">Tổng loài</th>
+                <th class="px-md py-sm text-right">Quan sát thực địa</th>
+                <th class="px-md py-sm">Độ phủ dữ liệu</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline font-body text-body-md tabular-nums">
+              <tr class="hover:bg-surface/60">
+                <td class="px-md py-xs font-medium text-on-surface">Đồng Tháp</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">412</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">298</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">118</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">84</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm font-medium text-primary-strong">912</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">4.280</td>
+                <td class="px-md py-xs w-[160px]"><div class="flex items-center gap-xs"><div class="h-2 flex-1 rounded-full bg-surface border border-outline overflow-hidden"><div class="h-full bg-primary-strong w-[96%]"></div></div><span class="font-mono text-mono-sm">96%</span></div></td>
+              </tr>
+              <tr class="hover:bg-surface/60">
+                <td class="px-md py-xs font-medium text-on-surface">An Giang</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">398</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">276</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">112</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">79</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm font-medium text-primary-strong">865</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">3.940</td>
+                <td class="px-md py-xs w-[160px]"><div class="flex items-center gap-xs"><div class="h-2 flex-1 rounded-full bg-surface border border-outline overflow-hidden"><div class="h-full bg-primary-strong w-[94%]"></div></div><span class="font-mono text-mono-sm">94%</span></div></td>
+              </tr>
+              <tr class="hover:bg-surface/60">
+                <td class="px-md py-xs font-medium text-on-surface">Cần Thơ</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">364</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">240</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">96</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">92</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm font-medium text-primary-strong">792</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">3.610</td>
+                <td class="px-md py-xs w-[160px]"><div class="flex items-center gap-xs"><div class="h-2 flex-1 rounded-full bg-surface border border-outline overflow-hidden"><div class="h-full bg-primary w-[91%]"></div></div><span class="font-mono text-mono-sm">91%</span></div></td>
+              </tr>
+              <tr class="hover:bg-surface/60">
+                <td class="px-md py-xs font-medium text-on-surface">Kiên Giang</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">342</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">312</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">88</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">64</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm font-medium text-primary-strong">806</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">2.890</td>
+                <td class="px-md py-xs w-[160px]"><div class="flex items-center gap-xs"><div class="h-2 flex-1 rounded-full bg-surface border border-outline overflow-hidden"><div class="h-full bg-primary w-[88%]"></div></div><span class="font-mono text-mono-sm">88%</span></div></td>
+              </tr>
+              <tr class="hover:bg-surface/60">
+                <td class="px-md py-xs font-medium text-on-surface">Cà Mau</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">288</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">284</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">74</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">52</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm font-medium text-primary-strong">698</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">2.540</td>
+                <td class="px-md py-xs w-[160px]"><div class="flex items-center gap-xs"><div class="h-2 flex-1 rounded-full bg-surface border border-outline overflow-hidden"><div class="h-full bg-primary w-[85%]"></div></div><span class="font-mono text-mono-sm">85%</span></div></td>
+              </tr>
+              <tr class="hover:bg-surface/60">
+                <td class="px-md py-xs font-medium text-on-surface">Long An</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">318</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">224</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">82</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">68</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm font-medium text-primary-strong">692</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">2.180</td>
+                <td class="px-md py-xs w-[160px]"><div class="flex items-center gap-xs"><div class="h-2 flex-1 rounded-full bg-surface border border-outline overflow-hidden"><div class="h-full bg-accent w-[82%]"></div></div><span class="font-mono text-mono-sm">82%</span></div></td>
+              </tr>
+              <tr class="hover:bg-surface/60">
+                <td class="px-md py-xs font-medium text-on-surface">Tiền Giang · Bến Tre · Vĩnh Long · Trà Vinh · Sóc Trăng · Hậu Giang</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">510</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">340</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">104</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">76</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm font-medium text-primary-strong">1.030</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">7.890</td>
+                <td class="px-md py-xs w-[160px]"><div class="flex items-center gap-xs"><div class="h-2 flex-1 rounded-full bg-surface border border-outline overflow-hidden"><div class="h-full bg-accent w-[78%]"></div></div><span class="font-mono text-mono-sm">78%</span></div></td>
+              </tr>
+              <tr class="hover:bg-surface/60">
+                <td class="px-md py-xs font-medium text-on-surface">Bạc Liêu</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">186</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">154</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">48</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">34</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm font-medium text-on-surface">422</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">1.140</td>
+                <td class="px-md py-xs w-[160px]"><div class="flex items-center gap-xs"><div class="h-2 flex-1 rounded-full bg-surface border border-outline overflow-hidden"><div class="h-full bg-error w-[62%]"></div></div><span class="font-mono text-mono-sm text-error">62%</span></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 6. Bảng Danh mục Taxon & Tra cứu Siêu dữ liệu (Taxon Explorer) -->
+      <section class="bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-md soft-card">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-md">
+          <div>
+            <h2 class="font-headline text-headline-md text-on-surface">Danh mục Taxon &amp; Mã định danh liên kết</h2>
+            <p class="font-body text-body-md text-on-surface-muted">Tra cứu nhanh mã TaxonID nội bộ, GBIF Backbone Key, trạng thái IUCN và liên kết hồ sơ 360°</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-xs">
+            <input id="taxon-search" type="search" placeholder="Lọc theo tên loài, mã TaxonID..." class="px-md py-xs min-h-10 rounded border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary w-full sm:w-[260px]">
+          </div>
+        </div>
+
+        <div class="overflow-x-auto border border-outline rounded">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-surface border-b border-outline font-body text-label-sm text-on-surface-muted">
+                <th class="px-md py-sm">TaxonID</th>
+                <th class="px-md py-sm">Tên Việt &amp; Khoa học</th>
+                <th class="px-md py-sm">Nhánh phân loại</th>
+                <th class="px-md py-sm">GBIF Key</th>
+                <th class="px-md py-sm text-right">Quan sát</th>
+                <th class="px-md py-sm">IUCN</th>
+                <th class="px-md py-sm">Hành động</th>
+              </tr>
+            </thead>
+            <tbody id="taxon-table-body" class="divide-y divide-outline font-body text-body-md tabular-nums">
+              <tr class="taxon-row hover:bg-surface/60" data-search="ray nau nilaparvata lugens dbscl-tx-00142" data-taxon-id="DBSCL-TX-00142">
+                <td class="px-md py-xs font-mono text-mono-sm text-primary-strong">DBSCL-TX-00142</td>
+                <td class="px-md py-xs"><span class="font-medium text-on-surface">Rầy nâu</span> · <span class="font-headline italic text-on-surface-muted">Nilaparvata lugens</span></td>
+                <td class="px-md py-xs font-mono text-mono-sm text-on-surface-muted">Hemiptera › Delphacidae</td>
+                <td class="px-md py-xs font-mono text-mono-sm">2048912</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">3.420</td>
+                <td class="px-md py-xs"><span class="px-xs py-0.5 rounded bg-surface border border-outline font-mono text-mono-sm text-primary-strong">LC</span></td>
+                <td class="px-md py-xs"><a href="species-360.html?id=ray-nau" class="font-body text-label-sm text-primary-strong hover:underline">Hồ sơ 360° →</a></td>
+              </tr>
+              <tr class="taxon-row hover:bg-surface/60" data-search="seu dau do grus antigone dbscl-tx-00018" data-taxon-id="DBSCL-TX-00018">
+                <td class="px-md py-xs font-mono text-mono-sm text-primary-strong">DBSCL-TX-00018</td>
+                <td class="px-md py-xs"><span class="font-medium text-on-surface">Sếu đầu đỏ</span> · <span class="font-headline italic text-on-surface-muted">Grus antigone sharpii</span></td>
+                <td class="px-md py-xs font-mono text-mono-sm text-on-surface-muted">Gruiformes › Gruidae</td>
+                <td class="px-md py-xs font-mono text-mono-sm">2474953</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">418</td>
+                <td class="px-md py-xs"><span class="px-xs py-0.5 rounded bg-error text-on-error font-mono text-mono-sm">VU</span></td>
+                <td class="px-md py-xs"><a href="redlist.html" class="font-body text-label-sm text-primary-strong hover:underline">Hồ sơ Sách Đỏ →</a></td>
+              </tr>
+              <tr class="taxon-row hover:bg-surface/60" data-search="nhen soi pardosa pseudoannulata dbscl-tx-00195" data-taxon-id="DBSCL-TX-00195">
+                <td class="px-md py-xs font-mono text-mono-sm text-primary-strong">DBSCL-TX-00195</td>
+                <td class="px-md py-xs"><span class="font-medium text-on-surface">Nhện sói</span> · <span class="font-headline italic text-on-surface-muted">Pardosa pseudoannulata</span></td>
+                <td class="px-md py-xs font-mono text-mono-sm text-on-surface-muted">Araneae › Lycosidae</td>
+                <td class="px-md py-xs font-mono text-mono-sm">2146247</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">1.890</td>
+                <td class="px-md py-xs"><span class="px-xs py-0.5 rounded bg-surface border border-outline font-mono text-mono-sm text-primary-strong">LC</span></td>
+                <td class="px-md py-xs"><a href="species.html?id=nhen-soi" class="font-body text-label-sm text-primary-strong hover:underline">Xem hồ sơ →</a></td>
+              </tr>
+              <tr class="taxon-row hover:bg-surface/60" data-search="ca tra dau pangasianodon gigas dbscl-tx-00215" data-taxon-id="DBSCL-TX-00215">
+                <td class="px-md py-xs font-mono text-mono-sm text-primary-strong">DBSCL-TX-00215</td>
+                <td class="px-md py-xs"><span class="font-medium text-on-surface">Cá tra dầu</span> · <span class="font-headline italic text-on-surface-muted">Pangasianodon gigas</span></td>
+                <td class="px-md py-xs font-mono text-mono-sm text-on-surface-muted">Siluriformes › Pangasiidae</td>
+                <td class="px-md py-xs font-mono text-mono-sm">2341016</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">124</td>
+                <td class="px-md py-xs"><span class="px-xs py-0.5 rounded bg-error text-on-error font-mono text-mono-sm">CR</span></td>
+                <td class="px-md py-xs"><a href="redlist.html" class="font-body text-label-sm text-primary-strong hover:underline">Hồ sơ Sách Đỏ →</a></td>
+              </tr>
+              <tr class="taxon-row hover:bg-surface/60" data-search="tram gio melaleuca cajuputi dbscl-tx-00084" data-taxon-id="DBSCL-TX-00084">
+                <td class="px-md py-xs font-mono text-mono-sm text-primary-strong">DBSCL-TX-00084</td>
+                <td class="px-md py-xs"><span class="font-medium text-on-surface">Tràm gió</span> · <span class="font-headline italic text-on-surface-muted">Melaleuca cajuputi</span></td>
+                <td class="px-md py-xs font-mono text-mono-sm text-on-surface-muted">Myrtales › Myrtaceae</td>
+                <td class="px-md py-xs font-mono text-mono-sm">5415688</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">2.150</td>
+                <td class="px-md py-xs"><span class="px-xs py-0.5 rounded bg-surface border border-outline font-mono text-mono-sm text-primary-strong">LC</span></td>
+                <td class="px-md py-xs"><a href="species.html?id=tram" class="font-body text-label-sm text-primary-strong hover:underline">Xem hồ sơ →</a></td>
+              </tr>
+              <tr class="taxon-row hover:bg-surface/60" data-search="duoc doi rhizophora apiculata dbscl-tx-00309" data-taxon-id="DBSCL-TX-00309">
+                <td class="px-md py-xs font-mono text-mono-sm text-primary-strong">DBSCL-TX-00309</td>
+                <td class="px-md py-xs"><span class="font-medium text-on-surface">Đước đôi</span> · <span class="font-headline italic text-on-surface-muted">Rhizophora apiculata</span></td>
+                <td class="px-md py-xs font-mono text-mono-sm text-on-surface-muted">Malpighiales › Rhizophoraceae</td>
+                <td class="px-md py-xs font-mono text-mono-sm">3086521</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">1.740</td>
+                <td class="px-md py-xs"><span class="px-xs py-0.5 rounded bg-surface border border-outline font-mono text-mono-sm text-primary-strong">LC</span></td>
+                <td class="px-md py-xs"><a href="species.html?id=duoc-doi" class="font-body text-label-sm text-primary-strong hover:underline">Xem hồ sơ →</a></td>
+              </tr>
+              <tr class="taxon-row hover:bg-surface/60" data-search="dao on lua magnaporthe oryzae pyricularia oryzae dbscl-tx-00412" data-taxon-id="DBSCL-TX-00412">
+                <td class="px-md py-xs font-mono text-mono-sm text-primary-strong">DBSCL-TX-00412</td>
+                <td class="px-md py-xs"><span class="font-medium text-on-surface">Đạo ôn hại lúa</span> · <span class="font-headline italic text-on-surface-muted">Pyricularia oryzae</span></td>
+                <td class="px-md py-xs font-mono text-mono-sm text-on-surface-muted">Magnaporthales › Magnaporthaceae</td>
+                <td class="px-md py-xs font-mono text-mono-sm">2563401</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">1.380</td>
+                <td class="px-md py-xs"><span class="px-xs py-0.5 rounded bg-surface border border-outline font-mono text-mono-sm text-on-surface-muted">NE</span></td>
+                <td class="px-md py-xs"><a href="species.html?id=dao-on" class="font-body text-label-sm text-primary-strong hover:underline">Xem hồ sơ →</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  
+
+  <!-- Shell Footer -->
+  <footer class="bg-surface border-t border-outline">
+    <div class="max-w-[1360px] mx-auto px-xl py-2xl">
+      <div class="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-xl items-start">
+        <div class="flex flex-col gap-md">
+          <div class="flex items-center gap-sm">
+            <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" width="44" height="44" class="h-11 w-11 object-contain shrink-0">
+            <div>
+              <p class="font-body text-title-md text-on-surface">Biosphere Wiki ĐBSCL</p>
+              <p class="font-body text-label-sm text-on-surface-muted">Atlas Sinh Học Cửu Long</p>
+            </div>
+          </div>
+          <p class="font-body text-body-md text-on-surface-muted max-w-[340px]">
+            Nền tảng tra cứu côn trùng, thực vật, thiên địch và bệnh lý cây trồng vùng ĐBSCL — minh bạch nguồn gốc và kiểm duyệt bốn mắt.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-lg">
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-body text-label-lg text-on-surface font-medium">Tra cứu</h3>
+            <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
+              <li><a href="../index.html" class="hover:text-primary-strong">Trang chủ Portfolio</a></li>
+              <li><a href="explore.html" class="hover:text-primary-strong">Danh mục loài</a></li>
+              <li><a href="#mindmap" class="hover:text-primary-strong">Cây phân loại học</a></li>
+              <li><a href="map.html" class="hover:text-primary-strong">Bản đồ 13 tỉnh</a></li>
+            </ul>
+          </div>
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h3>
+            <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
+              <li><a href="identify.html" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
+              <li><a href="ask.html" class="hover:text-primary-strong">Hỏi đáp có nguồn</a></li>
+              <li><a href="data.html" class="hover:text-primary-strong">Dữ liệu Darwin Core</a></li>
+              <li><a href="institute.html" class="hover:text-primary-strong">Giấy phép mở CC</a></li>
+            </ul>
+          </div>
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-body text-label-lg text-on-surface font-medium">Cộng đồng</h3>
+            <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
+              <li><a href="login.html" class="hover:text-primary-strong">Đăng nhập</a></li>
+              <li><a href="register.html" class="hover:text-primary-strong">Đăng ký thành viên</a></li>
+              <li><a href="forgot-password.html" class="hover:text-primary-strong">Quên mật khẩu</a></li>
+              <li><a href="verify-identity.html" class="hover:text-primary-strong">Xác minh danh tính</a></li>
+            </ul>
+          </div>
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-body text-label-lg text-on-surface font-medium">Chuẩn và quản trị</h3>
+            <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
+              <li><a href="review.html" class="hover:text-primary-strong">Quy trình bốn mắt</a></li>
+              <li><a href="map.html" class="hover:text-primary-strong">Bảo mật tọa độ</a></li>
+              <li><a href="rbac-matrix.html" class="hover:text-primary-strong">Phân quyền hệ thống</a></li>
+              <li><a href="contribute.html" class="hover:text-primary-strong">Gửi quan sát</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-xl pt-lg border-t border-outline flex flex-col sm:flex-row items-start sm:items-center justify-between gap-sm">
+        <span class="font-mono text-mono-sm text-on-surface-muted">2026 · MEKONG BIOSPHERE · ĐBSCL</span>
+        <span class="font-body text-label-sm text-on-surface-muted">Chuẩn dữ liệu Darwin Core · Giấy phép ảnh CC BY-NC 4.0</span>
+      </div>
+    </div>
+  </footer>
+
+
+
+  <script src="../js/data.js"></script>
+  <script src="../js/roles.js"></script>
+  <script src="../js/manifest.js"></script>
+  <script src="../js/rbac-shell.js"></script>
+  <script src="../js/atlas-interactive.js"></script>
 </body></html>

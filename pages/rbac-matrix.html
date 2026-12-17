@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Ma trận Phân quyền RBAC/ABAC &amp; Role — Biosphere Wiki ĐBSCL</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-strong': '#0D6847',
+        'on-primary-strong': '#FFFFFF',
+        'primary': '#188058',
+        'on-primary': '#FFFFFF',
+        'accent': '#52A882',
+        'on-accent': '#161B19',
+        'surface': '#FAF6ED',
+        'on-surface': '#161B19',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#161B19',
+        'on-surface-muted': '#5A635E',
+        'outline': '#E5DFD2',
+        'error': '#C94040',
+        'on-error': '#FFFFFF'
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px'
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        '3xl': '64px',
+        'shell-padding': '32px'
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace']
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }]
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms'
+      }
+    }
+  }
+};</script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../css/fluid.css">
+  <link rel="stylesheet" href="../css/stitch-bridge.css">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .glass-nav { background-color: color-mix(in srgb, #FAF6ED 92%, transparent); backdrop-filter: blur(12px); }
+    .soft-card { box-shadow: 0 8px 24px color-mix(in srgb, #161B19 4%, transparent); }
+    .tint-wash { background-color: color-mix(in srgb, #0D6847 5%, #FFFFFF); }
+    html.dark .bg-surface-card\/60 { background-color: color-mix(in srgb, #FAF6ED 6%, #161B19) !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 glass-nav border-b border-outline">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-xl h-[68px] flex items-center justify-between gap-lg">
+      <a href="../index.html" class="flex items-center gap-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded">
+        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
+        <span class="font-body text-title-md text-on-surface">Biosphere Wiki ĐBSCL</span>
+      </a>
+
+      <nav aria-label="Điều hướng chính" class="hidden lg:flex items-center gap-xl">
+        <a href="explore.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface transition-colors">Tra cứu</a>
+        <a href="taxonomy.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface transition-colors">Phân loại</a>
+        <a href="map.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface transition-colors">Bản đồ</a>
+        <a href="ask.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface transition-colors">Hỏi đáp</a>
+        <a href="atlas.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface transition-colors">Atlas</a>
+      </nav>
+
+      <div class="flex items-center gap-sm shrink-0">
+        <button type="button" data-open-cmd class="hidden md:inline-flex items-center gap-sm px-md py-xs min-h-10 rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary transition-colors">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+          <span class="font-body text-label-sm">Tìm kiếm</span>
+          <kbd class="px-xs rounded bg-surface border border-outline font-mono text-mono-sm text-on-surface">Ctrl K</kbd>
+        </button>
+        <button type="button" id="rbac-open-grant-btn" data-rbac-func="F_GRANT_ROLE" class="inline-flex items-center gap-xs px-md py-sm min-h-10 rounded bg-primary text-on-primary font-body text-label-sm hover:bg-primary-strong transition-colors">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">person_add</span>
+          <span>Cấp role nội bộ</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="rbac-matrix-workbench" class="flex-1 max-w-[min(1440px,96vw)] w-full mx-auto px-xl py-xl flex flex-col gap-xl">
+
+    <!-- Tiêu đề Workbench & Tóm tắt cơ chế quản trị -->
+    <section class="flex flex-col lg:flex-row lg:items-end justify-between gap-lg pb-lg border-b border-outline">
+      <div class="flex flex-col gap-xs max-w-3xl">
+        <div class="flex flex-wrap items-center gap-sm">
+          <span class="font-mono text-mono-sm text-primary-strong">SYSTEM · RBAC + ABAC · 5 BẢNG DỮ LIỆU</span>
+          <span class="px-sm py-0.5 rounded-full bg-surface-card border border-outline font-mono text-mono-sm text-primary-strong">ZERO-LOAD NAVIGATION</span>
+        </div>
+        <h1 class="font-headline text-headline-lg text-on-surface">
+          Ma trận Phân quyền RBAC &amp; ABAC (RolePages)
+        </h1>
+        <p class="font-body text-body-md text-on-surface-muted text-pretty">
+          Kết nối trực tiếp với 5 bảng <code class="font-mono text-mono-sm text-primary-strong">Pages · Roles · RolePages · UserRoles · PageFunctions</code>. Không có role hợp lệ thì không trả về manifest, không tải trang xuống trình duyệt.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-sm shrink-0">
+        <a href="verify-identity.html" class="inline-flex items-center gap-xs px-md py-sm min-h-10 rounded border border-outline bg-surface-card text-on-surface font-body text-label-sm hover:border-primary transition-colors">
+          <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">verified_user</span>
+          <span>Trang xác minh danh tính</span>
+        </a>
+        <button type="button" id="rbac-reset-btn" data-rbac-func="F_TOGGLE_RBAC" class="inline-flex items-center gap-xs px-md py-sm min-h-10 rounded border border-outline bg-surface-card text-error hover:border-error font-body text-label-sm transition-colors">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">restart_alt</span>
+          <span>Khôi phục mặc định</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 4 nguyên tắc bảo mật cốt lõi -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-md">
+      <div class="bg-surface-card border border-outline rounded-lg px-md py-sm soft-card">
+        <p class="font-mono text-mono-sm text-primary-strong">4-EYES (BR-06)</p>
+        <p class="font-body text-label-sm text-on-surface-muted">Duyệt bốn mắt chống tự duyệt</p>
+      </div>
+      <div class="bg-surface-card border border-outline rounded-lg px-md py-sm soft-card">
+        <p class="font-mono text-mono-sm text-primary-strong">ABAC</p>
+        <p class="font-body text-label-sm text-on-surface-muted">Vùng · Nhóm loài · Tọa độ 5km</p>
+      </div>
+      <div class="bg-surface-card border border-outline rounded-lg px-md py-sm soft-card">
+        <p class="font-mono text-mono-sm text-primary-strong">TIME-BOUND</p>
+        <p class="font-body text-label-sm text-on-surface-muted">Ủy quyền có thời hạn &amp; COI</p>
+      </div>
+      <div class="bg-surface-card border border-outline rounded-lg px-md py-sm soft-card">
+        <p class="font-mono text-mono-sm text-primary-strong">ZERO-LOAD</p>
+        <p class="font-body text-label-sm text-on-surface-muted">Lọc Manifest trước khi tải trang</p>
+      </div>
+    </section>
+
+    <!-- Strip thống kê 5 Role chuẩn -->
+    <section aria-label="Thống kê số trang được cấp phép theo từng vai trò">
+      <div id="rbac-role-stats" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-md"></div>
+    </section>
+
+    <!-- Desktop Split-Workbench: Main Matrix (8 cols) + Right Inspector (4 cols) -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-xl items-start">
+
+      <!-- Cột chính (8 cols) -->
+      <div class="xl:col-span-8 flex flex-col gap-lg">
+
+        <!-- Thanh Tab & Bộ lọc -->
+        <section class="bg-surface-card border border-outline rounded-xl p-lg flex flex-col gap-md soft-card">
+          <div class="flex flex-wrap items-center gap-xs border-b border-outline pb-md" role="tablist" aria-label="Chế độ xem phân quyền">
+            <button type="button" role="tab" aria-selected="true" data-rbac-tab="rolepages" class="px-md py-xs rounded-full bg-primary text-on-primary font-body text-label-sm transition-colors">1. Ma trận RolePages (51 trang)</button>
+            <button type="button" role="tab" aria-selected="false" data-rbac-tab="functions" class="px-md py-xs rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary font-body text-label-sm transition-colors">2. Quyền nút PageFunctions</button>
+            <button type="button" role="tab" aria-selected="false" data-rbac-tab="userroles" class="px-md py-xs rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary font-body text-label-sm transition-colors">3. Hồ sơ UserRoles &amp; ABAC</button>
+            <button type="button" role="tab" aria-selected="false" data-rbac-tab="roles35" class="px-md py-xs rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary font-body text-label-sm transition-colors">4. Kiến trúc 35 Vai trò Viện</button>
+          </div>
+
+          <div id="rbac-filter-bar" class="flex flex-wrap items-center justify-between gap-sm">
+            <div class="flex-1 min-w-[220px]">
+              <label for="rbac-search" class="sr-only">Tìm mã trang hoặc tên trang</label>
+              <input id="rbac-search" type="search" placeholder="Tìm mã (P28, P36...), tên trang hoặc tên hàm..." class="w-full rounded bg-surface border border-outline px-md py-xs font-body text-body-md text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            </div>
+            <div class="shrink-0">
+              <label for="rbac-group-filter" class="sr-only">Lọc theo nhóm menu</label>
+              <select id="rbac-group-filter" class="rounded bg-surface border border-outline pl-md pr-8 py-xs font-body text-body-md text-on-surface">
+                <option value="all">Tất cả nhóm menu</option>
+                <option value="Tra cứu">Tra cứu</option>
+                <option value="AI &amp; Dữ liệu">AI &amp; Dữ liệu</option>
+                <option value="Đóng góp">Đóng góp</option>
+                <option value="Kiểm duyệt">Kiểm duyệt</option>
+                <option value="Cộng đồng">Cộng đồng</option>
+                <option value="Viện &amp; Quản trị">Viện &amp; Quản trị</option>
+                <option value="publicAuth">Auth &amp; Hệ thống</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Bảng tương tác chính (render bởi js/admin-interactive.js) -->
+          <div id="rbac-table-host" class="border border-outline rounded-lg overflow-hidden"></div>
+        </section>
+
+        <!-- Bảng chi tiết CRUD của trang đang chọn -->
+        <section id="rbac-crud-wrap" class="bg-surface-card border border-outline rounded-xl p-lg soft-card">
+          <div id="rbac-crud-detail"></div>
+        </section>
+
+        <!-- Kiến trúc 35 Vai trò Viện Nghiên cứu (6 Nhóm gốc Stitch) -->
+        <div id="rbac-35-roles-architecture" hidden class="flex flex-col gap-lg">
+          <!-- Nhóm 1: Lãnh đạo và hội đồng -->
+          <section class="bg-surface-card border border-outline rounded-xl overflow-hidden soft-card">
+            <header class="px-lg py-md bg-primary-strong text-on-primary-strong flex items-center justify-between gap-md">
+              <div class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-[20px] text-surface" aria-hidden="true">account_balance</span>
+                <h2 class="font-body text-title-md text-on-primary-strong">1. Lãnh đạo và Hội đồng (5)</h2>
+              </div>
+              <span class="font-mono text-mono-sm px-sm py-xs rounded-full border border-accent/40 text-surface">SYSTEM CẤP</span>
+            </header>
+            <div class="divide-y divide-outline">
+              <div class="px-lg py-md flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
+                <div>
+                  <p class="font-body text-title-md text-on-surface">Chủ thể vận hành (Anh Trí — Giai đoạn 1)</p>
+                  <p class="font-body text-body-md text-on-surface-muted">Chịu trách nhiệm pháp lý và quyết định cuối cùng.</p>
+                </div>
+                <span class="font-mono text-mono-sm px-sm py-xs rounded bg-surface border border-outline text-primary-strong shrink-0">System cấp · Duyệt 4 mắt</span>
+              </div>
+              <div class="px-lg py-md flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
+                <div>
+                  <p class="font-body text-title-md text-on-surface">Viện trưởng / Giám đốc chương trình</p>
+                  <p class="font-body text-body-md text-on-surface-muted">Điều hành, ngân sách, đối tác và kế nhiệm.</p>
+                </div>
+                <span class="font-mono text-mono-sm px-sm py-xs rounded bg-surface border border-outline text-primary-strong shrink-0">System cấp</span>
+              </div>
+              <div class="px-lg py-md flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
+                <div>
+                  <p class="font-body text-title-md text-on-surface">Hội đồng Khoa học</p>
+                  <p class="font-body text-body-md text-on-surface-muted">Chuẩn dữ liệu, tiêu chí duyệt, định hướng nghiên cứu.</p>
+                </div>
+                <span class="font-mono text-mono-sm px-sm py-xs rounded bg-surface border border-outline text-primary-strong shrink-0">System cấp · Khai báo COI</span>
+              </div>
+              <div class="px-lg py-md flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
+                <div>
+                  <p class="font-body text-title-md text-on-surface">Hội đồng Đạo đức Dữ liệu</p>
+                  <p class="font-body text-body-md text-on-surface-muted">Riêng tư, tọa độ nhạy cảm, khiếu nại, xung đột lợi ích.</p>
+                </div>
+                <span class="font-mono text-mono-sm px-sm py-xs rounded bg-surface border border-outline text-primary-strong shrink-0">System cấp · Tọa độ nhạy cảm</span>
+              </div>
+              <div class="px-lg py-md flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
+                <div>
+                  <p class="font-body text-title-md text-on-surface">Kiểm toán độc lập</p>
+                  <p class="font-body text-body-md text-on-surface-muted">Kiểm tra audit log, quy trình duyệt và an toàn dữ liệu.</p>
+                </div>
+                <span class="font-mono text-mono-sm px-sm py-xs rounded bg-surface border border-outline text-primary-strong shrink-0">System cấp · Read-only Audit</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Nhóm 2: Cộng đồng và người dùng nhánh USE -->
+          <section class="bg-surface-card border border-outline rounded-xl overflow-hidden soft-card">
+            <header class="px-lg py-md tint-wash border-b border-outline flex items-center justify-between gap-md">
+              <div class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-[20px] text-primary-strong" aria-hidden="true">groups</span>
+                <h2 class="font-body text-title-md text-on-surface">2. Cộng đồng &amp; Người dùng nhánh USE (6)</h2>
+              </div>
+              <span class="font-mono text-mono-sm px-sm py-xs rounded-full bg-surface border border-outline text-primary-strong">ĐĂNG KÝ &amp; XÁC MINH</span>
+            </header>
+            <div class="divide-y divide-outline">
+              <div class="px-lg py-md flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
+                <div>
+                  <p class="font-body text-title-md text-on-surface">Khách</p>
+                  <p class="font-body text-body-md text-on-surface-muted">Xem loài, bản đồ đã làm mờ tọa độ, tìm kiếm, hỏi đáp công khai.</p>
+                </div>
+                <span class="font-mono text-mono-sm px-sm py-xs rounded bg-surface border border-outline text-on-surface-muted shrink-0">Mặc định</span>
+              </div>
+              <div class="px-lg py-md flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
+                <div>
+                  <p class="font-body text-title-md text-on-surface">Thành viên</p>
+                  <p class="font-body text-body-md text-on-surface-muted">Đóng góp quan sát, ảnh, bình luận, lưu bộ sưu tập.</p>
+                </div>
+                <span class="font-mono text-mono-sm px-sm py-xs rounded bg-surface border border-outline text-primary-strong shrink-0">Tự đăng ký</span>
+              </div>
+              <div class="px-lg py-md flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
+                <div>
+                  <p class="font-body text-title-md text-on-surface">Cộng tác viên thực địa</p>
+                  <p class="font-body text-body-md text-on-surface-muted">Ghi nhận theo vùng, trường, trạm địa phương (ABAC vùng).</p>
+                </div>
+                <span class="font-mono text-mono-sm px-sm py-xs rounded bg-surface border border-outline text-primary-strong shrink-0">Đăng ký + Xác minh</span>
+              </div>
+              <div class="px-lg py-md flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
+                <div>
+                  <p class="font-body text-title-md text-on-surface">Học sinh / Sinh viên</p>
+                  <p class="font-body text-body-md text-on-surface-muted">Học tập, bài tập, đóng góp có giáo viên xác nhận.</p>
+                </div>
+                <span class="font-mono text-mono-sm px-sm py-xs rounded bg-surface border border-outline text-primary-strong shrink-0">Đăng ký + Xác minh</span>
+              </div>
+              <div class="px-lg py-md flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
+                <div>
+                  <p class="font-body text-title-md text-on-surface">Giáo viên / Điều phối trường</p>
+                  <p class="font-body text-body-md text-on-surface-muted">Quản lý nhóm lớp, xác nhận đóng góp học sinh.</p>
+                </div>
+                <span class="font-mono text-mono-sm px-sm py-xs rounded bg-surface border border-outline text-primary-strong shrink-0">Đăng ký + Xác minh</span>
+              </div>
+              <div class="px-lg py-md flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
+                <div>
+                  <p class="font-body text-title-md text-on-surface">Người kiểm chứng cộng đồng</p>
+                  <p class="font-body text-body-md text-on-surface-muted">Đề xuất định danh, gắn cờ sai lệch, không tự duyệt.</p>
+                </div>
+                <span class="font-mono text-mono-sm px-sm py-xs rounded bg-surface border border-outline text-primary-strong shrink-0">Đăng ký + Xác minh</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Nhóm 3: Khoa học và duyệt nội dung -->
+          <section class="bg-surface-card border border-outline rounded-xl overflow-hidden soft-card">
+            <header class="px-lg py-md tint-wash border-b border-outline flex items-center justify-between gap-md">
+              <div class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-[20px] text-primary-strong" aria-hidden="true">biotech</span>
+                <h2 class="font-body text-title-md text-on-surface">3. Khoa học &amp; Duyệt nội dung (8)</h2>
+              </div>
+              <span class="font-mono text-mono-sm px-sm py-xs rounded-full bg-surface border border-outline text-primary-strong">ABAC NHÓM LOÀI &amp; VÙNG</span>
+            </header>
+            <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:gap-px bg-outline">
+              <div class="bg-surface-card p-lg flex flex-col gap-xs">
+                <div class="flex items-center justify-between gap-xs">
+                  <p class="font-body text-title-md text-on-surface">Chuyên gia côn trùng</p>
+                  <span class="font-mono text-mono-sm text-primary-strong">Xác minh</span>
+                </div>
+                <p class="font-body text-body-md text-on-surface-muted">Duyệt loài côn trùng theo nhóm chuyên môn.</p>
+              </div>
+              <div class="bg-surface-card p-lg flex flex-col gap-xs">
+                <div class="flex items-center justify-between gap-xs">
+                  <p class="font-body text-title-md text-on-surface">Chuyên gia thực vật</p>
+                  <span class="font-mono text-mono-sm text-primary-strong">Xác minh</span>
+                </div>
+                <p class="font-body text-body-md text-on-surface-muted">Duyệt loài thực vật theo nhóm chuyên môn.</p>
+              </div>
+              <div class="bg-surface-card p-lg flex flex-col gap-xs">
+                <div class="flex items-center justify-between gap-xs">
+                  <p class="font-body text-title-md text-on-surface">Chuyên gia bệnh / dịch hại / thiên địch</p>
+                  <span class="font-mono text-mono-sm text-primary-strong">Xác minh</span>
+                </div>
+                <p class="font-body text-body-md text-on-surface-muted">Duyệt chuỗi cây trồng, sâu bệnh, thiên địch.</p>
+              </div>
+              <div class="bg-surface-card p-lg flex flex-col gap-xs">
+                <div class="flex items-center justify-between gap-xs">
+                  <p class="font-body text-title-md text-on-surface">Biên tập viên khoa học</p>
+                  <span class="font-mono text-mono-sm text-primary-strong">System cấp</span>
+                </div>
+                <p class="font-body text-body-md text-on-surface-muted">Chuẩn hóa bài loài, nguồn, thuật ngữ, xuất bản.</p>
+              </div>
+              <div class="bg-surface-card p-lg flex flex-col gap-xs">
+                <div class="flex items-center justify-between gap-xs">
+                  <p class="font-body text-title-md text-on-surface">Quản trị phân loại học</p>
+                  <span class="font-mono text-mono-sm text-primary-strong shrink-0">System cấp</span>
+                </div>
+                <p class="font-body text-body-md text-on-surface-muted text-pretty">Cây phân loại, đồng danh, chuẩn Darwin Core.</p>
+              </div>
+              <div class="bg-surface-card p-lg flex flex-col gap-xs">
+                <div class="flex items-center justify-between gap-xs">
+                  <p class="font-body text-title-md text-on-surface">Quản trị dữ liệu</p>
+                  <span class="font-mono text-mono-sm text-primary-strong shrink-0">System cấp</span>
+                </div>
+                <p class="font-body text-body-md text-on-surface-muted">Provenance, giấy phép, chất lượng, dataset DOI.</p>
+              </div>
+              <div class="bg-surface-card p-lg flex flex-col gap-xs">
+                <div class="flex items-center justify-between gap-xs">
+                  <p class="font-body text-title-md text-on-surface text-balance">Trưởng phòng nhóm loài</p>
+                  <span class="font-mono text-mono-sm text-primary-strong shrink-0">System cấp</span>
+                </div>
+                <p class="font-body text-body-md text-on-surface-muted">Côn trùng, thực vật, thủy sinh, nấm, vi sinh.</p>
+              </div>
+              <div class="bg-surface-card p-lg flex flex-col gap-xs">
+                <div class="flex items-center justify-between gap-xs">
+                  <p class="font-body text-title-md text-on-surface">Trưởng trạm vùng</p>
+                  <span class="font-mono text-mono-sm text-primary-strong shrink-0">System cấp</span>
+                </div>
+                <p class="font-body text-body-md text-on-surface-muted">Điều phối tỉnh, trường, viện địa phương.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Nhóm 4, 5, 6 -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-lg">
+            <section class="bg-surface-card border border-outline rounded-xl overflow-hidden soft-card">
+              <header class="px-lg py-md tint-wash border-b border-outline flex items-center justify-between gap-sm">
+                <h2 class="font-body text-title-md text-on-surface">4. Dữ liệu &amp; Hệ thống (7)</h2>
+                <span class="font-mono text-mono-sm text-primary-strong shrink-0">SYSTEM CẤP</span>
+              </header>
+              <ul class="divide-y divide-outline font-body text-body-md">
+                <li class="px-lg py-sm"><strong class="text-on-surface">Data Steward:</strong> <span class="text-on-surface-muted">Vòng đời dữ liệu, xuất bản GBIF.</span></li>
+                <li class="px-lg py-sm"><strong class="text-on-surface">Super-data Analyst:</strong> <span class="text-on-surface-muted">Giám sát/Phân tích, xu hướng, báo cáo.</span></li>
+                <li class="px-lg py-sm"><strong class="text-on-surface">Privacy Officer:</strong> <span class="text-on-surface-muted">Đồng ý, ẩn danh, xóa dữ liệu, pháp luật.</span></li>
+                <li class="px-lg py-sm"><strong class="text-on-surface">Security Officer:</strong> <span class="text-on-surface-muted">Phân quyền, audit, sự cố, tọa độ nhạy cảm.</span></li>
+                <li class="px-lg py-sm"><strong class="text-on-surface">System Administrator:</strong> <span class="text-on-surface-muted">Tài khoản, role, cấu hình, sao lưu.</span></li>
+                <li class="px-lg py-sm"><strong class="text-on-surface">AI Operator:</strong> <span class="text-on-surface-muted">YOLO Jetson, router API, model version, quota.</span></li>
+                <li class="px-lg py-sm"><strong class="text-on-surface">Moderator:</strong> <span class="text-on-surface-muted">Cộng đồng, gỡ nội dung vi phạm, kháng nghị.</span></li>
+              </ul>
+            </section>
+
+            <div class="flex flex-col gap-lg">
+              <section class="bg-surface-card border border-outline rounded-xl overflow-hidden soft-card">
+                <header class="px-lg py-md tint-wash border-b border-outline flex items-center justify-between gap-sm">
+                  <h2 class="font-body text-title-md text-on-surface">5. Đối tác (4)</h2>
+                  <span class="font-mono text-mono-sm text-primary-strong shrink-0">XÁC MINH / CẤP</span>
+                </header>
+                <ul class="divide-y divide-outline font-body text-body-md">
+                  <li class="px-lg py-sm"><strong class="text-on-surface">Viện / Trường đại học:</strong> <span class="text-on-surface-muted">Nghiên cứu, dữ liệu, chuyên gia, SV.</span></li>
+                  <li class="px-lg py-sm"><strong class="text-on-surface">Cơ quan quản lý:</strong> <span class="text-on-surface-muted">Sở, ngành, VQG, khu bảo tồn.</span></li>
+                  <li class="px-lg py-sm"><strong class="text-on-surface">Quốc tế:</strong> <span class="text-on-surface-muted">GBIF, iNaturalist, IUCN, WWF, FAO.</span></li>
+                  <li class="px-lg py-sm"><strong class="text-on-surface">Nhà tài trợ:</strong> <span class="text-on-surface-muted">Xem báo cáo tác động, không can thiệp duyệt.</span></li>
+                </ul>
+              </section>
+
+              <section class="bg-surface-card border border-outline rounded-xl overflow-hidden soft-card">
+                <header class="px-lg py-md tint-wash border-b border-outline flex items-center justify-between gap-sm">
+                  <h2 class="font-body text-title-md text-on-surface">6. Role máy · AI (5)</h2>
+                  <span class="font-mono text-mono-sm text-error shrink-0">KHÔNG TỰ DUYỆT</span>
+                </header>
+                <ul class="divide-y divide-outline font-body text-body-md">
+                  <li class="px-lg py-sm"><strong class="text-on-surface">AI định danh:</strong> <span class="text-on-surface-muted">Đề xuất loài &amp; độ tin cậy, không tự duyệt.</span></li>
+                  <li class="px-lg py-sm"><strong class="text-on-surface">AI kiểm duyệt sơ bộ:</strong> <span class="text-on-surface-muted">Phát hiện ảnh trùng, thiếu nguồn, tọa độ lạ.</span></li>
+                  <li class="px-lg py-sm"><strong class="text-on-surface">AI RAG:</strong> <span class="text-on-surface-muted">Trả lời kèm trích dẫn, không bịa nguồn.</span></li>
+                  <li class="px-lg py-sm"><strong class="text-on-surface">AI khai phá dữ liệu:</strong> <span class="text-on-surface-muted">Cụm, luật kết hợp, bất thường, mùa vụ.</span></li>
+                  <li class="px-lg py-sm"><strong class="text-on-surface">AI giám sát hệ thống:</strong> <span class="text-on-surface-muted">Cảnh báo lỗi, quota, dữ liệu bất thường.</span></li>
+                </ul>
+              </section>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Cột Inspector bên phải (4 cols) -->
+      <aside class="xl:col-span-4 flex flex-col gap-lg xl:sticky xl:top-[92px]">
+
+        <section class="bg-surface-card border border-outline rounded-xl p-lg soft-card flex flex-col gap-md">
+          <div class="flex items-center justify-between border-b border-outline pb-sm gap-sm">
+            <span class="font-mono text-mono-sm text-primary-strong">INSPECTOR · ROLE ĐANG CHỌN</span>
+            <select id="rbac-inspector-role" aria-label="Chọn role xem thử trong Inspector" class="rounded bg-surface border border-outline pl-sm pr-8 py-xs font-mono text-mono-sm text-on-surface">
+              <option value="guest">guest · Khách</option>
+              <option value="member">member · Thành viên</option>
+              <option value="expert">expert · Chuyên gia</option>
+              <option value="admin">admin · Quản trị</option>
+              <option value="director" selected>director · Viện trưởng</option>
+            </select>
+          </div>
+          <div id="rbac-inspector-body" class="flex flex-col gap-md"></div>
+        </section>
+
+        <!-- JSON Navigation Manifest Preview -->
+        <section class="bg-surface-card border border-outline rounded-xl p-lg soft-card flex flex-col gap-sm">
+          <div class="flex items-center justify-between border-b border-outline pb-sm gap-sm">
+            <span class="font-mono text-mono-sm text-primary-strong">NAVIGATION MANIFEST JSON</span>
+            <button type="button" id="rbac-copy-json" class="px-sm py-0.5 rounded border border-outline bg-surface hover:border-primary font-mono text-mono-sm text-on-surface">Sao chép</button>
+          </div>
+          <p id="rbac-manifest-summary" class="font-body text-label-sm text-on-surface-muted"></p>
+          <p class="font-body text-label-sm text-on-surface-muted">
+            Không có role hợp lệ = không trả về route cấm trong Manifest = không tải code/dữ liệu trang xuống client.
+          </p>
+          <pre id="rbac-manifest-json" class="max-h-60 overflow-auto rounded bg-surface border border-outline p-sm font-mono text-mono-sm text-on-surface whitespace-pre-wrap break-all"></pre>
+        </section>
+
+        <!-- Audit Log bất biến -->
+        <section class="bg-surface-card border border-outline rounded-xl p-lg soft-card flex flex-col gap-md">
+          <div class="flex items-center justify-between border-b border-outline pb-sm">
+            <span class="font-mono text-mono-sm text-primary-strong">AUDIT LOG BẤT BIẾN</span>
+            <span class="material-symbols-outlined text-[18px] text-on-surface-muted" aria-hidden="true">lock</span>
+          </div>
+          <div id="rbac-live-audit" class="flex flex-col gap-sm font-mono text-mono-sm"></div>
+        </section>
+
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- Modal Cấp Role Nội bộ có thời hạn -->
+  <div id="rbac-grant-modal" hidden class="fixed inset-0 z-50 flex items-center justify-center p-md bg-on-surface/50 backdrop-blur-sm">
+    <div class="bg-surface-card border border-outline rounded-xl max-w-md w-full p-lg soft-card flex flex-col gap-md" role="dialog" aria-modal="true" aria-labelledby="grant-modal-title">
+      <div class="flex items-center justify-between border-b border-outline pb-sm">
+        <h2 id="grant-modal-title" class="font-headline text-headline-md text-on-surface">Cấp vai trò nội bộ có thời hạn</h2>
+        <button type="button" id="rbac-close-grant-btn" class="px-sm py-xs rounded border border-outline text-on-surface-muted hover:text-on-surface">Đóng</button>
+      </div>
+      <form id="rbac-grant-form" class="flex flex-col gap-md">
+        <div>
+          <label for="grant-user-name" class="block font-body text-label-sm text-on-surface-muted mb-xs">Họ tên cán bộ / chuyên gia</label>
+          <input id="grant-user-name" type="text" required value="TS. Huỳnh Minh Khôi" class="w-full rounded bg-surface border border-outline px-md py-xs font-body text-body-md text-on-surface">
+        </div>
+        <div>
+          <label for="grant-role-id" class="block font-body text-label-sm text-on-surface-muted mb-xs">Vai trò cấp phát</label>
+          <select id="grant-role-id" class="w-full rounded bg-surface border border-outline px-md py-xs font-body text-body-md text-on-surface">
+            <option value="expert">Chuyên gia kiểm duyệt 4 mắt</option>
+            <option value="admin">Quản trị viên vận hành</option>
+            <option value="member">Cộng tác viên thực địa</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-sm">
+          <div>
+            <label for="grant-region" class="block font-body text-label-sm text-on-surface-muted mb-xs">Phạm vi vùng ABAC</label>
+            <input id="grant-region" type="text" value="Cà Mau · Bạc Liêu" class="w-full rounded bg-surface border border-outline px-md py-xs font-body text-body-md text-on-surface">
+          </div>
+          <div>
+            <label for="grant-days" class="block font-body text-label-sm text-on-surface-muted mb-xs">Thời hạn (ngày)</label>
+            <input id="grant-days" type="number" min="7" max="365" value="90" class="w-full rounded bg-surface border border-outline px-md py-xs font-mono text-mono-md text-on-surface">
+          </div>
+        </div>
+        <button type="submit" class="inline-flex items-center justify-center px-lg py-xs min-h-10 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg">
+          Xác nhận cấp quyền &amp; Ghi Audit Log
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Shell Footer -->
+  <footer class="bg-surface border-t border-outline">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-xl py-2xl">
+      <div class="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-xl items-start">
+        <div class="flex flex-col gap-md">
+          <div class="flex items-center gap-sm">
+            <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" width="44" height="44" class="h-11 w-11 object-contain shrink-0">
+            <div>
+              <p class="font-body text-title-md text-on-surface">Biosphere Wiki ĐBSCL</p>
+              <p class="font-body text-label-sm text-on-surface-muted">Atlas Sinh Học Cửu Long</p>
+            </div>
+          </div>
+          <p class="font-body text-body-md text-on-surface-muted max-w-[340px]">
+            Nền tảng tra cứu côn trùng, thực vật, thiên địch và bệnh lý cây trồng vùng ĐBSCL — minh bạch nguồn gốc và kiểm duyệt bốn mắt.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-lg">
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-body text-label-lg text-on-surface font-medium">Tra cứu</h3>
+            <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
+              <li><a href="../index.html" class="hover:text-primary-strong">Trang chủ Portfolio</a></li>
+              <li><a href="explore.html" class="hover:text-primary-strong">Danh mục loài</a></li>
+              <li><a href="taxonomy.html" class="hover:text-primary-strong">Cây phân loại học</a></li>
+              <li><a href="map.html" class="hover:text-primary-strong">Bản đồ 13 tỉnh</a></li>
+            </ul>
+          </div>
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h3>
+            <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
+              <li><a href="identify.html" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
+              <li><a href="ask.html" class="hover:text-primary-strong">Hỏi đáp có nguồn</a></li>
+              <li><a href="data.html" class="hover:text-primary-strong">Dữ liệu Darwin Core</a></li>
+              <li><a href="atlas.html" class="hover:text-primary-strong">Sơ đồ Atlas hệ thống</a></li>
+            </ul>
+          </div>
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-body text-label-lg text-on-surface font-medium">Quản trị &amp; Kiểm toán</h3>
+            <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
+              <li><a href="portal.html" class="hover:text-primary-strong">Bảng điều khiển</a></li>
+              <li><a href="quota-ai.html" class="hover:text-primary-strong">Giám sát AI Quota</a></li>
+              <li><a href="audit-log.html" class="hover:text-primary-strong">Audit Log bất biến</a></li>
+              <li><a href="institute.html" class="hover:text-primary-strong">Viện Nghiên cứu</a></li>
+            </ul>
+          </div>
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-body text-label-lg text-on-surface font-medium">Chuẩn và kiểm duyệt</h3>
+            <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
+              <li><a href="review.html" class="hover:text-primary-strong">Quy trình bốn mắt</a></li>
+              <li><a href="conflict.html" class="hover:text-primary-strong">Xung đột COI &amp; 24h</a></li>
+              <li><a href="rbac-matrix.html" class="hover:text-primary-strong">Phân quyền hệ thống</a></li>
+              <li><a href="contribute.html" class="hover:text-primary-strong">Gửi quan sát</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-xl pt-lg border-t border-outline flex flex-col sm:flex-row items-start sm:items-center justify-between gap-sm">
+        <span class="font-mono text-mono-sm text-on-surface-muted">2026 · MEKONG BIOSPHERE · ĐBSCL</span>
+        <span class="font-body text-label-sm text-on-surface-muted">Chuẩn dữ liệu Darwin Core · Giấy phép ảnh CC BY-NC 4.0</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/roles.js"></script>
+  <script src="../js/manifest.js"></script>
+  <script src="../js/rbac-shell.js"></script>
+  <script src="../js/admin-interactive.js"></script>
+</body>
+</html>

@@ -1,77 +1,361 @@
-<!DOCTYPE html>
-<html lang="vi"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Dữ liệu mở · Biosphere Wiki ĐBSCL</title><meta name="description" content="Dữ liệu mở · Biosphere Wiki ĐBSCL — Biosphere Wiki ĐBSCL — wiki côn trùng và thực vật Đồng bằng sông Cửu Long">
-<link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/base.css">
-<link rel="stylesheet" href="../css/components.css"><link rel="stylesheet" href="../css/fluid.css">
-<link rel="stylesheet" href="../css/pages.css"></head>
-<body><a class="skip" href="#main">Bỏ qua điều hướng</a>
-<header class="site" data-partial="header"></header>
-<main id="main" class="shell">
-<div class="page-hero reveal"><p class="eyebrow">Dữ liệu mở</p><h1>Dataset có provenance</h1>
-<p class="lead">Mọi gói dữ liệu đều truy được nguồn gốc: ai ghi nhận, ai kiểm duyệt, giấy phép nào, phiên bản nào. Chỉ ảnh và bản ghi đã duyệt mới vào gói tải (BR-17) — dữ liệu mở nhưng không mở bừa.</p>
-<p class="row"><span class="tag">Chuẩn Darwin Core</span><span class="tag soft">CSV · JSON · GeoJSON</span><span class="tag soft">Trích dẫn kèm phiên bản</span></p></div>
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Bộ dữ liệu Darwin Core · Biosphere Wiki ĐBSCL</title>
+  <link rel="stylesheet" href="../css/fluid.css">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-strong': '#0D6847',
+        'on-primary-strong': '#FFFFFF',
+        'primary': '#188058',
+        'on-primary': '#FFFFFF',
+        'accent': '#52A882',
+        'on-accent': '#161B19',
+        'surface': '#FAF6ED',
+        'on-surface': '#161B19',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#161B19',
+        'on-surface-muted': '#5A635E',
+        'outline': '#E5DFD2',
+        'error': '#C94040',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        '3xl': '64px',
+        'shell-padding': '32px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../css/stitch-bridge.css">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .glass-nav {
+      background-color: color-mix(in srgb, #FAF6ED 92%, transparent);
+      backdrop-filter: blur(12px);
+    }
+    .soft-card {
+      box-shadow: 0 8px 24px color-mix(in srgb, #161B19 4%, transparent);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
 
-<section><div class="grid cards-zone">
-<div class="card stat reveal"><b>2.000</b><span class="muted">bản ghi GBIF có provenance</span></div>
-<div class="card stat reveal"><b>700</b><span class="muted">tài liệu Crossref, 434 DOI</span></div>
-<div class="card stat reveal"><b>47</b><span class="muted">bảng dữ liệu trong lược đồ</span></div>
-<div class="card stat reveal"><b>100%</b><span class="muted">bản ghi tải xuống đều đã duyệt</span></div>
-</div></section>
+  <!-- Shell Header -->
+  <header class="sticky top-0 z-30 glass-nav border-b border-outline">
+    <div class="max-w-[1360px] mx-auto px-xl h-[68px] flex items-center justify-between gap-lg">
+      <a href="../index.html" class="flex items-center gap-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded">
+        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
+        <span class="font-body text-title-md text-on-surface" data-design-text-token="title-md">Biosphere Wiki ĐBSCL</span>
+      </a>
 
-<section><h2>Các gói dữ liệu</h2><div class="grid cards-zone">
-<article class="card reveal"><span class="tag">Occurrence</span><h3>GBIF occurrences</h3><p class="muted">2.000 bản ghi xuất hiện loài có provenance: loài, tọa độ, thời gian, nguồn ghi nhận và trạng thái kiểm duyệt đi kèm từng dòng.</p><p class="small muted">Định dạng: Darwin Core Archive · CSV</p></article>
-<article class="card reveal"><span class="tag">Tài liệu</span><h3>Crossref documents</h3><p class="muted">700 tài liệu khoa học, 434 DOI — nền tri thức cho hỏi đáp RAG và phần tài liệu tham khảo của từng hồ sơ loài.</p><p class="small muted">Định dạng: JSON · BibTeX</p></article>
-<article class="card reveal"><span class="tag">Ảnh · AI</span><h3>Ảnh huấn luyện YOLO</h3><p class="muted">Chỉ ảnh đã duyệt kèm nhãn loài, khung bao và metadata giấy phép; ảnh chưa duyệt hoặc thiếu giấy phép không bao giờ vào gói.</p><p class="small muted">Định dạng: ảnh + nhãn YOLO · README giấy phép</p></article>
-<article class="card reveal"><span class="tag">Phân loại</span><h3>Checklist phân loại</h3><p class="muted">Cây phân loại ngành → loài kèm tên đồng nghĩa và tên Việt, xuất theo chuẩn Darwin Core Taxon để đối chiếu với GBIF.</p><p class="small muted">Định dạng: CSV · JSON</p></article>
-<article class="card reveal"><span class="tag">Cộng đồng</span><h3>Quan sát đã duyệt</h3><p class="muted">Ghi nhận thực địa của cộng đồng sau kiểm duyệt 4 mắt; tọa độ loài quý hiếm được làm mờ trước khi phát hành.</p><p class="small muted">Định dạng: CSV · GeoJSON</p></article>
-<article class="card reveal"><span class="tag">Không gian</span><h3>Lớp phân bố tỉnh/mùa</h3><p class="muted">Tổng hợp phân bố theo tỉnh và mùa vụ phục vụ bản đồ, so sánh Jaccard/Sørensen và báo cáo mùa vụ.</p><p class="small muted">Định dạng: GeoJSON · CSV</p></article>
-</div></section>
+      <nav aria-label="Điều hướng chính" class="hidden lg:flex items-center gap-xl">
+        <a href="explore.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface transition-colors duration-state-change">Tra cứu</a>
+        <a href="taxonomy.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface transition-colors duration-state-change">Phân loại</a>
+        <a href="map.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface transition-colors duration-state-change">Bản đồ</a>
+        <a href="ask.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface transition-colors duration-state-change">Hỏi đáp</a>
+        <a href="data.html" class="font-body text-label-lg text-primary-strong font-medium transition-colors duration-state-change" aria-current="page">Dữ liệu mở</a>
+      </nav>
 
-<section><h2>Bảng tải xuống</h2>
-<div class="table-wrap reveal"><table><thead><tr><th>Gói dữ liệu</th><th>Nội dung</th><th>Định dạng</th><th>Giấy phép</th><th>Cập nhật</th><th></th></tr></thead><tbody>
-<tr><td><strong>GBIF occurrences</strong></td><td>2.000 bản ghi có provenance</td><td>DwC-A · CSV</td><td>Theo nguồn từng bản ghi</td><td>Theo đợt duyệt</td><td><a class="link" href="map.html">Xem trên bản đồ</a></td></tr>
-<tr><td><strong>Crossref documents</strong></td><td>700 tài liệu, 434 DOI</td><td>JSON · BibTeX</td><td>Theo nguồn xuất bản</td><td>Theo đợt thu thập</td><td><a class="link" href="ask.html">Hỏi đáp trên tài liệu</a></td></tr>
-<tr><td><strong>Ảnh huấn luyện YOLO</strong></td><td>Chỉ ảnh đã duyệt + metadata</td><td>Ảnh + nhãn YOLO</td><td>Ghi trong README gói</td><td>Theo đợt duyệt ảnh</td><td><a class="link" href="identify.html">Thử nhận diện</a></td></tr>
-<tr><td><strong>Checklist phân loại</strong></td><td>Ngành → loài, tên đồng nghĩa</td><td>CSV · JSON</td><td>CC BY (dự kiến khi port)</td><td>Theo phiên bản cây</td><td><a class="link" href="taxonomy.html">Xem cây phân loại</a></td></tr>
-<tr><td><strong>Quan sát cộng đồng</strong></td><td>Ghi nhận đã duyệt, mờ tọa độ nhạy cảm</td><td>CSV · GeoJSON</td><td>CC BY-NC (dự kiến khi port)</td><td>Hằng tháng</td><td><a class="link" href="contribute.html">Đóng góp ghi nhận</a></td></tr>
-<tr><td><strong>Lớp phân bố tỉnh/mùa</strong></td><td>Tổng hợp theo tỉnh, mùa, sinh cảnh</td><td>GeoJSON · CSV</td><td>CC BY (dự kiến khi port)</td><td>Theo mùa vụ</td><td><a class="link" href="map.html">Mở bản đồ</a></td></tr>
-</tbody></table></div>
-<p class="notice">Tải dataset thật cần role và nhật ký lượt tải khi port (P-23). Trang demo này không phát hành file fixture — các liên kết trên dẫn tới trang xem trước tương ứng.</p></section>
+      <div class="flex items-center gap-sm shrink-0">
+        <button type="button" data-open-cmd class="hidden md:inline-flex items-center gap-sm px-md py-xs min-h-10 rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+          <span class="font-body text-label-sm">Tìm kiếm</span>
+          <kbd class="px-xs rounded bg-surface border border-outline font-mono text-mono-sm text-on-surface">Ctrl K</kbd>
+        </button>
+        <a href="login.html" class="inline-flex items-center justify-center px-md py-xs min-h-10 rounded font-body text-label-lg text-primary-strong hover:bg-surface-card transition-colors duration-state-change">
+          Đăng nhập
+        </a>
+        <a href="register.html" class="inline-flex items-center justify-center px-lg py-xs min-h-10 rounded bg-primary text-on-primary font-body text-label-lg hover:bg-primary-strong transition-colors duration-state-change">
+          Đăng ký
+        </a>
+      </div>
+    </div>
+  </header>
 
-<section class="split"><div class="reveal"><p class="eyebrow">Chuẩn dữ liệu</p><h2>Darwin Core: ngôn ngữ chung của đa dạng sinh học</h2>
-<p class="lead">Mỗi bản ghi xuất hiện loài dùng cùng một bộ trường chuẩn quốc tế, để dữ liệu ĐBSCL ghép được với GBIF và các kho dữ liệu toàn cầu mà không cần dịch lại.</p>
-<p class="muted">Trường bắt buộc phải đủ trước khi bản ghi vào gói tải; thiếu tọa độ hoặc thiếu nguồn thì bản ghi ở lại hàng chờ, không phát hành nửa vời.</p></div>
-<div class="table-wrap reveal"><table><thead><tr><th>Trường Darwin Core</th><th>Ý nghĩa</th><th>Ví dụ</th></tr></thead><tbody>
-<tr><td><code>occurrenceID</code></td><td>Mã định danh duy nhất, không đổi theo phiên bản</td><td>wiki-dbscl:occ:000123</td></tr>
-<tr><td><code>scientificName</code></td><td>Tên khoa học hiện hành</td><td><em>Nilaparvata lugens</em></td></tr>
-<tr><td><code>vernacularName</code></td><td>Tên Việt / tên thường gọi</td><td>Rầy nâu</td></tr>
-<tr><td><code>eventDate</code></td><td>Ngày ghi nhận (ISO 8601)</td><td>2026-08-15</td></tr>
-<tr><td><code>decimalLatitude / Longitude</code></td><td>Tọa độ thập phân WGS84</td><td>10.35 · 105.42 (minh họa)</td></tr>
-<tr><td><code>coordinateUncertaintyInMeters</code></td><td>Bán kính sai số tọa độ</td><td>500</td></tr>
-<tr><td><code>basisOfRecord</code></td><td>Cơ sở ghi nhận</td><td>HumanObservation</td></tr>
-<tr><td><code>identificationQualifier</code></td><td>Mức chắc chắn định danh</td><td>cf. khi còn nghi ngờ</td></tr>
-<tr><td><code>license</code></td><td>Giấy phép của bản ghi/ảnh</td><td>CC BY 4.0</td></tr>
-<tr><td><code>datasetName · version</code></td><td>Gói và phiên bản phát hành</td><td>Quan sát cộng đồng · v2026.12</td></tr>
-</tbody></table></div></section>
+  <main id="dataset-releases" class="flex-1 pb-2xl">
+    <section class="border-b border-outline bg-surface-card/60">
+      <div class="max-w-[1360px] mx-auto px-xl py-lg flex flex-col lg:flex-row lg:items-end justify-between gap-lg">
+        <div class="flex flex-col gap-xs">
+          <nav aria-label="Breadcrumb" class="flex items-center gap-xs font-body text-label-sm text-on-surface-muted">
+            <a href="../index.html" class="hover:text-primary-strong">Trang chủ</a>
+            <span aria-hidden="true">›</span>
+            <span class="text-on-surface font-medium">Quản lý Bộ dữ liệu &amp; Darwin Core</span>
+          </nav>
+          <h1 class="font-headline text-headline-lg text-on-surface">
+            Kho Bộ dữ liệu Mở &amp; Xuất bản Darwin Core (DwC-A)
+          </h1>
+          <p class="font-body text-body-md text-on-surface-muted text-balance">
+            Đóng gói dữ liệu sinh học ĐBSCL theo chuẩn GBIF Integrated Publishing Toolkit, cấp mã DOI và kiểm soát giấy phép CC BY-NC 4.0
+          </p>
+        </div>
 
-<section><h2>Provenance và chất lượng</h2><div class="grid cards-zone">
-<div class="card reveal"><h3>Truy vết nguồn gốc</h3><p class="muted">Mỗi bản ghi giữ chuỗi: nguồn gốc (GBIF, tài liệu, cộng đồng) → người gửi → người duyệt → phiên bản phát hành. Sai ở đâu, sửa và truy được ở đó.</p></div>
-<div class="card reveal"><h3>Phiên bản và checksum</h3><p class="muted">Mỗi đợt phát hành có số phiên bản, ngày chốt dữ liệu và mã kiểm tra toàn vẹn; trích dẫn đúng phiên bản để kết quả nghiên cứu tái lập được.</p></div>
-<div class="card reveal"><h3>API khi port</h3><p class="muted">Truy vấn theo loài, tỉnh, mùa và sinh cảnh qua API có khóa theo role; giới hạn tần suất và nhật ký truy cập đi kèm (P-21/P-23).</p><p class="small"><code>GET /api/occurrences?province=DongThap&amp;season=nuoc-noi</code></p></div>
-</div>
-<div class="card bars reveal" style="margin-top:20px">
-<div class="bar"><span>Đủ tọa độ</span><i data-w="94"></i><b>94%</b></div>
-<div class="bar"><span>Đủ ngày ghi nhận</span><i data-w="97"></i><b>97%</b></div>
-<div class="bar"><span>Có ảnh minh chứng</span><i data-w="78"></i><b>78%</b></div>
-<div class="bar"><span>Có giấy phép rõ ràng</span><i data-w="100"></i><b>100%</b></div>
-</div><p class="small muted">Chỉ số đầy đủ trường dữ liệu — minh họa cho bản demo, tính tự động trên dữ liệu thật khi port.</p></section>
+        <div class="flex flex-wrap items-center gap-sm shrink-0">
+          <a href="mining.html" class="inline-flex items-center gap-xs px-md py-xs min-h-10 rounded bg-surface-card border border-outline text-on-surface hover:border-primary font-body text-label-lg transition-colors">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">analytics</span>
+            <span>Khai phá dữ liệu</span>
+          </a>
+          <a href="api-portal.html" class="inline-flex items-center gap-xs px-md py-xs min-h-10 rounded bg-surface-card border border-outline text-on-surface hover:border-primary font-body text-label-lg transition-colors">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">api</span>
+            <span>Cổng API</span>
+          </a>
+          <button id="dwc-package-btn" type="button" data-rbac-func="F_EXPORT_DWC" class="inline-flex items-center gap-xs px-lg py-xs min-h-10 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg transition-colors">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">publish</span>
+            <span>Đóng gói bản phát hành mới</span>
+          </button>
+        </div>
+      </div>
+    </section>
 
-<section><div class="card reveal"><h2>Cách trích dẫn dataset</h2>
-<p class="muted">Khi dùng dữ liệu trong báo cáo, khóa luận hay bài báo, hãy trích dẫn gói dữ liệu kèm phiên bản và ngày truy cập — đó là cách ghi công cho người ghi nhận và người kiểm duyệt.</p>
-<p><code>Biosphere Wiki ĐBSCL (2026). Quan sát đa dạng sinh học Đồng bằng sông Cửu Long đã kiểm duyệt, phiên bản v2026.12. Dataset Darwin Core.</code></p>
-<p class="row"><a class="btn" href="contribute.html">Đóng góp dữ liệu</a><a class="link" href="community.html">Xem cộng đồng đóng góp</a><a class="link" href="atlas.html">Sơ đồ toàn bộ trang</a></p></div></section>
-</main>
-<footer class="site" data-partial="footer"></footer>
-<script src="../js/roles.js"></script><script src="../js/app.js"></script>
+    <div class="max-w-[1360px] mx-auto px-xl py-lg flex flex-col gap-lg">
+      <!-- KPI Strip -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-md items-stretch">
+        <div class="bg-surface-card border border-outline rounded-lg p-md flex flex-col gap-xs soft-card">
+          <span class="font-body text-label-sm text-on-surface-muted">Phiên bản phát hành</span>
+          <span class="font-mono text-headline-md text-primary-strong tabular-nums">v2.4.1</span>
+          <span class="font-body text-label-sm text-on-surface-muted">Xuất bản 12/03/2026</span>
+        </div>
+        <div class="bg-surface-card border border-outline rounded-lg p-md flex flex-col gap-xs soft-card">
+          <span class="font-body text-label-sm text-on-surface-muted">Tổng bản ghi DwC-A</span>
+          <span class="font-mono text-headline-md text-on-surface tabular-nums">28.450</span>
+          <span class="font-body text-label-sm text-primary-strong">1.310 Taxon đã kiểm duyệt</span>
+        </div>
+        <div class="bg-surface-card border border-outline rounded-lg p-md flex flex-col gap-xs soft-card">
+          <span class="font-body text-label-sm text-on-surface-muted">Đồng bộ GBIF IPT</span>
+          <span class="font-mono text-headline-md text-on-surface tabular-nums">100%</span>
+          <span class="font-body text-label-sm text-on-surface-muted">Không lỗi schema XML</span>
+        </div>
+        <div class="bg-surface-card border border-outline rounded-lg p-md flex flex-col gap-xs soft-card">
+          <span class="font-body text-label-sm text-on-surface-muted">Lượt trích dẫn DOI</span>
+          <span class="font-mono text-headline-md text-on-surface tabular-nums">148</span>
+          <span class="font-body text-label-sm text-on-surface-muted">Crossref &amp; Google Scholar</span>
+        </div>
+      </section>
+
+      <!-- Releases Table -->
+      <section class="bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-md soft-card min-w-0">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-sm">
+          <div class="flex items-center gap-sm">
+            <h2 class="font-headline text-headline-md text-on-surface">Danh sách Gói Dữ liệu Đã Xuất bản</h2>
+            <span class="font-mono text-mono-sm text-primary-strong bg-primary/10 px-sm py-xs rounded">CC BY-NC 4.0</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-sm">
+            <input id="dwc-search" type="search" placeholder="Tìm phiên bản, DOI, nội dung..." class="px-md py-xs min-h-10 rounded border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none">
+            <select id="dwc-status-filter" aria-label="Lọc trạng thái gói dữ liệu" class="px-md py-xs min-h-10 rounded border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none">
+              <option value="all">Tất cả trạng thái</option>
+              <option value="latest">Mới nhất</option>
+              <option value="archived">Lưu trữ</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto border border-outline rounded min-w-0">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-surface border-b border-outline font-body text-label-sm text-on-surface-muted">
+                <th class="px-md py-sm">Phiên bản</th>
+                <th class="px-md py-sm">Mã DOI</th>
+                <th class="px-md py-sm">Nội dung cập nhật</th>
+                <th class="px-md py-sm text-right">Bản ghi</th>
+                <th class="px-md py-sm">Trạng thái</th>
+                <th class="px-md py-sm">Xuất gói mẫu</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline font-body text-body-md tabular-nums">
+              <tr data-release-ver="v2.4.1" data-release-status="latest">
+                <td class="px-md py-xs font-mono text-mono-sm text-primary-strong font-medium">v2.4.1</td>
+                <td class="px-md py-xs font-mono text-mono-sm">10.5281/dbscl.2026.241</td>
+                <td class="px-md py-xs text-on-surface">Cập nhật Rầy nâu &amp; Nhện sói Tứ giác Long Xuyên</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">28.450</td>
+                <td class="px-md py-xs"><span class="px-xs py-0.5 rounded bg-primary/10 text-primary-strong font-body text-label-sm">Mới nhất</span></td>
+                <td class="px-md py-xs">
+                  <div class="flex flex-wrap items-center gap-xs">
+                    <button type="button" data-rbac-func="F_EXPORT_DWC" data-ver="v2.4.1" data-fmt="DwC-A · JSON-LD" class="dwc-export-btn px-sm py-1 rounded border border-outline bg-surface hover:border-primary font-mono text-mono-sm text-primary-strong">DwC-A · JSON-LD</button>
+                  </div>
+                </td>
+              </tr>
+              <tr data-release-ver="v2.4.0" data-release-status="archived">
+                <td class="px-md py-xs font-mono text-mono-sm font-medium">v2.4.0</td>
+                <td class="px-md py-xs font-mono text-mono-sm">10.5281/dbscl.2026.240</td>
+                <td class="px-md py-xs text-on-surface">Bổ sung 118 đơn vị Nấm &amp; Bệnh lý lúa ĐBSCL</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">27.980</td>
+                <td class="px-md py-xs"><span class="px-xs py-0.5 rounded bg-surface border border-outline text-on-surface-muted font-body text-label-sm">Lưu trữ</span></td>
+                <td class="px-md py-xs">
+                  <button type="button" data-rbac-func="F_EXPORT_DWC" data-ver="v2.4.0" data-fmt="DwC-A · CSV" class="dwc-export-btn px-sm py-1 rounded border border-outline bg-surface hover:border-primary font-mono text-mono-sm text-primary-strong">DwC-A · CSV</button>
+                </td>
+              </tr>
+              <tr data-release-ver="v2.3.8" data-release-status="archived">
+                <td class="px-md py-xs font-mono text-mono-sm font-medium">v2.3.8</td>
+                <td class="px-md py-xs font-mono text-mono-sm">10.5281/dbscl.2026.238</td>
+                <td class="px-md py-xs text-on-surface">Áp dụng làm mờ 5 km cho 5 loài IUCN CR</td>
+                <td class="px-md py-xs text-right font-mono text-mono-sm">26.410</td>
+                <td class="px-md py-xs"><span class="px-xs py-0.5 rounded bg-surface border border-outline text-on-surface-muted font-body text-label-sm">Lưu trữ</span></td>
+                <td class="px-md py-xs">
+                  <button type="button" data-rbac-func="F_EXPORT_DWC" data-ver="v2.3.8" data-fmt="DwC-A · GeoJSON" class="dwc-export-btn px-sm py-1 rounded border border-outline bg-surface hover:border-primary font-mono text-mono-sm text-primary-strong">DwC-A · GeoJSON</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Darwin Core Sample Preview -->
+      <section class="bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-sm soft-card min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-sm">
+          <h2 class="font-headline text-title-lg text-on-surface">Xem trước cấu trúc Darwin Core Archive (DwC-A JSON-LD)</h2>
+          <span class="font-mono text-mono-sm text-on-surface-muted">Bấm nút xuất dữ liệu phía trên (từ Thành viên trở lên) để tải JSON mẫu</span>
+        </div>
+        <pre id="dwc-json-preview" class="p-md rounded bg-surface border border-outline text-on-surface font-mono text-mono-sm overflow-x-auto leading-relaxed">{
+  "datasetVersion": "v2.4.1",
+  "doi": "10.5281/dbscl.2026.241",
+  "license": "http://creativecommons.org/licenses/by-nc/4.0/",
+  "sampleOccurrence": {
+    "occurrenceID": "urn:dbscl:occ:v2.4.1:001",
+    "scientificName": "Nilaparvata lugens",
+    "vernacularName": "Rầy nâu",
+    "stateProvince": "An Giang",
+    "verificationStatus": "BR-02_4Eyes_Approved"
+  }
+}</pre>
+      </section>
+    </div>
+  </main>
+
+  <!-- Shell Footer -->
+  <footer class="bg-surface border-t border-outline">
+    <div class="max-w-[1360px] mx-auto px-xl py-2xl">
+      <div class="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-xl items-start">
+        <div class="flex flex-col gap-md">
+          <div class="flex items-center gap-sm">
+            <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" width="44" height="44" class="h-11 w-11 object-contain shrink-0">
+            <div>
+              <p class="font-body text-title-md text-on-surface">Biosphere Wiki ĐBSCL</p>
+              <p class="font-body text-label-sm text-on-surface-muted">Atlas Sinh Học Cửu Long</p>
+            </div>
+          </div>
+          <p class="font-body text-body-md text-on-surface-muted max-w-[340px]">
+            Nền tảng tra cứu côn trùng, thực vật, thiên địch và bệnh lý cây trồng vùng ĐBSCL — minh bạch nguồn gốc và kiểm duyệt bốn mắt.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-lg">
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-body text-label-lg text-on-surface font-medium">Tra cứu</h3>
+            <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
+              <li><a href="../index.html" class="hover:text-primary-strong">Trang chủ Portfolio</a></li>
+              <li><a href="explore.html" class="hover:text-primary-strong">Danh mục loài</a></li>
+              <li><a href="taxonomy.html" class="hover:text-primary-strong">Cây phân loại học</a></li>
+              <li><a href="map.html" class="hover:text-primary-strong">Bản đồ 13 tỉnh</a></li>
+            </ul>
+          </div>
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h3>
+            <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
+              <li><a href="identify.html" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
+              <li><a href="ask.html" class="hover:text-primary-strong">Hỏi đáp có nguồn</a></li>
+              <li><a href="data.html" class="hover:text-primary-strong">Dữ liệu Darwin Core</a></li>
+              <li><a href="api-portal.html" class="hover:text-primary-strong">Cổng API &amp; SDK</a></li>
+            </ul>
+          </div>
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-body text-label-lg text-on-surface font-medium">Cộng đồng</h3>
+            <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
+              <li><a href="community.html" class="hover:text-primary-strong">Cộng đồng &amp; Trạm vùng</a></li>
+              <li><a href="events.html" class="hover:text-primary-strong">Sự kiện BioBlitz</a></li>
+              <li><a href="learn.html" class="hover:text-primary-strong">Học tập &amp; Quiz</a></li>
+              <li><a href="news.html" class="hover:text-primary-strong">Tin tức mùa vụ</a></li>
+            </ul>
+          </div>
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-body text-label-lg text-on-surface font-medium">Chuẩn và quản trị</h3>
+            <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
+              <li><a href="stations.html" class="hover:text-primary-strong">Mạng lưới trạm thực địa</a></li>
+              <li><a href="institute.html" class="hover:text-primary-strong">Cổng Viện Nghiên cứu</a></li>
+              <li><a href="atlas.html" class="hover:text-primary-strong">Sơ đồ Atlas hệ thống</a></li>
+              <li><a href="login.html" class="hover:text-primary-strong">Đăng nhập hệ thống</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-xl pt-lg border-t border-outline flex flex-col sm:flex-row items-start sm:items-center justify-between gap-sm">
+        <span class="font-mono text-mono-sm text-on-surface-muted">2026 · MEKONG BIOSPHERE · ĐBSCL</span>
+        <span class="font-body text-label-sm text-on-surface-muted">Chuẩn dữ liệu Darwin Core · Giấy phép ảnh CC BY-NC 4.0</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/roles.js"></script>
+  <script src="../js/manifest.js"></script>
+  <script src="../js/rbac-shell.js"></script>
+  <script src="../js/ai-community.js"></script>
 </body></html>

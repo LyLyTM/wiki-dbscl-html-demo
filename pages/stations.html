@@ -1,0 +1,354 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Mạng lưới trạm &amp; Cảm biến · Biosphere Wiki ĐBSCL</title>
+  <link rel="stylesheet" href="../css/fluid.css">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-strong': '#0D6847',
+        'on-primary-strong': '#FFFFFF',
+        'primary': '#188058',
+        'on-primary': '#FFFFFF',
+        'accent': '#52A882',
+        'on-accent': '#161B19',
+        'surface': '#FAF6ED',
+        'on-surface': '#161B19',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#161B19',
+        'on-surface-muted': '#5A635E',
+        'outline': '#E5DFD2',
+        'error': '#C94040',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        '3xl': '64px',
+        'shell-padding': '32px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../css/stitch-bridge.css">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .glass-nav {
+      background-color: color-mix(in srgb, #FAF6ED 92%, transparent);
+      backdrop-filter: blur(12px);
+    }
+    .soft-card {
+      box-shadow: 0 8px 24px color-mix(in srgb, #161B19 4%, transparent);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+
+  <!-- Shell Header -->
+  <header class="sticky top-0 z-30 glass-nav border-b border-outline">
+    <div class="max-w-[1360px] mx-auto px-xl h-[68px] flex items-center justify-between gap-lg">
+      <a href="../index.html" class="flex items-center gap-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded">
+        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
+        <span class="font-body text-title-md text-on-surface" data-design-text-token="title-md">Biosphere Wiki ĐBSCL</span>
+      </a>
+
+      <nav aria-label="Điều hướng chính" class="hidden lg:flex items-center gap-xl">
+        <a href="explore.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface transition-colors duration-state-change">Tra cứu</a>
+        <a href="taxonomy.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface transition-colors duration-state-change">Phân loại</a>
+        <a href="map.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface transition-colors duration-state-change">Bản đồ</a>
+        <a href="ask.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface transition-colors duration-state-change">Hỏi đáp</a>
+        <a href="stations.html" class="font-body text-label-lg text-primary-strong font-medium transition-colors duration-state-change" aria-current="page">Trạm thực địa</a>
+      </nav>
+
+      <div class="flex items-center gap-sm shrink-0">
+        <button type="button" data-open-cmd class="hidden md:inline-flex items-center gap-sm px-md py-xs min-h-10 rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+          <span class="font-body text-label-sm">Tìm kiếm</span>
+          <kbd class="px-xs rounded bg-surface border border-outline font-mono text-mono-sm text-on-surface">Ctrl K</kbd>
+        </button>
+        <a href="login.html" class="inline-flex items-center justify-center px-md py-xs min-h-10 rounded font-body text-label-lg text-primary-strong hover:bg-surface-card transition-colors duration-state-change">
+          Đăng nhập
+        </a>
+        <a href="register.html" class="inline-flex items-center justify-center px-lg py-xs min-h-10 rounded bg-primary text-on-primary font-body text-label-lg hover:bg-primary-strong transition-colors duration-state-change">
+          Đăng ký
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="field-stations" class="flex-1 pb-2xl">
+    <section class="border-b border-outline bg-surface-card/60">
+      <div class="max-w-[1360px] mx-auto px-xl py-lg flex flex-col lg:flex-row lg:items-end justify-between gap-lg">
+        <div class="flex flex-col gap-xs">
+          <nav aria-label="Breadcrumb" class="flex items-center gap-xs font-body text-label-sm text-on-surface-muted">
+            <a href="../index.html" class="hover:text-primary-strong">Trang chủ</a>
+            <span aria-hidden="true">›</span>
+            <span class="text-on-surface font-medium">Mạng lưới Trạm Thực địa</span>
+          </nav>
+          <h1 class="font-headline text-headline-lg text-on-surface">
+            Mạng lưới 42 Trạm Thực địa &amp; Bẫy đèn Quan trắc ĐBSCL
+          </h1>
+          <p class="font-body text-body-md text-on-surface-muted text-balance">
+            Theo dõi số liệu bẫy đèn rầy nâu, cảm biến độ mặn – nhiệt độ nước, nút nhận diện AI biên Jetson Orin Nano tại 13 tỉnh lưu vực
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-sm shrink-0">
+          <a href="map.html" class="inline-flex items-center gap-xs px-md py-xs min-h-10 rounded bg-surface-card border border-outline text-on-surface hover:border-primary font-body text-label-lg transition-colors">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">map</span>
+            <span>Xem trên Bản đồ Atlas</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <div class="max-w-[1360px] mx-auto px-xl py-lg flex flex-col gap-lg">
+      <!-- Filter Bar -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-sm">
+        <div class="flex flex-wrap items-center gap-xs">
+          <button type="button" data-zone="all" class="station-filter-btn px-md py-xs rounded-full bg-primary text-on-primary font-body text-label-sm">Tất cả vùng</button>
+          <button type="button" data-zone="fresh" class="station-filter-btn px-md py-xs rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary font-body text-label-sm">Phù sa ngọt</button>
+          <button type="button" data-zone="mangrove" class="station-filter-btn px-md py-xs rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary font-body text-label-sm">Ngập mặn ven biển</button>
+          <button type="button" data-zone="acid" class="station-filter-btn px-md py-xs rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary font-body text-label-sm">Đất phèn</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-sm">
+          <input id="station-search" type="search" placeholder="Tìm mã trạm, tỉnh..." class="px-md py-xs min-h-9 rounded border border-outline bg-surface-card text-on-surface font-body text-body-md focus:border-primary focus:outline-none">
+          <select id="station-status-filter" aria-label="Lọc trạng thái trạm" class="px-md py-xs min-h-9 rounded border border-outline bg-surface-card text-on-surface font-body text-body-md focus:border-primary focus:outline-none">
+            <option value="all">Mọi trạng thái</option>
+            <option value="online">Trực tuyến</option>
+            <option value="alert">Bẫy đèn cao</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-lg items-stretch">
+
+        <article class="station-card bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-md soft-card h-full" data-zone="fresh" data-status="online">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-mono text-mono-sm text-primary-strong">STN-DT-01</span>
+            <span class="px-xs py-0.5 rounded bg-primary/10 text-primary-strong font-body text-label-sm">Trực tuyến</span>
+          </div>
+          <div>
+            <h2 class="font-headline text-headline-md text-on-surface">VQG Tràm Chim</h2>
+            <p class="font-body text-body-md text-on-surface-muted">Tam Nông, Đồng Tháp · Đất ngập nước</p>
+          </div>
+          <div class="grid grid-cols-2 gap-xs pt-sm border-t border-outline font-mono text-mono-sm tabular-nums mt-auto">
+            <div><span class="text-on-surface-muted block">Loài ghi nhận</span><span class="text-on-surface">482</span></div>
+            <div><span class="text-on-surface-muted block">Mực nước / pH</span><span class="text-primary-strong">1,4m · pH 5,8</span></div>
+          </div>
+        </article>
+
+        <article class="station-card bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-md soft-card h-full" data-zone="fresh" data-status="alert">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-mono text-mono-sm text-primary-strong">STN-AG-04</span>
+            <span class="px-xs py-0.5 rounded bg-error text-on-error font-body text-label-sm">Bẫy đèn cao</span>
+          </div>
+          <div>
+            <h2 class="font-headline text-headline-md text-on-surface">Trạm Tứ giác Long Xuyên</h2>
+            <p class="font-body text-body-md text-on-surface-muted">Thoại Sơn, An Giang · Hệ sinh thái lúa</p>
+          </div>
+          <div class="grid grid-cols-2 gap-xs pt-sm border-t border-outline font-mono text-mono-sm tabular-nums mt-auto">
+            <div><span class="text-on-surface-muted block">Rầy nâu vào đèn</span><span class="text-error">2.340 con/đêm</span></div>
+            <div><span class="text-on-surface-muted block">Nhiệt độ / Ẩm</span><span class="text-on-surface">29,4°C · 82%</span></div>
+          </div>
+        </article>
+
+        <article class="station-card bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-md soft-card h-full" data-zone="mangrove" data-status="online">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-mono text-mono-sm text-primary-strong">STN-CM-02</span>
+            <span class="px-xs py-0.5 rounded bg-primary/10 text-primary-strong font-body text-label-sm">Trực tuyến</span>
+          </div>
+          <div>
+            <h2 class="font-headline text-headline-md text-on-surface">VQG Mũi Cà Mau</h2>
+            <p class="font-body text-body-md text-on-surface-muted">Ngọc Hiển, Cà Mau · Rừng ngập mặn</p>
+          </div>
+          <div class="grid grid-cols-2 gap-xs pt-sm border-t border-outline font-mono text-mono-sm tabular-nums mt-auto">
+            <div><span class="text-on-surface-muted block">Loài ghi nhận</span><span class="text-on-surface">356</span></div>
+            <div><span class="text-on-surface-muted block">Độ mặn nước</span><span class="text-primary-strong">24,8‰</span></div>
+          </div>
+        </article>
+
+        <article class="station-card bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-md soft-card h-full" data-zone="fresh" data-status="online">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-mono text-mono-sm text-primary-strong">STN-CT-03</span>
+            <span class="px-xs py-0.5 rounded bg-primary/10 text-primary-strong font-body text-label-sm">Trực tuyến</span>
+          </div>
+          <div>
+            <h2 class="font-headline text-headline-md text-on-surface">Viện Lúa ĐBSCL</h2>
+            <p class="font-body text-body-md text-on-surface-muted">Thới Lai, Cần Thơ · Nút AI Jetson Orin Nano</p>
+          </div>
+          <div class="grid grid-cols-2 gap-xs pt-sm border-t border-outline font-mono text-mono-sm tabular-nums mt-auto">
+            <div><span class="text-on-surface-muted block">Thiên địch / m²</span><span class="text-primary-strong">14,2 con</span></div>
+            <div><span class="text-on-surface-muted block">Độ trễ Edge</span><span class="text-on-surface">5,2 ms · 192 FPS</span></div>
+          </div>
+        </article>
+
+        <article class="station-card bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-md soft-card h-full" data-zone="acid" data-status="online">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-mono text-mono-sm text-primary-strong">STN-KG-05</span>
+            <span class="px-xs py-0.5 rounded bg-primary/10 text-primary-strong font-body text-label-sm">Trực tuyến</span>
+          </div>
+          <div>
+            <h2 class="font-headline text-headline-md text-on-surface">VQG U Minh Thượng</h2>
+            <p class="font-body text-body-md text-on-surface-muted">U Minh Thượng, Kiên Giang · Rừng tràm than bùn</p>
+          </div>
+          <div class="grid grid-cols-2 gap-xs pt-sm border-t border-outline font-mono text-mono-sm tabular-nums mt-auto">
+            <div><span class="text-on-surface-muted block">Loài ghi nhận</span><span class="text-on-surface">298</span></div>
+            <div><span class="text-on-surface-muted block">pH / Ẩm rừng</span><span class="text-primary-strong">pH 4,6 · 86%</span></div>
+          </div>
+        </article>
+
+        <article class="station-card bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-md soft-card h-full" data-zone="mangrove" data-status="online">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-mono text-mono-sm text-primary-strong">STN-BT-06</span>
+            <span class="px-xs py-0.5 rounded bg-primary/10 text-primary-strong font-body text-label-sm">Trực tuyến</span>
+          </div>
+          <div>
+            <h2 class="font-headline text-headline-md text-on-surface">KBT Thạnh Phú</h2>
+            <p class="font-body text-body-md text-on-surface-muted">Thạnh Phú, Bến Tre · Cửa sông nước lợ</p>
+          </div>
+          <div class="grid grid-cols-2 gap-xs pt-sm border-t border-outline font-mono text-mono-sm tabular-nums mt-auto">
+            <div><span class="text-on-surface-muted block">Loài thủy sinh</span><span class="text-on-surface">214</span></div>
+            <div><span class="text-on-surface-muted block">Độ mặn cửa sông</span><span class="text-primary-strong">18,2‰</span></div>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Shell Footer -->
+  <footer class="bg-surface border-t border-outline">
+    <div class="max-w-[1360px] mx-auto px-xl py-2xl">
+      <div class="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-xl items-start">
+        <div class="flex flex-col gap-md">
+          <div class="flex items-center gap-sm">
+            <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" width="44" height="44" class="h-11 w-11 object-contain shrink-0">
+            <div>
+              <p class="font-body text-title-md text-on-surface">Biosphere Wiki ĐBSCL</p>
+              <p class="font-body text-label-sm text-on-surface-muted">Atlas Sinh Học Cửu Long</p>
+            </div>
+          </div>
+          <p class="font-body text-body-md text-on-surface-muted max-w-[340px]">
+            Nền tảng tra cứu côn trùng, thực vật, thiên địch và bệnh lý cây trồng vùng ĐBSCL — minh bạch nguồn gốc và kiểm duyệt bốn mắt.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-lg">
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-body text-label-lg text-on-surface font-medium">Tra cứu</h3>
+            <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
+              <li><a href="../index.html" class="hover:text-primary-strong">Trang chủ Portfolio</a></li>
+              <li><a href="explore.html" class="hover:text-primary-strong">Danh mục loài</a></li>
+              <li><a href="taxonomy.html" class="hover:text-primary-strong">Cây phân loại học</a></li>
+              <li><a href="map.html" class="hover:text-primary-strong">Bản đồ 13 tỉnh</a></li>
+            </ul>
+          </div>
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h3>
+            <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
+              <li><a href="identify.html" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
+              <li><a href="ask.html" class="hover:text-primary-strong">Hỏi đáp có nguồn</a></li>
+              <li><a href="data.html" class="hover:text-primary-strong">Dữ liệu Darwin Core</a></li>
+              <li><a href="api-portal.html" class="hover:text-primary-strong">Cổng API &amp; SDK</a></li>
+            </ul>
+          </div>
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-body text-label-lg text-on-surface font-medium">Cộng đồng</h3>
+            <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
+              <li><a href="community.html" class="hover:text-primary-strong">Cộng đồng &amp; Trạm vùng</a></li>
+              <li><a href="events.html" class="hover:text-primary-strong">Sự kiện BioBlitz</a></li>
+              <li><a href="learn.html" class="hover:text-primary-strong">Học tập &amp; Quiz</a></li>
+              <li><a href="news.html" class="hover:text-primary-strong">Tin tức mùa vụ</a></li>
+            </ul>
+          </div>
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-body text-label-lg text-on-surface font-medium">Chuẩn và quản trị</h3>
+            <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
+              <li><a href="stations.html" class="hover:text-primary-strong">Mạng lưới trạm thực địa</a></li>
+              <li><a href="institute.html" class="hover:text-primary-strong">Cổng Viện Nghiên cứu</a></li>
+              <li><a href="atlas.html" class="hover:text-primary-strong">Sơ đồ Atlas hệ thống</a></li>
+              <li><a href="login.html" class="hover:text-primary-strong">Đăng nhập hệ thống</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-xl pt-lg border-t border-outline flex flex-col sm:flex-row items-start sm:items-center justify-between gap-sm">
+        <span class="font-mono text-mono-sm text-on-surface-muted">2026 · MEKONG BIOSPHERE · ĐBSCL</span>
+        <span class="font-body text-label-sm text-on-surface-muted">Chuẩn dữ liệu Darwin Core · Giấy phép ảnh CC BY-NC 4.0</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/roles.js"></script>
+  <script src="../js/manifest.js"></script>
+  <script src="../js/rbac-shell.js"></script>
+  <script src="../js/ai-community.js"></script>
+</body></html>

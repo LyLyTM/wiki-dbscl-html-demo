@@ -1,0 +1,320 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Cổng API &amp; Tài liệu SDK · Biosphere Wiki ĐBSCL</title>
+  <link rel="stylesheet" href="../css/fluid.css">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-strong': '#0D6847',
+        'on-primary-strong': '#FFFFFF',
+        'primary': '#188058',
+        'on-primary': '#FFFFFF',
+        'accent': '#52A882',
+        'on-accent': '#161B19',
+        'surface': '#FAF6ED',
+        'on-surface': '#161B19',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#161B19',
+        'on-surface-muted': '#5A635E',
+        'outline': '#E5DFD2',
+        'error': '#C94040',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        '3xl': '64px',
+        'shell-padding': '32px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../css/stitch-bridge.css">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .glass-nav {
+      background-color: color-mix(in srgb, #FAF6ED 92%, transparent);
+      backdrop-filter: blur(12px);
+    }
+    .soft-card {
+      box-shadow: 0 8px 24px color-mix(in srgb, #161B19 4%, transparent);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+
+  <!-- Shell Header -->
+  <header class="sticky top-0 z-30 glass-nav border-b border-outline">
+    <div class="max-w-[1360px] mx-auto px-xl h-[68px] flex items-center justify-between gap-lg">
+      <a href="../index.html" class="flex items-center gap-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded">
+        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
+        <span class="font-body text-title-md text-on-surface" data-design-text-token="title-md">Biosphere Wiki ĐBSCL</span>
+      </a>
+
+      <nav aria-label="Điều hướng chính" class="hidden lg:flex items-center gap-xl">
+        <a href="explore.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface transition-colors duration-state-change">Tra cứu</a>
+        <a href="taxonomy.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface transition-colors duration-state-change">Phân loại</a>
+        <a href="map.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface transition-colors duration-state-change">Bản đồ</a>
+        <a href="ask.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface transition-colors duration-state-change">Hỏi đáp</a>
+        <a href="api-portal.html" class="font-body text-label-lg text-primary-strong font-medium transition-colors duration-state-change" aria-current="page">Cổng API</a>
+      </nav>
+
+      <div class="flex items-center gap-sm shrink-0">
+        <button type="button" data-open-cmd class="hidden md:inline-flex items-center gap-sm px-md py-xs min-h-10 rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+          <span class="font-body text-label-sm">Tìm kiếm</span>
+          <kbd class="px-xs rounded bg-surface border border-outline font-mono text-mono-sm text-on-surface">Ctrl K</kbd>
+        </button>
+        <a href="login.html" class="inline-flex items-center justify-center px-md py-xs min-h-10 rounded font-body text-label-lg text-primary-strong hover:bg-surface-card transition-colors duration-state-change">
+          Đăng nhập
+        </a>
+        <a href="register.html" class="inline-flex items-center justify-center px-lg py-xs min-h-10 rounded bg-primary text-on-primary font-body text-label-lg hover:bg-primary-strong transition-colors duration-state-change">
+          Đăng ký
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="api-portal" class="flex-1 pb-2xl">
+    <!-- Page Header -->
+    <section class="border-b border-outline bg-surface-card/60">
+      <div class="max-w-[1360px] mx-auto px-xl py-lg flex flex-col lg:flex-row lg:items-end justify-between gap-lg">
+        <div class="flex flex-col gap-xs">
+          <nav aria-label="Breadcrumb" class="flex items-center gap-xs font-body text-label-sm text-on-surface-muted">
+            <a href="data.html" class="hover:text-primary-strong">Dữ liệu mở</a>
+            <span aria-hidden="true">›</span>
+            <span class="text-on-surface font-medium">Cổng API &amp; Tài liệu SDK</span>
+          </nav>
+          <h1 class="font-headline text-headline-lg text-on-surface text-balance">
+            Cổng OpenAPI v1 &amp; SDK Nghiên cứu
+          </h1>
+          <p class="font-body text-body-md text-on-surface-muted text-balance max-w-[780px]">
+            Truy vấn dữ liệu loài chuẩn Darwin Core, phân loại học, nhận diện Jetson Orin Nano và quan sát đã duyệt (BR-02). Tọa độ nhạy cảm luôn được làm mờ qua API công khai.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-sm shrink-0">
+          <span class="px-md py-xs rounded-full bg-primary/10 font-mono text-mono-sm text-primary-strong">Rate Limit: 120 req/phút</span>
+          <button id="api-export-json-btn" type="button" data-rbac-func="F_EXPORT_DWC" class="inline-flex items-center gap-xs px-md py-xs min-h-10 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg transition-colors">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+            <span>Tải JSON mẫu</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div class="max-w-[1360px] mx-auto px-xl py-lg grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-lg items-start">
+
+      <!-- Left Sidebar Endpoints -->
+      <aside class="bg-surface-card border border-outline rounded-lg p-md flex flex-col gap-sm soft-card min-w-0">
+        <span class="font-body text-label-sm text-on-surface-muted px-sm">Endpoints (/api/v1)</span>
+        <nav aria-label="Danh sách API Endpoint" class="flex flex-col gap-xs">
+          <button type="button" data-endpoint="species" class="api-endpoint-btn text-left px-sm py-xs rounded bg-primary/10 text-primary-strong font-mono text-mono-sm font-medium">GET /species</button>
+          <button type="button" data-endpoint="occurrences" class="api-endpoint-btn text-left px-sm py-xs rounded hover:bg-surface text-on-surface font-mono text-mono-sm">GET /occurrences</button>
+          <button type="button" data-endpoint="taxonomy" class="api-endpoint-btn text-left px-sm py-xs rounded hover:bg-surface text-on-surface font-mono text-mono-sm">GET /taxonomy/tree</button>
+          <button type="button" data-endpoint="identify" class="api-endpoint-btn text-left px-sm py-xs rounded hover:bg-surface text-on-surface font-mono text-mono-sm">POST /identify</button>
+          <button type="button" data-endpoint="ecology" class="api-endpoint-btn text-left px-sm py-xs rounded hover:bg-surface text-on-surface font-mono text-mono-sm">GET /ecology/network</button>
+        </nav>
+
+        <div class="pt-md mt-xs border-t border-outline flex flex-col gap-xs px-sm">
+          <span class="font-body text-label-sm text-on-surface-muted">Xác thực API Key &amp; Edge</span>
+          <p class="font-body text-body-md text-on-surface-muted">Khóa chỉ hiển thị một lần khi tạo mới bởi Quản trị hoặc Viện trưởng. Hỗ trợ SDK .NET 10, Python và thiết bị biên Jetson.</p>
+        </div>
+      </aside>
+
+      <!-- Right Playground & Code Snippets -->
+      <div class="flex flex-col gap-lg min-w-0">
+        <section class="bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-md soft-card min-w-0">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
+            <div class="flex flex-wrap items-center gap-sm min-w-0">
+              <span id="api-method-badge" class="px-sm py-xs rounded bg-primary/10 text-primary-strong font-mono text-mono-sm font-medium">GET</span>
+              <code id="api-endpoint-url" class="font-mono text-mono-md text-on-surface break-all">/api/v1/species?group=con-trung&amp;province=AG</code>
+            </div>
+            <div class="flex items-center gap-xs shrink-0">
+              <span id="api-latency-badge" class="px-sm py-xs rounded-full bg-surface border border-outline font-mono text-mono-sm text-on-surface-muted">HTTP 200 OK · 42ms</span>
+              <button id="api-test-btn" type="button" class="px-sm py-xs rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-sm transition-colors">Chạy thử</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-md min-w-0">
+            <!-- Code Snippets -->
+            <div class="flex flex-col gap-sm min-w-0">
+              <div class="flex flex-wrap items-center justify-between gap-xs">
+                <div class="flex flex-wrap items-center gap-xs" role="tablist">
+                  <button type="button" data-lang="curl" class="api-lang-tab px-sm py-xs rounded bg-primary text-on-primary font-mono text-mono-sm">cURL</button>
+                  <button type="button" data-lang="python" class="api-lang-tab px-sm py-xs rounded bg-surface border border-outline text-on-surface-muted font-mono text-mono-sm">Python</button>
+                  <button type="button" data-lang="csharp" class="api-lang-tab px-sm py-xs rounded bg-surface border border-outline text-on-surface-muted font-mono text-mono-sm">C# (.NET 10)</button>
+                  <button type="button" data-lang="js" class="api-lang-tab px-sm py-xs rounded bg-surface border border-outline text-on-surface-muted font-mono text-mono-sm">JavaScript</button>
+                </div>
+                <button id="api-copy-btn" type="button" class="inline-flex items-center gap-xs px-sm py-xs rounded border border-outline bg-surface hover:border-primary font-body text-label-sm text-on-surface transition-colors">
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">content_copy</span>
+                  <span>Sao chép</span>
+                </button>
+              </div>
+              <pre id="api-code-pre" class="p-md rounded bg-surface border border-outline text-on-surface font-mono text-mono-sm overflow-x-auto leading-relaxed">curl -X GET \
+  "https://api.wiki-dbscl.vn/api/v1/species?group=con-trung&amp;province=AG" \
+  -H "Authorization: Bearer dbscl_live_9f8a..." \
+  -H "Accept: application/json"</pre>
+            </div>
+
+            <!-- JSON Response -->
+            <div class="flex flex-col gap-sm min-w-0">
+              <span class="font-body text-label-sm text-on-surface-muted py-1">JSON Response (Đã lọc BR-02 &amp; Che tọa độ)</span>
+              <pre id="api-json-pre" class="p-md rounded bg-surface border border-outline text-on-surface font-mono text-mono-sm overflow-x-auto leading-relaxed">{
+  "status": "approved",
+  "count": 2,
+  "items": [
+    {
+      "taxonId": "DBSCL-001",
+      "scientificName": "Nilaparvata lugens",
+      "vietnameseName": "Rầy nâu",
+      "iucnStatus": "LC",
+      "province": "An Giang",
+      "license": "CC BY-NC 4.0"
+    }
+  ]
+}</pre>
+            </div>
+          </div>
+        </section>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Shell Footer -->
+  <footer class="bg-surface border-t border-outline">
+    <div class="max-w-[1360px] mx-auto px-xl py-2xl">
+      <div class="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-xl items-start">
+        <div class="flex flex-col gap-md">
+          <div class="flex items-center gap-sm">
+            <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" width="44" height="44" class="h-11 w-11 object-contain shrink-0">
+            <div>
+              <p class="font-body text-title-md text-on-surface">Biosphere Wiki ĐBSCL</p>
+              <p class="font-body text-label-sm text-on-surface-muted">Atlas Sinh Học Cửu Long</p>
+            </div>
+          </div>
+          <p class="font-body text-body-md text-on-surface-muted max-w-[340px]">
+            Nền tảng tra cứu côn trùng, thực vật, thiên địch và bệnh lý cây trồng vùng ĐBSCL — minh bạch nguồn gốc và kiểm duyệt bốn mắt.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-lg">
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-body text-label-lg text-on-surface font-medium">Tra cứu</h3>
+            <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
+              <li><a href="../index.html" class="hover:text-primary-strong">Trang chủ Portfolio</a></li>
+              <li><a href="explore.html" class="hover:text-primary-strong">Danh mục loài</a></li>
+              <li><a href="taxonomy.html" class="hover:text-primary-strong">Cây phân loại học</a></li>
+              <li><a href="map.html" class="hover:text-primary-strong">Bản đồ 13 tỉnh</a></li>
+            </ul>
+          </div>
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h3>
+            <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
+              <li><a href="identify.html" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
+              <li><a href="ask.html" class="hover:text-primary-strong">Hỏi đáp có nguồn</a></li>
+              <li><a href="data.html" class="hover:text-primary-strong">Dữ liệu Darwin Core</a></li>
+              <li><a href="api-portal.html" class="hover:text-primary-strong">Cổng API &amp; SDK</a></li>
+            </ul>
+          </div>
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-body text-label-lg text-on-surface font-medium">Cộng đồng</h3>
+            <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
+              <li><a href="community.html" class="hover:text-primary-strong">Cộng đồng &amp; Trạm vùng</a></li>
+              <li><a href="events.html" class="hover:text-primary-strong">Sự kiện BioBlitz</a></li>
+              <li><a href="learn.html" class="hover:text-primary-strong">Học tập &amp; Quiz</a></li>
+              <li><a href="news.html" class="hover:text-primary-strong">Tin tức mùa vụ</a></li>
+            </ul>
+          </div>
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-body text-label-lg text-on-surface font-medium">Chuẩn và quản trị</h3>
+            <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
+              <li><a href="stations.html" class="hover:text-primary-strong">Mạng lưới trạm thực địa</a></li>
+              <li><a href="institute.html" class="hover:text-primary-strong">Cổng Viện Nghiên cứu</a></li>
+              <li><a href="atlas.html" class="hover:text-primary-strong">Sơ đồ Atlas hệ thống</a></li>
+              <li><a href="login.html" class="hover:text-primary-strong">Đăng nhập hệ thống</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-xl pt-lg border-t border-outline flex flex-col sm:flex-row items-start sm:items-center justify-between gap-sm">
+        <span class="font-mono text-mono-sm text-on-surface-muted">2026 · MEKONG BIOSPHERE · ĐBSCL</span>
+        <span class="font-body text-label-sm text-on-surface-muted">Chuẩn dữ liệu Darwin Core · Giấy phép ảnh CC BY-NC 4.0</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/roles.js"></script>
+  <script src="../js/manifest.js"></script>
+  <script src="../js/rbac-shell.js"></script>
+  <script src="../js/ai-community.js"></script>
+</body></html>

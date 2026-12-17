@@ -1,28 +1,87 @@
-/* Design tokens — palette 9 màu chuẩn wiki ĐBSCL. Không thêm hex ngoài bảng này. */
+/* Design tokens — palette 9 màu chuẩn Biosphere Wiki ĐBSCL + Fluid tokens mọi kích thước màn hình. */
 :root{
-  --primary-strong:#0D6847; --primary:#188058; --accent:#52A882;
-  --ink:#161B19; --muted:#5A635E; --bg:#FAF6ED; --surface:#FFFFFF;
-  --border:#E5DFD2; --danger:#C94040;
-  --ink-soft:color-mix(in srgb,var(--ink) 82%,var(--bg));
+  --primary-strong:#0D6847;
+  --primary:#188058;
+  --accent:#52A882;
+  --ink:#161B19;
+  --muted:#5A635E;
+  --bg:#FAF6ED;
+  --surface:#FFFFFF;
+  --border:#E5DFD2;
+  --danger:#C94040;
+
+  /* Sắc thái dẫn xuất bằng color-mix từ đúng 9 màu gốc */
+  --ink-soft:color-mix(in srgb,var(--ink) 80%,var(--bg));
   --primary-soft:color-mix(in srgb,var(--primary) 10%,var(--bg));
-  --accent-soft:color-mix(in srgb,var(--accent) 18%,var(--bg));
-  --shadow:0 18px 45px color-mix(in srgb,var(--primary-strong) 16%,transparent);
-  --radius:clamp(14px,2vw,22px);
-  --shell:min(96vw,84rem);
-  --space:clamp(16px,3vw,40px);
-  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --primary-deep:color-mix(in srgb,var(--primary-strong) 84%,var(--ink));
+  --accent-soft:color-mix(in srgb,var(--accent) 16%,var(--bg));
+  --surface-2:color-mix(in srgb,var(--surface) 58%,var(--bg));
+  --surface-glass:color-mix(in srgb,var(--bg) 84%,transparent);
+  --border-strong:color-mix(in srgb,var(--ink) 18%,var(--border));
+  --danger-soft:color-mix(in srgb,var(--danger) 11%,var(--bg));
+
+  /* Typography Desktop Editorial */
+  --font-sans:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-serif:"Newsreader",Georgia,"Times New Roman",serif;
+  --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+  --font:var(--font-sans);
+
+  /* Khung vỏ & khoảng cách co giãn liên tục (Auto-fill từ 960px đến 2560px+) */
+  --radius:clamp(14px,1.6vw,26px);
+  --radius-sm:clamp(10px,1vw,14px);
+  --radius-lg:clamp(22px,2.2vw,34px);
+  --shell:min(96vw,160rem);
+  --space:clamp(16px,2.4vw,44px);
+  --gutter:clamp(14px,1.8vw,28px);
+  --ease-out:cubic-bezier(0.22,1,0.36,1);
+
+  --shadow-sm:0 4px 14px color-mix(in srgb,var(--ink) 6%,transparent);
+  --shadow-md:0 14px 36px color-mix(in srgb,var(--primary-strong) 12%,transparent);
+  --shadow:0 18px 45px color-mix(in srgb,var(--primary-strong) 15%,transparent);
+  --shadow-lg:0 32px 72px color-mix(in srgb,var(--primary-strong) 20%,transparent);
 }
 
-/* Dark mode: chỉ đảo token trong palette 9 màu, tôn trọng lựa chọn thủ công + hệ thống */
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#161B19; --surface:color-mix(in srgb,#161B19 82%,#FAF6ED);
-  --ink:#FAF6ED; --muted:color-mix(in srgb,#FAF6ED 68%,#161B19);
-  --border:color-mix(in srgb,#FAF6ED 22%,#161B19);
-  --primary-strong:#52A882; --primary:#188058;
-}}
+/* Dark mode: đảo token theo 3 tầng bề mặt dịu mắt trong palette 9 màu */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#161B19;
+    --surface:color-mix(in srgb,#161B19 86%,#FAF6ED);
+    --surface-2:color-mix(in srgb,#161B19 78%,#FAF6ED);
+    --surface-glass:color-mix(in srgb,#161B19 84%,transparent);
+    --ink:#FAF6ED;
+    --ink-soft:color-mix(in srgb,#FAF6ED 84%,#161B19);
+    --muted:color-mix(in srgb,#FAF6ED 64%,#161B19);
+    --border:color-mix(in srgb,#FAF6ED 16%,#161B19);
+    --border-strong:color-mix(in srgb,#FAF6ED 28%,#161B19);
+    --primary-strong:#52A882;
+    --primary:#188058;
+    --primary-soft:color-mix(in srgb,#52A882 16%,#161B19);
+    --accent-soft:color-mix(in srgb,#52A882 20%,#161B19);
+    --danger-soft:color-mix(in srgb,#C94040 18%,#161B19);
+    --shadow-sm:0 6px 18px color-mix(in srgb,#161B19 55%,transparent);
+    --shadow-md:0 18px 40px color-mix(in srgb,#161B19 65%,transparent);
+    --shadow:0 22px 52px color-mix(in srgb,#161B19 72%,transparent);
+    --shadow-lg:0 34px 80px color-mix(in srgb,#161B19 82%,transparent);
+  }
+}
+
 :root[data-theme="dark"]{
-  --bg:#161B19; --surface:color-mix(in srgb,#161B19 82%,#FAF6ED);
-  --ink:#FAF6ED; --muted:color-mix(in srgb,#FAF6ED 68%,#161B19);
-  --border:color-mix(in srgb,#FAF6ED 22%,#161B19);
-  --primary-strong:#52A882; --primary:#188058;
+  --bg:#161B19;
+  --surface:color-mix(in srgb,#161B19 86%,#FAF6ED);
+  --surface-2:color-mix(in srgb,#161B19 78%,#FAF6ED);
+  --surface-glass:color-mix(in srgb,#161B19 84%,transparent);
+  --ink:#FAF6ED;
+  --ink-soft:color-mix(in srgb,#FAF6ED 84%,#161B19);
+  --muted:color-mix(in srgb,#FAF6ED 64%,#161B19);
+  --border:color-mix(in srgb,#FAF6ED 16%,#161B19);
+  --border-strong:color-mix(in srgb,#FAF6ED 28%,#161B19);
+  --primary-strong:#52A882;
+  --primary:#188058;
+  --primary-soft:color-mix(in srgb,#52A882 16%,#161B19);
+  --accent-soft:color-mix(in srgb,#52A882 20%,#161B19);
+  --danger-soft:color-mix(in srgb,#C94040 18%,#161B19);
+  --shadow-sm:0 6px 18px color-mix(in srgb,#161B19 55%,transparent);
+  --shadow-md:0 18px 40px color-mix(in srgb,#161B19 65%,transparent);
+  --shadow:0 22px 52px color-mix(in srgb,#161B19 72%,transparent);
+  --shadow-lg:0 34px 80px color-mix(in srgb,#161B19 82%,transparent);
 }

@@ -1,0 +1,265 @@
+/* Cụm trang Xác thực Desktop Split-Screen — Fluid Auto-Fill mọi kích thước màn hình */
+/* Chỉ dùng 9 token màu gốc qua color-mix */
+
+.auth-shell{
+  display:grid;
+  grid-template-columns:minmax(min(360px,100%),44%) 1fr;
+  min-height:calc(100dvh - clamp(60px,4.8vw,76px));
+  width:100%;
+}
+@media (max-width:58rem){
+  .auth-shell{grid-template-columns:1fr}
+}
+
+/* Cột trái: Nhận diện thương hiệu & Cam kết khoa học */
+.auth-visual{
+  position:relative;overflow:hidden;
+  padding:clamp(28px,4vw,68px);
+  color:#FAF6ED;
+  background:
+    radial-gradient(42rem 24rem at 92% 8%,color-mix(in srgb,#52A882 38%,transparent),transparent 62%),
+    radial-gradient(34rem 20rem at 8% 92%,color-mix(in srgb,#FAF6ED 14%,transparent),transparent 60%),
+    linear-gradient(148deg,color-mix(in srgb,#0D6847 84%,#161B19),#0D6847 50%,#188058 100%);
+  display:flex;flex-direction:column;justify-content:space-between;gap:clamp(20px,2.4vw,34px);
+}
+.auth-visual-topo{
+  position:absolute;inset:0;pointer-events:none;opacity:.14;
+  background-image:repeating-radial-gradient(circle at 80% 20%,transparent 0 42px,color-mix(in srgb,#FAF6ED 60%,transparent) 42px 43px);
+}
+.auth-visual-top{position:relative;z-index:2}
+.auth-logo-plate{
+  display:inline-flex;align-items:center;justify-content:center;
+  background:#FAF6ED;border-radius:clamp(16px,1.6vw,24px);
+  padding:clamp(10px,1.1vw,16px) clamp(14px,1.4vw,20px);
+  margin-bottom:clamp(18px,2vw,28px);
+  box-shadow:0 18px 40px color-mix(in srgb,#161B19 28%,transparent);
+}
+.auth-logo-plate img{width:clamp(108px,9.5vw,168px);height:auto}
+.auth-visual h1{
+  font-size:clamp(28px,2.6vw + 6px,50px);line-height:1.12;color:#FAF6ED;margin:0 0 14px;
+}
+.auth-visual .auth-sub{
+  color:color-mix(in srgb,#FAF6ED 88%,transparent);
+  font-size:clamp(0.95rem,0.45vw + 0.65rem,1.12rem);line-height:1.65;max-width:min(48ch,100%);margin:0;
+}
+
+.auth-highlights{position:relative;z-index:2;display:grid;gap:clamp(10px,1vw,14px)}
+.auth-hl-card{
+  display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:start;
+  padding:clamp(12px,1.2vw,16px) clamp(14px,1.4vw,18px);border-radius:18px;
+  background:color-mix(in srgb,#FAF6ED 10%,transparent);
+  border:1px solid color-mix(in srgb,#FAF6ED 18%,transparent);
+  backdrop-filter:blur(8px);
+}
+.auth-hl-icon{
+  width:36px;height:36px;border-radius:10px;display:grid;place-items:center;
+  background:color-mix(in srgb,#52A882 30%,transparent);color:#FAF6ED;
+}
+.auth-hl-card strong{display:block;font-size:clamp(0.9rem,0.3vw + 0.7rem,1rem);color:#FAF6ED}
+.auth-hl-card span{display:block;font-size:clamp(0.8rem,0.25vw + 0.62rem,0.9rem);color:color-mix(in srgb,#FAF6ED 78%,transparent);line-height:1.45}
+
+.auth-visual-foot{
+  position:relative;z-index:2;
+  padding-top:16px;border-top:1px solid color-mix(in srgb,#FAF6ED 18%,transparent);
+  font-size:.82rem;color:color-mix(in srgb,#FAF6ED 76%,transparent);
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;
+}
+
+/* Cột phải: Stage đặt Form Card co giãn cân đối mọi chiều rộng */
+.auth-stage{
+  display:flex;align-items:center;justify-content:center;
+  padding:clamp(22px,3.6vw,64px);
+  background:var(--bg);
+}
+.auth-card{
+  width:min(100%,clamp(440px,38vw,640px));
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:clamp(24px,3vw,46px);
+  box-shadow:var(--shadow-md);
+}
+
+/* Thanh chuyển Login / Register */
+.auth-switcher{
+  display:grid;grid-template-columns:1fr 1fr;gap:4px;
+  padding:5px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);
+  margin-bottom:clamp(18px,1.8vw,26px);
+}
+.auth-switcher a{
+  text-align:center;text-decoration:none;font-weight:700;font-size:.92rem;
+  padding:clamp(8px,0.7vw,11px) 14px;border-radius:999px;color:var(--muted);
+  transition:background .2s var(--ease-out),color .2s var(--ease-out);
+}
+.auth-switcher a:hover{color:var(--ink)}
+.auth-switcher a[aria-current="page"]{
+  background:var(--surface);color:var(--primary-strong);
+  box-shadow:var(--shadow-sm);
+}
+
+.auth-head{margin-bottom:clamp(18px,1.8vw,24px)}
+.auth-head h2{font-size:clamp(24px,2vw + 4px,36px);margin:0 0 6px}
+.auth-head p{margin:0;color:var(--muted);font-size:.94rem}
+
+/* Segmented sub-mode (Email / OTP SĐT) */
+.auth-subtabs{
+  display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:14px;
+  background:var(--surface-2);border:1px solid var(--border);margin-bottom:18px;
+}
+.auth-subtab{
+  border:0;background:transparent;color:var(--muted);font:inherit;
+  font-size:.86rem;font-weight:700;padding:7px 14px;border-radius:10px;cursor:pointer;
+  transition:background .2s,color .2s;
+}
+.auth-subtab[aria-selected="true"]{
+  background:var(--surface);color:var(--primary-strong);box-shadow:var(--shadow-sm);
+}
+
+/* Input với icon và toggle ẩn/hiện mật khẩu */
+.auth-field{display:grid;gap:7px;margin-bottom:16px}
+.auth-label-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.auth-field label{font-size:.9rem;font-weight:700;color:var(--ink)}
+.auth-link-inline{font-size:.86rem;font-weight:600;color:var(--primary-strong);text-decoration:none}
+.auth-link-inline:hover{text-decoration:underline;text-underline-offset:4px}
+
+.input-wrap{position:relative;display:flex;align-items:center}
+.input-icon{
+  position:absolute;left:14px;color:var(--muted);pointer-events:none;
+  display:inline-flex;align-items:center;
+}
+.input-wrap input,.input-wrap select{
+  width:100%;font:inherit;font-size:clamp(0.92rem,0.3vw + 0.72rem,1rem);
+  min-height:clamp(44px,3.2vw,52px);
+  padding:11px 15px 11px 42px;
+  border:1.5px solid var(--border);border-radius:14px;
+  background:var(--surface);color:var(--ink);
+  transition:border-color .2s var(--ease-out),box-shadow .2s var(--ease-out);
+}
+.input-wrap input.has-toggle{padding-right:46px}
+.input-wrap input:focus,.input-wrap select:focus{
+  outline:none;border-color:var(--primary);
+  box-shadow:0 0 0 4px var(--accent-soft);
+}
+.input-wrap.is-invalid input{border-color:var(--danger);box-shadow:0 0 0 4px var(--danger-soft)}
+
+.pw-toggle{
+  position:absolute;right:8px;background:none;border:0;color:var(--muted);
+  width:34px;height:34px;border-radius:10px;display:grid;place-items:center;cursor:pointer;
+}
+.pw-toggle:hover{background:var(--surface-2);color:var(--ink)}
+
+.field-error{font-size:.82rem;color:var(--danger);font-weight:600;min-height:1.1em;margin:0}
+.field-hint{font-size:.82rem;color:var(--muted);margin:0}
+
+.auth-row-between{
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;
+}
+.check-line{
+  display:flex;align-items:flex-start;gap:10px;font-size:.88rem;color:var(--ink-soft);cursor:pointer;
+}
+.check-line input[type="checkbox"]{
+  width:18px;height:18px;margin-top:2px;accent-color:var(--primary);flex:none;cursor:pointer;
+}
+
+/* Đo độ mạnh mật khẩu Auto-Fit */
+.pw-meter{
+  padding:12px 14px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);
+  margin:-6px 0 16px;
+}
+.pw-bars{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.pw-bars span{height:5px;border-radius:999px;background:var(--border);transition:background .25s var(--ease-out)}
+.pw-meter[data-score="1"] .pw-bars span:nth-child(1){background:var(--danger)}
+.pw-meter[data-score="2"] .pw-bars span:nth-child(-n+2){background:color-mix(in srgb,var(--danger) 55%,var(--accent))}
+.pw-meter[data-score="3"] .pw-bars span:nth-child(-n+3){background:var(--accent)}
+.pw-meter[data-score="4"] .pw-bars span{background:var(--primary)}
+.pw-status{font-size:.82rem;font-weight:700;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between}
+.pw-rules{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(10.5rem,100%),1fr));
+  gap:4px 10px;list-style:none;margin:0;padding:0;font-size:.79rem;color:var(--muted);
+}
+.pw-rules li{display:flex;align-items:center;gap:5px}
+.pw-rules li.ok{color:var(--primary-strong);font-weight:600}
+
+/* Đường chia & nút SSO Auto-Fit */
+.auth-divider{
+  display:flex;align-items:center;gap:12px;margin:20px 0;
+  color:var(--muted);font-size:.82rem;font-weight:600;
+}
+.auth-divider::before,.auth-divider::after{content:"";flex:1;height:1px;background:var(--border)}
+
+.sso-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(8.2rem,100%),1fr));
+  gap:clamp(8px,1vw,14px);
+}
+.sso-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:clamp(42px,3vw,48px);padding:8px 10px;border-radius:14px;
+  border:1.5px solid var(--border);background:var(--surface);color:var(--ink);
+  font:inherit;font-size:.86rem;font-weight:700;cursor:pointer;
+  transition:border-color .2s,background .2s,transform .2s;
+}
+.sso-btn:hover{border-color:var(--primary);background:var(--primary-soft);transform:translateY(-1px)}
+
+/* Stepper 3 bước Quên mật khẩu Auto-Fit */
+.auth-steps{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(7.5rem,100%),1fr));
+  gap:clamp(6px,0.8vw,12px);margin-bottom:24px;
+}
+.auth-step{
+  padding:clamp(9px,0.8vw,12px) 10px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2);
+  display:flex;align-items:center;gap:7px;font-size:.81rem;font-weight:700;color:var(--muted);
+  white-space:nowrap;
+}
+.auth-step-no{
+  width:24px;height:24px;border-radius:8px;display:grid;place-items:center;
+  font-family:var(--font-mono);font-size:.78rem;font-weight:700;
+  background:var(--border);color:var(--ink);flex:none;
+}
+.auth-step.is-active{border-color:var(--primary);background:var(--primary-soft);color:var(--primary-strong)}
+.auth-step.is-active .auth-step-no{background:var(--primary);color:#FFFFFF}
+.auth-step.is-done{border-color:var(--accent);color:var(--primary-strong)}
+.auth-step.is-done .auth-step-no{background:var(--accent);color:#FFFFFF}
+
+/* 6 ô OTP co giãn đều */
+.otp-grid{
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:clamp(6px,1vw,14px);margin:10px 0 8px;
+}
+.otp-box{
+  height:clamp(50px,4.2vw,68px);width:100%;text-align:center;
+  font-family:var(--font-mono);font-size:clamp(1.25rem,1.5vw,1.8rem);font-weight:700;
+  border:1.5px solid var(--border);border-radius:clamp(12px,1.2vw,16px);
+  background:var(--surface-2);color:var(--ink);
+  transition:border-color .18s,box-shadow .18s,background .18s;
+}
+.otp-box:focus{
+  outline:none;border-color:var(--primary);background:var(--surface);
+  box-shadow:0 0 0 4px var(--accent-soft);
+}
+.otp-box.is-filled{border-color:var(--accent);background:var(--surface)}
+
+.otp-resend-bar{
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;
+  margin:14px 0 20px;font-size:.88rem;color:var(--muted);
+}
+
+/* Màn hình thành công & 2 cột nhập liệu Auto-Fit */
+.auth-success{
+  text-align:center;padding:12px 0 4px;display:grid;gap:14px;justify-items:center;
+}
+.auth-success-badge{
+  width:64px;height:64px;border-radius:20px;display:grid;place-items:center;
+  background:var(--primary-soft);color:var(--primary-strong);
+  border:1px solid color-mix(in srgb,var(--primary) 26%,transparent);
+}
+.auth-foot-note{
+  margin-top:20px;padding-top:16px;border-top:1px solid var(--border);
+  font-size:.82rem;color:var(--muted);line-height:1.55;
+}
+.auth-shell + footer.site{margin-top:0}
+.auth-two-col{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(12.5rem,100%),1fr));
+  gap:clamp(10px,1.2vw,16px);
+}
+.auth-two-col .input-wrap select{padding-left:38px;padding-right:10px;font-size:.9rem}

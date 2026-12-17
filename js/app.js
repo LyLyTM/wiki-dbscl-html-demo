@@ -1,4 +1,4 @@
-// Partial header/footer dùng chung — khi port: _Layout.cshtml (A) / Site.Master (B).
+// Partial header/footer dùng chung + mount đồ họa SVG + tương thích các trang cũ
 (function(){
   var inPages = location.pathname.indexOf('/pages/') !== -1;
   var root = inPages ? '../' : '';
@@ -9,41 +9,146 @@
     ['pages/ask.html','Hỏi đáp AI'],['pages/atlas.html','Sơ đồ Atlas']
   ];
   function href(p){ return root + p; }
-  var nav = links.map(function(l){
-    var cur = (l[0].split('/').pop() === page) ? ' aria-current="page"' : '';
-    return '<a href="'+href(l[0])+'"'+cur+'>'+l[1]+'</a>';
-  }).join('');
+
   var header = document.querySelector('[data-partial="header"]');
-  if(header) header.innerHTML =
-    '<div class="shell nav"><a class="brand" href="'+href('index.html')+'">' +
-    '<span class="brand-mark" aria-hidden="true">❋</span><span class="brand-name">Biosphere Wiki ĐBSCL</span></a>' +
-    '<nav aria-label="Điều hướng chính">'+nav+'</nav>' +
-    '<div class="nav-actions"><a class="btn ghost small" href="'+href('pages/login.html')+'">Đăng nhập</a>' +
-    '<button class="theme-toggle" type="button" aria-label="Chuyển giao diện sáng tối">' +
-    '<span class="tt-icon" aria-hidden="true">🌙</span><span class="tt-label">Tối</span></button></div></div>';
+  if(header){
+    var minimal = header.dataset.header === 'minimal';
+    var nav = links.map(function(l){
+      var cur = (l[0].split('/').pop() === page) ? ' aria-current="page"' : '';
+      return '<a href="'+href(l[0])+'"'+cur+'>'+l[1]+'</a>';
+    }).join('');
+    var brandHTML =
+      '<a class="brand" href="'+href('index.html')+'">' +
+      '<img class="brand-logo" src="'+href('assets/logo-mark.png')+'" alt="Biểu trưng Sếu đầu đỏ Biosphere Wiki ĐBSCL" width="40" height="40">' +
+      '<span class="brand-text"><span class="brand-name">Biosphere Wiki ĐBSCL</span>' +
+      '<span class="brand-sub">Atlas Sinh Học Cửu Long</span></span></a>';
+
+    if(minimal){
+      header.innerHTML =
+        '<div class="shell nav">' + brandHTML +
+        '<div class="nav-actions">' +
+        '<a class="btn ghost small" href="'+href('index.html')+'">← Về trang chủ</a>' +
+        '<button class="theme-toggle" type="button" aria-label="Chuyển giao diện sáng tối">' +
+        '<span class="tt-icon" aria-hidden="true">🌙</span><span class="tt-label">Tối</span></button>' +
+        '</div></div>';
+    } else {
+      header.innerHTML =
+        '<div class="shell nav">' + brandHTML +
+        '<nav aria-label="Điều hướng chính">'+nav+'</nav>' +
+        '<div class="nav-actions">' +
+        '<a class="btn ghost small" href="'+href('pages/login.html')+'">Đăng nhập</a>' +
+        '<a class="btn small" href="'+href('pages/register.html')+'">Đăng ký</a>' +
+        '<button class="theme-toggle" type="button" aria-label="Chuyển giao diện sáng tối">' +
+        '<span class="tt-icon" aria-hidden="true">🌙</span><span class="tt-label">Tối</span></button></div></div>';
+    }
+  }
+
   var footer = document.querySelector('[data-partial="footer"]');
-  if(footer) footer.innerHTML =
-    '<div class="shell"><div class="footer-grid">' +
-    '<div><p><strong>Biosphere Wiki ĐBSCL</strong></p>' +
-    '<p class="small">Wiki côn trùng &amp; thực vật Đồng bằng sông Cửu Long — tra cứu loài, ' +
-    'thiên địch, bệnh lý và phân bố theo mùa nước, chỉ công khai nội dung đã kiểm duyệt.</p></div>' +
-    '<div><h3>Khám phá</h3><ul>' +
-    '<li><a href="'+href('pages/explore.html')+'">Danh mục loài</a></li>' +
-    '<li><a href="'+href('pages/taxonomy.html')+'">Phân loại học</a></li>' +
-    '<li><a href="'+href('pages/map.html')+'">Bản đồ phân bố</a></li>' +
-    '<li><a href="'+href('pages/identify.html')+'">Nhận diện bằng ảnh</a></li></ul></div>' +
-    '<div><h3>Học &amp; đóng góp</h3><ul>' +
-    '<li><a href="'+href('pages/learn.html')+'">Học tập</a></li>' +
-    '<li><a href="'+href('pages/contribute.html')+'">Đóng góp quan sát</a></li>' +
-    '<li><a href="'+href('pages/community.html')+'">Cộng đồng</a></li>' +
-    '<li><a href="'+href('pages/news.html')+'">Tin tức mùa vụ</a></li></ul></div>' +
-    '<div><h3>Dữ liệu &amp; hệ thống</h3><ul>' +
-    '<li><a href="'+href('pages/data.html')+'">Dataset nghiên cứu</a></li>' +
-    '<li><a href="'+href('pages/ask.html')+'">Hỏi đáp có trích nguồn</a></li>' +
-    '<li><a href="'+href('pages/atlas.html')+'">Sơ đồ Atlas</a></li>' +
-    '<li><a href="'+href('pages/portal.html')+'">Portal theo role</a></li></ul></div></div>' +
-    '<p class="small footer-note">Bản UI HTML dùng chung cho .NET 10 và .NET Framework 4.8.1. ' +
-    'Dữ liệu trong bản này là fixture dựng hình — khi port nối dữ liệu thật, khách chỉ xem nội dung đã duyệt (BR-02).</p></div>';
+  if(footer){
+    footer.innerHTML =
+      '<div class="shell footer-main">' +
+        '<div class="footer-grid">' +
+          '<div class="footer-brand-col">' +
+            '<div class="footer-brand">' +
+              '<img class="brand-logo" src="'+href('assets/logo-mark.png')+'" alt="Logo Biosphere Wiki ĐBSCL" width="44" height="44">' +
+              '<div><strong>Biosphere Wiki ĐBSCL</strong><div class="small muted">Atlas Sinh Học Cửu Long</div></div>' +
+            '</div>' +
+            '<p class="footer-brand-desc">Nền tảng tra cứu côn trùng, thực vật, thiên địch và bệnh lý cây trồng vùng ĐBSCL — minh bạch nguồn gốc, kiểm duyệt bốn mắt trước khi công khai (BR-02, BR-06).</p>' +
+            '<div class="footer-social" aria-label="Lối tắt hệ sinh thái">' +
+              '<a class="footer-social-btn" href="'+href('pages/atlas.html')+'">' +
+                '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>' +
+                '<span>Atlas</span></a>' +
+              '<a class="footer-social-btn" href="'+href('pages/data.html')+'">' +
+                '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>' +
+                '<span>Dữ liệu mở</span></a>' +
+              '<a class="footer-social-btn" href="'+href('pages/community.html')+'">' +
+                '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><circle cx="16" cy="9" r="2.5"/><path d="M3 19c.8-3 3.2-4.5 6-4.5s5.2 1.5 6 4.5"/><path d="M15 14.5c2.2.2 4 1.5 4.8 4.5"/></svg>' +
+                '<span>Cộng đồng</span></a>' +
+              '<a class="footer-social-btn" href="'+href('pages/contribute.html')+'">' +
+                '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>' +
+                '<span>Đóng góp</span></a>' +
+            '</div>' +
+          '</div>' +
+          '<div><h3>Tra cứu &amp; Bản đồ</h3><ul>' +
+            '<li><a href="'+href('index.html')+'">Trang chủ Portfolio</a></li>' +
+            '<li><a href="'+href('pages/explore.html')+'">Danh mục loài</a></li>' +
+            '<li><a href="'+href('pages/species.html')+'">Hồ sơ loài mẫu</a></li>' +
+            '<li><a href="'+href('pages/taxonomy.html')+'">Cây phân loại học</a></li>' +
+            '<li><a href="'+href('pages/map.html')+'">Bản đồ phân bố 13 tỉnh</a></li>' +
+          '</ul></div>' +
+          '<div><h3>AI, Dữ liệu &amp; Học tập</h3><ul>' +
+            '<li><a href="'+href('pages/identify.html')+'">Nhận diện bằng ảnh</a></li>' +
+            '<li><a href="'+href('pages/ask.html')+'">Hỏi đáp AI có nguồn</a></li>' +
+            '<li><a href="'+href('pages/data.html')+'">Dataset Darwin Core</a></li>' +
+            '<li><a href="'+href('pages/learn.html')+'">Học tập &amp; thuật ngữ</a></li>' +
+            '<li><a href="'+href('pages/news.html')+'">Tin tức mùa vụ</a></li>' +
+          '</ul></div>' +
+          '<div><h3>Cộng đồng &amp; Tài khoản</h3><ul>' +
+            '<li><a href="'+href('pages/login.html')+'">Đăng nhập</a></li>' +
+            '<li><a href="'+href('pages/register.html')+'">Đăng ký thành viên</a></li>' +
+            '<li><a href="'+href('pages/forgot-password.html')+'">Quên mật khẩu</a></li>' +
+            '<li><a href="'+href('pages/verify-otp.html')+'">Xác minh mã OTP</a></li>' +
+            '<li><a href="'+href('pages/profile.html')+'">Hồ sơ cá nhân</a></li>' +
+            '<li><a href="'+href('pages/portal.html')+'">Portal theo role</a></li>' +
+          '</ul></div>' +
+          '<div><h3>Chuẩn &amp; Quản trị</h3><ul>' +
+            '<li><a href="'+href('pages/explore.html')+'">Xuất bản đã duyệt (BR-02)</a></li>' +
+            '<li><a href="'+href('pages/contribute.html')+'">Duyệt bốn mắt (BR-06)</a></li>' +
+            '<li><a href="'+href('pages/map.html')+'">Che tọa độ nhạy cảm</a></li>' +
+            '<li><a href="'+href('pages/data.html')+'">Provenance &amp; Giấy phép</a></li>' +
+            '<li><a href="'+href('pages/atlas.html')+'">Sơ đồ toàn bộ trang</a></li>' +
+          '</ul></div>' +
+        '</div>' +
+
+        '<div class="footer-meta-band">' +
+          '<div class="footer-box">' +
+            '<h3 class="footer-box-title">Cam kết chuẩn khoa học &amp; Dữ liệu mở</h3>' +
+            '<div class="footer-badges">' +
+              '<div class="footer-badge-item">' +
+                '<span class="footer-badge-ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg></span>' +
+                '<div><strong>BR-02 · Đã duyệt</strong><span>Chỉ công khai nội dung qua thẩm định</span></div>' +
+              '</div>' +
+              '<div class="footer-badge-item">' +
+                '<span class="footer-badge-ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2 4 6v6c0 5 3.4 9.4 8 10 4.6-.6 8-5 8-10V6l-8-4Z"/></svg></span>' +
+                '<div><strong>BR-06 · Bốn mắt</strong><span>Chống tự duyệt &amp; AuditLog</span></div>' +
+              '</div>' +
+              '<div class="footer-badge-item">' +
+                '<span class="footer-badge-ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/></svg></span>' +
+                '<div><strong>Darwin Core · GBIF</strong><span>2.000+ bản ghi · 700 tài liệu DOI</span></div>' +
+              '</div>' +
+              '<div class="footer-badge-item">' +
+                '<span class="footer-badge-ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>' +
+                '<div><strong>Tọa độ an toàn</strong><span>Làm mờ vị trí loài quý hiếm</span></div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="footer-box">' +
+            '<h3 class="footer-box-title">Thông tin vận hành &amp; Kết nối dữ liệu</h3>' +
+            '<ul class="footer-contact-list">' +
+              '<li><span class="footer-contact-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 1 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg></span><span><strong>Phạm vi:</strong> 13 tỉnh thành Đồng bằng sông Cửu Long (4 mùa nước khô, đầu mưa, nước nổi, cuối lũ).</span></li>' +
+              '<li><span class="footer-contact-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span><strong>SLA kiểm duyệt tham chiếu:</strong> Làn nhanh 3 ngày · Làn sâu 7 ngày · Cảnh báo nhạy cảm 24 giờ.</span></li>' +
+              '<li><span class="footer-contact-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 17l6-6-6-6M12 19h8"/></svg></span><span><strong>Kiến trúc đồng bộ:</strong> Nguồn UI HTML/CSS/JS thuần cho ASP.NET Core .NET 10 &amp; Web Forms 4.8.1.</span></li>' +
+              '<li><span class="footer-contact-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span><span><strong>Đóng góp &amp; phản hồi sai nguồn:</strong> Gửi trực tiếp qua <a href="'+href('pages/contribute.html')+'">cổng Đóng góp thực địa</a>.</span></li>' +
+            '</ul>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="footer-bottom-bar">' +
+        '<div class="shell footer-bottom-inner">' +
+          '<button class="footer-top-btn" id="back-to-top" type="button" aria-label="Cuộn lên đầu trang">↑ Lên đầu trang</button>' +
+          '<span>© 2026 Biosphere Wiki ĐBSCL · Atlas Tri Thức Sinh Học ĐBSCL.</span>' +
+          '<span class="footer-bottom-note">Dữ liệu mẫu dựng hình — chỉ xuất bản bản đã duyệt (BR-02).</span>' +
+        '</div>' +
+      '</div>';
+
+    var topBtn = document.getElementById('back-to-top');
+    if(topBtn){
+      topBtn.addEventListener('click', function(){
+        window.scrollTo({top: 0, behavior: 'smooth'});
+      });
+    }
+  }
 
   // Dark mode: lưu lựa chọn, mặc định theo hệ thống
   var savedTheme = localStorage.getItem('wiki-theme');
@@ -65,7 +170,82 @@
     localStorage.setItem('wiki-theme', document.documentElement.dataset.theme);
     syncToggle();
   });
-  // Render card loài từ js/data.js (fixture tách riêng)
+
+  // Render đồ họa SVG từ WIKI_ART nếu trang có khai báo slot
+  if(window.WIKI_ART){
+    document.querySelectorAll('[data-svg]').forEach(function(el){
+      var k = el.dataset.svg;
+      if(k === 'mekong-map') el.innerHTML = WIKI_ART.mekongMapSVG();
+      else if(k === 'eco-web') el.innerHTML = WIKI_ART.ecoWebSVG();
+      else if(k === 'ai-vision') el.innerHTML = WIKI_ART.aiVisionSVG();
+      else if(k === 'darwin-core') el.innerHTML = WIKI_ART.darwinCoreSVG();
+    });
+    document.querySelectorAll('[data-svg-habitat]').forEach(function(el){
+      el.innerHTML = WIKI_ART.habitatSVG(el.dataset.svgHabitat);
+    });
+    document.querySelectorAll('[data-svg-species]').forEach(function(el){
+      el.innerHTML = WIKI_ART.speciesSVG(el.dataset.svgSpecies);
+    });
+  }
+
+  // Chuyển thẻ Vòng tròn Hệ sinh thái (Hub & Orbit) trên Trang chủ Portfolio
+  var orbitBtns = document.querySelectorAll('[data-orbit-btn]');
+  if(orbitBtns.length){
+    var orbitData = {
+      species: {
+        kicker: 'Phân hệ 01 · Tra cứu lõi',
+        title: 'Kho Hồ Sơ Loài',
+        desc: 'Tra cứu côn trùng, thiên địch, thực vật và bệnh lý cây trồng với 11 lớp thông tin, hình thái EAV theo giai đoạn sống và mạng quan hệ sinh thái hai chiều.',
+        tags: ['18+ loài mẫu', 'Cây phân loại 7 bậc', 'Trích dẫn APA / DOI'],
+        href: href('pages/explore.html'),
+        cta: 'Mở danh mục loài →'
+      },
+      map: {
+        kicker: 'Phân hệ 02 · Địa sinh học',
+        title: 'Bản Đồ 13 Tỉnh & Mùa Nước',
+        desc: 'Theo dõi điểm ghi nhận theo mùa khô, đầu mưa, nước nổi và cuối lũ; so sánh tương đồng Jaccard giữa các tỉnh và tự động làm mờ tọa độ loài quý hiếm.',
+        tags: ['13 tỉnh ĐBSCL', '4 mùa nước', 'Che tọa độ nhạy cảm'],
+        href: href('pages/map.html'),
+        cta: 'Xem bản đồ phân bố →'
+      },
+      ai: {
+        kicker: 'Phân hệ 03 · Trí tuệ nhân tạo',
+        title: 'AI Nhận Diện & Hỏi Đáp RAG',
+        desc: 'Nhận diện nhanh qua ảnh bằng YOLO (Jetson Orin Nano) kèm mức độ tin cậy và trợ lý hỏi đáp tiếng Việt chỉ trả lời từ 700 tài liệu đã kiểm duyệt.',
+        tags: ['Top-N độ tin cậy', '700 tài liệu Crossref', 'Không tự ghi kho'],
+        href: href('pages/identify.html'),
+        cta: 'Thử nhận diện & Hỏi đáp →'
+      },
+      data: {
+        kicker: 'Phân hệ 04 · Mở có kiểm soát',
+        title: 'Dữ Liệu Mở & Kiểm Duyệt 4 Mắt',
+        desc: 'Đóng gói dataset chuẩn Darwin Core (DwC-A, CSV, GeoJSON) đầy đủ nguồn gốc provenance; mọi đóng góp phải qua kiểm duyệt bốn mắt chống tự duyệt (BR-06).',
+        tags: ['2.000+ bản ghi GBIF', '434 mã DOI', 'AuditLog bất biến'],
+        href: href('pages/data.html'),
+        cta: 'Khám phá dữ liệu mở →'
+      }
+    };
+    var oKicker = document.getElementById('orbit-kicker');
+    var oTitle = document.getElementById('orbit-title');
+    var oDesc = document.getElementById('orbit-desc');
+    var oTags = document.getElementById('orbit-tags');
+    var oLink = document.getElementById('orbit-link');
+
+    orbitBtns.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var item = orbitData[btn.dataset.orbitBtn];
+        if(!item) return;
+        orbitBtns.forEach(function(b){ b.setAttribute('aria-selected', b === btn ? 'true' : 'false'); });
+        if(oKicker) oKicker.textContent = item.kicker;
+        if(oTitle) oTitle.textContent = item.title;
+        if(oDesc) oDesc.textContent = item.desc;
+        if(oTags) oTags.innerHTML = item.tags.map(function(t){ return '<span class="tag soft">' + t + '</span>'; }).join('');
+        if(oLink){ oLink.href = item.href; oLink.textContent = item.cta; }
+      });
+    });
+  }
+
+  // ===== GIỮ TƯƠNG THÍCH CHO CÁC TRANG CŨ (explore, species, map, ...) =====
   function cardHTML(sp, prefix){
     return '<article class="card species-card reveal in" data-group="'+sp.group+'" data-records="'+(sp.records||0)+'" data-season="'+sp.seasons.join('|')+'" data-habitat="'+sp.habitat+'" style="--hue:'+(sp.hue||150)+'">' +
       '<div class="art" role="img" aria-label="Minh họa '+sp.name+'"><span class="glyph" aria-hidden="true">'+(sp.icon||'🌿')+'</span><span class="iucn">IUCN '+sp.iucn+'</span></div>' +
@@ -83,7 +263,7 @@
   var feat = document.getElementById('featured-grid');
   if(feat && window.WIKI_SPECIES) feat.innerHTML = WIKI_SPECIES.filter(function(s){return s.featured;})
     .slice(0,6).map(function(sp){return cardHTML(sp,'pages/');}).join('');
-  // Tìm kiếm từ trang chủ: lọc card Khám phá theo ?q=
+
   var q = new URLSearchParams(location.search).get('q');
   if(q){
     var needle = q.toLocaleLowerCase('vi');
@@ -91,15 +271,15 @@
       card.hidden = card.textContent.toLocaleLowerCase('vi').indexOf(needle) === -1;
     });
   }
-  // Scroll reveal
+
   var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function(es){
     es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
   },{threshold:.05,rootMargin:'0px 0px 12% 0px'}) : null;
   document.querySelectorAll('.reveal').forEach(function(el){
     if(io) io.observe(el); else el.classList.add('in');
   });
-  setTimeout(function(){document.querySelectorAll('.reveal:not(.in)').forEach(function(el){el.classList.add('in');});},1200);
-  // Thanh biểu đồ chạy khi vào khung nhìn
+  setTimeout(function(){document.querySelectorAll('.reveal:not(.in)').forEach(function(el){el.classList.add('in');});},900);
+
   var bio = ('IntersectionObserver' in window) ? new IntersectionObserver(function(es){
     es.forEach(function(e){ if(e.isIntersecting){
       e.target.querySelectorAll('.bar i').forEach(function(b){ b.style.width = b.dataset.w + '%'; });
@@ -110,7 +290,7 @@
     if(bio) bio.observe(el);
     else el.querySelectorAll('.bar i').forEach(function(b){ b.style.width = b.dataset.w + '%'; });
   });
-  // Tabs
+
   document.querySelectorAll('[data-tabs]').forEach(function(group){
     var tabs = group.querySelectorAll('.tab');
     tabs.forEach(function(tab){
@@ -124,7 +304,7 @@
       });
     });
   });
-  // Chip lọc (fixture): bật/tắt aria-pressed + lọc card theo data-group
+
   document.querySelectorAll('[data-filter]').forEach(function(bar){
     bar.querySelectorAll('.chip').forEach(function(chip){
       chip.addEventListener('click', function(){
@@ -138,6 +318,7 @@
     });
   });
 })();
+
 // Khám phá: lọc sinh cảnh/mùa, sắp xếp, view lưới/danh sách, đếm kết quả
 (function(){
   var grid=document.getElementById('species-grid'); if(!grid||!window.WIKI_SPECIES) return;
@@ -185,6 +366,7 @@
     if(localStorage.getItem('wiki-view')==='list') setView(true); }
   apply();
 })();
+
 // Hồ sơ loài động theo ?id= + loài liên quan
 (function(){
   var name=document.getElementById('sp-name'); if(!name||!window.WIKI_SPECIES) return;
