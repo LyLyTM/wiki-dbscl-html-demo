@@ -200,3 +200,99 @@ h1,h2{letter-spacing:-.03em}
 .timeline li::after{content:"";position:absolute;left:14px;top:26px;bottom:0;width:2px;background:var(--border)}
 .rank{display:flex;align-items:center;gap:14px}
 .rank b.rank-no{font-size:1.6em;color:var(--primary-strong);min-width:2ch;text-align:center}
+
+/* ===== Tinh giản hiện đại: container gọn, header 2 hàng mobile, segmented view ===== */
+.hero{min-height:min(78dvh,620px)}
+.hero h1{font-size:clamp(38px,5.6vw,72px);max-width:15ch}
+.hero .search{max-width:680px}
+.hero .quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.hero .quick span{font-size:.92em;opacity:.92}
+.hero .quick a{color:#FAF6ED;text-decoration:none;padding:6px 13px;border-radius:999px;
+  border:1px solid hsl(0 0% 100%/.4);background:hsl(0 0% 100%/.1);font-weight:600;font-size:.92em}
+.hero .quick a:hover{background:hsl(0 0% 100%/.24)}
+.nav-actions{display:flex;align-items:center;gap:10px;margin-inline-start:auto}
+.nav nav{margin-inline-start:0}
+.btn.ghost{background:transparent;color:var(--primary-strong);border:1.5px solid var(--border)}
+.btn.ghost:hover{border-color:var(--primary);background:var(--primary-soft);box-shadow:none}
+.btn.small{min-height:44px;padding:9px 18px}
+.theme-toggle{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:9px 16px;
+  border-radius:999px;border:1.5px solid var(--border);background:var(--surface);
+  color:var(--ink);font:inherit;font-weight:700;cursor:pointer;transition:border-color .2s,background .2s}
+.theme-toggle:hover{border-color:var(--primary);background:var(--primary-soft)}
+.nav nav a{border-radius:999px;padding-inline:13px;background:none}
+.nav nav a:hover{background:var(--primary-soft)}
+.nav nav a[aria-current="page"]{background:var(--primary-soft);font-weight:700}
+@media (max-width:72rem){
+  .nav{display:grid;grid-template-columns:1fr auto;grid-template-areas:"brand actions" "menu menu";
+    gap:2px 10px;padding-block:8px;overflow:visible}
+  .brand{grid-area:brand;min-width:0}
+  .nav-actions{grid-area:actions}
+  .nav nav{grid-area:menu;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(90deg,rgb(0 0 0) 92%,transparent);
+    mask-image:linear-gradient(90deg,rgb(0 0 0) 92%,transparent)}
+  .nav nav::-webkit-scrollbar{display:none}
+  .nav nav a{white-space:nowrap;flex:none}
+  .toolbar{top:118px}
+}
+@media (max-width:30rem){.brand{font-size:.95em}.btn.small{padding-inline:13px}
+  .theme-toggle{padding-inline:12px}.theme-toggle .tt-label{display:none}}
+/* Card sạch hơn: bo góc lớn, viền mềm, chân card rõ hành động */
+.card{border-radius:24px;border-color:color-mix(in srgb,var(--border) 80%,transparent)}
+.species-card:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.species-card .art::before{content:"";position:absolute;inset:0;opacity:.35;
+  background:radial-gradient(2px 2px at 18% 30%,#FAF6ED 50%,transparent 51%),
+  radial-gradient(2px 2px at 82% 22%,#FAF6ED 50%,transparent 51%),
+  radial-gradient(3px 3px at 68% 78%,#FAF6ED 50%,transparent 51%),
+  radial-gradient(2px 2px at 30% 84%,#FAF6ED 50%,transparent 51%)}
+.card-cta{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-weight:700;
+  color:var(--primary-strong)}
+.species-card:hover .card-cta{gap:11px}
+.card-cta{transition:gap .25s ease}
+.habitat-card{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit}
+.habitat-card .glyph{font-size:40px;line-height:1}
+.habitat-card:hover h3{color:var(--primary-strong)}
+.step-card{position:relative;padding-top:30px}
+.step-card .step-no{position:absolute;top:-16px;left:20px;width:36px;height:36px;border-radius:12px;
+  display:grid;place-items:center;font-weight:800;color:#FAF6ED;
+  background:linear-gradient(135deg,var(--primary-strong),var(--accent))}
+.steps{margin-top:22px}
+/* Toolbar + segmented control cho view lưới/danh sách/bản đồ */
+.toolbar{padding:18px 20px;gap:14px}
+.toolbar select{min-height:44px;border-radius:999px;padding-inline:14px}
+.toolbar label{display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.view-toggle{display:inline-flex;gap:4px;padding:4px;border-radius:999px;
+  border:1px solid var(--border);background:var(--bg);flex-wrap:wrap}
+.view-toggle .chip{border:0;background:transparent;min-height:40px}
+.view-toggle .chip[aria-pressed="true"]{background:var(--primary);color:#FFFFFF}
+#result-count{margin:0;font-weight:600}
+/* Page hero gọn, footer giàu điều hướng */
+.page-hero h1{font-size:clamp(32px,4.6vw,54px);max-width:22ch}
+.footer-grid{display:grid;gap:26px;grid-template-columns:repeat(auto-fit,minmax(min(13rem,100%),1fr))}
+.footer-grid h3{color:var(--ink);font-size:1em;margin-top:0}
+.footer-grid ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.footer-grid a{display:inline-flex;min-height:36px;align-items:center;color:var(--muted);text-decoration:none}
+.footer-grid a:hover{color:var(--primary-strong);text-decoration:underline;text-underline-offset:4px}
+.footer-note{border-top:1px solid var(--border);margin-top:26px;padding-top:16px}
+/* Dark mode: bề mặt/viền/chip đọc rõ, không chói */
+:root[data-theme="dark"] .card{border-color:color-mix(in srgb,#FAF6ED 16%,transparent)}
+:root[data-theme="dark"] .chip{background:color-mix(in srgb,#FAF6ED 7%,transparent)}
+:root[data-theme="dark"] .view-toggle{background:color-mix(in srgb,#161B19 70%,transparent)}
+:root[data-theme="dark"] .search{background:color-mix(in srgb,#161B19 82%,#FAF6ED)}
+:root[data-theme="dark"] .search input{color:#FAF6ED}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .card{border-color:color-mix(in srgb,#FAF6ED 16%,transparent)}}
+
+/* Vá sau kiểm chứng ảnh: header một hàng desktop, brand không đè nút mobile */
+.nav{gap:clamp(8px,1.4vw,18px);flex-wrap:nowrap}
+.brand{white-space:nowrap;flex:none}
+.brand-mark{flex:none}
+.nav nav{gap:2px}
+.nav nav a{padding-inline:11px;white-space:nowrap}
+.nav-actions{flex:none}
+@media (max-width:72rem){
+  .brand{flex:initial;min-width:0;overflow:hidden}
+  .brand-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .toolbar label{flex-wrap:wrap}
+  .toolbar select{max-width:100%;min-width:0}
+  .view-toggle{border-radius:22px}
+}
+@media (max-width:30rem){.brand-name{font-size:.92em}}

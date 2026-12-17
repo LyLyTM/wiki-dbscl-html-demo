@@ -13,6 +13,7 @@
 <h1>Chín cửa sông.<br>Một bản đồ sự sống.</h1>
 <p class="lead">Tra cứu loài, cây trồng, bệnh lý và thiên địch của Đồng bằng sông Cửu Long — dữ liệu đã kiểm duyệt, hình ảnh dẫn dắt.</p>
 <form class="search" action="pages/explore.html" role="search"><input name="q" type="search" placeholder="Tìm loài, họ, địa điểm…" aria-label="Tìm kiếm"><button class="btn" type="submit">Tìm</button></form>
+<p class="quick"><span>Gợi ý:</span><a href="pages/explore.html?q=r%E1%BA%A7y">Rầy nâu</a><a href="pages/explore.html?q=sen">Sen hồng</a><a href="pages/explore.html?q=thi%C3%AAn%20%C4%91%E1%BB%8Bch">Thiên địch</a><a href="pages/explore.html?q=%C4%91%E1%BA%A1o%20%C3%B4n">Đạo ôn</a><a href="pages/explore.html?q=C%C3%A0%20Mau">Cà Mau</a></p>
 <p class="row"><a class="link" style="color:#FAF6ED" href="pages/identify.html">Nhận diện bằng ảnh</a>
 <a class="link" style="color:#FAF6ED" href="pages/map.html">Xem bản đồ phân bố</a></p>
 <div class="hero-badges"><span>🦗 Côn trùng &amp; thiên địch</span><span>🌸 Thực vật vùng lũ</span><span>🦠 Bệnh lý cây trồng</span><span>🗺️ Phân bố theo tỉnh</span><span>🤖 Hỏi đáp có trích nguồn</span></div></section>
@@ -25,6 +26,14 @@
 <section><div class="section-head reveal"><div><p class="eyebrow">Loài nổi bật</p><h2>Khám phá theo mùa nước</h2></div>
 <a class="btn" href="pages/explore.html">Xem tất cả loài →</a></div>
 <div class="grid cards-zone" id="featured-grid"></div></section>
+<section><div class="section-head reveal"><div><p class="eyebrow">Theo sinh cảnh</p><h2>Bắt đầu từ nơi bạn đang đứng</h2></div>
+<a class="btn ghost" href="pages/map.html">Mở bản đồ phân bố →</a></div>
+<div class="grid cards-zone">
+<a class="card habitat-card reveal" href="pages/explore.html?q=Ru%E1%BB%99ng%20l%C3%BAa"><span class="glyph" aria-hidden="true">🌾</span><h3>Ruộng lúa</h3><p class="muted">Sâu hại, bệnh lý và đội thiên địch giữ cân bằng trên đồng lúa.</p><span class="card-cta">Xem loài ruộng lúa →</span></a>
+<a class="card habitat-card reveal" href="pages/explore.html?q=ng%E1%BA%ADp%20m%E1%BA%B7n"><span class="glyph" aria-hidden="true">🌿</span><h3>Rừng ngập mặn ven biển</h3><p class="muted">Đước, dừa nước chắn sóng và nuôi dưỡng tôm cá vùng cửa sông.</p><span class="card-cta">Xem loài ven biển →</span></a>
+<a class="card habitat-card reveal" href="pages/explore.html?q=%C4%91%E1%BB%93ng%20tr%C5%A9ng"><span class="glyph" aria-hidden="true">🪷</span><h3>Ao đầm &amp; đồng lũ</h3><p class="muted">Sen hồng, lúa mùa nổi và nhịp sống mùa nước nổi.</p><span class="card-cta">Xem loài vùng lũ →</span></a>
+<a class="card habitat-card reveal" href="pages/explore.html?q=v%C6%B0%E1%BB%9Dn"><span class="glyph" aria-hidden="true">🐞</span><h3>Vườn cây &amp; bờ kênh</h3><p class="muted">Bọ rùa, chuồn chuồn kim và sinh vật quanh vườn nhà.</p><span class="card-cta">Xem loài quanh vườn →</span></a>
+</div></section>
 <section><div class="feature-band reveal"><p class="eyebrow" style="color:#FAF6ED">Từ tra cứu tới đóng góp</p>
 <h2>Một kho tri thức, nhiều cách dùng</h2>
 <p class="lead">Nông dân nhận diện thiên địch, sinh viên tra cứu hồ sơ loài, nhà nghiên cứu tải dataset đã duyệt — mọi nội dung công khai đều qua kiểm duyệt.</p>
@@ -43,6 +52,13 @@
 <div class="bar"><span>Đầu mùa mưa</span><i data-w="68"></i><b>68%</b></div>
 <div class="bar"><span>Nước nổi</span><i data-w="92"></i><b>92%</b></div>
 <div class="bar"><span>Cuối lũ</span><i data-w="74"></i><b>74%</b></div></div></section>
+<section><div class="section-head reveal"><div><p class="eyebrow">Độ tin cậy</p><h2>Từ quan sát tới tri thức đã duyệt</h2></div>
+<a class="btn ghost" href="pages/contribute.html">Gửi quan sát của bạn →</a></div>
+<div class="grid cards-zone steps">
+<div class="card step-card reveal"><span class="step-no" aria-hidden="true">1</span><h3>Quan sát &amp; ghi nhận</h3><p class="muted">Ảnh, địa điểm, mùa vụ và ghi chú thực địa được gửi kèm provenance rõ ràng.</p></div>
+<div class="card step-card reveal"><span class="step-no" aria-hidden="true">2</span><h3>Kiểm duyệt bốn mắt</h3><p class="muted">Người duyệt độc lập với người gửi; nội dung chưa duyệt không hiện với khách (BR-02, BR-06).</p></div>
+<div class="card step-card reveal"><span class="step-no" aria-hidden="true">3</span><h3>Công khai có trích nguồn</h3><p class="muted">Hồ sơ loài, bản đồ và dataset đều truy được nguồn gốc từng bản ghi.</p></div>
+</div></section>
 </main>
 <footer class="site" data-partial="footer"></footer>
 <script src="js/data.js"></script><script src="js/roles.js"></script><script src="js/app.js"></script>

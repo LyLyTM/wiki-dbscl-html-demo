@@ -1,4 +1,4 @@
-# WIKI-DBSCL_HTML — UI dùng chung Wiki ĐBSCL
+# Biosphere Wiki ĐBSCL — bản demo giao diện HTML
 
 Giao diện HTML/CSS/JS thuần, hoàn chỉnh trước, làm **nguồn UI chung** port sang:
 - **A:** ASP.NET Core MVC .NET 10 (`wiki_insect_plant_SongCuuLong-A`)
@@ -49,10 +49,6 @@ tools/check.py        Checker link nội bộ + palette + fluid
 
 Nội dung loài/tin trong bản HTML là **fixture dựng hình**, ghi rõ trên từng page. Khi port nối dữ liệu thật PostgreSQL, khách chỉ xem nội dung đã duyệt (**BR-02**), duyệt 4 mắt chống tự duyệt (**BR-06**).
 
-## Cộng tác viên
-
-- `LyLyTM` — cộng tác viên (write), thêm sau khi repo được tạo trên GitHub
-- `diamondboyy06` (Lê Tuấn Kiệt) — cộng tác viên 2 repo wiki A/B
 
 ## Cập nhật hỗ trợ GUI (branch `lyly/ho-tro-gui-html`)
 
@@ -60,3 +56,12 @@ Nội dung loài/tin trong bản HTML là **fixture dựng hình**, ghi rõ trê
 - Dữ liệu loài fixture tách riêng ở `js/data.js` (`window.WIKI_SPECIES`), trang Khám phá render từ dữ liệu này; khi port thay bằng API/PostgreSQL giữ nguyên shape.
 - Tìm kiếm trang chủ nối thật: `pages/explore.html?q=...` lọc card theo từ khóa.
 - Vá mobile: nav cuộn ngang một hàng, hero/search không bị cắt mép phải; reveal có fallback không giấu nội dung khi JS chậm/in ấn; meta description điền đủ 15 page.
+
+## Tinh giản hiện đại (tiếp nối branch `lyly/ho-tro-gui-html`)
+
+- Container gọn tối đa 84rem, hero cân đối lại (tiêu đề không gãy vụn, tìm kiếm kèm gợi ý nhanh), trang chủ thêm mục **Theo sinh cảnh** và **quy trình kiểm duyệt 3 bước**.
+- Header: nav dạng pill, nút Đăng nhập viền, nút Sáng/Tối có biểu tượng + trạng thái; mobile header 2 hàng (brand + hành động / menu cuộn ngang có mờ mép) thay vì cắt cụt một hàng.
+- Card loài bo góc 24px, họa tiết chấm trên ảnh gradient, chân card “Xem hồ sơ loài →”, focus-within rõ; hồ sơ loài thêm ghi nhận đã duyệt + vai trò sinh thái.
+- Khám phá: toolbar select dạng pill, view Lưới/Danh sách/Bản đồ thành segmented control, thêm sắp xếp **Nhiều ghi nhận nhất**.
+- Footer 4 cột điều hướng đầy đủ; Học tập thêm bảng thuật ngữ, Tin tức thêm bài + ghi chú kiểm duyệt, Nhận diện ảnh thêm mẹo chụp.
+- Dark mode tinh chỉnh bề mặt/viền/chip/ô tìm kiếm; kiểm chứng Playwright desktop 1440 + mobile 390: không tràn ngang, không lỗi console.
