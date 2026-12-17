@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="vi"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Tổng quan Kiến trúc &amp; Sitemap 80+ Trang · Biosphere Wiki ĐBSCL</title>
+  <title>Tổng quan Kiến trúc &amp; Sơ đồ trang · Biosphere Wiki ĐBSCL</title>
   <script>
     (function () {
       try {
@@ -20,7 +20,8 @@
     })();
   </script>
   <link rel="stylesheet" href="../css/fluid.css">
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link rel="stylesheet" href="../assets/styles/5dcc1a66.css">
+  <link rel="stylesheet" href="../assets/fonts/fonts.css">
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
@@ -55,10 +56,6 @@ globalThis.tailwind.config = {
     }
   }
 };</script>
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <link rel="stylesheet" href="../css/stitch-bridge.css">
   <style>
     .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
@@ -79,7 +76,7 @@ globalThis.tailwind.config = {
         <a href="atlas.html" class="text-sm text-on-surface-muted hover:text-on-surface">Atlas</a>
         <a href="institute.html" class="text-sm text-on-surface-muted hover:text-on-surface">Viện Nghiên cứu</a>
         <a href="system-status.html" class="text-sm text-on-surface-muted hover:text-on-surface">Hạ tầng</a>
-        <a href="about-sitemap.html" class="text-sm text-primary-strong font-semibold" aria-current="page">Sitemap 80+</a>
+        <a href="about-sitemap.html" class="text-sm text-primary-strong font-semibold" aria-current="page">Sơ đồ trang</a>
       </nav>
       <div class="flex items-center gap-2 shrink-0">
         <button type="button" data-open-cmd class="hidden md:inline-flex items-center gap-2 px-3 min-h-[40px] rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary">
@@ -101,11 +98,11 @@ globalThis.tailwind.config = {
             <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-on-surface-muted">
               <a href="../index.html" class="hover:text-primary-strong">Trang chủ</a>
               <span aria-hidden="true">›</span>
-              <span class="text-on-surface font-medium">P80 · Giới thiệu Kiến trúc &amp; Sitemap 80+ Trang</span>
+              <span class="text-on-surface font-medium">P80 · Giới thiệu Kiến trúc &amp; Sơ đồ trang</span>
             </nav>
-            <h1 class="font-headline text-2xl sm:text-3xl font-semibold text-on-surface">Tổng quan Hệ sinh thái &amp; Sitemap 83 Trang</h1>
+            <h1 class="font-headline text-2xl sm:text-3xl font-semibold text-on-surface">Tổng quan Hệ sinh thái &amp; Sơ đồ trang</h1>
             <p class="text-sm text-on-surface-muted max-w-[78ch]">
-              Đọc trực tiếp danh mục <code class="font-mono">window.WIKI_MANIFEST.Pages</code> (P01–P80 + S01–S03) và đối chiếu quyền mở khóa tức thì theo vai trò đang chọn.
+              Đọc trực tiếp danh mục <code class="font-mono">window.WIKI_MANIFEST.Pages</code> (đủ 168 trang trên 7 nhóm + publicAuth) và đối chiếu quyền mở khóa tức thì theo vai trò đang chọn.
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -180,7 +177,7 @@ globalThis.tailwind.config = {
         <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" width="36" height="36" class="h-9 w-9 object-contain">
         <div>
           <p class="text-sm font-semibold text-on-surface">Biosphere Wiki ĐBSCL</p>
-          <p class="text-xs text-on-surface-muted">Sitemap 83 Trang (P01–P80 + S01–S03) · Zero-Load RBAC Manifest</p>
+          <p class="text-xs text-on-surface-muted">Sơ đồ trang  · Zero-Load RBAC Manifest</p>
         </div>
       </div>
       <div class="flex flex-wrap gap-4 text-xs text-on-surface-muted">
@@ -195,7 +192,9 @@ globalThis.tailwind.config = {
   <script src="../js/data.js"></script>
   <script src="../js/roles.js"></script>
   <script src="../js/manifest.js"></script>
+  <script src="../js/wiki-store.js"></script>
   <script src="../js/rbac-shell.js"></script>
   <script src="../js/app.js"></script>
+  <script src="../js/illustrations.js"></script>
   <script src="../js/platform-pages.js"></script>
 </body></html>

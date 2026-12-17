@@ -4,7 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Hàng đợi góp ý & báo lỗi — Biosphere Wiki ĐBSCL</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link rel="stylesheet" href="../assets/styles/0dfa9d9c.css">
+  <link rel="stylesheet" href="../assets/fonts/fonts.css">
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
@@ -75,10 +76,6 @@ globalThis.tailwind.config = {
     }
   }
 };</script>
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <link rel="stylesheet" href="../css/fluid.css">
   <link rel="stylesheet" href="../css/stitch-bridge.css">
   <style>
@@ -95,7 +92,7 @@ globalThis.tailwind.config = {
 
   <!-- Shell Header -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
-    <div class="max-w-[min(1440px,96vw)] mx-auto px-xl h-[68px] flex items-center justify-between gap-lg">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl h-[68px] flex items-center justify-between gap-lg">
       <a href="../index.html" class="flex items-center gap-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded">
         <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
         <span class="font-body text-title-md text-on-surface">Biosphere Wiki ĐBSCL</span>
@@ -121,9 +118,9 @@ globalThis.tailwind.config = {
     </div>
   </header>
 
-  <main id="main-feedback" class="pb-3xl">
+  <main id="main-feedback" class="pb-3xl" tabindex="-1">
 
-<section class="w-full max-w-[min(1440px,96vw)] mx-auto px-xl pt-2xl pb-xl">
+<section class="w-full max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl pt-2xl pb-xl">
   <div class="grid grid-cols-1  gap-xl items-end">
     <div>
       <p class="font-mono text-mono-sm text-primary-strong">FR-109 — HÀNG ĐỢI GÓP Ý</p>
@@ -134,7 +131,7 @@ globalThis.tailwind.config = {
     
   </div>
 </section>
-<section class="w-full max-w-[min(1440px,96vw)] mx-auto px-xl">
+<section class="w-full max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl">
   <div class="flex flex-wrap gap-sm mb-lg" role="group" aria-label="Lọc theo trạng thái">
     <button type="button" data-fbst="all" aria-pressed="true" class="ui-press fbst-btn filter-on min-h-11 px-md rounded-full border border-outline bg-surface-card font-body text-label-lg">Tất cả</button>
     <button type="button" data-fbst="Chờ xử lý" aria-pressed="false" class="ui-press fbst-btn min-h-11 px-md rounded-full border border-outline bg-surface-card font-body text-label-lg">Chờ xử lý</button>
@@ -151,11 +148,9 @@ globalThis.tailwind.config = {
 <script>(function(){var bs=document.querySelectorAll('.fbst-btn');bs.forEach(function(b){b.addEventListener('click',function(){bs.forEach(function(x){x.setAttribute('aria-pressed','false');x.classList.remove('filter-on');});b.setAttribute('aria-pressed','true');b.classList.add('filter-on');var f=b.getAttribute('data-fbst');document.querySelectorAll('.fb-row').forEach(function(r){r.style.display=(f==='all'||r.getAttribute('data-st')===f)?'':'none';});});});})();</script>
 </main>
 
-  </main>
-
   <!-- Shell Footer -->
   <footer class="bg-surface border-t border-outline">
-    <div class="max-w-[min(1440px,96vw)] mx-auto px-xl py-2xl">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl py-2xl">
       <div class="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-xl items-start">
         <div class="flex flex-col gap-md">
           <div class="flex items-center gap-sm">
@@ -218,9 +213,12 @@ globalThis.tailwind.config = {
   </footer>
 
   <script src="../js/data.js"></script>
+  <script src="../js/illustrations.js"></script>
   <script src="../js/roles.js"></script>
   <script src="../js/manifest.js"></script>
+  <script src="../js/wiki-store.js"></script>
   <script src="../js/rbac-shell.js"></script>
   <script src="../js/admin-interactive.js"></script>
+  <script src="../js/community-extra.js"></script>
 </body>
 </html>

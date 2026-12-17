@@ -4,7 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Bệnh lý & biện pháp phòng trừ — Biosphere Wiki ĐBSCL</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link rel="stylesheet" href="../assets/styles/0dfa9d9c.css">
+  <link rel="stylesheet" href="../assets/fonts/fonts.css">
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
@@ -75,10 +76,6 @@ globalThis.tailwind.config = {
     }
   }
 };</script>
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <link rel="stylesheet" href="../css/fluid.css">
   <link rel="stylesheet" href="../css/stitch-bridge.css">
   <style>
@@ -90,6 +87,7 @@ globalThis.tailwind.config = {
     }
   </style>
 <style>.skip{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}.skip:focus{left:8px;top:8px;width:auto;height:auto;padding:10px 16px;z-index:99;background:#0D6847;color:#FFFFFF;border-radius:8px}</style><meta name="description" content="Bệnh lúa và cây ăn trái ĐBSCL: tác nhân, triệu chứng, côn trùng truyền bệnh và phòng trừ IPM.">
+  <link rel="stylesheet" href="../css/field-guide.css">
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
 
@@ -126,91 +124,91 @@ globalThis.tailwind.config = {
 <section class="w-full max-w-[min(1440px,96vw)] mx-auto px-xl pt-2xl pb-xl">
   <div class="grid grid-cols-1  gap-xl items-end">
     <div>
-      <p class="font-mono text-mono-sm text-primary-strong">FR-20 · FR-21 · FR-23 — BỆNH LÝ CÂY TRỒNG</p>
+      <p class="font-mono text-mono-sm text-primary-strong">BỆNH LÝ CÂY TRỒNG</p>
       <h1 class="mt-sm font-headline text-headline-lg text-on-surface text-balance">Bệnh lý &amp; biện pháp phòng trừ</h1>
-      <p class="mt-md max-w-[62ch] font-body text-body-lg text-on-surface-muted text-pretty">Bệnh trên lúa và cây ăn trái ĐBSCL: tác nhân, bộ phận bị hại, côn trùng truyền bệnh và biện pháp phòng trừ theo hướng IPM. Mọi bệnh dưới đây đều gắn nguồn tài liệu đã duyệt.</p>
-      <div class="mt-lg flex flex-wrap gap-sm"><a href="explore.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg transition-colors">Tra cứu trên bản đồ</a><a href="plants.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-surface-card border border-outline text-on-surface hover:border-primary font-body text-label-lg transition-colors">Cây trồng liên quan</a></div>
+      <p class="mt-md max-w-[62ch] font-body text-body-lg text-on-surface-muted text-pretty">Bệnh trên lúa và cây ăn trái ĐBSCL: tác nhân, bộ phận bị hại, côn trùng truyền bệnh và biện pháp phòng trừ theo hướng IPM. Danh mục mẫu dùng để tra cứu và đối chiếu hồ sơ.</p>
+      <div class="mt-lg flex flex-wrap gap-sm"><a href="explore.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg transition-colors">Tra cứu trên bản đồ</a><a href="plants.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-surface-card border border-outline text-on-surface hover:border-primary font-body text-label-lg transition-colors">Cây trồng liên quan</a><a href="disease-edit.html?id=new" data-rbac-page="P101" class="ds-btn ds-btn-secondary">Thêm hồ sơ</a><a href="disease-compare.html" class="ds-btn ds-btn-secondary">So sánh bệnh</a></div>
     </div>
     
   </div>
 </section>
 <div class="w-full max-w-[min(1440px,96vw)] mx-auto px-xl pb-lg"><div class="flex flex-wrap items-center gap-sm" role="group" aria-label="Lọc theo nhóm"><button type="button" data-filter="all" aria-pressed="true" class="ui-press filter-btn filter-on px-md py-xs min-h-11 rounded-full border border-outline bg-surface-card font-body text-label-lg text-on-surface hover:border-primary transition-colors">Tất cả</button><button type="button" data-filter="lua" aria-pressed="false" class="ui-press filter-btn px-md py-xs min-h-11 rounded-full border border-outline bg-surface-card font-body text-label-lg text-on-surface hover:border-primary transition-colors">Trên lúa</button><button type="button" data-filter="cantrai" aria-pressed="false" class="ui-press filter-btn px-md py-xs min-h-11 rounded-full border border-outline bg-surface-card font-body text-label-lg text-on-surface hover:border-primary transition-colors">Cây ăn trái</button></div></div>
 <section class="w-full max-w-[min(1440px,96vw)] mx-auto px-xl"><div class="grid grid-auto-fit gap-lg">
-<article class="species-card taxon-card group bg-surface-card border border-outline rounded-xl overflow-hidden flex flex-col" data-group="lúa">
-  <a href="species.html?id=dao-on" class="block" aria-label="Xem Đạo ôn">
-    <div class="art g1 relative flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1.15em;vertical-align:-0.2em">grass</span></div>
+<article class="species-card taxon-card group bg-surface-card border border-outline rounded-xl overflow-hidden flex flex-col" data-group="lua">
+  <a href="disease-detail.html?id=dao-on" class="block" aria-label="Xem Đạo ôn">
+    <div class="art g1 relative flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1.15em;vertical-align:-0.2em">grass</span><span class="fg-tag">Lá & cổ bông</span></div>
   </a>
   <div class="p-lg flex flex-col gap-xs flex-1">
-    <h3 class="font-title text-title-lg text-on-surface"><a href="species.html?id=dao-on" class="hover:text-primary-strong">Đạo ôn</a></h3>
+    <h3 class="font-title text-title-lg text-on-surface"><a href="disease-detail.html?id=dao-on" class="hover:text-primary-strong">Đạo ôn</a></h3>
     <p class="font-body text-body-md italic text-on-surface-muted">Pyricularia oryzae</p>
     <p class="font-body text-body-md text-on-surface-muted">Nấm · Lá, cổ bông lúa · Vụ Đông Xuân nặng nhất</p>
-    <a href="species.html?id=dao-on" class="mt-auto pt-sm font-body text-label-lg text-primary-strong hover:underline">Xem chi tiết →</a>
+    <a href="disease-detail.html?id=dao-on" class="mt-auto pt-sm font-body text-label-lg text-primary-strong hover:underline">Xem chi tiết →</a>
   </div>
 </article>
-<article class="species-card taxon-card group bg-surface-card border border-outline rounded-xl overflow-hidden flex flex-col" data-group="lúa">
-  <a href="species.html?id=bac-la-vi-khuan" class="block" aria-label="Xem Bạc lá vi khuẩn">
-    <div class="art g2 relative flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1.15em;vertical-align:-0.2em">coronavirus</span></div>
+<article class="species-card taxon-card group bg-surface-card border border-outline rounded-xl overflow-hidden flex flex-col" data-group="lua">
+  <a href="disease-detail.html?id=bac-la-vi-khuan" class="block" aria-label="Xem Bạc lá vi khuẩn">
+    <div class="art g2 relative flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1.15em;vertical-align:-0.2em">eco</span><span class="fg-tag">Lá lúa</span></div>
   </a>
   <div class="p-lg flex flex-col gap-xs flex-1">
-    <h3 class="font-title text-title-lg text-on-surface"><a href="species.html?id=bac-la-vi-khuan" class="hover:text-primary-strong">Bạc lá vi khuẩn</a></h3>
+    <h3 class="font-title text-title-lg text-on-surface"><a href="disease-detail.html?id=bac-la-vi-khuan" class="hover:text-primary-strong">Bạc lá vi khuẩn</a></h3>
     <p class="font-body text-body-md italic text-on-surface-muted">Xanthomonas oryzae pv. oryzae</p>
     <p class="font-body text-body-md text-on-surface-muted">Vi khuẩn · Lá lúa · Lây qua nước tưới, gió mưa</p>
-    <a href="species.html?id=bac-la-vi-khuan" class="mt-auto pt-sm font-body text-label-lg text-primary-strong hover:underline">Xem chi tiết →</a>
+    <a href="disease-detail.html?id=bac-la-vi-khuan" class="mt-auto pt-sm font-body text-label-lg text-primary-strong hover:underline">Xem chi tiết →</a>
   </div>
 </article>
-<article class="species-card taxon-card group bg-surface-card border border-outline rounded-xl overflow-hidden flex flex-col" data-group="lúa">
-  <a href="species.html?id=kho-van" class="block" aria-label="Xem Khô vằn">
-    <div class="art g3 relative flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1.15em;vertical-align:-0.2em">waves</span></div>
+<article class="species-card taxon-card group bg-surface-card border border-outline rounded-xl overflow-hidden flex flex-col" data-group="lua">
+  <a href="disease-detail.html?id=kho-van" class="block" aria-label="Xem Khô vằn">
+    <div class="art g3 relative flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1.15em;vertical-align:-0.2em">waves</span><span class="fg-tag">Bẹ lá</span></div>
   </a>
   <div class="p-lg flex flex-col gap-xs flex-1">
-    <h3 class="font-title text-title-lg text-on-surface"><a href="species.html?id=kho-van" class="hover:text-primary-strong">Khô vằn</a></h3>
+    <h3 class="font-title text-title-lg text-on-surface"><a href="disease-detail.html?id=kho-van" class="hover:text-primary-strong">Khô vằn</a></h3>
     <p class="font-body text-body-md italic text-on-surface-muted">Rhizoctonia solani</p>
     <p class="font-body text-body-md text-on-surface-muted">Nấm · Bẹ lá sát mặt nước · Ruộng cấy dày</p>
-    <a href="species.html?id=kho-van" class="mt-auto pt-sm font-body text-label-lg text-primary-strong hover:underline">Xem chi tiết →</a>
+    <a href="disease-detail.html?id=kho-van" class="mt-auto pt-sm font-body text-label-lg text-primary-strong hover:underline">Xem chi tiết →</a>
   </div>
 </article>
-<article class="species-card taxon-card group bg-surface-card border border-outline rounded-xl overflow-hidden flex flex-col" data-group="lúa">
-  <a href="species.html?id=than-vang" class="block" aria-label="Xem Than vàng">
-    <div class="art g4 relative flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1.15em;vertical-align:-0.2em">grain</span></div>
+<article class="species-card taxon-card group bg-surface-card border border-outline rounded-xl overflow-hidden flex flex-col" data-group="lua">
+  <a href="disease-detail.html?id=than-vang" class="block" aria-label="Xem Than vàng">
+    <div class="art g4 relative flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1.15em;vertical-align:-0.2em">grain</span><span class="fg-tag">Hạt lúa</span></div>
   </a>
   <div class="p-lg flex flex-col gap-xs flex-1">
-    <h3 class="font-title text-title-lg text-on-surface"><a href="species.html?id=than-vang" class="hover:text-primary-strong">Than vàng</a></h3>
+    <h3 class="font-title text-title-lg text-on-surface"><a href="disease-detail.html?id=than-vang" class="hover:text-primary-strong">Than vàng</a></h3>
     <p class="font-body text-body-md italic text-on-surface-muted">Ustilaginoidea virens</p>
     <p class="font-body text-body-md text-on-surface-muted">Nấm · Hạt lép xanh vàng · Mùa mưa ẩm cao</p>
-    <a href="species.html?id=than-vang" class="mt-auto pt-sm font-body text-label-lg text-primary-strong hover:underline">Xem chi tiết →</a>
+    <a href="disease-detail.html?id=than-vang" class="mt-auto pt-sm font-body text-label-lg text-primary-strong hover:underline">Xem chi tiết →</a>
   </div>
 </article>
-<article class="species-card taxon-card group bg-surface-card border border-outline rounded-xl overflow-hidden flex flex-col" data-group="lúa">
-  <a href="diseases.html" class="block" aria-label="Xem Lép vàng vi khuẩn">
-    <div class="art g2 relative flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1.15em;vertical-align:-0.2em">science</span></div>
+<article class="species-card taxon-card group bg-surface-card border border-outline rounded-xl overflow-hidden flex flex-col" data-group="lua">
+  <a href="disease-detail.html?id=lep-vang" class="block" aria-label="Xem Lép vàng vi khuẩn">
+    <div class="art g2 relative flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1.15em;vertical-align:-0.2em">science</span><span class="fg-tag">Hạt lúa</span></div>
   </a>
   <div class="p-lg flex flex-col gap-xs flex-1">
-    <h3 class="font-title text-title-lg text-on-surface"><a href="diseases.html" class="hover:text-primary-strong">Lép vàng vi khuẩn</a></h3>
+    <h3 class="font-title text-title-lg text-on-surface"><a href="disease-detail.html?id=lep-vang" class="hover:text-primary-strong">Lép vàng vi khuẩn</a></h3>
     <p class="font-body text-body-md italic text-on-surface-muted">Burkholderia glumae</p>
     <p class="font-body text-body-md text-on-surface-muted">Vi khuẩn · Hạt lúa chín sớm, lép vàng · Hè Thu</p>
-    <a href="diseases.html" class="mt-auto pt-sm font-body text-label-lg text-primary-strong hover:underline">Xem chi tiết →</a>
+    <a href="disease-detail.html?id=lep-vang" class="mt-auto pt-sm font-body text-label-lg text-primary-strong hover:underline">Xem chi tiết →</a>
   </div>
 </article>
 <article class="species-card taxon-card group bg-surface-card border border-outline rounded-xl overflow-hidden flex flex-col" data-group="cantrai">
-  <a href="diseases.html" class="block" aria-label="Xem Thán thư xoài">
-    <div class="art g1 relative flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1.15em;vertical-align:-0.2em">eco</span></div>
+  <a href="disease-detail.html?id=than-thu" class="block" aria-label="Xem Thán thư xoài">
+    <div class="art g1 relative flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1.15em;vertical-align:-0.2em">eco</span><span class="fg-tag">Lá & quả xoài</span></div>
   </a>
   <div class="p-lg flex flex-col gap-xs flex-1">
-    <h3 class="font-title text-title-lg text-on-surface"><a href="diseases.html" class="hover:text-primary-strong">Thán thư xoài</a></h3>
+    <h3 class="font-title text-title-lg text-on-surface"><a href="disease-detail.html?id=than-thu" class="hover:text-primary-strong">Thán thư xoài</a></h3>
     <p class="font-body text-body-md italic text-on-surface-muted">Colletotrichum gloeosporioides</p>
     <p class="font-body text-body-md text-on-surface-muted">Nấm · Lá non, trái xoài · Mùa mưa, Hè Thu</p>
-    <a href="diseases.html" class="mt-auto pt-sm font-body text-label-lg text-primary-strong hover:underline">Xem chi tiết →</a>
+    <a href="disease-detail.html?id=than-thu" class="mt-auto pt-sm font-body text-label-lg text-primary-strong hover:underline">Xem chi tiết →</a>
   </div>
 </article>
 <article class="species-card taxon-card group bg-surface-card border border-outline rounded-xl overflow-hidden flex flex-col" data-group="cantrai">
-  <a href="diseases.html" class="block" aria-label="Xem Loét cam quýt">
-    <div class="art g3 relative flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1.15em;vertical-align:-0.2em">citrus</span></div>
+  <a href="disease-detail.html?id=loet-cam" class="block" aria-label="Xem Loét cam quýt">
+    <div class="art g3 relative flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1.15em;vertical-align:-0.2em">nutrition</span><span class="fg-tag">Lá & quả quýt</span></div>
   </a>
   <div class="p-lg flex flex-col gap-xs flex-1">
-    <h3 class="font-title text-title-lg text-on-surface"><a href="diseases.html" class="hover:text-primary-strong">Loét cam quýt</a></h3>
+    <h3 class="font-title text-title-lg text-on-surface"><a href="disease-detail.html?id=loet-cam" class="hover:text-primary-strong">Loét cam quýt</a></h3>
     <p class="font-body text-body-md italic text-on-surface-muted">Xanthomonas citri subsp. citri</p>
     <p class="font-body text-body-md text-on-surface-muted">Vi khuẩn · Lá, trái quýt · Nặng mùa mưa</p>
-    <a href="diseases.html" class="mt-auto pt-sm font-body text-label-lg text-primary-strong hover:underline">Xem chi tiết →</a>
+    <a href="disease-detail.html?id=loet-cam" class="mt-auto pt-sm font-body text-label-lg text-primary-strong hover:underline">Xem chi tiết →</a>
   </div>
 </article></div></section>
 <section class="w-full max-w-[min(1440px,96vw)] mx-auto px-xl mt-3xl">
@@ -246,8 +244,6 @@ globalThis.tailwind.config = {
 })();
 </script>
 </main>
-
-  </main>
 
   <!-- Shell Footer -->
   <footer class="bg-surface border-t border-outline">
@@ -314,9 +310,12 @@ globalThis.tailwind.config = {
   </footer>
 
   <script src="../js/data.js"></script>
+  <script src="../js/illustrations.js"></script>
   <script src="../js/roles.js"></script>
+  <script src="../js/wiki-store.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>
+  <script src="../js/science-extra.js"></script>
   <script src="../js/admin-interactive.js"></script>
 </body>
 </html>

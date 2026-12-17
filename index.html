@@ -3,9 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Trang chủ Portfolio — Biosphere Wiki ĐBSCL</title>
+  <title>Biosphere Wiki ĐBSCL · Atlas đa dạng sinh học</title>
   <meta name="description" content="Nền tảng tra cứu côn trùng, thực vật, thiên địch và bệnh lý cây trồng vùng Đồng bằng sông Cửu Long — chuẩn khoa học Darwin Core, đồ thị tri thức và kiểm duyệt bốn mắt.">
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    try {
+      const size = localStorage.getItem('kb-text-size');
+      if (['100','112','125'].includes(size)) document.documentElement.dataset.kbTextSize = size;
+    } catch (_) {}
+  </script>
+  <link rel="stylesheet" href="assets/styles/62c6260c.css">
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
@@ -82,10 +89,6 @@ globalThis.tailwind.config = {
 };
 if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </script>
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/fluid.css">
   <link rel="stylesheet" href="css/showcase.css">
@@ -107,7 +110,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   <!-- 1. Header dính trên cùng (rbac-shell.js dựng Navigation Manifest động theo vai trò) -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
-    <div class="max-w-[min(1440px,96vw)] mx-auto px-xl h-[68px] flex items-center justify-between gap-lg">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl h-[68px] flex items-center justify-between gap-lg">
       <a href="index.html" class="flex items-center gap-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded">
         <img src="assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
         <span class="font-body text-title-md text-on-surface whitespace-nowrap font-semibold">Biosphere Wiki ĐBSCL</span>
@@ -138,193 +141,277 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </header>
 
   <main id="main-content" tabindex="-1" class="flex-1">
-    <!-- 2. Hero Tạp chí Khoa học + Tìm kiếm trực tiếp -->
-    <section class="herbarium-grid border-b border-outline">
-      <div class="max-w-[min(1360px,96vw)] mx-auto px-xl py-2xl grid grid-cols-1 lg:grid-cols-12 gap-2xl items-center">
-        <div class="lg:col-span-6 flex flex-col gap-lg min-w-0">
-          <div class="flex flex-wrap items-center gap-xs">
-            <span class="ds-badge ds-badge--mono">BR-02 · BR-06 · DARWIN CORE</span>
-            <span class="ds-badge ds-badge--accent ds-badge--mono">99 TRANG HỆ SINH THÁI</span>
-          </div>
 
-          <h1 class="font-headline text-display-lg text-on-surface text-balance">
-            Kho lưu trữ tri thức sinh học <span class="italic text-primary-strong">Đồng bằng sông Cửu Long</span>
-          </h1>
-
-          <p class="font-body text-body-md text-on-surface-muted max-w-[540px]">
-            Nền tảng tra cứu côn trùng, thực vật, thiên địch và bệnh lý cây trồng vùng ĐBSCL — kết nối cây phát sinh, đồ thị tri thức GloBI, quan sát SD-2 và mạng trạm biên Jetson Orin Nano.
-          </p>
-
-          <form id="home-search-form" action="pages/explore.html" method="get" class="bg-surface-card rounded-2xl p-xs flex flex-col sm:flex-row items-stretch sm:items-center gap-xs border border-outline soft-card max-w-[560px]">
-            <label for="home-search-input" class="relative flex-1 flex items-center">
-              <span class="material-symbols-outlined absolute left-3 text-[20px] text-on-surface-muted pointer-events-none" aria-hidden="true">search</span>
-              <input id="home-search-input" name="q" type="search" placeholder="Tìm tên loài, tên Latin, hoặc tỉnh ĐBSCL..." class="w-full pl-10 pr-md py-sm min-h-[44px] rounded-xl bg-transparent border-0 text-on-surface placeholder:text-on-surface-muted font-body text-body-md focus:ring-0">
-            </label>
-            <button type="submit" class="ds-btn shrink-0">
-              Tìm kiếm
-            </button>
-          </form>
-
-          <div class="flex flex-wrap items-center gap-xs">
-            <span class="font-body text-label-sm text-on-surface-muted mr-xs">Gợi ý:</span>
-            <a href="pages/species.html?id=ray-nau" class="px-sm py-xs rounded-full border border-outline bg-surface-card font-headline italic text-label-sm text-on-surface hover:border-primary-strong transition-colors">Nilaparvata lugens</a>
-            <a href="pages/species.html?id=tram" class="px-sm py-xs rounded-full border border-outline bg-surface-card font-headline italic text-label-sm text-on-surface hover:border-primary-strong transition-colors">Melaleuca cajuputi</a>
-            <a href="pages/species.html?id=nhen-soi" class="px-sm py-xs rounded-full border border-outline bg-surface-card font-headline italic text-label-sm text-on-surface hover:border-primary-strong transition-colors">Pardosa pseudoannulata</a>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-md pt-xs">
-            <a href="pages/explore.html" class="ds-btn">
-              <span>Khám phá danh mục</span>
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
-            </a>
-            <a href="pages/knowledge-graph.html" class="ds-btn ds-btn-secondary">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">hub</span>
-              <span>Đồ thị tri thức</span>
-            </a>
-            <a href="pages/identify.html" class="ds-btn ds-btn-ghost">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">photo_camera</span>
-              <span>Nhận diện AI</span>
-            </a>
-          </div>
+    <section class="delta-cover" aria-labelledby="cover-title">
+      <div class="delta-copy">
+        <p class="delta-kicker">Atlas đa dạng sinh học</p>
+        <h1 id="cover-title">Thiên nhiên <em>Đồng bằng<br>sông Cửu Long</em></h1>
+        <p class="delta-intro">Từ đồng lúa mùa nước nổi đến rừng ngập mặn, tìm hiểu các loài và những sinh cảnh đặc trưng của miền Tây.</p>
+        <form id="home-search-form" action="pages/advanced-search.html" method="get" role="search">
+          <span aria-hidden="true" class="material-symbols-outlined">search</span>
+          <input id="home-search-input" name="q" type="search" aria-label="Tìm theo tên loài, tên khoa học hoặc tỉnh" placeholder="Tên loài hoặc tỉnh…" maxlength="120">
+          <button type="submit" class="ds-btn">Tìm kiếm</button>
+        </form>
+        <div class="delta-suggest">
+          <span>Thử tìm</span>
+          <a href="pages/advanced-search.html?q=sen">Sen hồng</a>
+          <a href="pages/advanced-search.html?q=tram">Tràm</a>
+          <a href="pages/advanced-search.html?q=ray+nau">Rầy nâu</a>
         </div>
-
-        <!-- Cột phải: Tiêu bản Sếu đầu đỏ + Thẻ IUCN -->
-        <div class="lg:col-span-6 min-w-0">
-          <div class="relative rounded-3xl overflow-hidden border border-outline bg-surface-card soft-card">
-            <img src="assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_2.png" alt="Sếu đầu đỏ phương Đông tại Vườn quốc gia Tràm Chim" class="w-full h-[320px] sm:h-[400px] lg:h-[460px] object-cover">
-            <a href="pages/redlist.html" class="absolute left-5 right-5 bottom-5 glass-plaque border border-outline rounded-2xl p-md flex flex-col sm:flex-row sm:items-center justify-between gap-sm hover:border-primary transition-colors">
-              <div class="flex flex-col gap-xs">
-                <div class="flex items-center gap-sm">
-                  <span class="px-sm py-xs rounded-full bg-error text-on-error font-mono text-mono-sm">IUCN · VU · 5×5 km</span>
-                  <span class="font-body text-label-sm text-on-surface-muted">VQG Tràm Chim, Đồng Tháp</span>
-                </div>
-                <p class="font-body text-title-md text-on-surface font-semibold">
-                  Sếu đầu đỏ phương Đông · <span class="font-headline italic font-normal">Grus antigone sharpii</span>
-                </p>
-              </div>
-              <span class="font-mono text-mono-sm text-primary-strong shrink-0 tabular-nums">10.7289° N, 105.5664° E</span>
-            </a>
-          </div>
+        <div class="delta-links">
+          <a href="pages/explore.html">Danh mục loài <span aria-hidden="true">↗</span></a>
+          <a href="pages/identify.html"><span class="material-symbols-outlined" aria-hidden="true">photo_camera</span> Nhận diện qua ảnh</a>
         </div>
       </div>
+      <figure class="delta-photo">
+        <img fetchpriority="high" src="assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_2.png" alt="Sếu đầu đỏ giữa đồng cỏ ngập nước Tràm Chim">
+        <figcaption><a href="pages/redlist.html">
+          <small>Tràm Chim · Đồng Tháp</small>
+          <strong>Sếu đầu đỏ</strong>
+          <i>Grus antigone sharpii</i>
+          <span class="material-symbols-outlined" aria-hidden="true">north_east</span>
+        </a></figcaption>
+      </figure>
     </section>
 
     <!-- 3. Dải số liệu đồng bộ từ biodiversity-kg/stats.json -->
     <section class="bg-primary-strong text-on-primary-strong">
-      <div class="max-w-[min(1360px,96vw)] mx-auto px-xl py-xl grid grid-cols-2 lg:grid-cols-4 gap-lg">
+      <div class="max-w-[min(1360px,96vw)] mx-auto px-4 sm:px-xl py-xl grid grid-cols-2 lg:grid-cols-4 gap-lg">
         <div class="flex flex-col gap-xs">
-          <span class="font-mono text-headline-lg text-surface tabular-nums">2,000</span>
-          <span class="font-body text-body-md text-on-primary-strong/90">Hồ sơ loài &amp; Taxon ĐBSCL</span>
+          <span class="font-mono text-headline-lg text-surface tabular-nums">2.000</span>
+          <span class="font-body text-body-md text-on-primary-strong/90">Hồ sơ phân loại</span>
         </div>
         <div class="flex flex-col gap-xs">
-          <span class="font-mono text-headline-lg text-surface tabular-nums">8,994</span>
-          <span class="font-body text-body-md text-on-primary-strong/90">Bản ghi xuất hiện SD-2</span>
+          <span class="font-mono text-headline-lg text-surface tabular-nums">8.994</span>
+          <span class="font-body text-body-md text-on-primary-strong/90">Ghi nhận phân bố</span>
         </div>
         <div class="flex flex-col gap-xs">
-          <span class="font-mono text-headline-lg text-surface tabular-nums">46,157</span>
-          <span class="font-body text-body-md text-on-primary-strong/90">Cạnh Đồ thị tri thức GloBI</span>
+          <span class="font-mono text-headline-lg text-surface tabular-nums">46.157</span>
+          <span class="font-body text-body-md text-on-primary-strong/90">Liên kết sinh thái</span>
         </div>
         <div class="flex flex-col gap-xs">
-          <span class="font-mono text-headline-lg text-surface tabular-nums">3,873</span>
-          <span class="font-body text-body-md text-on-primary-strong/90">Tài liệu khoa học &amp; DOI</span>
+          <span class="font-mono text-headline-lg text-surface tabular-nums">3.873</span>
+          <span class="font-body text-body-md text-on-primary-strong/90">Tài liệu khoa học</span>
         </div>
       </div>
     </section>
 
-    <!-- 4. Bento Kiến trúc 3 Hệ sinh thái Mới (P49..P80) — Không AI Slop, Lead + Supporting -->
-    <section id="ecosystem-pillars" class="max-w-[min(1360px,96vw)] mx-auto px-xl py-2xl flex flex-col gap-xl">
+
+    <section class="delta-paths" id="delta-paths">
+      <div class="next-row">
+        <h2>Khám phá theo cách của bạn</h2>
+        <a href="pages/discover.html">Tất cả công cụ →</a>
+      </div>
+      <div class="delta-routes">
+        <a href="pages/field-trips.html">
+          <img loading="lazy" src="assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_4.png" alt="">
+          <div><small>Thực địa</small><h3>Lên lịch khảo sát</h3>
+          <p>Chọn sinh cảnh, chuẩn bị hành trang và đánh dấu từng việc trước chuyến đi.</p></div>
+        </a>
+        <a href="pages/learning-paths.html">
+          <img loading="lazy" src="assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_4.png" alt="">
+          <div><small>Học tập</small><h3>Nhớ loài qua hình ảnh</h3>
+          <p>Lật thẻ, tự kiểm tra và ôn lại những loài dễ nhầm.</p></div>
+        </a>
+        <a href="pages/dataset-builder.html">
+          <img loading="lazy" src="assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_6.png" alt="">
+          <div><small>Nghiên cứu</small><h3>Tạo bộ dữ liệu</h3>
+          <p>Lọc bản ghi theo nhóm loài, địa bàn và thời gian.</p></div>
+        </a>
+      </div>
+    </section>
+
+    <!-- 3b. Dải Luồng Nghiệp Vụ Sống BR-02 / BR-06 (Realtime từ window.WIKI_STORE) -->
+    <section id="live-workflow-band" class="border-b border-outline bg-surface-card/60">
+      <div class="max-w-[min(1360px,96vw)] mx-auto px-4 sm:px-xl py-lg flex flex-col gap-md">
+        <div class="flex flex-wrap items-center justify-between gap-sm">
+          <div class="flex items-center gap-sm">
+            <span class="ds-workflow-pill">
+              <span class="ds-workflow-dot" aria-hidden="true"></span>
+              <span>Hoạt động trên thiết bị này</span>
+            </span>
+            <span id="live-role-label" class="ds-badge ds-badge--mono">Khách (BR-02)</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-xs">
+            <a href="pages/observations.html" class="ds-btn ds-btn-secondary ds-btn-sm">Quan sát SD-2</a>
+            <a href="pages/review.html" data-rbac-page="P39" class="ds-btn ds-btn-sm">Hàng đợi 4 mắt (BR-06)</a>
+            <a href="pages/watchlist.html" class="ds-btn ds-btn-ghost ds-btn-sm">Watchlist</a>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-md" aria-live="polite">
+          <div class="ds-kpi">
+            <span id="live-obs-approved" class="ds-kpi-val">0</span>
+            <span class="ds-kpi-label">Quan sát ĐãDuyệt (BR-02)</span>
+          </div>
+          <div class="ds-kpi">
+            <span id="live-obs-pending" class="ds-kpi-val">0</span>
+            <span class="ds-kpi-label">Đang chờ duyệt 4 mắt (BR-06)</span>
+          </div>
+          <div class="ds-kpi">
+            <span id="live-watchlist-count" class="ds-kpi-val">0</span>
+            <span class="ds-kpi-label">Loài đang theo dõi (Watchlist)</span>
+          </div>
+          <div class="ds-kpi">
+            <span id="live-points-count" class="ds-kpi-val">0</span>
+            <span class="ds-kpi-label">Điểm Sổ cái (PointLedger)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Khám phá theo địa phương + Tra cứu theo tỉnh -->
+    <section id="mekong-interactive-band" class="max-w-[min(1360px,96vw)] mx-auto px-4 sm:px-xl py-2xl">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-md mb-lg">
+        <div class="flex flex-col gap-xs">
+          <span class="eyebrow">Địa sinh học ĐBSCL · BR-18 (NQ 202/2025/QH15)</span>
+          <h2 class="font-headline text-headline-lg text-on-surface">Khám phá theo địa phương</h2>
+        </div>
+        <a href="pages/province-atlas.html" class="ds-btn ds-btn-secondary ds-btn-sm">
+          <span>Mở Atlas 13 tỉnh &amp; 7 VQG</span>
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+        </a>
+      </div>
+
+      <div class="bento-12 items-stretch">
+        <div class="bento-span-6 ds-card flex flex-col gap-sm">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-body text-title-md text-on-surface font-semibold">Chọn một tỉnh trên bản đồ để xem hồ sơ</span>
+            <span class="ds-badge ds-badge--mono">WGS84 · EPSG:4326</span>
+          </div>
+          <div id="home-mekong-map" class="sc-visual-frame min-h-[320px]"></div>
+        </div>
+
+        <div id="home-province-detail" class="bento-span-6 ds-card flex flex-col justify-between gap-md">
+          <div class="flex flex-col gap-sm">
+            <div class="flex flex-wrap items-center justify-between gap-xs">
+              <span id="hp-unit" class="ds-badge ds-badge--accent ds-badge--mono">Đồng Tháp Mười</span>
+              <span id="hp-coords" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">10.7150° N, 105.5630° E</span>
+            </div>
+            <h3 id="hp-name" class="font-headline text-headline-md text-on-surface">Tỉnh Đồng Tháp</h3>
+            <p id="hp-eco" class="font-body text-body-md text-on-surface-muted">VQG Tràm Chim – Đầm sen · Đất ngập nước Đồng Tháp Mười</p>
+            <div class="grid grid-cols-3 gap-sm pt-xs">
+              <div class="p-sm rounded-xl bg-surface border border-outline">
+                <span class="block font-mono text-title-lg text-primary-strong tabular-nums" id="hp-stations">5</span>
+                <span class="block font-body text-label-sm text-on-surface-muted">Trạm thực địa</span>
+              </div>
+              <div class="p-sm rounded-xl bg-surface border border-outline">
+                <span class="block font-mono text-title-lg text-primary-strong tabular-nums" id="hp-species">412</span>
+                <span class="block font-body text-label-sm text-on-surface-muted">Loài ghi nhận</span>
+              </div>
+              <div class="p-sm rounded-xl bg-surface border border-outline">
+                <span class="block font-mono text-title-lg text-primary-strong tabular-nums" id="hp-obs">1.380</span>
+                <span class="block font-body text-label-sm text-on-surface-muted">Quan sát SD-2</span>
+              </div>
+            </div>
+            <div class="pt-sm">
+              <span class="block font-body text-label-sm text-on-surface-muted mb-xs">Loài tiêu biểu đã duyệt tại địa bàn:</span>
+              <div id="hp-species-links" class="flex flex-wrap gap-xs"></div>
+            </div>
+          </div>
+          <div class="pt-sm border-t border-outline flex flex-wrap gap-sm">
+            <a href="pages/protected-areas.html" class="ds-btn ds-btn-secondary ds-btn-sm">7 VQG &amp; Khu Bảo tồn</a>
+            <a href="pages/salinity-climate.html" class="ds-btn ds-btn-ghost ds-btn-sm">Bản đồ nhiệt Mặn &amp; pH</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Ba nhóm chức năng -->
+    <section id="ecosystem-pillars" class="max-w-[min(1360px,96vw)] mx-auto px-4 sm:px-xl py-xl flex flex-col gap-xl">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-md">
         <div class="flex flex-col gap-xs">
-          <span class="eyebrow">Hệ sinh thái mở rộng · P49–P80</span>
-          <h2 class="font-headline text-headline-lg text-on-surface">Ba phân hệ tri thức &amp; vận hành mới</h2>
+          <span class="eyebrow">Công cụ và tài liệu</span>
+          <h2 class="font-headline text-headline-lg text-on-surface">Theo dòng tri thức Mekong</h2>
         </div>
         <a href="pages/about-sitemap.html" class="ds-btn ds-btn-secondary ds-btn-sm">
-          <span>Xem toàn bộ 99 trang (Sitemap)</span>
+          <span>Mở Sơ đồ trang</span>
           <span class="material-symbols-outlined text-[16px]" aria-hidden="true">lan</span>
         </a>
       </div>
 
       <div class="bento-12">
-        <!-- Lead Tile (7 cols, 2 rows): Khoa học & Dữ liệu sinh học P49..P58 -->
+        <!-- Lead Tile: Khoa học, Sinh thái & Cố vấn IPM -->
         <article class="bento-lead bento-card">
           <div class="flex items-center justify-between gap-sm">
-            <span class="ds-badge ds-badge--solid ds-badge--mono">P49 – P58 · KHOA HỌC &amp; TRI THỨC</span>
-            <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums">10 chuyên trang</span>
+            <span class="ds-badge ds-badge--solid ds-badge--mono">KHOA HỌC · SINH THÁI · IPM</span>
+            <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums">P49–P58 &amp; P81–P90</span>
           </div>
-          <h3 class="font-headline text-headline-md text-on-surface">Cây phát sinh, Đồ thị GloBI &amp; Dữ liệu SD-2 / SD-4</h3>
+          <h3 class="font-headline text-headline-md text-on-surface">Cố vấn IPM, Đồ thị GloBI, Khóa lưỡng phân &amp; Đa dạng sinh học</h3>
           <p class="font-body text-body-md text-on-surface-muted">
-            Truy vết quan hệ ký chủ – sâu hại – thiên địch 2 chiều, đối chiếu danh pháp quốc tế GBIF/COL/WFO, xem vòng đời đa hình, bản đồ quan sát làm mờ 5×5 km và trình tạo Dataset Darwin Core.
+            Tích hợp cây phát sinh Newick, đồ thị tri thức 46.157 cạnh, lịch mùa vụ 3 vụ lúa ĐBSCL, bản đồ nhiệt xâm nhập mặn 13×12, radar dịch hại, kính đo mm tiêu bản và máy tính chỉ số Shannon H'.
           </p>
           <div class="sc-visual-frame" data-svg="knowledge-graph" aria-label="Sơ đồ đồ thị tri thức ĐBSCL"></div>
           <div class="sc-pillar-links">
-            <a class="sc-pillar-link" href="pages/genealogy.html">P49 Cây phát sinh</a>
-            <a class="sc-pillar-link" href="pages/knowledge-graph.html">P50 Đồ thị tri thức</a>
-            <a class="sc-pillar-link" href="pages/species-ecology.html">P51 Sinh thái loài</a>
-            <a class="sc-pillar-link" href="pages/species-lifestage.html">P52 Vòng đời</a>
-            <a class="sc-pillar-link" href="pages/taxonomic-backbone.html">P53 Backbone C17</a>
-            <a class="sc-pillar-link" href="pages/observations.html">P54 Quan sát SD-2</a>
-            <a class="sc-pillar-link" href="pages/observation-detail.html">P55 Lưới 5×5 km</a>
-            <a class="sc-pillar-link" href="pages/media-gallery.html">P56 Media SD-4</a>
-            <a class="sc-pillar-link" href="pages/dataset-builder.html">P57 Dataset Builder</a>
-            <a class="sc-pillar-link" href="pages/herbarium-detail.html">P58 Tiêu bản</a>
+            <a class="sc-pillar-link" href="pages/ipm-advisor.html">Cố vấn IPM</a>
+            <a class="sc-pillar-link" href="pages/rice-calendar.html">Lịch 3 vụ lúa</a>
+            <a class="sc-pillar-link" href="pages/natural-enemies.html">12 Thiên địch</a>
+            <a class="sc-pillar-link" href="pages/salinity-climate.html">Xâm nhập mặn 13×12</a>
+            <a class="sc-pillar-link" href="pages/dichotomous-key.html">Khóa lưỡng phân</a>
+            <a class="sc-pillar-link" href="pages/province-atlas.html">Bản đồ 13 tỉnh</a>
+            <a class="sc-pillar-link" href="pages/protected-areas.html">7 VQG / KBT</a>
+            <a class="sc-pillar-link" href="pages/pest-outbreak-radar.html">Radar dịch hại</a>
+            <a class="sc-pillar-link" href="pages/specimen-scanner.html">Thước đo tiêu bản</a>
+            <a class="sc-pillar-link" href="pages/biodiversity-metrics.html">Shannon &amp; Simpson</a>
+            <a class="sc-pillar-link" href="pages/genealogy.html">Cây phát sinh</a>
+            <a class="sc-pillar-link" href="pages/knowledge-graph.html">Đồ thị GloBI</a>
           </div>
         </article>
 
-        <!-- Supporting Tile 1 (5 cols): Cộng đồng, Thành tựu & Học tập P59..P69 -->
+        <!-- Supporting Tile 1: Cộng đồng, Nhà nông & STEM -->
         <article class="bento-tile bento-card">
           <div class="flex items-center justify-between gap-sm">
-            <span class="ds-badge ds-badge--accent ds-badge--mono">P59 – P69 · CỘNG ĐỒNG</span>
-            <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums">11 chuyên trang</span>
+            <span class="ds-badge ds-badge--accent ds-badge--mono">CỘNG ĐỒNG · NHÀ NÔNG · STEM</span>
+            <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums">P59–P69 &amp; P91–P100</span>
           </div>
-          <h3 class="font-body text-title-lg text-on-surface font-semibold">Thành tựu, Chứng nhận, Quiz 1000 &amp; Tòa soạn</h3>
+          <h3 class="font-body text-title-lg text-on-surface font-semibold">Khoa học công dân, Góc Nhà nông &amp; Trao đổi tiêu bản</h3>
           <p class="font-body text-body-md text-on-surface-muted">
-            Tích điểm minh bạch từ đóng góp ĐãDuyệt, xác minh chứng nhận KB-CERT, lưu bộ sưu tập &amp; sổ tay offline, luyện trắc nghiệm 10 nhóm chuyên đề và đọc Tạp chí Mekong.
+            Theo dõi đóng góp, xem kết quả duyệt và nhận chứng nhận. Truy cập cổng Nhà nông chữ lớn, giáo án STEM và diễn đàn định danh đồng thuận.
           </p>
           <div class="sc-pillar-links">
-            <a class="sc-pillar-link" href="pages/achievements.html">P59 Thành tựu</a>
-            <a class="sc-pillar-link" href="pages/certificates.html" data-rbac-page="P60">P60 Chứng nhận</a>
-            <a class="sc-pillar-link" href="pages/certificate-verify.html">P61 Xác minh mã</a>
-            <a class="sc-pillar-link" href="pages/gratitude.html">P62 Tri ân</a>
-            <a class="sc-pillar-link" href="pages/collections.html">P63 Bộ sưu tập</a>
-            <a class="sc-pillar-link" href="pages/watchlist.html">P64 Watchlist</a>
-            <a class="sc-pillar-link" href="pages/field-notebook.html" data-rbac-page="P65">P65 Sổ tay</a>
-            <a class="sc-pillar-link" href="pages/game.html">P66 Mini-game</a>
-            <a class="sc-pillar-link" href="pages/quiz-1000.html">P67 Quiz 1000</a>
-            <a class="sc-pillar-link" href="pages/editorial.html">P68 Tòa soạn</a>
-            <a class="sc-pillar-link" href="pages/directory.html">P69 Danh bạ 13 tỉnh</a>
+            <a class="sc-pillar-link" href="pages/citizen-missions.html">Nhiệm vụ công dân</a>
+            <a class="sc-pillar-link" href="pages/field-expeditions.html">Đoàn khảo sát</a>
+            <a class="sc-pillar-link" href="pages/peer-discussion.html">Thảo luận định danh</a>
+            <a class="sc-pillar-link" href="pages/farmer-portal.html">Góc Nhà nông</a>
+            <a class="sc-pillar-link" href="pages/school-curriculum.html">Giáo án STEM</a>
+            <a class="sc-pillar-link" href="pages/research-grants.html">Học bổng thực địa</a>
+            <a class="sc-pillar-link" href="pages/leaderboard-seasons.html">BXH Mùa giải</a>
+            <a class="sc-pillar-link" href="pages/specimen-exchange.html">Trao đổi tiêu bản</a>
+            <a class="sc-pillar-link" href="pages/mentor-network.html">Cố vấn chuyên gia</a>
+            <a class="sc-pillar-link" href="pages/impact-report.html">Báo cáo tác động</a>
+            <a class="sc-pillar-link" href="pages/achievements.html">Thành tựu</a>
+            <a class="sc-pillar-link" href="pages/quiz-1000.html">Quiz 1000</a>
           </div>
         </article>
 
-        <!-- Supporting Tile 2 (5 cols): Nền tảng AI, Edge Jetson & Quản trị P70..P80 -->
+        <!-- Supporting Tile 2: Kiến trúc 48 bảng, BR-01..30, YOLOv12 & IN4211 -->
         <article class="bento-tile bento-card">
           <div class="flex items-center justify-between gap-sm">
-            <span class="ds-badge ds-badge--mono">P70 – P80 · AI &amp; EDGE OPS</span>
-            <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums">11 chuyên trang</span>
+            <span class="ds-badge ds-badge--mono">KIẾN TRÚC · AI · IN4211</span>
+            <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums">P70–P80 &amp; P101–P110</span>
           </div>
-          <h3 class="font-body text-title-lg text-on-surface font-semibold">Chatbot RAG, Jetson E1–E10, One-Login &amp; Studio</h3>
+          <h3 class="font-body text-title-lg text-on-surface font-semibold">48 Bảng PG16, 30 Luật BR, YOLOv12 &amp; Bảo vệ Khóa luận</h3>
           <p class="font-body text-body-md text-on-surface-muted">
-            Trợ lý RAG có trích dẫn nguồn, giám sát nút biên YOLOv12 Jetson Orin Nano 192 FPS, quản trị API Key, SSO OIDC PKCE, điều tiết và studio trợ năng.
+            Khám phá sơ đồ ERD 48 bảng, kiểm chứng 30 luật BR live, benchmark Server EXP-002 (97.83%) vs Jetson EXP-003 (96.34% · 192 FPS), sandbox API E1–E10 và kịch bản bảo vệ 1-click.
           </p>
           <div class="sc-pillar-links">
-            <a class="sc-pillar-link" href="pages/chatbot-rag.html" data-rbac-page="P70">P70 Chatbot RAG</a>
-            <a class="sc-pillar-link" href="pages/jetson-edge.html">P71 Jetson E1–E10</a>
-            <a class="sc-pillar-link" href="pages/jetson-api-keys.html" data-rbac-page="P72">P72 API Keys</a>
-            <a class="sc-pillar-link" href="pages/documents.html">P73 Tài liệu DOI</a>
-            <a class="sc-pillar-link" href="pages/sso-authorize.html">P74 One-Login SSO</a>
-            <a class="sc-pillar-link" href="pages/sessions-security.html" data-rbac-page="P75">P75 Phiên &amp; 2FA</a>
-            <a class="sc-pillar-link" href="pages/admin-moderation.html" data-rbac-page="P76">P76 Điều tiết</a>
-            <a class="sc-pillar-link" href="pages/account-settings.html" data-rbac-page="P77">P77 Cài đặt</a>
-            <a class="sc-pillar-link" href="pages/themes-studio.html">P78 Themes Studio</a>
-            <a class="sc-pillar-link" href="pages/system-status.html">P79 Hạ tầng .100</a>
-            <a class="sc-pillar-link" href="pages/about-sitemap.html">P80 Sitemap</a>
+            <a class="sc-pillar-link" href="pages/schema-explorer.html">48 Bảng PG16</a>
+            <a class="sc-pillar-link" href="pages/br-compliance-lab.html">30 Luật BR Lab</a>
+            <a class="sc-pillar-link" href="pages/ai-benchmark.html">YOLOv12 Benchmark</a>
+            <a class="sc-pillar-link" href="pages/rag-eval-security.html">RAG Security</a>
+            <a class="sc-pillar-link" href="pages/etl-pipeline.html">ETL Pipeline</a>
+            <a class="sc-pillar-link" href="pages/api-sandbox.html">API Sandbox E1–E10</a>
+            <a class="sc-pillar-link" href="pages/data-quality-audit.html">Kiểm kê DwC</a>
+            <a class="sc-pillar-link" href="pages/storage-cdn.html" data-rbac-page="P162">SeaweedFS S3</a>
+            <a class="sc-pillar-link" href="pages/webhooks-integrations.html" data-rbac-page="P163">Webhooks</a>
+            <a class="sc-pillar-link" href="pages/thesis-showcase.html">Bảo vệ IN4211</a>
           </div>
         </article>
       </div>
     </section>
 
-    <!-- 5. Tiêu bản đại diện vùng châu thổ -->
+    <!-- 6. Tiêu bản đại diện vùng châu thổ -->
     <section id="specimens" class="herbarium-grid border-y border-outline">
-      <div class="max-w-[min(1360px,96vw)] mx-auto px-xl py-2xl flex flex-col gap-xl">
+      <div class="max-w-[min(1360px,96vw)] mx-auto px-4 sm:px-xl py-2xl flex flex-col gap-xl">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-md">
           <div class="flex flex-col gap-xs">
             <span class="eyebrow">Bộ sưu tập tiêu bản</span>
@@ -413,8 +500,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </section>
 
-    <!-- 6. Bản đồ phân bố & Quy trình 4 mắt (BR-06) -->
-    <section id="atlas-review" class="max-w-[min(1360px,96vw)] mx-auto px-xl py-2xl grid grid-cols-1 lg:grid-cols-12 gap-2xl items-center">
+    <!-- 7. Quy trình kiểm chứng 4 mắt BR-06 & CTA Đóng góp -->
+    <section id="atlas-review" class="max-w-[min(1360px,96vw)] mx-auto px-4 sm:px-xl py-2xl grid grid-cols-1 lg:grid-cols-12 gap-2xl items-center">
       <div class="lg:col-span-6 flex flex-col gap-md min-w-0">
         <a href="pages/map.html" class="block rounded-3xl overflow-hidden border border-outline bg-surface-card soft-card hover:border-primary transition-colors">
           <img src="assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_5.png" alt="Bản đồ phân bố sinh học 13 tỉnh Đồng bằng sông Cửu Long" class="w-full h-[240px] sm:h-[320px] lg:h-[360px] object-cover">
@@ -427,8 +514,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       <div class="lg:col-span-6 flex flex-col gap-lg min-w-0">
         <div class="flex flex-col gap-xs">
-          <span class="eyebrow">Minh bạch khoa học · BR-02 &amp; BR-06</span>
-          <h2 class="font-headline text-headline-lg text-on-surface">Bản đồ phân bố &amp; Quy trình bốn mắt</h2>
+          <span class="eyebrow">Từ thực địa đến bản đồ · BR-02 &amp; BR-06</span>
+          <h2 class="font-headline text-headline-lg text-on-surface">Một quan sát được kiểm chứng thế nào?</h2>
           <p class="font-body text-body-md text-on-surface-muted">
             Mọi quan sát thực địa đều trải qua 4 bước thẩm định độc lập chống tự duyệt trước khi xuất bản, đồng thời tự động làm mờ ô lưới 5×5 km đối với loài thuộc Sách Đỏ IUCN.
           </p>
@@ -440,19 +527,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <h3 class="font-body text-title-md text-on-surface font-semibold">Thu thập thực địa</h3>
             <p class="font-body text-label-sm text-on-surface-muted">Ảnh mẫu vật, giai đoạn sống và tọa độ GPS từ cộng tác viên hoặc nút Jetson.</p>
           </div>
-
           <div class="ds-card flex flex-col gap-xs">
             <span class="font-mono text-mono-sm text-primary-strong">02 · SÀNG LỌC BACKBONE</span>
             <h3 class="font-body text-title-md text-on-surface font-semibold">Đối chiếu GBIF / COL</h3>
             <p class="font-body text-label-sm text-on-surface-muted">Kiểm tra trùng lặp SHA-256, đối chiếu danh pháp C17 và cảnh báo tọa độ nhạy cảm.</p>
           </div>
-
           <div class="ds-card flex flex-col gap-xs">
             <span class="font-mono text-mono-sm text-primary-strong">03 · DUYỆT 4 MẮT (BR-06)</span>
             <h3 class="font-body text-title-md text-on-surface font-semibold">Thẩm định độc lập</h3>
             <p class="font-body text-label-sm text-on-surface-muted">Người tạo và người duyệt tách biệt hoàn toàn, ghi nhận vào AuditLog bất biến.</p>
           </div>
-
           <div class="ds-card border-primary flex flex-col gap-xs">
             <span class="font-mono text-mono-sm text-primary-strong">04 · XUẤT BẢN MỞ</span>
             <h3 class="font-body text-title-md text-primary-strong font-semibold">Phát hành Darwin Core</h3>
@@ -462,22 +546,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </section>
 
-    <!-- 7. Dải kêu gọi hành động -->
-    <section id="contribute" class="max-w-[min(1360px,96vw)] mx-auto px-xl pb-2xl">
+    <section id="contribute" class="max-w-[min(1360px,96vw)] mx-auto px-4 sm:px-xl pb-2xl">
       <div class="rounded-3xl bg-surface-card border border-outline p-xl soft-card flex flex-col md:flex-row md:items-center justify-between gap-lg">
         <div class="flex flex-col gap-xs max-w-[680px]">
-          <h2 class="font-headline text-headline-md text-on-surface">Đóng góp quan sát, kiểm chứng chứng nhận &amp; khám phá 99 trang</h2>
+          <h2 class="font-headline text-headline-md text-on-surface">Cùng ghi nhận thiên nhiên miền Tây</h2>
           <p class="font-body text-body-md text-on-surface-muted">
             Mọi đóng góp hình ảnh và ghi nhận loài đều giữ nguyên tên tác giả, tính điểm thành tựu minh bạch từ sổ cái và phát hành theo giấy phép mở CC BY-NC 4.0.
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-sm shrink-0">
-          <a href="pages/achievements.html" class="ds-btn ds-btn-secondary">
-            <span>Bảng thành tựu</span>
-          </a>
-          <a href="pages/verify-identity.html" class="ds-btn ds-btn-secondary">
-            <span>Xác minh danh tính</span>
-          </a>
+          <a href="pages/achievements.html" class="ds-btn ds-btn-secondary">Bảng thành tựu</a>
+          <a href="pages/thesis-showcase.html" class="ds-btn ds-btn-secondary">Bảo vệ IN4211</a>
           <a href="pages/contribute.html" data-rbac-page="P34" class="ds-btn">
             <span>Gửi quan sát</span>
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
@@ -489,7 +568,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   <!-- 8. Footer sitemap -->
   <footer class="bg-surface border-t border-outline">
-    <div class="max-w-[min(1360px,96vw)] mx-auto px-xl py-2xl">
+    <div class="max-w-[min(1360px,96vw)] mx-auto px-4 sm:px-xl py-2xl">
       <div class="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-xl items-start">
         <div class="flex flex-col gap-md">
           <a href="index.html" class="flex items-center gap-sm">
@@ -506,53 +585,53 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-lg">
           <div class="flex flex-col gap-sm">
-            <h3 class="font-body text-label-lg text-on-surface font-semibold">Khoa học &amp; Tra cứu</h3>
+            <h3 class="font-body text-label-lg text-on-surface font-semibold">Khoa học &amp; Sinh thái</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li><a href="pages/explore.html" class="hover:text-primary-strong transition-colors">Danh mục loài</a></li>
-              <li><a href="pages/genealogy.html" class="hover:text-primary-strong transition-colors">Cây phát sinh (P49)</a></li>
-              <li><a href="pages/knowledge-graph.html" class="hover:text-primary-strong transition-colors">Đồ thị tri thức (P50)</a></li>
-              <li><a href="pages/observations.html" class="hover:text-primary-strong transition-colors">Quan sát SD-2 (P54)</a></li>
-              <li><a href="pages/media-gallery.html" class="hover:text-primary-strong transition-colors">Media SD-4 (P56)</a></li>
+              <li><a href="pages/ipm-advisor.html" class="hover:text-primary-strong transition-colors">Cố vấn IPM</a></li>
+              <li><a href="pages/province-atlas.html" class="hover:text-primary-strong transition-colors">Atlas 13 tỉnh</a></li>
+              <li><a href="pages/protected-areas.html" class="hover:text-primary-strong transition-colors">7 VQG &amp; KBT</a></li>
+              <li><a href="pages/dichotomous-key.html" class="hover:text-primary-strong transition-colors">Khóa lưỡng phân</a></li>
             </ul>
           </div>
 
           <div class="flex flex-col gap-sm">
-            <h3 class="font-body text-label-lg text-on-surface font-semibold">AI, Edge &amp; Dữ liệu</h3>
+            <h3 class="font-body text-label-lg text-on-surface font-semibold">Kiến trúc, AI &amp; IN4211</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
-              <li><a href="pages/dataset-builder.html" class="hover:text-primary-strong transition-colors">Dataset Builder (P57)</a></li>
-              <li><a href="pages/jetson-edge.html" class="hover:text-primary-strong transition-colors">Jetson E1–E10 (P71)</a></li>
-              <li><a href="pages/documents.html" class="hover:text-primary-strong transition-colors">Tài liệu DOI (P73)</a></li>
-              <li><a href="pages/system-status.html" class="hover:text-primary-strong transition-colors">Hạ tầng .100 (P79)</a></li>
-              <li><a href="pages/about-sitemap.html" class="hover:text-primary-strong transition-colors">Sitemap 99 trang</a></li>
+              <li><a href="pages/schema-explorer.html" class="hover:text-primary-strong transition-colors">48 Bảng PG16</a></li>
+              <li><a href="pages/br-compliance-lab.html" class="hover:text-primary-strong transition-colors">30 Luật BR Lab</a></li>
+              <li><a href="pages/ai-benchmark.html" class="hover:text-primary-strong transition-colors">YOLOv12 Benchmark</a></li>
+              <li><a href="pages/api-sandbox.html" class="hover:text-primary-strong transition-colors">API Sandbox E1–E10</a></li>
+              <li><a href="pages/thesis-showcase.html" class="hover:text-primary-strong transition-colors">Trình diễn IN4211</a></li>
             </ul>
           </div>
 
           <div class="flex flex-col gap-sm">
-            <h3 class="font-body text-label-lg text-on-surface font-semibold">Cộng đồng &amp; Học tập</h3>
+            <h3 class="font-body text-label-lg text-on-surface font-semibold">Cộng đồng &amp; Nhà nông</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
-              <li><a href="pages/achievements.html" class="hover:text-primary-strong transition-colors">Thành tựu (P59)</a></li>
-              <li><a href="pages/certificate-verify.html" class="hover:text-primary-strong transition-colors">Xác minh chứng nhận (P61)</a></li>
-              <li><a href="pages/collections.html" class="hover:text-primary-strong transition-colors">Bộ sưu tập (P63)</a></li>
-              <li><a href="pages/quiz-1000.html" class="hover:text-primary-strong transition-colors">Ngân hàng Quiz (P67)</a></li>
-              <li><a href="pages/editorial.html" class="hover:text-primary-strong transition-colors">Tòa soạn Mekong (P68)</a></li>
+              <li><a href="pages/citizen-missions.html" class="hover:text-primary-strong transition-colors">Nhiệm vụ công dân</a></li>
+              <li><a href="pages/farmer-portal.html" class="hover:text-primary-strong transition-colors">Góc Nhà nông ĐBSCL</a></li>
+              <li><a href="pages/peer-discussion.html" class="hover:text-primary-strong transition-colors">Thảo luận định danh</a></li>
+              <li><a href="pages/achievements.html" class="hover:text-primary-strong transition-colors">Thành tựu &amp; Huy hiệu</a></li>
+              <li><a href="pages/impact-report.html" class="hover:text-primary-strong transition-colors">Báo cáo tác động</a></li>
             </ul>
           </div>
 
           <div class="flex flex-col gap-sm">
-            <h3 class="font-body text-label-lg text-on-surface font-semibold">Tài khoản &amp; Bảo mật</h3>
+            <h3 class="font-body text-label-lg text-on-surface font-semibold">Tài khoản &amp; Hệ thống</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li><a href="pages/login.html" class="hover:text-primary-strong transition-colors">Đăng nhập</a></li>
-              <li><a href="pages/sso-authorize.html" class="hover:text-primary-strong transition-colors">One-Login SSO (P74)</a></li>
-              <li><a href="pages/themes-studio.html" class="hover:text-primary-strong transition-colors">Themes Studio (P78)</a></li>
-              <li><a href="pages/redlist.html" class="hover:text-primary-strong transition-colors">Bảo mật tọa độ IUCN</a></li>
-              <li><a href="pages/atlas.html" class="hover:text-primary-strong transition-colors">Sơ đồ Atlas</a></li>
+              <li><a href="pages/sso-authorize.html" class="hover:text-primary-strong transition-colors">One-Login SSO</a></li>
+              <li><a href="pages/themes-studio.html" class="hover:text-primary-strong transition-colors">Themes Studio</a></li>
+              <li><a href="pages/system-status.html" class="hover:text-primary-strong transition-colors">Hạ tầng .100</a></li>
+              <li><a href="pages/about-sitemap.html" class="hover:text-primary-strong transition-colors">Sơ đồ trang</a></li>
             </ul>
           </div>
         </div>
       </div>
 
       <div class="mt-xl pt-lg border-t border-outline flex flex-col sm:flex-row items-start sm:items-center justify-between gap-sm">
-        <span class="font-mono text-mono-sm text-on-surface-muted">2026 · MEKONG BIOSPHERE · ĐBSCL · 83 PAGES</span>
+        <span class="font-mono text-mono-sm text-on-surface-muted">2026 · MEKONG BIOSPHERE · ĐBSCL · 168 PAGES</span>
         <span class="font-body text-label-sm text-on-surface-muted">Chuẩn dữ liệu Darwin Core · Giấy phép ảnh CC BY-NC 4.0</span>
       </div>
     </div>
@@ -561,9 +640,93 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <script src="js/data.js"></script>
   <script src="js/roles.js"></script>
   <script src="js/manifest.js"></script>
+  <script src="js/wiki-store.js"></script>
   <script src="js/rbac-shell.js"></script>
   <script src="js/illustrations.js"></script>
   <script src="js/app.js"></script>
   <script src="js/auth.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      function syncLiveWorkflow() {
+        if (!window.WIKI_STORE) return;
+        var st = window.WIKI_STORE.getState();
+        var role = (window.WIKI_ROLES && window.WIKI_ROLES.getRole()) || 'guest';
+        var roleLabel = (window.WIKI_ROLES && window.WIKI_ROLES.getLabel(role)) || role;
+        var approved = (st.observations || []).filter(function (o) { return o.status === 'DaDuyet' || o.status === 'ĐãDuyệt'; }).length;
+        var pending = (st.observations || []).filter(function (o) { return o.status === 'ChoDuyet1' || o.status === 'ChoDuyet2'; }).length;
+        var watchCount = (st.watchlist || []).length;
+        var pts = (st.achievements && st.achievements.points) || 0;
+
+        var elRole = document.getElementById('live-role-label');
+        var elApp = document.getElementById('live-obs-approved');
+        var elPen = document.getElementById('live-obs-pending');
+        var elWat = document.getElementById('live-watchlist-count');
+        var elPts = document.getElementById('live-points-count');
+        if (elRole) elRole.textContent = roleLabel;
+        if (elApp) elApp.textContent = String(approved);
+        if (elPen) elPen.textContent = String(pending);
+        if (elWat) elWat.textContent = String(watchCount) + '/50';
+        if (elPts) elPts.textContent = String(pts) + 'đ';
+      }
+
+      function renderProvincePanel(provName) {
+        var provinces = window.WIKI_PROVINCES || [];
+        var p = provinces.find(function (item) { return item.name === provName; }) || provinces[1] || provinces[0];
+        if (!p) return;
+        var nameEl = document.getElementById('hp-name');
+        var unitEl = document.getElementById('hp-unit');
+        var coordsEl = document.getElementById('hp-coords');
+        var ecoEl = document.getElementById('hp-eco');
+        var stEl = document.getElementById('hp-stations');
+        var spEl = document.getElementById('hp-species');
+        var obsEl = document.getElementById('hp-obs');
+        var linksWrap = document.getElementById('hp-species-links');
+
+        if (nameEl) nameEl.textContent = 'Tỉnh ' + p.name;
+        if (unitEl) unitEl.textContent = p.unitGroup;
+        if (coordsEl) coordsEl.textContent = Number(p.lat).toFixed(4) + '° N, ' + Number(p.lng).toFixed(4) + '° E';
+        if (ecoEl) ecoEl.textContent = p.ecosystem;
+        if (stEl) stEl.textContent = String(p.stations);
+        if (spEl) spEl.textContent = String(p.speciesCount);
+        if (obsEl) obsEl.textContent = Number(p.obsCount).toLocaleString('vi-VN');
+
+        if (linksWrap) {
+          linksWrap.textContent = '';
+          var list = (window.WIKI_SPECIES || []).filter(function (s) {
+            return Array.isArray(s.provinces) && s.provinces.indexOf(p.name) !== -1;
+          }).slice(0, 6);
+          if (!list.length) list = (window.WIKI_SPECIES || []).slice(0, 4);
+          list.forEach(function (sp) {
+            var a = document.createElement('a');
+            a.href = 'pages/species.html?id=' + encodeURIComponent(sp.id);
+            a.className = 'sc-pillar-link';
+            a.textContent = sp.name;
+            linksWrap.appendChild(a);
+          });
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        syncLiveWorkflow();
+        var mapWrap = document.getElementById('home-mekong-map');
+        if (mapWrap && window.WIKI_ART && typeof window.WIKI_ART.mountInteractiveMekongMap === 'function') {
+          var counts = {};
+          (window.WIKI_PROVINCES || []).forEach(function (p) { counts[p.name] = p.speciesCount; });
+          window.WIKI_ART.mountInteractiveMekongMap(mapWrap, {
+            selectedProvince: 'Đồng Tháp',
+            counts: counts,
+            onSelect: renderProvincePanel
+          });
+          renderProvincePanel('Đồng Tháp');
+        }
+      });
+
+      window.addEventListener('wiki:storechange', syncLiveWorkflow);
+      window.addEventListener('wiki:rolechange', syncLiveWorkflow);
+      window.addEventListener('wiki:role-change', syncLiveWorkflow);
+    })();
+  </script>
 </body>
 </html>

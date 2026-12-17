@@ -973,8 +973,6 @@ def page_accessibility():
 <script>(function(){{var bs=document.querySelectorAll('.fs-btn');bs.forEach(function(b){{b.addEventListener('click',function(){{bs.forEach(function(x){{x.setAttribute('aria-pressed','false');x.classList.remove('filter-on');}});b.setAttribute('aria-pressed','true');b.classList.add('filter-on');document.documentElement.style.fontSize=b.getAttribute('data-fs');}});}});}})();</script>
 </main>"""
 PAGES = [
-    ("diseases.html", "Bệnh lý & biện pháp phòng trừ", "Bệnh lúa và cây ăn trái ĐBSCL: tác nhân, triệu chứng, côn trùng truyền bệnh và phòng trừ IPM.", page_diseases),
-    ("plants.html", "Cây trồng & thực vật ĐBSCL", "Cây trồng, cây ngập mặn và thủy sinh; chuỗi cây — sâu hại — thiên địch theo FR-19.", page_plants),
     ("ecology-web.html", "Mạng liên kết sinh thái", "Sơ đồ và bảng tương tác cây — sâu hại — thiên địch — thụ phấn tra được hai chiều.", page_ecology),
     ("media-library.html", "Thư viện ảnh mẫu vật", "Ảnh đã duyệt theo loài và nhóm sinh vật, tách bạch ảnh huấn luyện nhận diện.", page_media),
     ("stats-lab.html", "Phòng thống kê sinh học", "Thống kê mô tả, quan hệ, tương quan Pearson và đám mây điểm S-01 đến S-04.", page_stats),
@@ -1000,6 +998,7 @@ SKIP_STYLE = (
 
 def main():
     out_dir = os.path.join(ROOT, "pages")
+    # plants.html and diseases.html are maintained directly with their detail links.
     for fname, title, desc, fn in PAGES:
         body = fn()
         body = body.replace("<th class=", '<th scope="col" class=')

@@ -15,17 +15,42 @@ python3 -m http.server 8000
 # mở http://localhost:8000
 ```
 
-Góc dưới phải có **bộ chuyển role demo** (Khách → Viewer → Người đóng góp → Kiểm duyệt → Admin) để xem từng role thấy/làm được gì. Chỉ xem trước hiển thị, không phải đăng nhập thật.
+Trên máy tính, đổi vai trò ở góc dưới phải. Trên điện thoại, dùng biểu tượng tài khoản ở thanh đầu trang. Năm vai trò gồm Khách, Thành viên, Chuyên gia, Quản trị và Viện trưởng. Đây là mô phỏng phân quyền trên thiết bị.
+
+## Bản giao diện P96–P119
+
+- [Khám phá theo nhu cầu](pages/discover.html) hiển thị các công cụ phù hợp với vai trò đang xem. Dùng Ctrl+K để mở nhanh bằng tên hoặc mã trang.
+- [Tìm kiếm nâng cao](pages/advanced-search.html) lọc bộ mẫu 18 hồ sơ. Có thể lưu tối đa 20 bộ lọc và mở lại trên cùng thiết bị.
+- [Chuyến thực địa](pages/field-trips.html) có kế hoạch và checklist. [Lộ trình học](pages/learning-paths.html) ghi nhớ thẻ cần ôn.
+- Từ vai trò Chuyên gia, thử [nhập CSV hoặc TSV](pages/import-data.html) bằng dữ liệu mẫu. Quản trị có thể [lập lịch báo cáo](pages/scheduled-reports.html). Lịch được lưu cục bộ, không tự gửi email.
+- Xem [ảnh nghiệm thu](docs/preview) và [báo cáo kiểm tra](docs/NGHIEM-THU-GUI.md).
+
+### Dựng lại khi phát triển
+
+Bản HTML đã có sẵn CSS. Chỉ cần các lệnh dưới đây khi thay đổi mẫu trang hoặc thêm lớp Tailwind. Dùng PowerShell ở thư mục dự án.
+
+```powershell
+python -B tools/build_next.py
+npm install --prefix "$env:TEMP/wiki-css-build" --no-audit --no-fund --ignore-scripts tailwindcss@3.4.17 @tailwindcss/forms@0.5.10 @tailwindcss/container-queries@0.1.1
+$env:NODE_PATH = "$env:TEMP/wiki-css-build/node_modules"
+node tools/build_styles.cjs
+node tools/manifest_check.cjs --docs
+python tools/check.py
+```
+
+Các mẫu trong `tools/*_pages.py` của bộ dựng `build_next.py` chỉ ghi P96–P119. Chỉnh trực tiếp hai danh sách cây trồng và bệnh trong HTML. CSS tiện ích trong `assets/styles` được biên dịch theo cấu hình của từng nhóm trang. Phông chữ được lưu trong `assets/fonts` cùng giấy phép tương ứng.
 
 ## Cấu trúc
 
 ```
-index.html            Trang chủ Portfolio (Bento 3 phân hệ P49..P80 + Tiêu bản ĐBSCL)
-pages/                Hệ sinh thái 83+ trang HTML:
-                      - Tra cứu & Khoa học (P01..P13, P49..P58, P80)
-                      - AI, Edge Jetson & Dữ liệu (P14..P18, P57, P70..P73)
-                      - Đóng góp, Kiểm duyệt & Cộng đồng (P28..P40, P59..P69)
-                      - Quản trị, Bảo mật, SSO & Studio (P19..P27, P41..P48, P74..P79, S01..S03)
+index.html            Trang chủ atlas, tìm kiếm và bản đồ
+pages/                Hệ sinh thái 167 trang HTML con + index.html (tổng 168 trang):
+                      - Tra cứu & Khoa học (P01..P13, P49..P58, P80, P136..P144)
+                      - AI, Edge Jetson & Dữ liệu (P14..P18, P57, P70..P73, P155..P160, P164)
+                      - Đóng góp, Kiểm duyệt & Cộng đồng (P28..P40, P59..P69, P145..P154)
+                      - Quản trị, Bảo mật, SSO & Studio (P19..P27, P41..P48, P74..P79, P161..P163, S01..S04)
+                      - Khám phá, hồ sơ, thực địa, học tập và báo cáo (P96..P119)
+                      - Mở rộng khoa học, cộng đồng và vận hành (P81..P95, P120..P135)
 css/tokens.css        Palette 9 màu xanh lục kem + Dark Mode + A11y Studio presets
 css/base.css          Nền, typography fluid, reduced-motion/forced-colors/print
 css/components.css    Header/footer, bento, card, badge/chip, modal/drawer, toast
@@ -34,15 +59,19 @@ css/pages.css         Tinh chỉnh riêng cho từng cụm trang (graph, cert, q
 css/showcase.css      Khối showcase trang chủ & pillar links
 css/stitch-bridge.css Cầu nối 9 màu + .ds-* primitives + Mega Menu + Ctrl+K
 js/data.js            Dữ liệu miền đồng bộ repo A (window.WIKI_*)
+js/wiki-store.js      Lõi State liên trang WIKI_STORE (BR-02, BR-06, 5×5 km, +10đ, AuditLog)
 js/roles.js           Bộ chuyển 5 vai trò RBAC (guest/member/expert/admin/director)
-js/manifest.js        Lõi 5 bảng RBAC+ABAC đăng ký đủ 83 trang & 17 PageFunctions
+js/manifest.js        Lõi 5 bảng RBAC+ABAC đăng ký đủ 168 trang & 17 PageFunctions
 js/rbac-shell.js      Zero-Load guard, Mega Menu lọc nhanh, Ctrl+K, Role Dock, A11y
-js/illustrations.js   Bộ SVG vector khoa học (window.WIKI_ART)
+js/illustrations.js   Bộ icon WIKI_ICONS (ZERO emoji) & SVG vector khoa học (WIKI_ART)
 js/app.js             Partial header/footer, tabs, spotlight, window.WIKI_UI
 js/science-pages.js   Tương tác nhóm Khoa học & Dữ liệu (P49..P58)
+js/science-extra.js   Tương tác khoa học chuyên sâu (P122, P136..P144)
 js/community-pages.js Tương tác nhóm Cộng đồng & Học tập (P59..P69)
+js/community-extra.js Tương tác cộng đồng & nông dân ĐBSCL (P145..P154)
 js/platform-pages.js  Tương tác nhóm AI, Jetson & Quản trị (P70..P80)
-docs/PAGE-FUNCTION-ROLE-MAP.md  Đặc tả đủ 83 trang, 5 vai trò & 17 PageFunctions
+js/platform-extra.js  Tương tác 48 bảng PG16, 30 BR, Benchmark & IN4211 (P155..P164)
+docs/PAGE-FUNCTION-ROLE-MAP.md  Đặc tả đủ 168 trang, 5 vai trò & 17 PageFunctions
 docs/DESIGN-SYSTEM-CONTRACT.md  Hợp đồng CSS classes & window.WIKI_* API
 docs/KIEN-TRUC-THONG-TIN.md     Kiến trúc thông tin 7 cụm & 5 UI Skills
 docs/PORT-TO-NET10.md           Ánh xạ sang Razor .NET 10
@@ -56,7 +85,7 @@ tools/check.py        Checker link nội bộ + palette 9 màu + fluid + zero ba
 - Fluid auto-fit: card tự đổi hàng/cột theo container ở mọi kích thước/tỉ lệ màn hình, chữ/khoảng cách `clamp()` liên tục, `dvh` + safe-area.
 - Giảm tối đa button: chỉ nút chính filled; hành động phụ là liên kết chữ, chip lọc là chữ gạch chân, vùng chạm ≥44px.
 - Animation: hero chuyển động nhẹ, scroll reveal, hover card, biểu đồ chạy, skeleton; tắt khi `prefers-reduced-motion`.
-- Không base64 nặng, không CDN: ảnh minh họa bằng gradient CSS.
+- Ảnh, SVG, phông chữ và CSS được tải từ thư mục assets và css.
 
 ## Dữ liệu
 
@@ -79,10 +108,11 @@ Nội dung loài/tin trong bản HTML là **fixture dựng hình**, ghi rõ trê
 - Footer 4 cột điều hướng đầy đủ; Học tập thêm bảng thuật ngữ, Tin tức thêm bài + ghi chú kiểm duyệt, Nhận diện ảnh thêm mẹo chụp.
 - Dark mode tinh chỉnh bề mặt/viền/chip/ô tìm kiếm; kiểm chứng Playwright desktop 1440 + mobile 390: không tràn ngang, không lỗi console.
 
-## Mở rộng hệ sinh thái 83 trang (P01..P80 + S01..S03)
+## Mở rộng hệ sinh thái 168 trang (P01..P164 + S01..S04)
 
-- **Design System**: `css/tokens.css`, `css/base.css`, `css/fluid.css`, `css/components.css`, `css/pages.css`, `css/showcase.css`, `css/stitch-bridge.css` giữ nguyên palette 9 màu (`#0D6847 #188058 #52A882 #161B19 #5A635E #FAF6ED #FFFFFF #E5DFD2 #C94040`), bổ sung Bento 12 cột, vi tương tác spring `< 300ms`, spotlight hover, modal/drawer/table/badge/chip và A11y Studio (`kb-text-size`, `kb-lang`).
-- **Kho dữ liệu & Shell**: `js/data.js` (`window.WIKI_*`), `js/manifest.js` (83 trang P01..P80 + S01..S03, 17 `PageFunctions`), `js/rbac-shell.js` (Mega Menu lọc nhanh + Command Palette `Ctrl+K` + Role Switcher + A11y persistence), `js/app.js` (`window.WIKI_UI`), `js/illustrations.js` (`window.WIKI_ART`).
+- **Design System**: `css/tokens.css`, `css/base.css`, `css/fluid.css`, `css/components.css`, `css/pages.css`, `css/showcase.css`, `css/stitch-bridge.css` giữ nguyên palette 9 màu (`#0D6847 #188058 #52A882 #161B19 #5A635E #FAF6ED #FFFFFF #E5DFD2 #C94040`), bổ sung Bento 12 cột, Role Dock gọn nhẹ bán trong suốt, progress ring `.ds-ring`, workflow pill và A11y Studio (`kb-text-size`, `kb-lang`).
+- **Lõi State & Icon SVG**: `js/wiki-store.js` (`window.WIKI_STORE`: luồng kiểm duyệt 4 mắt BR-06, cổng công khai BR-02, làm mờ 5×5 km, sổ cái điểm, Watchlist, AuditLog) và `js/illustrations.js` (`window.WIKI_ICONS` + bản đồ Vector 13 tỉnh tương tác + Heatmap/Radar/Confusion Matrix SVG).
+- **Kho dữ liệu & Shell**: `js/data.js` (`window.WIKI_*` đầy đủ 48 bảng PG16, 30 BR, 7 VQG/KBT, 12 thiên địch, 10 cây IPM, YOLOv12 EXP-002/003), `js/manifest.js` (168 trang & 17 `PageFunctions`), `js/rbac-shell.js` (Mega Menu lọc nhanh + Ctrl+K tìm cả trang, loài, 48 bảng và 30 BR), `js/app.js` (`window.WIKI_UI`).
 - **Hợp đồng dùng chung**: Xem chi tiết tại `docs/DESIGN-SYSTEM-CONTRACT.md`.
 
 ## Hoàn thiện 99 trang + bộ skill UI (v2.4)
@@ -92,3 +122,22 @@ Nội dung loài/tin trong bản HTML là **fixture dựng hình**, ghi rõ trê
 - **Manifest hợp nhất 99 trang** (P01–P95 + S01–S04) trong `js/manifest.js`: không trùng mã/route, mọi file HTML đều có entry; Atlas và Mega Menu tự hiện theo vai trò. Tên tỉnh trên page mới theo 5 đơn vị BR-18 (NQ 202/2025) kèm tên cũ trong ngoặc.
 - **Polish**: vòng focus đổi từ `--accent` (2,88:1) sang `--primary-strong` (6,8:1); class `.ui-press` + `.filter-on` trong `css/stitch-bridge.css`; header mobile ẩn nút Đăng ký và chữ thương hiệu ở màn ≤ 540px để không cắt mép.
 - **Kiểm chứng**: `python tools/check.py` PASS (99 page); Playwright desktop 1440 + mobile 390 trên 14 page mẫu: không lỗi console, không tràn ngang; lọc bệnh theo nhóm, tìm thuật ngữ, lưu bộ sưu tập và đổi role (Khách → 403 ở trang quản trị, Viện trưởng mở được) đều chạy.
+
+## Mở rộng v2.5 — P120–P135
+
+- **16 trang mở rộng** bằng `tools/build_more.py` (P120–P135): loài xâm lấn, thụ phấn, khu bảo tồn/VQG, mã vạch DNA, thư viện âm thanh, chỉ mục đồng nghĩa, xác minh mẫu vật bằng mã, phiên bản mô hình & ánh xạ nhãn, tri thức bản địa, onboarding 3 bước, cảnh báo dịch hại, duyệt nhiều cấp, chất lượng dữ liệu, sao lưu & khôi phục, quyền riêng tư, điều khoản sử dụng. Mỗi page có breadcrumb và khối “Trang liên quan” đi đúng logic nghiệp vụ.
+- **Logic tương tác** lưu trên trình duyệt: onboarding tích bước, cảnh báo theo dõi theo đơn vị, khám phá theo vai trò, lọc nâng cao đa tiêu chí, tra DNA/mẫu vật theo mã.
+- **Manifest hợp nhất 139 trang** (P01–P135 + S01–S04): không trùng mã/route, không route thiếu file, không file thiếu entry; số trang trên trang chủ và manifest đã đồng bộ 139. Phân quyền mới: mô hình/duyệt nhiều cấp/chất lượng dữ liệu từ Chuyên gia, sao lưu từ Admin.
+
+## Mở rộng v2.6 — dựng bù 29 page P136–P164, tổng 168 trang
+
+- Đợt song song đã đăng ký sẵn P136–P164 trong manifest nhưng chưa sinh file; `tools/build_more2.py` dựng bù đủ 29 page (cố vấn IPM, lịch vụ lúa, thiên địch, mặn/phèn, khóa lưỡng phân tương tác, atlas đơn vị BR-18, máy tính Shannon/Simpson, nhiệm vụ công dân, đoàn khảo sát, diễn đàn định danh, quỹ học bổng, góc nhà nông chữ lớn, giáo án STEM, sàn tiêu bản, cố vấn, báo cáo tác động, schema 48 bảng, phòng Lab BR, benchmark YOLO, RAG eval, ETL, API sandbox, kiểm kê DwC, SeaweedFS, webhook, trình diễn luận văn) — layout xoay vòng sections/bảng/tương tác máy tính riêng.
+- **Tổng hợp nhất 168 trang** (P01–P164 + S01–S04): manifest không trùng mã/route, không route thiếu file, không file thiếu entry; số trang trên trang chủ đã đồng bộ 168.
+
+## Luồng E2E liên trang & Đồ họa SVG chuẩn (Đợt 3)
+
+- **Kiểm duyệt 4 mắt & Cộng điểm thật (`window.WIKI_STORE`)**: Gửi quan sát ở `pages/contribute.html` → kiểm tra khóa tự duyệt **BR-06** ở `pages/review.html` → duyệt đủ 2 vòng với vai trò `expert`/`admin`/`director` → ghi nhận tại `pages/observations.html`, tăng `+10đ` tại `pages/achievements.html` và lưu vết `pages/audit-log.html`.
+- **Cổng công khai BR-02 & Che 5×5 km**: Quan sát `ChoDuyet1/2` ẩn với `guest`; loài IUCN `VU/EN/CR` tự động làm mờ tọa độ lưới 5×5 km cho `guest`/`member`.
+- **Watchlist, Sổ tay & API Keys**: Lưu Watchlist từ `pages/explore.html` đồng bộ ngay sang `pages/watchlist.html`; ghi chú từ `pages/species.html` sang `pages/field-notebook.html`; xoay/thu hồi API key và phiên từ `pages/jetson-api-keys.html` / `pages/sessions-security.html`.
+- **ZERO Emoji thô — 100% `window.WIKI_ICONS` & `window.WIKI_ART`**: Toàn bộ giao diện dùng icon SVG nội tuyến và đồ thị vector tương tác (Bản đồ 13 tỉnh ĐBSCL, Heatmap xâm nhập mặn 13×12, Radar dịch hại, Confusion Matrix YOLOv12, Knowledge Graph Zoom/Pan).
+- **Nghiệm thu cuối**: `tools/check.py` (168/168 trang HTML, 0 lỗi), `node --check` 21/21 file JS, Playwright 504 lượt (`1440×900` Light/Dark + `390×844` Mobile) và hậu kiểm visual đạt 100% PASS.

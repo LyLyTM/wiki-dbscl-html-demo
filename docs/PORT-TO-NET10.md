@@ -33,3 +33,10 @@ Nạp CSS theo thứ tự tokens → base → components → fluid → pages tro
 | `pages/community.html` / `news.html` / `profile.html` | `Views/Community`, `Views/News`, `Views/Profile` | Chỉ nội dung đã duyệt |
 
 Header/footer trong `js/app.js` chuyển thành markup `_Layout.cshtml`; `aria-current` đặt theo route. Khối `data-role-min` thay bằng kiểm tra role phía server, không ẩn bằng JS.
+
+## Chuyển các trang P96–P119
+
+- Giữ cấu trúc tương đối của assets/fonts, assets/styles, assets/stitch cùng các tệp CSS và JS. Mỗi trang nạp đúng một bộ tiện ích Tailwind đã biên dịch. Điều chỉnh tiền tố đường dẫn theo thư mục gốc ứng dụng.
+- Bảo toàn các tham số id, left, right và bộ lọc q, group, order, habitat, province, season, iucn khi ánh xạ URL. Sử dụng bảng PAGE-FUNCTION-ROLE-MAP.md để đối chiếu mã trang.
+- Thay dữ liệu mẫu và localStorage bằng dịch vụ ứng dụng khi cần đồng bộ. Kiểm tra quyền trên máy chủ cho chỉnh sửa, nhập liệu và báo cáo. Chỉ xuất bản ghi được duyệt sau khi loại bỏ tọa độ nhạy cảm.
+- Xem NGHIEM-THU-GUI.md để đối chiếu các thao tác đã thử trong trình duyệt.

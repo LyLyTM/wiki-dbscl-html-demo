@@ -1,5 +1,5 @@
 /* Fluid auto-fit & Bento Grid: cột card tự tính theo container, an toàn mọi màn hình 280px–7680px */
-.grid{display:grid;gap:clamp(12px,2vw,24px);
+:where(.grid){display:grid;gap:clamp(12px,2vw,24px);
   grid-template-columns:repeat(auto-fit,minmax(min(clamp(13.5rem,22vw,19rem),100%),1fr))}
 .grid-wide{grid-template-columns:repeat(auto-fit,minmax(min(22rem,100%),1fr))}
 .split{display:grid;gap:var(--space);grid-template-columns:repeat(auto-fit,minmax(min(24rem,100%),1fr));align-items:center}

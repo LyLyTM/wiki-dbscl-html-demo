@@ -2,7 +2,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>P53 — Đối chiếu Backbone GBIF/COL/WFO &amp; Chuyển Chi (C17) — Biosphere Wiki ĐBSCL</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link rel="stylesheet" href="../assets/styles/1480b1d9.css">
+  <link rel="stylesheet" href="../assets/fonts/fonts.css">
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
@@ -53,10 +54,6 @@ globalThis.tailwind.config = {
 };
 if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </script>
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>
     .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
     .glass-nav { background-color: color-mix(in srgb, #FAF6ED 92%, transparent); backdrop-filter: blur(12px); }
@@ -104,10 +101,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </nav>
           <h1 class="font-headline text-headline-lg text-on-surface">Đối chiếu Danh lục Backbone &amp; Quản lý Đồng nghĩa</h1>
           <p class="font-body text-body-md text-on-surface-muted max-w-[78ch]">
-            Quy trình C17 (FR-08 / FR-66 / FR-75): đối chiếu tên khoa học với GBIF Backbone, Catalogue of Life (COL) và WFO Plant List, tách riêng TaxonSynonym (KB-005) và kiểm duyệt 4 mắt khi chuyển Chi.
+            <strong>Phân biệt vai trò:</strong> Trang P53 chuyên xử lý quy trình C17 ở cấp độ từng hồ sơ loài — đối chiếu GBIF/COL/WFO, tách riêng <code class="font-mono text-mono-sm">TaxonSynonym</code> (KB-005) và kiểm duyệt 4 mắt khi chuyển Chi. Nếu cần theo dõi lịch chạy đồng bộ định kỳ toàn hệ thống, xem <a href="backbone.html" class="text-primary-strong underline">Đồng bộ tự động GBIF · COL · WFO</a>.
           </p>
         </div>
         <div class="flex flex-wrap gap-2 shrink-0">
+          <a href="backbone.html" class="ds-btn ds-btn-outline">Lịch đồng bộ tự động</a>
           <a href="genealogy.html" class="ds-btn ds-btn-secondary">Cây phát sinh P49</a>
         </div>
       </div>

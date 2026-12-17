@@ -1,0 +1,202 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Kho Media SeaweedFS &amp; Sao lưu 10 năm · Biosphere Wiki ĐBSCL</title>
+  <script>
+    (function () {
+      try {
+        var r = document.documentElement;
+        var sz = localStorage.getItem('kb-text-size');
+        if (sz === '100' || sz === '112' || sz === '125') r.dataset.kbTextSize = sz;
+        var lg = localStorage.getItem('kb-lang');
+        if (lg === 'vi' || lg === 'en') r.setAttribute('lang', lg);
+        var pr = localStorage.getItem('wiki_theme_preset');
+        if (pr) r.dataset.themePreset = pr;
+        var ct = localStorage.getItem('wiki_a11y_contrast');
+        if (ct) r.dataset.a11yContrast = ct;
+        var mt = localStorage.getItem('wiki_a11y_motion');
+        if (mt) r.dataset.a11yMotion = mt;
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../css/fluid.css">
+  <link rel="stylesheet" href="../assets/styles/5dcc1a66.css">
+  <link rel="stylesheet" href="../assets/fonts/fonts.css">
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-strong': '#0D6847',
+        'on-primary-strong': '#FFFFFF',
+        'primary': '#188058',
+        'on-primary': '#FFFFFF',
+        'accent': '#52A882',
+        'on-accent': '#161B19',
+        'surface': '#FAF6ED',
+        'on-surface': '#161B19',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#161B19',
+        'on-surface-muted': '#5A635E',
+        'outline': '#E5DFD2',
+        'error': '#C94040',
+        'on-error': '#FFFFFF'
+      },
+      borderRadius: { 'sm': '4px', 'DEFAULT': '8px', 'md': '12px', 'lg': '16px', 'xl': '20px', 'full': '9999px' },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace']
+      }
+    }
+  }
+};</script>
+  <link rel="stylesheet" href="../css/stitch-bridge.css">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .glass-nav { background-color: color-mix(in srgb, #FAF6ED 92%, transparent); backdrop-filter: blur(12px); }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+  <a href="#main-content" class="skip">Bỏ qua đến nội dung chính</a>
+
+  <header class="sticky top-0 z-30 glass-nav border-b border-outline">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 h-[68px] flex items-center justify-between gap-4">
+      <a href="../index.html" class="flex items-center gap-2 shrink-0 rounded">
+        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
+        <span class="font-body font-semibold text-sm sm:text-base text-on-surface">Biosphere Wiki ĐBSCL</span>
+      </a>
+      <nav aria-label="Điều hướng chính" class="hidden lg:flex items-center gap-6">
+        <a href="system-status.html" class="text-sm text-on-surface-muted hover:text-on-surface">Hạ tầng .100</a>
+        <a href="storage-cdn.html" class="text-sm text-primary-strong font-semibold" aria-current="page">SeaweedFS</a>
+        <a href="webhooks-integrations.html" class="text-sm text-on-surface-muted hover:text-on-surface">Webhooks</a>
+        <a href="data-quality-audit.html" class="text-sm text-on-surface-muted hover:text-on-surface">Kiểm kê chất lượng</a>
+        <a href="backup.html" class="text-sm text-on-surface-muted hover:text-on-surface">Sao lưu DB</a>
+      </nav>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" data-open-cmd class="hidden md:inline-flex items-center gap-2 px-3 min-h-[40px] rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+          <span class="text-xs">Tìm kiếm</span>
+          <kbd class="ds-kbd">Ctrl K</kbd>
+        </button>
+        <a href="login.html" class="inline-flex items-center justify-center px-3 min-h-[40px] rounded text-sm text-primary-strong hover:bg-surface-card">Đăng nhập</a>
+        <a href="register.html" class="inline-flex items-center justify-center px-4 min-h-[40px] rounded bg-primary text-on-primary text-sm hover:bg-primary-strong">Đăng ký</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1" class="flex-1 pb-12">
+    <div id="page-storage-cdn">
+      <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 pt-6 flex flex-col gap-6">
+        <section class="ds-card flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div class="flex flex-col gap-2 max-w-[780px]">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="ds-badge ds-badge--primary font-mono">P162 · SEAWEEDFS S3 (192.168.100.100)</span>
+              <span class="ds-badge font-mono">PRIVATE BUCKET 403 · RETENTION 10 NĂM</span>
+            </div>
+            <h1 class="font-headline text-3xl sm:text-4xl font-semibold text-on-surface">Giám sát Kho Media SeaweedFS &amp; Chính sách Sao lưu 10 năm</h1>
+            <p class="text-sm sm:text-base text-on-surface-muted">Bucket <code class="font-mono">wiki-songcuulong</code> luôn khóa truy cập công khai (<code class="font-mono">HTTP 403 Forbidden</code>). Mọi tệp ảnh ĐãDuyệt chỉ phát hành qua Presigned URL ngắn hạn (5–15 phút), tách biệt tuyệt đối thư mục ảnh huấn luyện model (BR-13).</p>
+          </div>
+          <img src="../assets/stitch/p_offline_ngo_i_tuy_n_pwa_th_c_a_offline_biosphere_wiki_bscl/image_2.png" alt="Minh họa giám sát hạ tầng lưu trữ SeaweedFS" class="w-full md:w-[240px] h-[140px] object-cover rounded-xl border border-outline shrink-0">
+        </section>
+
+        <section>
+          <h2 class="sr-only">Phân vùng lưu trữ SeaweedFS</h2>
+          <div id="seaweed-prefix-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+        </section>
+
+        <section class="bento-12 items-start">
+          <div class="bento-span-6 ds-card flex flex-col gap-4 min-w-0">
+            <h2 class="font-headline text-xl font-semibold text-on-surface">Trình cấp Presigned URL tạm thời</h2>
+            <div class="ds-field mb-0">
+              <label for="presign-object-key">Chọn Object Key trong bucket wiki-songcuulong</label>
+              <select id="presign-object-key" class="ds-select font-mono text-xs">
+                <option value="species-images/ray-nau/sd2-ag-0412.webp">species-images/ray-nau/sd2-ag-0412.webp (Ảnh ĐãDuyệt)</option>
+                <option value="specimens/ctu-herb-2025-0118.png">specimens/ctu-herb-2025-0118.png (Tiêu bản Herbarium)</option>
+                <option value="backups/pg16-dbscl-2026-12-18.dump.zst">backups/pg16-dbscl-2026-12-18.dump.zst (Admin only)</option>
+              </select>
+            </div>
+            <div class="ds-field mb-0">
+              <label for="presign-ttl-select">Thời gian sống (TTL)</label>
+              <select id="presign-ttl-select" class="ds-select text-sm">
+                <option value="300">5 phút (300 giây · Ảnh tra cứu)</option>
+                <option value="600" selected>10 phút (600 giây · Tiêu chuẩn)</option>
+                <option value="900">15 phút (900 giây · Gói ZIP Dataset)</option>
+              </select>
+            </div>
+            <button id="presign-generate-btn" type="button" class="ds-btn w-full">Cấp Presigned URL mới (Ghi AuditLog)</button>
+            <div id="presign-output-box"></div>
+          </div>
+
+          <div class="bento-span-6 ds-card flex flex-col gap-3 min-w-0">
+            <h2 class="font-headline text-xl font-semibold text-on-surface">Chính sách Sao lưu PostgreSQL 16 (10 năm)</h2>
+            <div class="ds-table-wrap">
+              <table class="ds-table text-xs">
+                <thead>
+                  <tr>
+                    <th>Tầng sao lưu</th>
+                    <th>Tần suất</th>
+                    <th>Thời hạn lưu</th>
+                    <th>Mục tiêu RPO/RTO</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="font-semibold text-on-surface">WAL Continuous Archiving</td>
+                    <td class="font-mono">Liên tục (15 giây)</td>
+                    <td>90 ngày</td>
+                    <td class="font-mono">RPO &lt; 1 phút</td>
+                  </tr>
+                  <tr>
+                    <td class="font-semibold text-on-surface">pg_dump Nén Zstd (48 bảng)</td>
+                    <td class="font-mono">02:00 hàng ngày</td>
+                    <td>1 năm</td>
+                    <td class="font-mono">RTO &lt; 15 phút</td>
+                  </tr>
+                  <tr>
+                    <td class="font-semibold text-on-surface">Snapshot Kho Lưu trữ Dài hạn</td>
+                    <td class="font-mono">Hàng tháng / Quý</td>
+                    <td class="font-bold text-primary-strong">10 năm (Immutable)</td>
+                    <td class="font-mono">Kiểm chứng SHA-256</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-surface border-t border-outline">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" width="36" height="36" class="h-9 w-9 object-contain">
+        <div>
+          <p class="text-sm font-semibold text-on-surface">Biosphere Wiki ĐBSCL</p>
+          <p class="text-xs text-on-surface-muted">SeaweedFS S3 Private Bucket · Retention 10 năm</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-4 text-xs text-on-surface-muted">
+        <a href="system-status.html" class="hover:text-primary-strong">Sức khỏe hạ tầng</a>
+        <a href="backup.html" class="hover:text-primary-strong">Quản trị Sao lưu</a>
+        <a href="about-sitemap.html" class="hover:text-primary-strong">Sitemap hệ thống</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="platform-live-region" class="sr-only" aria-live="polite"></div>
+  <script src="../js/data.js"></script>
+  <script src="../js/roles.js"></script>
+  <script src="../js/manifest.js"></script>
+  <script src="../js/wiki-store.js"></script>
+  <script src="../js/rbac-shell.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/illustrations.js"></script>
+  <script src="../js/platform-extra.js"></script>
+</body></html>

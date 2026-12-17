@@ -1,52 +1,44 @@
-# Hợp Đồng Design System & `window.WIKI_*` API (P01–P80)
+# Hợp Đồng Design System, `window.WIKI_STORE` & `window.WIKI_ICONS` (Đợt 3 · 168 Trang)
 
-> Tài liệu chuẩn hóa lớp CSS, thành phần UI và namespace dữ liệu/tiện ích JS dùng chung cho toàn bộ **83 trang** của `wiki-dbscl-html-demo`.
+> Tài liệu chuẩn hóa lớp CSS, bộ icon SVG khoa học, lõi trạng thái liên trang `WIKI_STORE` và namespace dữ liệu `window.WIKI_*` dùng chung cho toàn bộ **168 trang** của `wiki-dbscl-html-demo`.
 
 ## 1. Palette 9 màu bất biến (`tools/check.py`)
 Chỉ được phép sử dụng đúng 9 mã HEX sau trong `css/*.css` và `#tailwind-config`:
 `#0D6847` · `#188058` · `#52A882` · `#161B19` · `#5A635E` · `#FAF6ED` · `#FFFFFF` · `#E5DFD2` · `#C94040`.
-Mọi sắc độ trung gian và Dark Mode dẫn xuất qua `color-mix(in srgb, ...)` và CSS custom properties.
+Mọi sắc độ trung gian và Dark Mode 3 tầng dẫn xuất qua `color-mix(in srgb, ...)` và CSS custom properties.
 
-## 2. CSS Classes Chuẩn (`css/tokens.css`, `fluid.css`, `components.css`, `pages.css`, `stitch-bridge.css`)
-- **Bento & Layout**:
-  - `.bento-12` (lưới 12 cột tự gập 1 cột ở `<= 640px`), `.bento-lead` (`span 7 / row 2`), `.bento-tile` (`span 5`), `.bento-span-3`, `.bento-span-4`, `.bento-span-5`, `.bento-span-6`, `.bento-span-7`, `.bento-span-8`, `.bento-span-12`, `.bento-grid`, `.bento-grid-4`, `.ds-split-sidebar` (filter rail 290px + main).
-  - `.wiki-container`, `.wiki-grid-auto`, `.wiki-grid-dense`, `.ds-page-hero`, `.ds-breadcrumb`.
-- **Cards & KPI**:
-  - `.ds-card`, `.ds-card.is-interactive`, `.bento-card`, `.bento-card--accent`, `.ds-kpi` + `.ds-kpi-val` + `.ds-kpi-label`.
-- **Buttons (`>= 44px`, `:active scale(0.97)`)**:
-  - `.ds-btn`, `.ds-btn-secondary`, `.ds-btn-ghost`, `.ds-btn-danger`, `.ds-btn-sm`.
-- **Badges & Chips**:
-  - `.ds-badge`, `.ds-badge--accent`, `.ds-badge--danger`, `.ds-badge--solid`, `.ds-badge--neutral`, `.ds-badge--mono`.
-  - `.ds-chip` (`[aria-pressed="true"]` hoặc `.is-active`).
-- **Tables, Tabs, Forms**:
-  - `.ds-table-wrap` + `.ds-table`.
-  - `.ds-tabs` + `.ds-tab` (`[aria-selected="true"]`), `.ds-segmented` + `.ds-seg-btn`.
-  - `.ds-field`, `.ds-input`, `.ds-select`, `.ds-textarea`.
-- **Overlays & Domain Components**:
-  - `.ds-modal-backdrop` + `.ds-modal`, `.ds-drawer-backdrop` + `.ds-drawer` (hỗ trợ `[data-modal-open]`, `[data-modal-close]`, `[data-drawer-open]`, `[data-drawer-close]`, phím `Escape`).
-  - `.ds-progress` + `.ds-progress-bar`, `.ds-empty`, `.ds-kbd`, `.ds-timeline` + `.ds-timeline-item`.
-  - `.ds-graph-stage` (P49/P50), `.ds-certificate-frame` (P60/P61), `.ds-quiz-option` (`.is-correct` / `.is-wrong`, P66/P67), `.ds-chat-shell` + `.ds-chat-feed` + `.ds-chat-msg` (`.is-user` / `.is-refused`, P70).
+## 2. Lõi State & Workflow liên trang (`js/wiki-store.js` — `window.WIKI_STORE`)
+- **Lưu trữ**: `localStorage['wiki_dbscl_store_v3']`.
+- **Sự kiện**: Tự động phát `CustomEvent('wiki:storechange')` và tương thích `CustomEvent('wiki:rolechange')` trên `window` và `document`.
+- **API chuẩn**:
+  - `getState()` — trả về bản sao trạng thái hiện tại (`observations`, `watchlist`, `collections`, `fieldNotes`, `achievements`, `notifications`, `auditLog`, `apiKeys`, `sessions`, `banList`, `quizStats`, `expeditions`, `discussions`).
+  - `getVisibleObservations(role)` — thực thi **BR-02** (`guest` chỉ nhận `DaDuyet`).
+  - `maskCoordinates(obs, role)` — tự động làm mờ tọa độ lưới **5×5 km** đối với loài IUCN `VU/EN/CR` khi `role` là `guest` hoặc `member`.
+  - `submitObservation(payload)` — tạo nháp `Nhap` hoặc gửi duyệt 4 mắt `ChoDuyet1`, ghi `auditLog` & `notifications`.
+  - `reviewObservation(id, { approve, note })` — thực thi **BR-06** (chặn tự duyệt nếu `submittedBy === currentUser.userId` hoặc vòng 2 trùng vòng 1), chuyển `ChoDuyet1 → ChoDuyet2 → DaDuyet`, cộng `+10đ` idempotent vào `pointLedger` và tự tính cấp (`0/25/100/250/500`) + huy hiệu.
+  - `toggleWatchlist(speciesId)` (tối đa 50 loài), `addToCollection(item)` (tối đa 20 tìm kiếm đã lưu), `addFieldNote(noteObj)` (C-08).
+  - `recordQuizResult({ group, correct, speciesId })`, `toggleDiscussionVote(id)`, `addDiscussionReply(id, text, doiRef)`, `toggleExpeditionJoin(id)`, `setAchievementsPublic(val)`.
+  - `rotateApiKey(idOrPayload, 'create'|'rotate'|'revoke')`, `revokeSession(id|'others')`, `toggleBan(banKey, payload)`, `addAudit(entry)`, `pushNotification(notif)`, `markNotificationRead(id)`, `resetDemoData()`, `subscribe(fn)`.
 
-## 3. JavaScript Namespace (`window.WIKI_*`)
-- `window.WIKI_SPECIES`: 18 loài mẫu đầy đủ `id`, `code`, `name`, `latin`, `group`, `order`, `family`, `genus`, `habitat`, `seasons`, `provinces`, `iucn`, `role`, `desc`, `morphology`, `ecology`, `image`.
-- `window.WIKI_STATS`: Số liệu tổng quan (`species: 2000`, `rankNodes: 2133`, `occurrences: 8994`, `edgesTotal: 46157`, `documents: 3873`, `media: 1890`).
-- `window.WIKI_PROVINCES`: 13 tỉnh thành ĐBSCL kèm tọa độ WGS84 và sinh cảnh.
-- `window.WIKI_KNOWLEDGE_GRAPH`: `{ relationCounts, nodes, edges, genealogyTree, lifeStages, backboneMatches, speciesEcology }`.
-- `window.WIKI_OBSERVATIONS`: Quan sát SD-2 (kèm cờ `sensitiveBlurred` 5×5 km cho IUCN VU/EN/CR).
-- `window.WIKI_MEDIA`: Thư viện Media SD-4 (`image`, `audio`, `model3d`, `viewAngle`, `embeddingDims`).
-- `window.WIKI_HERBARIUM`: Tiêu bản Herbarium (bao gồm mẫu thiếu trường để hiển thị `"Chưa có dữ liệu trong hệ thống"`).
-- `window.WIKI_ACHIEVEMENTS`: `{ scoringRules, tiers, badges, leaderboard, ledgerSample }`.
-- `window.WIKI_CERTIFICATES`: `{ alphabetNote, issued, gratitudeMilestones }`.
-- `window.WIKI_COLLECTIONS_DEFAULTS`: `{ maxWatchlist: 50, maxSavedSearches: 20, defaultWatchlistIds, defaultSavedSearches }`.
-- `window.WIKI_NOTEBOOK_SAMPLES`: `{ quotaPerDay: 50, items }`.
-- `window.WIKI_QUIZ_BANK`: Câu hỏi trắc nghiệm 10 nhóm chuyên đề từ `NGAN-HANG-1000-CAU-HOI.md`.
-- `window.WIKI_EDITORIAL`: Bài nghiên cứu Tòa soạn Tạp chí Mekong.
-- `window.WIKI_EXPERTS`: Danh bạ chuyên gia & trạm thực địa ĐBSCL.
-- `window.WIKI_RAG_KB`: Tri thức RAG có trích dẫn nguồn nội bộ + DOI.
-- `window.WIKI_JETSON`: `{ modelVersion, rateLimitPerMin, lowConfidenceThreshold, endpoints (E1..E10), errorCodes (15 mã), devices, apiKeys }`.
-- `window.WIKI_DOCUMENTS`: Thư viện tài liệu DOI tuân thủ BR-28.
-- `window.WIKI_SECURITY_ADMIN`: `{ ssoClients, sessions, moderationBans, infraStatus }`.
-- `window.WIKI_MANIFEST`: Đã đăng ký đủ 83 trang (`P01..P80`, `S01..S03`) và 17 `PageFunctions`.
-- `window.WIKI_SHELL`: `href`, `getCurrentRole`, `toggleTheme`, `setTheme`, `getA11y`, `setA11y`, `openCommandPalette`, `closeCommandPalette`, `showToast`, `enforceAccess`, `refresh`.
-- `window.WIKI_UI`: `{ el, foldText, toast, copy, openModal, closeModal }`.
-- `window.WIKI_ART`: `mekongMapSVG`, `speciesSVG`, `habitatSVG`, `ecoWebSVG`, `aiVisionSVG`, `darwinCoreSVG`, `knowledgeGraphSVG`, `phylogenyTreeSVG`, `jetsonEdgeSVG`, `certificateSealSVG`.
+## 3. Bộ SVG Icon & Đồ họa Khoa học (`js/illustrations.js`)
+- **`window.WIKI_ICONS`** (KHÔNG dùng emoji hệ điều hành):
+  - `WIKI_ICONS.get(name, size)` / `WIKI_ICONS.render(name, size)` / `WIKI_ICONS.create(name, size)` / `WIKI_ICONS.speciesIconName(sp)`.
+  - Các icon sẵn có: `insect`, `plant`, `fungus`, `enemy`, `flame`, `microscope`, `shield`, `jetson`, `award`, `compass`, `leaf`, `droplet`, `mapPin`, `book`, `database`, `lock`, `check`, `alert`, `sparkles`, `radar`, `dna`, `camera`, `chart`, `users`, `search`.
+- **`window.WIKI_ART`**:
+  - `mekongMapSVG({ selectedProvince, counts })` & `mountInteractiveMekongMap(container, { selectedProvince, counts, onSelect })` — bản đồ Vector 13 tỉnh ĐBSCL click/Enter chọn tỉnh.
+  - `heatmapSVG(rows, cols, matrix, opts)` — biểu đồ nhiệt 9 màu (P84 Xâm nhập mặn 13×12).
+  - `radarSVG(axes, series, opts)` — biểu đồ radar dịch hại / đa dạng sinh học (P88, P90).
+  - `confusionMatrixSVG(labels, matrix, opts)` — ma trận nhầm lẫn YOLOv12-Insect20 (P103).
+  - `speciesSVG`, `habitatSVG`, `ecoWebSVG`, `aiVisionSVG`, `darwinCoreSVG`, `knowledgeGraphSVG`, `phylogenyTreeSVG`, `jetsonEdgeSVG`, `certificateSealSVG`.
+
+## 4. Dữ liệu Mở rộng Đợt 3 (`js/data.js`)
+- `WIKI_SCHEMA_TABLES`: 48 bảng PostgreSQL 16 (nhóm A–I + `UserRole`).
+- `WIKI_BR_RULES`: 30 luật nghiệp vụ `BR-01..BR-30` (bao gồm `BR-18` ánh xạ 13 tỉnh ↔ 5 đơn vị NQ 202/2025).
+- `WIKI_PROTECTED_AREAS`: 7 VQG & KBT ĐBSCL.
+- `WIKI_NATURAL_ENEMIES` (12 thiên địch), `WIKI_IPM_PROTOCOLS` (10 cây ký chủ), `WIKI_RICE_CALENDAR` (3 vụ lúa), `WIKI_SALINITY_MATRIX` (13×12), `WIKI_DICHOTOMOUS_KEY`.
+- `WIKI_YOLO_BENCHMARK` (Server EXP-002 `97.83%` vs Jetson EXP-003 `96.34% · 192 FPS` + RYNAN 6/2025), `WIKI_RAG_EVAL`, `WIKI_ETL_PIPELINE`, `WIKI_THESIS_DEFENSE`, `WIKI_COMMUNITY_EXTRA`.
+
+## 5. CSS Classes Chuẩn
+- Bento & Layout: `.bento-12` (`.bento-lead`, `.bento-tile`, `.bento-span-3..12`), `.bento-grid`, `.bento-grid-4`, `.ds-split-sidebar`, `.ds-page-hero`, `.ds-breadcrumb`, `.wiki-container`.
+- Cards, KPI, Ring & Workflow: `.ds-card`, `.bento-card`, `.ds-kpi`, `.ds-ring` (`--ring-pct`), `.ds-workflow-pill`, `.ds-icon`.
+- Controls & Overlays: `.ds-btn` (`--secondary/--ghost/--danger/--sm`), `.ds-chip`, `.ds-badge`, `.ds-tabs`/`.ds-tab`, `.ds-segmented`/`.ds-seg-btn`, `.ds-table-wrap`/`.ds-table`, `.ds-modal-backdrop`/`.ds-modal`, `.ds-drawer-backdrop`/`.ds-drawer`.

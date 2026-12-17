@@ -906,6 +906,15 @@
     return '../' + s.replace(/^\/+/, '');
   }
 
+  function normalizeStatusLabel(st) {
+    var s = String(st || '').trim();
+    if (s === 'DaDuyet' || s === 'ĐãDuyệt') return 'ĐãDuyệt';
+    if (s === 'ChoDuyet1' || s === 'ChoDuyet2' || s === 'ChờDuyệt') return 'ChờDuyệt';
+    if (s === 'Nhap' || s === 'Nháp') return 'Nháp';
+    if (s === 'TuChoi' || s === 'TừChối') return 'TừChối';
+    return s || 'ĐãDuyệt';
+  }
+
   function normalizeObservation(o) {
     var sp = getSpeciesList().find(function (s) { return s.id === o.speciesId; });
     var lonVal = o.lon !== undefined ? o.lon : o.lng;
@@ -913,6 +922,7 @@
     var fSeason = foldText(seasonText);
     var sCode = o.seasonCode || (fSeason.indexOf('kho') !== -1 ? 'mua_kho' : (fSeason.indexOf('mua') !== -1 ? 'mua_mua' : 'chuyen_mua'));
     var sens = o.sensitive !== undefined ? Boolean(o.sensitive) : Boolean(o.sensitiveBlurred || isSensitiveIucn(o.iucn));
+    var stNorm = normalizeStatusLabel(o.status);
     return {
       id: o.id,
       speciesId: o.speciesId || 'ray-nau',
@@ -920,6 +930,7 @@
       latin: o.latin || (sp ? sp.latin : ''),
       iucn: o.iucn || (sp ? sp.iucn : 'LC'),
       sensitive: sens,
+      sensitiveBlurred: Boolean(o.sensitiveBlurred),
       province: o.province || 'An Giang',
       district: o.district || '',
       commune: o.commune || '',
@@ -938,9 +949,9 @@
       sex: o.sex || 'KhôngPhânBiệt',
       habitat: o.habitat || 'Ruộng lúa',
       recordedBy: o.recordedBy || o.observer || 'Cộng tác viên ĐBSCL',
-      reviewer: o.reviewer || (o.status === 'ĐãDuyệt' ? 'Hội đồng kiểm duyệt 4 mắt' : 'Đang chờ duyệt'),
+      reviewer: o.reviewer || (stNorm === 'ĐãDuyệt' ? 'Hội đồng kiểm duyệt 4 mắt' : 'Đang chờ duyệt'),
       license: o.license || 'CC BY 4.0',
-      status: o.status || 'ĐãDuyệt',
+      status: stNorm,
       img: resolveAssetUrl(o.img || (sp && sp.image), '../assets/stitch/p09_b_n_atlas_13_t_nh_l_i_quan_s_t_wgs84_ban_do_biosphere_wiki_bscl/image_1.png'),
       note: o.note || o.notes || ''
     };
@@ -1607,8 +1618,46 @@
       enabledRels: { PREYS_ON: true, PARASITIZES: true, POLLINATES: true, HOST_OF: true, PATHOGEN_OF: true, VECTOR_OF: true, THRIVES_IN: true, SYMBIOTIC_WITH: true },
       trail: [initialSeed],
       selectedEdge: null,
-      selectedNodeId: initialSeed
+      selectedNodeId: initialSeed,
+      zoom: 1,
+      panX: 0,
+      panY: 0
     };
+    var zoomInBtn = document.getElementById('kg-zoom-in');
+    var zoomOutBtn = document.getElementById('kg-zoom-out');
+    var zoomResetBtn = document.getElementById('kg-zoom-reset');
+    var zoomLabel = document.getElementById('kg-zoom-label');
+    var activeSvg = null;
+    var kgW = 880, kgH = 540, kgCx = 440, kgCy = 270;
+    var dragState = { dragging: false, moved: false, startX: 0, startY: 0, origPanX: 0, origPanY: 0 };
+
+    function applyKgViewBox() {
+      if (!activeSvg) return;
+      var nvw = kgW / state.zoom, nvh = kgH / state.zoom;
+      var nvx = (kgW - nvw) / 2 + state.panX;
+      var nvy = (kgH - nvh) / 2 + state.panY;
+      activeSvg.setAttribute('viewBox', nvx.toFixed(1) + ' ' + nvy.toFixed(1) + ' ' + nvw.toFixed(1) + ' ' + nvh.toFixed(1));
+      if (zoomLabel) zoomLabel.textContent = Math.round(state.zoom * 100) + '%';
+    }
+
+    window.addEventListener('pointermove', function (e) {
+      if (!dragState.dragging || !activeSvg) return;
+      var dx = e.clientX - dragState.startX;
+      var dy = e.clientY - dragState.startY;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) dragState.moved = true;
+      if (!dragState.moved) return;
+      var rect = activeSvg.getBoundingClientRect();
+      var scaleX = rect.width ? (kgW / state.zoom) / rect.width : 1;
+      var scaleY = rect.height ? (kgH / state.zoom) / rect.height : 1;
+      state.panX = Math.max(-340, Math.min(340, dragState.origPanX - dx * scaleX));
+      state.panY = Math.max(-260, Math.min(260, dragState.origPanY - dy * scaleY));
+      applyKgViewBox();
+    });
+    window.addEventListener('pointerup', function () {
+      if (!dragState.dragging) return;
+      dragState.dragging = false;
+      if (svgBox) svgBox.style.cursor = 'grab';
+    });
 
     if (seedSel) {
       clearNode(seedSel);
@@ -1740,27 +1789,41 @@
 
       if (!svgBox) return;
       clearNode(svgBox);
-      var w = 780, h = 440, cx = 390, cy = 220;
-      var svg = svgEl('svg', { viewBox: '0 0 ' + w + ' ' + h, class: 'w-full h-auto min-w-[540px]', role: 'img', 'aria-label': 'Đồ thị tri thức sinh học ĐBSCL' });
+      var w = kgW, h = kgH, cx = kgCx, cy = kgCy;
+      var svg = svgEl('svg', { viewBox: '0 0 ' + w + ' ' + h, class: 'w-full h-auto min-h-[460px]', role: 'img', 'aria-label': 'Đồ thị tri thức sinh học ĐBSCL' });
+      activeSvg = svg;
+      applyKgViewBox();
+      svg.addEventListener('pointerdown', function (e) {
+        if (e.target && e.target.closest && e.target.closest('g[role="button"]')) return;
+        dragState.dragging = true;
+        dragState.moved = false;
+        dragState.startX = e.clientX;
+        dragState.startY = e.clientY;
+        dragState.origPanX = state.panX;
+        dragState.origPanY = state.panY;
+        svgBox.style.cursor = 'grabbing';
+      });
       var pos = {};
       pos[state.seedId] = { x: cx, y: cy };
       var others = sub.nodes.filter(function (n) { return n.id !== state.seedId; });
       others.forEach(function (n, idx) {
         var angle = (Math.PI * 2 * idx) / Math.max(1, others.length) - Math.PI / 2;
-        var radius = idx % 2 === 0 ? 158 : 185;
-        pos[n.id] = { x: cx + Math.cos(angle) * radius * 1.35, y: cy + Math.sin(angle) * radius * 0.9 };
+        var radius = idx % 2 === 0 ? 155 : 190;
+        pos[n.id] = { x: cx + Math.cos(angle) * radius * 1.45, y: cy + Math.sin(angle) * radius * 0.96 };
       });
 
       sub.edges.forEach(function (e) {
         var p1 = pos[e.source], p2 = pos[e.target];
         if (!p1 || !p2) return;
         var isDangerEdge = e.relation === 'PATHOGEN_OF' || e.relation === 'VECTOR_OF';
+        var isSymEdge = e.relation === 'POLLINATES' || e.relation === 'SYMBIOTIC_WITH' || e.relation === 'THRIVES_IN';
+        var edgeColor = isDangerEdge ? 'var(--danger)' : (isSymEdge ? 'var(--accent)' : 'var(--primary)');
         var isActive = state.selectedEdge && state.selectedEdge.id === e.id;
         var line = svgEl('line', {
           x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y,
-          stroke: isDangerEdge ? 'var(--danger)' : 'var(--primary)',
+          stroke: edgeColor,
           'stroke-width': isActive ? '3.5' : '2',
-          'stroke-opacity': isActive ? '1' : '0.68',
+          'stroke-opacity': isActive ? '1' : '0.72',
           style: 'cursor:pointer'
         });
         var mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
@@ -1768,7 +1831,7 @@
         pill.appendChild(svgEl('rect', {
           x: '-48', y: '-11', width: '96', height: '22', rx: '11',
           fill: isActive ? 'var(--primary-strong)' : 'var(--surface)',
-          stroke: isDangerEdge ? 'var(--danger)' : 'var(--border-strong)',
+          stroke: edgeColor,
           'stroke-width': '1'
         }));
         pill.appendChild(svgEl('text', {
@@ -1800,26 +1863,33 @@
           'aria-label': n.name + ' (' + n.kind + ')'
         });
         g.appendChild(svgEl('circle', {
-          r: isCenter ? '34' : '25',
+          r: isCenter ? '36' : '26',
           fill: isCenter ? 'var(--primary-strong)' : (n.group === 'disease' ? 'var(--danger-soft)' : 'var(--surface)'),
           stroke: isSel ? 'var(--accent)' : (n.group === 'disease' ? 'var(--danger)' : 'var(--primary)'),
           'stroke-width': isCenter || isSel ? '3' : '1.8'
         }));
         g.appendChild(svgEl('text', {
-          y: isCenter ? '-2' : '2', 'text-anchor': 'middle',
+          y: isCenter ? '-2' : '3', 'text-anchor': 'middle',
           fill: isCenter ? '#FFFFFF' : 'var(--ink)',
           'font-size': isCenter ? '10.5' : '9.5', 'font-weight': '700', 'font-family': 'var(--font-sans)',
           text: n.name.length > 16 ? n.name.slice(0, 15) + '…' : n.name
         }));
         g.appendChild(svgEl('text', {
-          y: isCenter ? '13' : '38', 'text-anchor': 'middle',
+          y: isCenter ? '14' : '40', 'text-anchor': 'middle',
           fill: isCenter ? '#FAF6ED' : 'var(--muted)',
-          'font-size': '8.2', 'font-family': 'var(--font-mono)',
+          'font-size': '8.5', 'font-family': 'var(--font-mono)',
           text: n.kind
         }));
         var pickNode = function () {
           state.selectedEdge = null;
           state.selectedNodeId = n.id;
+          if (!isCenter) {
+            state.seedId = n.id;
+            state.panX = 0;
+            state.panY = 0;
+            if (state.trail.indexOf(n.id) === -1) state.trail.push(n.id);
+            if (seedSel) seedSel.value = n.id;
+          }
           render();
           renderInspector(n.id, null);
         };
@@ -1833,6 +1903,21 @@
       svgBox.appendChild(svg);
       renderInspector(state.selectedNodeId, state.selectedEdge);
     }
+
+    if (zoomInBtn) zoomInBtn.addEventListener('click', function () {
+      state.zoom = Math.min(2.2, Number((state.zoom + 0.2).toFixed(2)));
+      applyKgViewBox();
+    });
+    if (zoomOutBtn) zoomOutBtn.addEventListener('click', function () {
+      state.zoom = Math.max(0.6, Number((state.zoom - 0.2).toFixed(2)));
+      applyKgViewBox();
+    });
+    if (zoomResetBtn) zoomResetBtn.addEventListener('click', function () {
+      state.zoom = 1;
+      state.panX = 0;
+      state.panY = 0;
+      applyKgViewBox();
+    });
 
     if (seedSel) seedSel.addEventListener('change', function () {
       state.seedId = seedSel.value;
@@ -2328,6 +2413,12 @@
     function getAllObs() {
       var custom = [];
       try { custom = JSON.parse(localStorage.getItem(STORE_KEY) || '[]'); } catch (_) {}
+      if (window.WIKI_STORE && typeof window.WIKI_STORE.getVisibleObservations === 'function') {
+        var storeList = window.WIKI_STORE.getVisibleObservations().map(normalizeObservation);
+        var seen = new Set(storeList.map(function (item) { return item.id; }));
+        var extra = custom.concat(OBSERVATIONS_DATA).filter(function (item) { return !seen.has(item.id); });
+        return storeList.concat(extra);
+      }
       return custom.concat(OBSERVATIONS_DATA);
     }
 
@@ -2425,6 +2516,30 @@
         toast('Ngày ghi nhận không hợp lệ', 'Không cho phép ngày ở tương lai (SD-2).', true);
         return;
       }
+      if (window.WIKI_STORE && typeof window.WIKI_STORE.submitObservation === 'function') {
+        var created = window.WIKI_STORE.submitObservation({
+          speciesId: 'ray-nau',
+          speciesName: spName,
+          latin: 'Bản ghi thực địa mới',
+          iucn: sensitive ? 'VU' : 'LC',
+          sensitive: sensitive,
+          province: prov,
+          district: 'Thực địa ĐBSCL',
+          commune: 'Điểm khảo sát mới',
+          lat: lat,
+          lng: lon,
+          observedAt: dateVal || '2026-12-18',
+          seasonVn: seasonCode === 'mua_kho' ? 'Mùa khô' : (seasonCode === 'mua_mua' ? 'Mùa mưa' : 'Chuyển mùa'),
+          seasonCode: seasonCode,
+          basisOfRecord: 'HumanObservation',
+          individualCount: 1,
+          notes: note || 'Quan sát thực địa lưu trong WIKI_STORE.'
+        });
+        form.reset();
+        toast('Đã gửi quan sát ' + (created && created.id ? created.id : '') + ' vào WIKI_STORE', 'Chuyển vai trò Thành viên/Chuyên gia ở dock để duyệt hoặc kiểm tra BR-02.');
+        render();
+        return;
+      }
       var list = [];
       try { list = JSON.parse(localStorage.getItem(STORE_KEY) || '[]'); } catch (_) {}
       var newId = 'OBS-2026-' + String(100 + list.length + 1);
@@ -2466,6 +2581,8 @@
     });
 
     window.addEventListener('wiki:role-change', render);
+    window.addEventListener('wiki:rolechange', render);
+    window.addEventListener('wiki:storechange', render);
     render();
   }
 
@@ -2487,9 +2604,19 @@
     var mapSvgBox = document.getElementById('obs-d-map-svg');
     var noteEl = document.getElementById('obs-d-note');
 
-    var custom = [];
-    try { custom = JSON.parse(localStorage.getItem('wiki_user_observations_v1') || '[]'); } catch (_) {}
-    var allObs = custom.concat(OBSERVATIONS_DATA);
+    function getDetailPool() {
+      var custom = [];
+      try { custom = JSON.parse(localStorage.getItem('wiki_user_observations_v1') || '[]'); } catch (_) {}
+      if (window.WIKI_STORE && typeof window.WIKI_STORE.getVisibleObservations === 'function') {
+        var storeList = window.WIKI_STORE.getVisibleObservations().map(normalizeObservation);
+        var seen = new Set(storeList.map(function (item) { return item.id; }));
+        var extra = custom.concat(OBSERVATIONS_DATA).filter(function (item) { return !seen.has(item.id); });
+        return storeList.concat(extra);
+      }
+      return custom.concat(OBSERVATIONS_DATA);
+    }
+
+    var allObs = getDetailPool();
     var activeId = new URLSearchParams(location.search).get('id') || 'OBS-2026-002';
 
     if (switcher) {
@@ -2502,9 +2629,10 @@
     }
 
     function render() {
+      allObs = getDetailPool();
       var role = getRole();
       var obs = allObs.find(function (o) { return o.id === activeId; }) || allObs[0];
-      var coord = formatCoordForRole(obs.lat, obs.lon, obs.sensitive, role);
+      var coord = formatCoordForRole(obs.lat, obs.lon, obs.sensitive || obs.sensitiveBlurred, role);
 
       if (titleEl) titleEl.textContent = obs.speciesName + ' · ' + obs.id;
       if (latinEl) latinEl.textContent = obs.latin;
@@ -2599,6 +2727,8 @@
       render();
     });
     window.addEventListener('wiki:role-change', render);
+    window.addEventListener('wiki:rolechange', render);
+    window.addEventListener('wiki:storechange', render);
     render();
   }
 
@@ -2828,7 +2958,7 @@
         if (res.manifest.warnings.length) {
           warnBox.hidden = false;
           res.manifest.warnings.forEach(function (w) {
-            warnBox.appendChild(el('div', { className: 'p-3 rounded-lg border border-error/40 bg-error/10 font-body text-body-md text-error', text: '⚠ ' + w }));
+            warnBox.appendChild(el('div', { className: 'p-3 rounded-lg border border-error/40 bg-error/10 font-body text-body-md text-error', text: '[Cảnh báo] ' + w }));
           });
         } else {
           warnBox.hidden = true;

@@ -49,7 +49,7 @@
       var raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY) || 'guest';
       return normalizeRole(raw);
     } catch (_) {
-      return 'guest';
+      return current || 'guest';
     }
   }
 

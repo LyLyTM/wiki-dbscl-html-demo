@@ -206,7 +206,7 @@ body { overflow-x: clip; text-rendering: optimizeLegibility; }
   background: var(--surface); color: var(--primary-strong); box-shadow: var(--shadow-sm);
 }
 
-.ds-input, .ds-select, .ds-textarea {
+.wiki-next :is(.ds-input,.ds-select,.ds-textarea), .ds-input, .ds-select, .ds-textarea {
   font: inherit; padding: 9px 13px; min-height: 42px; border: 1.5px solid var(--border);
   border-radius: 12px; background: var(--surface); color: var(--ink); width: 100%;
 }
@@ -230,6 +230,22 @@ body { overflow-x: clip; text-rendering: optimizeLegibility; }
 }
 .ds-progress { width: 100%; height: 10px; border-radius: 9999px; background: var(--surface-2); border: 1px solid var(--border); overflow: hidden; }
 .ds-progress-bar { height: 100%; border-radius: 9999px; background: linear-gradient(90deg, var(--primary), var(--accent)); transition: width .5s var(--ease-out); }
+.ds-icon { display: inline-block; vertical-align: -0.16em; flex: none; }
+.ds-ring {
+  --ring-pct: 0; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;
+  background: conic-gradient(var(--primary) calc(var(--ring-pct) * 1%), var(--border) 0); position: relative; flex: none;
+}
+.ds-ring::after { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--surface); }
+.ds-ring > span { position: relative; z-index: 1; font-family: var(--font-mono); font-size: .78rem; font-weight: 700; color: var(--primary-strong); }
+.ds-workflow-pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 9999px;
+  background: var(--surface-2); border: 1px solid var(--border); font-size: .8rem; font-weight: 600; color: var(--ink);
+}
+.ds-workflow-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--primary); flex: none; }
+.map-node { cursor: pointer; transition: opacity 140ms ease; }
+.map-node:hover .map-halo, .map-node:focus-visible .map-halo { fill: var(--primary); fill-opacity: 0.32; }
+.ds-heatmap-cell rect { transition: opacity 140ms ease; }
+.ds-heatmap-cell:hover rect { opacity: 0.86; stroke: var(--ink); stroke-width: 1.4; }
 .ds-empty {
   text-align: center; padding: clamp(28px, 4vw, 48px) 20px; border-radius: var(--radius);
   border: 1.5px dashed var(--border-strong); background: var(--surface-2); color: var(--muted);
@@ -455,15 +471,30 @@ html.dark ::-webkit-scrollbar-thumb:hover, html[data-theme="dark"] ::-webkit-scr
   font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 600; vertical-align: middle;
 }
 
-/* ===== Role Switcher Dock (Góc dưới phải) ===== */
+/* ===== Role Switcher Dock (Góc dưới phải — gọn nhẹ, bán trong suốt, không đè CTA) ===== */
+footer { padding-bottom: 68px; }
 .wiki-role-dock {
-  position: fixed; right: 16px; bottom: 16px; z-index: 80; max-width: min(92vw, 340px);
-  background: var(--surface); color: var(--ink); border: 1px solid var(--border);
-  border-radius: 16px; box-shadow: var(--shadow-lg); font-family: "Be Vietnam Pro", system-ui, sans-serif; font-size: 13px;
+  position: fixed; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 80;
+  max-width: min(92vw, 316px);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  color: var(--ink); border: 1px solid var(--border-strong);
+  border-radius: 9999px; box-shadow: var(--shadow-md);
+  font-family: "Be Vietnam Pro", system-ui, sans-serif; font-size: 12px;
+  transition: border-radius 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
 }
-.wiki-role-dock summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; font-weight: 600; cursor: pointer; user-select: none; }
+.wiki-role-dock:has(details[open]) {
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  box-shadow: var(--shadow-lg);
+}
+.wiki-role-dock summary {
+  list-style: none; display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; padding: 7px 12px; font-weight: 600; cursor: pointer; user-select: none; min-height: 36px;
+}
 .wiki-role-dock summary::-webkit-details-marker { display: none; }
-.wiki-role-dock-body { padding: 10px 14px 14px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
+.wiki-role-dock-body { padding: 10px 12px 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
 .wiki-role-select { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--ink); font: inherit; font-weight: 500; }
 .wiki-role-meta { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 12px; line-height: 1.45; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
 .wiki-role-actions { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -533,4 +564,95 @@ html.dark ::-webkit-scrollbar-thumb:hover, html[data-theme="dark"] ::-webkit-scr
 .taxon-card:hover{transform:translateY(-2px);border-color:var(--primary)}
 @media (prefers-reduced-motion:reduce){
   .ui-press,.taxon-card{transition:opacity 80ms linear!important;transform:none!important}
+}
+
+/* Atlas, carnets et espaces de travail */
+.wiki-next { width: min(92%,1280px); margin-inline:auto; padding-block:clamp(24px,4vw,64px); color:var(--ink); overflow-wrap:anywhere; }
+.wiki-next :is(h1,h2,h3) { font-family:var(--font-serif); font-weight:600; line-height:1.12; text-wrap:balance; }
+.wiki-next h1 { font-size:clamp(2.25rem,5vw,4rem); letter-spacing:-.03em; margin-block:12px; }
+.wiki-next h2 { font-size:clamp(1.65rem,3vw,2.35rem); }
+.wiki-next h3 { font-size:1.45rem; }
+.next-kicker { font:500 .78rem/1.5 var(--font-mono); letter-spacing:.065em; color:var(--primary-strong); text-transform:uppercase; }
+.next-lead { font-size:clamp(1rem,1.5vw,1.125rem); line-height:1.65; max-width:64ch; color:var(--muted); }
+.next-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); gap:20px; }
+.next-row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.wiki-next :is(input,select,textarea) { max-width:100%; min-width:0; }
+.wiki-next [hidden], body > header [hidden], .wiki-mega-item[hidden], .wiki-mega-group[hidden] { display:none!important; }
+body > header .wiki-nav-dynamic { display:flex; }
+.wiki-mega-panel { animation:atlasMenu .18s var(--ease-out); overscroll-behavior:contain; }
+@keyframes atlasMenu { from { opacity:0; translate:0 -6px; } }
+html { scroll-padding-top:90px; }
+body > header :is(.wiki-mega-trigger,.wiki-theme-btn,.wiki-nav-link,[data-open-cmd]) { min-height:44px; }
+body :focus-visible { outline:3px solid var(--primary-strong); outline-offset:3px; }
+@media(max-width:1260px) {
+  .wiki-nav-dynamic .wiki-nav-link:nth-child(n+3), .wiki-nav-dynamic .wiki-mega-trigger .wiki-mega-code {display:none;}
+}
+@media(max-width:1100px) {
+  .wiki-nav-dynamic .wiki-nav-link {display:none;}
+  body > header > div:first-child { padding-inline:3vw!important; gap:8px!important; }
+}
+@media(max-width:920px) {
+  body > header a[href$="register.html"],body > header [data-open-cmd],body > header .wiki-theme-label { display:none!important; }
+  .wiki-mega-panel { padding:14px; max-height:calc(100dvh - 92px); }
+  .wiki-mega-head > div:last-child {width:100%;}
+  .wiki-mega-head .wiki-mega-filter {width:100%;min-width:0;flex:1 1 100%;font-size:16px;}
+  .wiki-mega-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));}
+  .wiki-mega-item {min-height:44px;}
+  body > header .wiki-role-dock {position:static; max-width:none; box-shadow:none; border-radius:12px;}
+  body > header .wiki-role-dock summary {width:44px; height:44px; justify-content:center; padding:0; font-size:20px;}
+  body > header .wiki-role-dock summary span:not([aria-hidden]):not(:first-child) {display:none;}
+  body > header .wiki-role-dock-body {position:fixed; top:72px; right:4vw; width:min(92vw,340px); max-height:calc(100dvh - 90px); overflow:auto; background:var(--surface); border-radius:16px; box-shadow:var(--shadow-lg);}
+}
+@media(max-width:720px) {
+  body > header a[href$="index.html"]>span {display:none!important;}
+  body > header a[href$="login.html"] {padding-inline:4px!important; font-size:13px;}
+  body > header .wiki-theme-btn {width:44px;padding:0;justify-content:center;}
+  body > header .wiki-mega-trigger {padding:0 8px;gap:4px;}
+  body > header > div:first-child {max-width:100%;gap:4px!important;}
+  body > header > div:first-child > div {gap:4px;}
+}
+@media(max-width:365px) {
+  body > header .wiki-mega-trigger span:first-child {font-size:0;}
+  body > header .wiki-mega-trigger span:first-child::after {content:"Menu";font-size:13px;}
+  body > header .wiki-mega-trigger span:last-child {display:none;}
+}
+@media(prefers-reduced-motion:reduce) {
+  *, *::before, *::after {animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important;}
+}
+
+.wiki-next select.ds-select { appearance:auto; }
+#wiki-header-role-pill { display:none; }
+body > header .wiki-mega-trigger .wiki-mega-code {display:none}
+body > header .wiki-role-dock summary {min-height:44px}
+.wiki-mega-panel .wiki-mega-grid {gap:16px}
+@media(max-width:1360px){body > header .wiki-nav-dynamic .wiki-nav-link:nth-child(5){display:none}}
+@media(max-width:1120px){body > header .wiki-theme-label {display:none}}
+@media(max-width:920px){body > header .wiki-mega-panel {left:50%;right:auto;transform:translateX(-50%)}}
+html.dark .ds-btn:not(.ds-btn-secondary,.ds-btn-ghost,.ds-btn-danger) {background:#0D6847;color:#FFFFFF}
+html.dark .ds-chip[aria-pressed="true"] {color:#161B19;background:#52A882}
+#related-tools { display:flex;flex-wrap:wrap;gap:12px;width:min(92%,1280px);margin:24px auto 44px; }
+#related-tools a {white-space:normal}
+@media(max-width:920px) {
+  #wiki-role-dock summary > span:first-child::before {content:"manage_accounts";font:24px/1 "Material Symbols Outlined";color:var(--primary-strong)}
+  #wiki-role-dock summary .ds-workflow-dot {display:none}
+  .wiki-mega-panel .wiki-mega-head > div:first-child {display:none}
+  #wiki-mega-filter {flex:1 1 100%}
+}
+@media print {#related-tools,body > header {display:none!important}}
+
+/* A translated label must be able to wrap before its panel grows. */
+main :is(.ds-badge,.wiki-abac-badge,.ds-btn) { max-width:100%;white-space:normal;overflow-wrap:anywhere; }
+main .ds-card.flex > div {min-width:0;max-width:100%}
+main .ds-card.flex > img[class*="md:w-"] {min-width:0;max-width:100%}
+@media(min-width:768px) {
+  main .ds-card.flex > img[class~="md:w-[240px]"] {width:240px;}
+}
+@media(max-width:640px) {
+  body > header a[href="sessions-security.html"] {display:none}
+  main .flex:has(> #ed-species-select) {flex-wrap:wrap;width:100%;min-width:0}
+  #ed-species-select {min-width:0;width:100%}
+  main .inline-flex:has(> [data-view-btn]) {flex-wrap:wrap;max-width:100%}
+  main [data-view-btn] {padding-inline:5px;min-height:44px}
+  main .ds-btn {line-height:1.45;text-align:center}
+  main .ds-badge {line-height:1.5}
 }

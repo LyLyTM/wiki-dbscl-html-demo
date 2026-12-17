@@ -4,7 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Mạng liên kết sinh thái — Biosphere Wiki ĐBSCL</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link rel="stylesheet" href="../assets/styles/0dfa9d9c.css">
+  <link rel="stylesheet" href="../assets/fonts/fonts.css">
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
@@ -75,10 +76,6 @@ globalThis.tailwind.config = {
     }
   }
 };</script>
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <link rel="stylesheet" href="../css/fluid.css">
   <link rel="stylesheet" href="../css/stitch-bridge.css">
   <style>
@@ -126,10 +123,10 @@ globalThis.tailwind.config = {
 <section class="w-full max-w-[min(1440px,96vw)] mx-auto px-xl pt-2xl pb-xl">
   <div class="grid grid-cols-1  gap-xl items-end">
     <div>
-      <p class="font-mono text-mono-sm text-primary-strong">FR-13 · FR-14 — MẠNG LIÊN KẾT SINH THÁI</p>
-      <h1 class="mt-sm font-headline text-headline-lg text-on-surface text-balance">Mạng liên kết sinh thái</h1>
-      <p class="mt-md max-w-[62ch] font-body text-body-lg text-on-surface-muted text-pretty">Mỗi loài đứng ở nút giao của nhiều quan hệ: cây ký chủ, sâu hại, thiên địch, thụ phấn. Chọn một nhóm quan hệ để lọc toàn bộ liên kết — dữ liệu đối chiếu từ GloBI và quan sát đã duyệt.</p>
-      <div class="mt-lg flex flex-wrap gap-sm"><a href="plants.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg transition-colors">Cây trồng</a><a href="taxonomy.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-surface-card border border-outline text-on-surface hover:border-primary font-body text-label-lg transition-colors">Cây phân loại</a></div>
+      <p class="font-mono text-mono-sm text-primary-strong">FR-13 · FR-14 — BẢN ĐỒ TƯƠNG TÁC CẤP HỆ SINH THÁI</p>
+      <h1 class="mt-sm font-headline text-headline-lg text-on-surface text-balance">Mạng liên kết sinh thái ĐBSCL</h1>
+      <p class="mt-md max-w-[68ch] font-body text-body-lg text-on-surface-muted text-pretty">Tổng quan lưới thức ăn hai chiều toàn vùng (Cây ký chủ ↔ Sâu hại ↔ Thiên địch ↔ Thụ phấn). Để phân tích chuyên sâu 4 trục sinh thái của từng loài cụ thể (dải mặn/pH, hiện tượng học 12 tháng), xem <a href="species-ecology.html" class="text-primary-strong underline font-medium">Sinh thái học 4 trục (P51)</a>.</p>
+      <div class="mt-lg flex flex-wrap gap-sm"><a href="species-ecology.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg transition-colors">Sinh thái 4 trục (P51)</a><a href="plants.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-surface-card border border-outline text-on-surface hover:border-primary font-body text-label-lg transition-colors">Cây trồng</a><a href="taxonomy.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-surface-card border border-outline text-on-surface hover:border-primary font-body text-label-lg transition-colors">Cây phân loại</a></div>
     </div>
     
   </div>
@@ -174,8 +171,6 @@ globalThis.tailwind.config = {
 </section>
 <script>(function(){var bs=document.querySelectorAll('[data-filter]');bs.forEach(function(b){b.addEventListener('click',function(){bs.forEach(function(x){x.setAttribute('aria-pressed','false');x.classList.remove('filter-on');});b.setAttribute('aria-pressed','true');b.classList.add('filter-on');var f=b.getAttribute('data-filter');document.querySelectorAll('.eco-row').forEach(function(r){r.style.display=(f==='all'||r.getAttribute('data-rel')===f)?'':'none';});});});})();</script>
 </main>
-
-  </main>
 
   <!-- Shell Footer -->
   <footer class="bg-surface border-t border-outline">

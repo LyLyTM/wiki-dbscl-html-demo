@@ -61,8 +61,10 @@
   --z-cmd:95;
   --z-toast:100;
 
-  /* Elevation shadows */
+  /* Elevation shadows (Layered editorial depth) */
+  --shadow-xs:0 1px 3px color-mix(in srgb,var(--ink) 6%,transparent);
   --shadow-sm:0 4px 14px color-mix(in srgb,var(--ink) 5%,transparent);
+  --shadow-card:0 1px 2px color-mix(in srgb,var(--ink) 4%,transparent),0 8px 24px color-mix(in srgb,var(--primary-strong) 7%,transparent);
   --shadow-md:0 14px 36px color-mix(in srgb,var(--primary-strong) 10%,transparent);
   --shadow:0 18px 45px color-mix(in srgb,var(--primary-strong) 13%,transparent);
   --shadow-lg:0 32px 72px color-mix(in srgb,var(--primary-strong) 18%,transparent);

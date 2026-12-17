@@ -1,0 +1,229 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>P143 — Kính hiển vi &amp; Thước đo Tiêu bản — Biosphere Wiki ĐBSCL</title>
+  <link rel="stylesheet" href="../assets/styles/1480b1d9.css">
+  <link rel="stylesheet" href="../assets/fonts/fonts.css">
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-strong': '#0D6847',
+        'on-primary-strong': '#FFFFFF',
+        'primary': '#188058',
+        'on-primary': '#FFFFFF',
+        'accent': '#52A882',
+        'on-accent': '#161B19',
+        'surface': '#FAF6ED',
+        'on-surface': '#161B19',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#161B19',
+        'on-surface-muted': '#5A635E',
+        'outline': '#E5DFD2',
+        'error': '#C94040',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: { 'sm': '4px', 'DEFAULT': '8px', 'md': '12px', 'lg': '16px', 'xl': '20px', 'full': '9999px' },
+      spacing: { 'xs': '4px', 'sm': '8px', 'md': '16px', 'lg': '24px', 'xl': '32px', '2xl': '48px', '3xl': '64px', 'shell-padding': '32px' },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      }
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .glass-nav { background-color: color-mix(in srgb, #FAF6ED 92%, transparent); backdrop-filter: blur(12px); }
+    .soft-card { box-shadow: 0 8px 24px color-mix(in srgb, #161B19 4%, transparent); }
+  </style>
+  <link rel="stylesheet" href="../css/fluid.css">
+  <link rel="stylesheet" href="../css/stitch-bridge.css">
+</head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+  <a href="#main-content" class="skip sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 ds-btn ds-btn-sm">Bỏ qua đến nội dung chính</a>
+
+  <header class="sticky top-0 z-30 glass-nav border-b border-outline">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-xl h-[68px] flex items-center justify-between gap-4">
+      <a href="../index.html" class="flex items-center gap-sm shrink-0 rounded">
+        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
+        <span class="font-body text-title-md text-on-surface whitespace-nowrap">Biosphere Wiki ĐBSCL</span>
+      </a>
+      <nav aria-label="Điều hướng chính" class="hidden lg:flex items-center gap-xl">
+        <a href="explore.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface">Tra cứu</a>
+        <a href="taxonomy.html" class="font-body text-label-lg text-primary-strong font-medium" aria-current="page">Phân loại</a>
+        <a href="map.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface">Bản đồ</a>
+        <a href="ask.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface">Hỏi đáp</a>
+      </nav>
+      <div class="flex items-center gap-sm shrink-0">
+        <button type="button" data-open-cmd class="hidden md:inline-flex items-center gap-sm px-md py-xs min-h-10 rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+          <span class="font-body text-label-sm">Tìm kiếm</span>
+          <kbd class="px-xs rounded bg-surface border border-outline font-mono text-mono-sm text-on-surface">Ctrl K</kbd>
+        </button>
+        <a href="login.html" class="inline-flex items-center justify-center px-md py-xs min-h-10 rounded font-body text-label-lg text-primary-strong hover:bg-surface-card">Đăng nhập</a>
+        <a href="register.html" class="inline-flex items-center justify-center px-lg py-xs min-h-10 rounded bg-primary text-on-primary font-body text-label-lg hover:bg-primary-strong">Đăng ký</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1" class="flex-1 pb-2xl">
+    <section class="border-b border-outline bg-surface-card/60">
+      <div class="max-w-[1360px] mx-auto px-4 sm:px-xl py-lg flex flex-col lg:flex-row lg:items-end justify-between gap-lg">
+        <div class="flex flex-col gap-xs min-w-0">
+          <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-xs font-body text-label-sm text-on-surface-muted">
+            <a href="../index.html" class="hover:text-primary-strong">Trang chủ</a>
+            <span aria-hidden="true">›</span>
+            <a href="herbarium.html" class="hover:text-primary-strong">Tiêu bản</a>
+            <span aria-hidden="true">›</span>
+            <span class="text-on-surface font-medium">Kính hiển vi &amp; Thước đo</span>
+          </nav>
+          <span class="font-mono text-mono-sm uppercase tracking-wider text-primary-strong">P143 · Hình thái giải phẫu EAV &amp; Kiểm định ValidRange</span>
+          <h1 class="font-display text-headline-lg text-on-surface">Kính Hiển Vi Số &amp; Thước Đo Hình Thái Tiêu Bản</h1>
+          <p class="font-body text-body-md text-on-surface-muted max-w-[780px]">Soi cấu trúc giải phẫu SVG độ phân giải vector kèm thước đo milimét, bấm vào từng điểm mốc hotspot và kiểm định giá trị đo theo ngưỡng chuẩn ValidRange của phòng tiêu bản.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-sm shrink-0">
+          <a href="dichotomous-key.html" class="ds-btn ds-btn-outline ds-btn-sm">Khóa lưỡng phân</a>
+          <a href="herbarium-detail.html" class="ds-btn ds-btn-sm">Hồ sơ tiêu bản</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="scanner-app" class="max-w-[1360px] mx-auto px-4 sm:px-xl pt-lg flex flex-col gap-xl">
+      <!-- Điều khiển kính hiển vi -->
+      <div class="rounded-lg bg-surface-card border border-outline p-lg soft-card grid grid-cols-1 md:grid-cols-12 gap-md items-center">
+        <div class="md:col-span-4 flex flex-col gap-xs">
+          <label for="sc-specimen-select" class="font-body text-label-sm font-semibold text-on-surface">Chọn tiêu bản giải phẫu</label>
+          <select id="sc-specimen-select" class="min-h-10 rounded-md border border-outline bg-surface px-md font-body text-body-md text-on-surface">
+            <option value="ray-nau">Rầy nâu (Nilaparvata lugens)</option>
+            <option value="nhen-soi">Nhện sói (Pardosa pseudoannulata)</option>
+          </select>
+        </div>
+        <div class="md:col-span-5 flex flex-col gap-xs">
+          <div class="flex items-center justify-between">
+            <label for="sc-zoom-range" class="font-body text-label-sm font-semibold text-on-surface">Độ phóng đại quang học</label>
+            <span id="sc-zoom-label" class="font-mono text-mono-md text-primary-strong font-semibold">1.2×</span>
+          </div>
+          <input id="sc-zoom-range" type="range" min="0.8" max="2.5" step="0.1" value="1.2" class="w-full accent-primary">
+        </div>
+        <div class="md:col-span-3 flex items-center gap-sm pt-sm md:pt-5">
+          <input id="sc-ruler-toggle" type="checkbox" checked class="w-4 h-4 accent-primary">
+          <label for="sc-ruler-toggle" class="font-body text-body-md text-on-surface cursor-pointer">Hiển thị lưới thước mm</label>
+        </div>
+      </div>
+
+      <!-- Sân khấu SVG + Hotspot & ValidRange -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-start">
+        <div class="lg:col-span-7 rounded-lg bg-surface-card border border-outline p-lg soft-card flex flex-col gap-sm">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display text-headline-md text-on-surface">Khung soi hình thái SVG</h2>
+            <span class="font-mono text-mono-sm text-primary-strong">Bấm điểm tròn để đọc chú thích</span>
+          </div>
+          <div id="sc-svg-stage" class="rounded-md border border-outline bg-surface overflow-auto flex items-center justify-center p-md min-h-[360px]"></div>
+        </div>
+
+        <div class="lg:col-span-5 flex flex-col gap-lg">
+          <section class="rounded-lg bg-surface-card border border-outline p-lg soft-card flex flex-col gap-sm">
+            <span class="font-mono text-mono-sm text-primary-strong uppercase">Giải phẫu điểm mốc</span>
+            <h2 class="font-display text-headline-md text-on-surface">Chi tiết bộ phận chọn</h2>
+            <div id="sc-hotspot-detail" class="rounded-md border border-outline bg-surface p-md"></div>
+          </section>
+
+          <section class="rounded-lg bg-surface-card border border-outline p-lg soft-card flex flex-col gap-md">
+            <div>
+              <span class="font-mono text-mono-sm text-primary-strong uppercase">Kiểm định EAV</span>
+              <h2 class="font-display text-headline-md text-on-surface">Kiểm tra ValidRange tiêu bản</h2>
+            </div>
+            <form id="sc-validrange-form" class="flex flex-col sm:flex-row gap-sm">
+              <label for="sc-test-val" class="sr-only">Chiều dài cơ thể đo được (mm)</label>
+              <input id="sc-test-val" type="number" step="0.1" value="4.2" class="flex-1 min-h-10 rounded-md border border-outline bg-surface px-md font-mono text-mono-md text-on-surface">
+              <button type="submit" class="ds-btn shrink-0">Kiểm định (mm)</button>
+            </form>
+            <div id="sc-validrange-out" class="rounded-md border border-outline bg-surface p-md font-body text-body-md"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-outline bg-surface-card/70 mt-auto">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-xl py-xl">
+      <div class="flex flex-col lg:flex-row justify-between gap-xl">
+        <div class="flex flex-col gap-sm">
+          <div class="flex items-center gap-sm">
+            <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-8 w-8 object-contain">
+            <div>
+              <p class="font-body text-title-md text-on-surface">Biosphere Wiki ĐBSCL</p>
+              <p class="font-body text-label-sm text-on-surface-muted">Atlas Sinh Học Cửu Long</p>
+            </div>
+          </div>
+          <p class="font-body text-body-md text-on-surface-muted max-w-[340px]">Phân tích hình thái học và đối chiếu chỉ số giải phẫu tiêu bản theo chuẩn bảo tàng sinh học.</p>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-lg">
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-body text-label-lg text-on-surface font-medium">Tiêu bản</h3>
+            <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
+              <li><a href="specimen-scanner.html" class="hover:text-primary-strong">Kính hiển vi</a></li>
+              <li><a href="herbarium.html" class="hover:text-primary-strong">Kho Herbarium</a></li>
+              <li><a href="herbarium-detail.html" class="hover:text-primary-strong">Chi tiết mẫu</a></li>
+            </ul>
+          </div>
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-body text-label-lg text-on-surface font-medium">Định danh</h3>
+            <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
+              <li><a href="dichotomous-key.html" class="hover:text-primary-strong">Khóa lưỡng phân</a></li>
+              <li><a href="species-lifestage.html" class="hover:text-primary-strong">Vòng đời</a></li>
+              <li><a href="compare.html" class="hover:text-primary-strong">So sánh loài</a></li>
+            </ul>
+          </div>
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-body text-label-lg text-on-surface font-medium">Sinh thái</h3>
+            <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
+              <li><a href="natural-enemies.html" class="hover:text-primary-strong">Thiên địch</a></li>
+              <li><a href="ipm-advisor.html" class="hover:text-primary-strong">Cố vấn IPM</a></li>
+              <li><a href="biodiversity-metrics.html" class="hover:text-primary-strong">Chỉ số đa dạng</a></li>
+            </ul>
+          </div>
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-body text-label-lg text-on-surface font-medium">Dữ liệu</h3>
+            <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
+              <li><a href="media-gallery.html" class="hover:text-primary-strong">Media SD-4</a></li>
+              <li><a href="species.html" class="hover:text-primary-strong">Hồ sơ loài</a></li>
+              <li><a href="../index.html" class="hover:text-primary-strong">Trang chủ</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/illustrations.js"></script>
+  <script src="../js/roles.js"></script>
+  <script src="../js/wiki-store.js"></script>
+  <script src="../js/manifest.js"></script>
+  <script src="../js/rbac-shell.js"></script>
+  <script src="../js/science-extra.js"></script>
+</body></html>

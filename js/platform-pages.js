@@ -764,7 +764,10 @@
       { id: 'k4', deviceId: 'jetson-camau-old', prefix: 'kb_live_1a08...33c9', salt: 's1a08', hash: 'sha256:a77c201d9e41008f...221a', scope: 'metadata:read', rateLimit: 60, reqMinute: 0, expiresAt: '2027-01-20', status: 'revoked' }
     ];
 
-    var keys = readStorage(STORAGE_KEYS, DEFAULT_KEYS);
+    var storeApi = window.WIKI_STORE;
+    var keys = (storeApi && Array.isArray(storeApi.getState().apiKeys) && storeApi.getState().apiKeys.length)
+      ? storeApi.getState().apiKeys
+      : readStorage(STORAGE_KEYS, DEFAULT_KEYS);
     var tbody = document.getElementById('apikeys-table-body');
     var onceBanner = document.getElementById('apikey-once-banner');
     var oncePlain = document.getElementById('apikey-once-plaintext');
@@ -772,6 +775,13 @@
     var createForm = document.getElementById('apikey-create-form');
     var copyOnceBtn = document.getElementById('apikey-copy-once');
     var hideOnceBtn = document.getElementById('apikey-hide-once');
+
+    function syncKeysFromStore() {
+      if (window.WIKI_STORE && typeof window.WIKI_STORE.getState === 'function') {
+        var stKeys = window.WIKI_STORE.getState().apiKeys;
+        if (Array.isArray(stKeys)) keys = stKeys;
+      }
+    }
 
     function showOneTimeSecret(deviceId, plainKey, salt, hash) {
       if (!onceBanner || !oncePlain || !onceHash) return;
@@ -782,9 +792,13 @@
 
     function renderKeys() {
       if (!tbody) return;
+      syncKeysFromStore();
       clearNode(tbody);
       var activeCount = 0;
       keys.forEach(function (k) {
+        var devLabel = k.deviceName || k.deviceId || k.id;
+        var reqMin = typeof k.reqMinute === 'number' ? k.reqMinute : (k.status === 'active' ? 14 : 0);
+        var hashText = k.hash || ('lastUsed: ' + (k.lastUsed || 'Hôm nay'));
         if (k.status === 'active') activeCount++;
         var statusCls = k.status === 'active' ? 'ds-badge' : 'ds-badge ds-badge--danger';
         var statusLabel = k.status === 'active' ? 'Hoạt động' : (k.status === 'expired' ? 'Hết hạn (403)' : 'Đã thu hồi (403)');
@@ -796,6 +810,17 @@
             className: 'ds-btn ds-btn-secondary ds-btn-sm',
             textContent: 'Xoay khóa',
             onClick: function () {
+              if (window.WIKI_STORE && typeof window.WIKI_STORE.rotateApiKey === 'function') {
+                var res = window.WIKI_STORE.rotateApiKey(k.id, 'rotate');
+                if (!res.ok) {
+                  notify('Yêu cầu quyền Quản trị', res.error || 'Chuyển sang Admin để xoay khóa.', true);
+                  return;
+                }
+                showOneTimeSecret(devLabel, res.plaintextOnce, 'store', 'sha256:rotated');
+                renderKeys();
+                notify('Đã xoay khóa & ghi AuditLog', 'Khóa mới cho ' + devLabel + ' đã lưu vào WIKI_STORE.');
+                return;
+              }
               var newPlain = 'kb_live_' + randomToken(32);
               var newSalt = 's' + randomHex(4);
               var newHash = 'sha256:' + randomHex(16) + '...' + randomHex(4);
@@ -803,9 +828,9 @@
               k.salt = newSalt;
               k.hash = newHash;
               writeStorage(STORAGE_KEYS, keys);
-              showOneTimeSecret(k.deviceId, newPlain, newSalt, newHash);
+              showOneTimeSecret(devLabel, newPlain, newSalt, newHash);
               renderKeys();
-              notify('Đã xoay khóa thiết bị', 'Khóa cũ bị vô hiệu hóa; hãy cập nhật khóa mới lên ' + k.deviceId + '.');
+              notify('Đã xoay khóa thiết bị', 'Khóa cũ bị vô hiệu hóa; hãy cập nhật khóa mới lên ' + devLabel + '.');
             }
           }));
           actionsCell.appendChild(el('button', {
@@ -813,11 +838,21 @@
             className: 'ds-btn ds-btn-danger ds-btn-sm',
             textContent: 'Thu hồi',
             onClick: function () {
+              if (window.WIKI_STORE && typeof window.WIKI_STORE.rotateApiKey === 'function') {
+                var res = window.WIKI_STORE.rotateApiKey(k.id, 'revoke');
+                if (!res.ok) {
+                  notify('Yêu cầu quyền Quản trị', res.error || 'Chuyển sang Admin để thu hồi khóa.', true);
+                  return;
+                }
+                renderKeys();
+                notify('Đã thu hồi API Key & ghi AuditLog', 'Mọi request dùng khóa của ' + devLabel + ' sẽ trả 403.', true);
+                return;
+              }
               k.status = 'revoked';
               k.reqMinute = 0;
               writeStorage(STORAGE_KEYS, keys);
               renderKeys();
-              notify('Đã thu hồi API Key', 'Mọi request dùng khóa của ' + k.deviceId + ' sẽ trả 403 api_key_revoked.', true);
+              notify('Đã thu hồi API Key', 'Mọi request dùng khóa của ' + devLabel + ' sẽ trả 403 api_key_revoked.', true);
             }
           }));
         } else {
@@ -825,13 +860,13 @@
         }
 
         tbody.appendChild(el('tr', {}, [
-          el('td', { className: 'font-mono font-semibold text-xs', textContent: k.deviceId }),
+          el('td', { className: 'font-mono font-semibold text-xs', textContent: devLabel }),
           el('td', {}, [
             el('code', { className: 'font-mono text-xs text-primary-strong block', textContent: k.prefix }),
-            el('span', { className: 'font-mono text-xs text-on-surface-muted', textContent: k.hash })
+            el('span', { className: 'font-mono text-xs text-on-surface-muted', textContent: hashText })
           ]),
           el('td', { className: 'font-mono text-xs', textContent: k.scope }),
-          el('td', { className: 'font-mono text-xs tabular-nums', textContent: k.reqMinute + ' / ' + k.rateLimit + ' req/phút' }),
+          el('td', { className: 'font-mono text-xs tabular-nums', textContent: reqMin + ' / ' + k.rateLimit + ' req/phút' }),
           el('td', { className: 'font-mono text-xs tabular-nums', textContent: k.expiresAt }),
           el('td', {}, [el('span', { className: statusCls, textContent: statusLabel })]),
           actionsCell
@@ -852,9 +887,22 @@
           notify('Thiếu Device ID', 'Nhập mã thiết bị duy nhất (một key cho một thiết bị, quy tắc R15).', true);
           return;
         }
-        var dup = keys.some(function (k) { return k.deviceId === devName && k.status === 'active'; });
+        syncKeysFromStore();
+        var dup = keys.some(function (k) { return (k.deviceName || k.deviceId) === devName && k.status === 'active'; });
         if (dup) {
           notify('Trùng Device ID đang hoạt động', 'Mỗi thiết bị chỉ giữ 1 khóa hoạt động; hãy dùng nút Xoay khóa.', true);
+          return;
+        }
+        if (window.WIKI_STORE && typeof window.WIKI_STORE.rotateApiKey === 'function') {
+          var res = window.WIKI_STORE.rotateApiKey({ deviceName: devName }, 'create');
+          if (!res.ok) {
+            notify('Yêu cầu quyền Quản trị', res.error || 'Chuyển sang Admin để cấp khóa mới.', true);
+            return;
+          }
+          if (devInput) devInput.value = '';
+          showOneTimeSecret(devName, res.plaintextOnce, 'store', 'sha256:stored');
+          renderKeys();
+          notify('Tạo API Key thành công (WIKI_STORE)', 'Sao chép khóa plaintext ngay — đã ghi AuditLog.');
           return;
         }
         var days = parseInt(daysInput ? daysInput.value : '180', 10) || 180;
@@ -880,6 +928,10 @@
         renderKeys();
         notify('Tạo API Key thành công', 'Sao chép khóa plaintext ngay — hệ thống không lưu lại bản rõ.');
       });
+    }
+
+    if (window.WIKI_STORE && typeof window.WIKI_STORE.subscribe === 'function') {
+      window.WIKI_STORE.subscribe(renderKeys);
     }
 
     if (copyOnceBtn && oncePlain) {
@@ -1202,30 +1254,47 @@
 
       if (listEl) {
         clearNode(listEl);
-        state.sessions.forEach(function (s) {
+        var activeSessions = (window.WIKI_STORE && Array.isArray(window.WIKI_STORE.getState().sessions) && window.WIKI_STORE.getState().sessions.length)
+          ? window.WIKI_STORE.getState().sessions
+          : state.sessions;
+        activeSessions.forEach(function (s) {
+          var isAct = s.active !== false;
+          var devTitle = s.device || s.id;
+          var subMeta = s.deviceId ? ('DeviceID: ' + s.deviceId + ' · IP: ' + s.ip + ' · Hoạt động: ' + s.lastSeen) : ('IP: ' + (s.ip || '100.101.12.48') + ' · Vị trí: ' + (s.location || 'ĐBSCL') + ' · ' + (s.lastActive || s.lastSeen || 'Gần đây'));
+          var subExp = s.slidingExp ? ('Tạo lúc: ' + s.created + ' · Hạn trượt 24h: ' + s.slidingExp) : ('Hạn phiên trượt: 24h · OIDC PKCE');
           var row = el('div', { className: 'p-4 rounded-xl border border-outline bg-surface flex flex-col md:flex-row md:items-center justify-between gap-4' }, [
             el('div', { className: 'flex flex-col gap-1 min-w-0' }, [
               el('div', { className: 'flex flex-wrap items-center gap-2' }, [
-                el('strong', { className: 'text-sm text-on-surface', textContent: s.device }),
+                el('strong', { className: 'text-sm text-on-surface', textContent: devTitle }),
                 s.current ? el('span', { className: 'ds-badge', textContent: 'Phiên hiện tại' }) : null,
-                !s.active ? el('span', { className: 'ds-badge ds-badge--danger', textContent: 'Đã thu hồi' }) : null
+                !isAct ? el('span', { className: 'ds-badge ds-badge--danger', textContent: 'Đã thu hồi' }) : null
               ]),
-              el('p', { className: 'font-mono text-xs text-on-surface-muted tabular-nums', textContent: 'DeviceID: ' + s.deviceId + ' · IP: ' + s.ip + ' · Hoạt động: ' + s.lastSeen }),
-              el('p', { className: 'font-mono text-xs text-on-surface-muted tabular-nums', textContent: 'Tạo lúc: ' + s.created + ' · Hạn trượt 24h: ' + s.slidingExp })
+              el('p', { className: 'font-mono text-xs text-on-surface-muted tabular-nums', textContent: subMeta }),
+              el('p', { className: 'font-mono text-xs text-on-surface-muted tabular-nums', textContent: subExp })
             ]),
             el('div', { className: 'shrink-0' }, [
               s.current
                 ? el('span', { className: 'font-mono text-xs text-primary-strong', textContent: 'Cookie HttpOnly · SameSite=Lax' })
-                : (s.active
+                : (isAct
                   ? el('button', {
                       type: 'button',
                       className: 'ds-btn ds-btn-danger ds-btn-sm',
                       textContent: 'Thu hồi phiên',
                       onClick: function () {
+                        if (window.WIKI_STORE && typeof window.WIKI_STORE.revokeSession === 'function') {
+                          var res = window.WIKI_STORE.revokeSession(s.id);
+                          if (!res.ok) {
+                            notify('Cần đăng nhập', res.error || 'Chuyển vai trò Thành viên trở lên.', true);
+                            return;
+                          }
+                          renderSessions();
+                          notify('Đã thu hồi phiên (WIKI_STORE)', 'Phiên "' + devTitle + '" đã bị hủy và ghi AuditLog.');
+                          return;
+                        }
                         s.active = false;
                         writeStorage(STORAGE_SESSIONS, state);
                         renderSessions();
-                        notify('Đã thu hồi phiên', 'Phiên trên "' + s.device + '" đã bị hủy (header X-Kb-OneLogin: 1).');
+                        notify('Đã thu hồi phiên', 'Phiên trên "' + devTitle + '" đã bị hủy (header X-Kb-OneLogin: 1).');
                       }
                     })
                   : el('span', { className: 'font-mono text-xs text-on-surface-muted', textContent: 'Hết hiệu lực' }))
@@ -1261,14 +1330,24 @@
 
     if (revokeAllBtn) {
       revokeAllBtn.addEventListener('click', function () {
+        if (window.WIKI_STORE && typeof window.WIKI_STORE.revokeSession === 'function') {
+          var res = window.WIKI_STORE.revokeSession('others');
+          if (!res.ok) {
+            notify('Cần đăng nhập', res.error || 'Chuyển vai trò Thành viên trở lên.', true);
+            return;
+          }
+        }
         state.sessions.forEach(function (s) {
           if (!s.current) s.active = false;
         });
         state.securityStamp += 1;
         writeStorage(STORAGE_SESSIONS, state);
         renderSessions();
-        notify('Đã đăng xuất mọi thiết bị khác', 'Tăng SecurityStamp lên v' + state.securityStamp + ' và thu hồi toàn bộ Resume Key family.');
+        notify('Đã đăng xuất mọi thiết bị khác', 'Tăng SecurityStamp lên v' + state.securityStamp + ' và thu hồi toàn bộ phiên khác trong WIKI_STORE.');
       });
+    }
+    if (window.WIKI_STORE && typeof window.WIKI_STORE.subscribe === 'function') {
+      window.WIKI_STORE.subscribe(renderSessions);
     }
 
     if (totpToggle) {
@@ -1324,7 +1403,17 @@
     var auditList = document.getElementById('mod-audit-list');
     var appealsBox = document.getElementById('mod-appeals-list');
 
+    function getLiveBans() {
+      if (window.WIKI_STORE && Array.isArray(window.WIKI_STORE.getState().banList) && window.WIKI_STORE.getState().banList.length) {
+        return window.WIKI_STORE.getState().banList;
+      }
+      return bans;
+    }
+
     function addAudit(action, target, note) {
+      if (window.WIKI_STORE && typeof window.WIKI_STORE.addAudit === 'function') {
+        window.WIKI_STORE.addAudit({ action: action, target: target + (note ? ' · ' + note : '') });
+      }
       auditEntries.unshift({
         time: new Date().toLocaleTimeString('vi-VN'),
         actor: 'Admin (' + getCurrentRole() + ')',
@@ -1338,14 +1427,19 @@
     function renderAudit() {
       if (!auditList) return;
       clearNode(auditList);
-      if (auditEntries.length === 0) {
+      var storeLogs = (window.WIKI_STORE && Array.isArray(window.WIKI_STORE.getState().auditLog))
+        ? window.WIKI_STORE.getState().auditLog.slice(0, 6).map(function (l) {
+            return { time: l.time, actor: l.actor, action: l.action, target: l.target, note: l.hash || '' };
+          })
+        : auditEntries;
+      if (storeLogs.length === 0) {
         auditList.appendChild(el('li', { className: 'text-xs text-on-surface-muted', textContent: 'Chưa có thao tác gỡ ban/xử lý mới trong phiên này.' }));
         return;
       }
-      auditEntries.forEach(function (a) {
+      storeLogs.forEach(function (a) {
         auditList.appendChild(el('li', { className: 'ds-timeline-item text-xs' }, [
           el('span', { className: 'font-mono font-bold text-primary-strong', textContent: a.action + ' · ' + a.target }),
-          el('p', { className: 'text-on-surface mt-0.5', textContent: a.note }),
+          a.note ? el('p', { className: 'text-on-surface mt-0.5', textContent: a.note }) : null,
           el('span', { className: 'font-mono text-on-surface-muted', textContent: a.actor + ' · ' + a.time })
         ]));
       });
@@ -1355,30 +1449,44 @@
       if (!bansBody) return;
       clearNode(bansBody);
       var f = banFilter ? banFilter.value : 'all';
-      var list = bans.filter(function (b) { return f === 'all' || b.type === f; });
+      var liveBans = getLiveBans();
+      var list = liveBans.filter(function (b) {
+        if (f === 'all') return true;
+        return String(b.type || '').toLowerCase() === f.toLowerCase();
+      });
 
       list.forEach(function (b) {
+        var isRevoked = b.revoked || b.status === 'lifted';
+        var hitsLabel = b.reqCount ? (b.reqCount + ' / ' + b.windowSec + 's') : ((b.hits || 0) + ' hits');
         bansBody.appendChild(el('tr', {}, [
           el('td', { className: 'font-mono text-xs font-bold text-primary-strong', textContent: b.banKey }),
-          el('td', { className: 'font-mono text-xs tabular-nums', textContent: b.ip }),
+          el('td', { className: 'font-mono text-xs tabular-nums', textContent: b.ip || b.target || '—' }),
           el('td', { className: 'text-xs', textContent: b.reason }),
-          el('td', { className: 'font-mono text-xs tabular-nums', textContent: b.reqCount + ' / ' + b.windowSec + 's' }),
-          el('td', { className: 'font-mono text-xs tabular-nums', textContent: b.expires }),
+          el('td', { className: 'font-mono text-xs tabular-nums', textContent: hitsLabel }),
+          el('td', { className: 'font-mono text-xs tabular-nums', textContent: b.expires || b.expiresAt || '—' }),
           el('td', {}, [
-            b.revoked
-              ? el('span', { className: 'ds-badge', textContent: 'Đã gỡ ban' })
-              : el('button', {
-                  type: 'button',
-                  className: 'ds-btn ds-btn-secondary ds-btn-sm',
-                  textContent: 'Gỡ ban (POST + Audit)',
-                  onClick: function () {
-                    b.revoked = true;
-                    writeStorage(STORAGE_BANS, bans);
-                    addAudit('Update / RequestBan', b.banKey, 'Admin gỡ ban qua POST /Admin/RequestBan/' + b.id + '/Revoke');
-                    renderBans();
-                    notify('Đã gỡ ban', 'Khóa ' + b.banKey + ' đã được gỡ và ghi AuditLog.');
+            el('button', {
+              type: 'button',
+              className: 'ds-btn ds-btn-sm ' + (isRevoked ? 'ds-btn-secondary' : 'ds-btn-danger'),
+              textContent: isRevoked ? 'Đã gỡ (Chặn lại)' : 'Gỡ ban (POST + Audit)',
+              onClick: function () {
+                if (window.WIKI_STORE && typeof window.WIKI_STORE.toggleBan === 'function') {
+                  var res = window.WIKI_STORE.toggleBan(b.banKey, { target: b.target || b.ip, type: b.type, reason: b.reason });
+                  if (!res.ok) {
+                    notify('Yêu cầu quyền Điều tiết', res.error || 'Chuyển sang Expert/Admin.', true);
+                    return;
                   }
-                })
+                  renderBans();
+                  renderAudit();
+                  notify(res.ban.status === 'lifted' ? 'Đã gỡ ban (WIKI_STORE)' : 'Đã khôi phục lệnh chặn', b.banKey + ' đã ghi vào AuditLog.');
+                  return;
+                }
+                b.revoked = !b.revoked;
+                writeStorage(STORAGE_BANS, bans);
+                addAudit('Update / RequestBan', b.banKey, 'Admin cập nhật trạng thái lệnh chặn');
+                renderBans();
+              }
+            })
           ])
         ]));
       });
@@ -1416,6 +1524,9 @@
     }
 
     if (banFilter) banFilter.addEventListener('change', renderBans);
+    if (window.WIKI_STORE && typeof window.WIKI_STORE.subscribe === 'function') {
+      window.WIKI_STORE.subscribe(function () { renderBans(); renderAudit(); });
+    }
     renderBans();
     renderAppeals();
     renderAudit();
@@ -1451,6 +1562,10 @@
     var newPwdInp = document.getElementById('acc-new-pwd');
     var pwdMeterEl = document.getElementById('acc-pwd-strength');
 
+    if (window.WIKI_STORE && window.WIKI_STORE.getState().achievements) {
+      settings.achievementsPublic = !!window.WIKI_STORE.getState().achievements.publicProfile;
+    }
+
     function syncForm() {
       if (nameInp) nameInp.value = settings.displayName;
       if (stationInp) stationInp.value = settings.station;
@@ -1475,8 +1590,12 @@
         settings.notify4Eyes = n4Toggle ? n4Toggle.checked : true;
         settings.notifySeason = nSeasonToggle ? nSeasonToggle.checked : true;
         writeStorage(STORAGE_ACCOUNT, settings);
+        if (window.WIKI_STORE && typeof window.WIKI_STORE.setAchievementsPublic === 'function') {
+          window.WIKI_STORE.setAchievementsPublic(settings.achievementsPublic);
+          window.WIKI_STORE.addAudit({ action: 'UPDATE_ACCOUNT_PRIVACY', target: 'AchievementsPublic=' + settings.achievementsPublic });
+        }
         syncForm();
-        notify('Đã lưu cài đặt hồ sơ', 'Tùy chọn quyền riêng tư và thông báo đã được cập nhật cục bộ.');
+        notify('Đã lưu cài đặt hồ sơ', 'Tùy chọn quyền riêng tư đã đồng bộ với WIKI_STORE.');
       });
     }
 
@@ -1484,6 +1603,9 @@
       pubToggle.addEventListener('change', function () {
         settings.achievementsPublic = pubToggle.checked;
         writeStorage(STORAGE_ACCOUNT, settings);
+        if (window.WIKI_STORE && typeof window.WIKI_STORE.setAchievementsPublic === 'function') {
+          window.WIKI_STORE.setAchievementsPublic(settings.achievementsPublic);
+        }
         syncForm();
       });
     }
@@ -1907,8 +2029,61 @@
     });
 
     window.addEventListener('wiki:role-change', renderSitemap);
+    window.addEventListener('wiki:rolechange', renderSitemap);
+    window.addEventListener('wiki:storechange', renderSitemap);
     window.addEventListener('wiki:manifest-change', renderSitemap);
     renderSitemap();
+  }
+
+  // Cầu nối hiển thị AuditLog realtime từ window.WIKI_STORE trên trang audit-log.html
+  function initAuditLogRealtimeBridge() {
+    var mainAudit = document.getElementById('audit-log');
+    if (!mainAudit || !window.WIKI_STORE || typeof window.WIKI_STORE.getState !== 'function') return;
+
+    var host = document.getElementById('wiki-store-audit-bridge');
+    if (!host) {
+      host = el('section', { id: 'wiki-store-audit-bridge', className: 'max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 pt-6' });
+      mainAudit.insertBefore(host, mainAudit.firstChild);
+    }
+
+    function renderBridge() {
+      clearNode(host);
+      var logs = (window.WIKI_STORE.getState().auditLog || []).slice(0, 8);
+      var card = el('div', { className: 'ds-card flex flex-col gap-3 border-primary' }, [
+        el('div', { className: 'flex flex-wrap items-center justify-between gap-2' }, [
+          el('div', { className: 'flex items-center gap-2' }, [
+            el('span', { className: 'ds-badge ds-badge--primary font-mono', textContent: 'REALTIME · WIKI_STORE' }),
+            el('h2', { className: 'font-headline text-lg font-semibold text-on-surface', textContent: 'Nhật ký kiểm toán phát sinh trong phiên làm việc (' + logs.length + ' sự kiện gần nhất)' })
+          ]),
+          el('span', { className: 'font-mono text-xs text-on-surface-muted', textContent: 'Tự động cập nhật khi duyệt 4 mắt / xoay API Key / thử BR' })
+        ]),
+        el('div', { className: 'ds-table-wrap' }, [
+          el('table', { className: 'ds-table text-xs' }, [
+            el('thead', {}, el('tr', {}, [
+              el('th', { textContent: 'Thời gian' }),
+              el('th', { textContent: 'Tác nhân (Vai trò)' }),
+              el('th', { textContent: 'Hành động' }),
+              el('th', { textContent: 'Đối tượng / Kết quả' }),
+              el('th', { textContent: 'SHA-256' })
+            ])),
+            el('tbody', {}, logs.map(function (l) {
+              return el('tr', {}, [
+                el('td', { className: 'font-mono', textContent: l.time }),
+                el('td', { textContent: l.actor + ' (' + l.role + ')' }),
+                el('td', {}, el('span', { className: 'ds-badge ' + (l.severity === 'warn' ? 'ds-badge--danger' : 'ds-badge--primary') + ' font-mono', textContent: l.action })),
+                el('td', { textContent: l.target }),
+                el('td', { className: 'font-mono text-on-surface-muted', textContent: l.hash || 'sha256:...' })
+              ]);
+            }))
+          ])
+        ])
+      ]);
+      host.appendChild(card);
+    }
+
+    window.WIKI_STORE.subscribe(renderBridge);
+    window.addEventListener('wiki:rolechange', renderBridge);
+    renderBridge();
   }
 
   // Khởi tạo tất cả module khi DOM sẵn sàng
@@ -1924,6 +2099,7 @@
     initThemesStudio();
     initSystemStatus();
     initAboutSitemap();
+    initAuditLogRealtimeBridge();
   }
 
   if (document.readyState === 'loading') {

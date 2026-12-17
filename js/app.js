@@ -533,12 +533,36 @@
     }, { passive: true });
   }
 
+  function animateCounters(root){
+    var scope = root || document;
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    scope.querySelectorAll('[data-counter-target]').forEach(function(el){
+      var target = Number(el.dataset.counterTarget);
+      if(!isFinite(target)) return;
+      var suffix = el.dataset.counterSuffix || '';
+      if(reduced){
+        el.textContent = target.toLocaleString('vi-VN') + suffix;
+        return;
+      }
+      var start = performance.now();
+      var dur = 320;
+      function step(ts){
+        var p = Math.min(1, (ts - start) / dur);
+        var eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(target * eased).toLocaleString('vi-VN') + suffix;
+        if(p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  }
+
   window.WIKI_UI = {
     el: el,
     foldText: foldText,
     toast: toast,
     copy: copy,
     openModal: openModal,
-    closeModal: closeModal
+    closeModal: closeModal,
+    animateCounters: animateCounters
   };
 })();

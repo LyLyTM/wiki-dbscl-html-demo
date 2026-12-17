@@ -1,0 +1,155 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Phòng Thử nghiệm Luật Nghiệp vụ BR-01..BR-30 · Biosphere Wiki ĐBSCL</title>
+  <script>
+    (function () {
+      try {
+        var r = document.documentElement;
+        var sz = localStorage.getItem('kb-text-size');
+        if (sz === '100' || sz === '112' || sz === '125') r.dataset.kbTextSize = sz;
+        var lg = localStorage.getItem('kb-lang');
+        if (lg === 'vi' || lg === 'en') r.setAttribute('lang', lg);
+        var pr = localStorage.getItem('wiki_theme_preset');
+        if (pr) r.dataset.themePreset = pr;
+        var ct = localStorage.getItem('wiki_a11y_contrast');
+        if (ct) r.dataset.a11yContrast = ct;
+        var mt = localStorage.getItem('wiki_a11y_motion');
+        if (mt) r.dataset.a11yMotion = mt;
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../css/fluid.css">
+  <link rel="stylesheet" href="../assets/styles/5dcc1a66.css">
+  <link rel="stylesheet" href="../assets/fonts/fonts.css">
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-strong': '#0D6847',
+        'on-primary-strong': '#FFFFFF',
+        'primary': '#188058',
+        'on-primary': '#FFFFFF',
+        'accent': '#52A882',
+        'on-accent': '#161B19',
+        'surface': '#FAF6ED',
+        'on-surface': '#161B19',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#161B19',
+        'on-surface-muted': '#5A635E',
+        'outline': '#E5DFD2',
+        'error': '#C94040',
+        'on-error': '#FFFFFF'
+      },
+      borderRadius: { 'sm': '4px', 'DEFAULT': '8px', 'md': '12px', 'lg': '16px', 'xl': '20px', 'full': '9999px' },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace']
+      }
+    }
+  }
+};</script>
+  <link rel="stylesheet" href="../css/stitch-bridge.css">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .glass-nav { background-color: color-mix(in srgb, #FAF6ED 92%, transparent); backdrop-filter: blur(12px); }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+  <a href="#main-content" class="skip">Bỏ qua đến nội dung chính</a>
+
+  <header class="sticky top-0 z-30 glass-nav border-b border-outline">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 h-[68px] flex items-center justify-between gap-4">
+      <a href="../index.html" class="flex items-center gap-2 shrink-0 rounded">
+        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
+        <span class="font-body font-semibold text-sm sm:text-base text-on-surface">Biosphere Wiki ĐBSCL</span>
+      </a>
+      <nav aria-label="Điều hướng chính" class="hidden lg:flex items-center gap-6">
+        <a href="schema-explorer.html" class="text-sm text-on-surface-muted hover:text-on-surface">48 Bảng PG16</a>
+        <a href="br-compliance-lab.html" class="text-sm text-primary-strong font-semibold" aria-current="page">Phòng thử BR</a>
+        <a href="review.html" class="text-sm text-on-surface-muted hover:text-on-surface">Duyệt 4 mắt</a>
+        <a href="audit-log.html" class="text-sm text-on-surface-muted hover:text-on-surface">AuditLog</a>
+        <a href="thesis-showcase.html" class="text-sm text-on-surface-muted hover:text-on-surface">Bảo vệ IN4211</a>
+      </nav>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" data-open-cmd class="hidden md:inline-flex items-center gap-2 px-3 min-h-[40px] rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+          <span class="text-xs">Tìm kiếm</span>
+          <kbd class="ds-kbd">Ctrl K</kbd>
+        </button>
+        <a href="login.html" class="inline-flex items-center justify-center px-3 min-h-[40px] rounded text-sm text-primary-strong hover:bg-surface-card">Đăng nhập</a>
+        <a href="register.html" class="inline-flex items-center justify-center px-4 min-h-[40px] rounded bg-primary text-on-primary text-sm hover:bg-primary-strong">Đăng ký</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1" class="flex-1 pb-12">
+    <div id="page-br-compliance-lab">
+      <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 pt-6 flex flex-col gap-6">
+        <section class="ds-card flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div class="flex flex-col gap-2 max-w-[780px]">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="ds-badge ds-badge--primary font-mono">P156 · BUSINESS RULES LAB</span>
+              <span class="ds-badge font-mono">BR-01 ĐẾN BR-30 · WIKI_STORE</span>
+            </div>
+            <h1 class="font-headline text-3xl sm:text-4xl font-semibold text-on-surface">Phòng Thử nghiệm Tuân thủ Luật BR-01..BR-30</h1>
+            <p class="text-sm sm:text-base text-on-surface-muted">Kiểm thử tương tác toàn bộ 30 quy tắc nghiệp vụ cốt lõi: lọc công khai BR-02, kiểm duyệt 4 mắt chống tự duyệt BR-06, ánh xạ 5 đơn vị NQ 202/2025 (BR-18), và phân biệt giá trị N/A với thiếu dữ liệu (BR-24). Mọi lượt chạy đều ghi nhận vào AuditLog.</p>
+            <div class="flex flex-wrap gap-2 mt-2">
+              <button id="br-run-all-btn" type="button" class="ds-btn">Chạy kiểm chứng toàn bộ 30 luật</button>
+              <a href="audit-log.html" class="ds-btn ds-btn--secondary">Xem AuditLog vừa ghi</a>
+            </div>
+          </div>
+          <img src="../assets/stitch/p11_ki_m_duy_t_4_m_t_qu_n_tr_si_u_d_li_u_kiem_duyet_biosphere_wiki_bscl/image_3.png" alt="Minh họa quy trình kiểm duyệt bốn mắt BR-06" class="w-full md:w-[240px] h-[140px] object-cover rounded-xl border border-outline shrink-0">
+        </section>
+
+        <div id="br-batch-summary"></div>
+
+        <section class="bento-12 items-start">
+          <div class="bento-span-5 ds-card flex flex-col gap-3 min-w-0">
+            <h2 class="font-headline text-xl font-semibold text-on-surface">Danh sách 30 Luật BR</h2>
+            <label for="br-search-input" class="sr-only">Tìm mã luật BR</label>
+            <input id="br-search-input" type="search" placeholder="Tìm mã BR-06, NQ 202, 4 mắt..." class="ds-input text-sm">
+            <div id="br-category-filters" class="flex flex-wrap gap-1.5"></div>
+            <div id="br-rules-list" class="flex flex-col gap-2 max-h-[620px] overflow-y-auto pr-1"></div>
+          </div>
+
+          <div id="br-test-stage" class="bento-span-7 ds-card flex flex-col min-w-0"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-surface border-t border-outline">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" width="36" height="36" class="h-9 w-9 object-contain">
+        <div>
+          <p class="text-sm font-semibold text-on-surface">Biosphere Wiki ĐBSCL</p>
+          <p class="text-xs text-on-surface-muted">Kiểm thử Tuân thủ BR-01..BR-30 · Domain Guardrails</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-4 text-xs text-on-surface-muted">
+        <a href="schema-explorer.html" class="hover:text-primary-strong">48 Bảng PostgreSQL</a>
+        <a href="review.html" class="hover:text-primary-strong">Hàng đợi duyệt 4 mắt</a>
+        <a href="about-sitemap.html" class="hover:text-primary-strong">Sitemap hệ thống</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="platform-live-region" class="sr-only" aria-live="polite"></div>
+  <script src="../js/data.js"></script>
+  <script src="../js/roles.js"></script>
+  <script src="../js/manifest.js"></script>
+  <script src="../js/wiki-store.js"></script>
+  <script src="../js/rbac-shell.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/illustrations.js"></script>
+  <script src="../js/platform-extra.js"></script>
+</body></html>

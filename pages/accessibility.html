@@ -4,7 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Tuyên bố trợ năng — Biosphere Wiki ĐBSCL</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link rel="stylesheet" href="../assets/styles/0dfa9d9c.css">
+  <link rel="stylesheet" href="../assets/fonts/fonts.css">
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
@@ -75,10 +76,6 @@ globalThis.tailwind.config = {
     }
   }
 };</script>
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <link rel="stylesheet" href="../css/fluid.css">
   <link rel="stylesheet" href="../css/stitch-bridge.css">
   <style>
@@ -92,6 +89,7 @@ globalThis.tailwind.config = {
 <style>.skip{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}.skip:focus{left:8px;top:8px;width:auto;height:auto;padding:10px 16px;z-index:99;background:#0D6847;color:#FFFFFF;border-radius:8px}</style><meta name="description" content="Phím tắt, cỡ chữ, giảm chuyển động và cách báo lỗi trợ năng.">
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+  <a href="#main-content" class="skip">Bỏ qua đến nội dung chính</a>
 
   <!-- Shell Header -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
@@ -121,7 +119,7 @@ globalThis.tailwind.config = {
     </div>
   </header>
 
-  <main id="main-accessibility" class="pb-3xl">
+  <main id="main-content" tabindex="-1" class="pb-3xl">
 
 <section class="w-full max-w-[min(1440px,96vw)] mx-auto px-xl pt-2xl pb-xl">
   <div class="grid grid-cols-1  gap-xl items-end">
@@ -164,8 +162,7 @@ globalThis.tailwind.config = {
     </div>
   </div>
 </section>
-<script>(function(){var bs=document.querySelectorAll('.fs-btn');bs.forEach(function(b){b.addEventListener('click',function(){bs.forEach(function(x){x.setAttribute('aria-pressed','false');x.classList.remove('filter-on');});b.setAttribute('aria-pressed','true');b.classList.add('filter-on');document.documentElement.style.fontSize=b.getAttribute('data-fs');});});})();</script>
-</main>
+<script>(function(){var bs=document.querySelectorAll('.fs-btn');bs.forEach(function(b){b.addEventListener('click',function(){bs.forEach(function(x){x.setAttribute('aria-pressed','false');x.classList.remove('filter-on');});b.setAttribute('aria-pressed','true');b.classList.add('filter-on');var fs=b.getAttribute('data-fs');document.documentElement.style.fontSize=fs;var code=fs==='125%'?'125':(fs==='112.5%'?'112':'100');try{localStorage.setItem('kb-text-size',code);document.documentElement.dataset.kbTextSize=code;}catch(_){}if(window.WIKI_STORE&&typeof window.WIKI_STORE.addAudit==='function'){window.WIKI_STORE.addAudit({action:'A11Y_TEXT_SIZE',target:'Cỡ chữ '+fs});}});});})();</script>
 
   </main>
 
@@ -236,7 +233,10 @@ globalThis.tailwind.config = {
   <script src="../js/data.js"></script>
   <script src="../js/roles.js"></script>
   <script src="../js/manifest.js"></script>
+  <script src="../js/wiki-store.js"></script>
   <script src="../js/rbac-shell.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/illustrations.js"></script>
   <script src="../js/admin-interactive.js"></script>
 </body>
 </html>

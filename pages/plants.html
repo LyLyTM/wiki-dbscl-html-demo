@@ -4,7 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Cây trồng & thực vật ĐBSCL — Biosphere Wiki ĐBSCL</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link rel="stylesheet" href="../assets/styles/0dfa9d9c.css">
+  <link rel="stylesheet" href="../assets/fonts/fonts.css">
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
@@ -75,10 +76,6 @@ globalThis.tailwind.config = {
     }
   }
 };</script>
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <link rel="stylesheet" href="../css/fluid.css">
   <link rel="stylesheet" href="../css/stitch-bridge.css">
   <style>
@@ -90,6 +87,7 @@ globalThis.tailwind.config = {
     }
   </style>
 <style>.skip{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}.skip:focus{left:8px;top:8px;width:auto;height:auto;padding:10px 16px;z-index:99;background:#0D6847;color:#FFFFFF;border-radius:8px}</style><meta name="description" content="Cây trồng, cây ngập mặn và thủy sinh; chuỗi cây — sâu hại — thiên địch theo FR-19.">
+  <link rel="stylesheet" href="../css/field-guide.css">
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
 
@@ -126,10 +124,10 @@ globalThis.tailwind.config = {
 <section class="w-full max-w-[min(1440px,96vw)] mx-auto px-xl pt-2xl pb-xl">
   <div class="grid grid-cols-1  gap-xl items-end">
     <div>
-      <p class="font-mono text-mono-sm text-primary-strong">FR-16 · FR-17 · FR-18 · FR-19 — THỰC VẬT ĐBSCL</p>
+      <p class="font-mono text-mono-sm text-primary-strong">THỰC VẬT ĐBSCL</p>
       <h1 class="mt-sm font-headline text-headline-lg text-on-surface text-balance">Cây trồng &amp; thực vật</h1>
       <p class="mt-md max-w-[62ch] font-body text-body-lg text-on-surface-muted text-pretty">Cây là đầu mối của mọi chuỗi sinh thái trong kho: từ cây ta lần ra sâu hại, rồi tới thiên địch của chúng. Tên tỉnh theo 5 đơn vị hiện hành (NQ 202/2025), tên cũ giữ trong ngoặc để tra ngược.</p>
-      <div class="mt-lg flex flex-wrap gap-sm"><a href="ecology-web.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg transition-colors">Mở mạng liên kết</a><a href="diseases.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-surface-card border border-outline text-on-surface hover:border-primary font-body text-label-lg transition-colors">Bệnh trên cây</a></div>
+      <div class="mt-lg flex flex-wrap gap-sm"><a href="ecology-web.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg transition-colors">Mở mạng liên kết</a><a href="diseases.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-surface-card border border-outline text-on-surface hover:border-primary font-body text-label-lg transition-colors">Bệnh trên cây</a><a href="plant-edit.html?id=new" data-rbac-page="P99" class="ds-btn ds-btn-secondary">Thêm hồ sơ</a></div>
     </div>
     
   </div>
@@ -137,113 +135,113 @@ globalThis.tailwind.config = {
 <div class="w-full max-w-[min(1440px,96vw)] mx-auto px-xl pb-lg"><div class="flex flex-wrap items-center gap-sm" role="group" aria-label="Lọc theo nhóm"><button type="button" data-filter="all" aria-pressed="true" class="ui-press filter-btn filter-on px-md py-xs min-h-11 rounded-full border border-outline bg-surface-card font-body text-label-lg text-on-surface hover:border-primary transition-colors">Tất cả</button><button type="button" data-filter="lua" aria-pressed="false" class="ui-press filter-btn px-md py-xs min-h-11 rounded-full border border-outline bg-surface-card font-body text-label-lg text-on-surface hover:border-primary transition-colors">Cây lúa</button><button type="button" data-filter="cantrai" aria-pressed="false" class="ui-press filter-btn px-md py-xs min-h-11 rounded-full border border-outline bg-surface-card font-body text-label-lg text-on-surface hover:border-primary transition-colors">Cây ăn trái</button><button type="button" data-filter="ngap" aria-pressed="false" class="ui-press filter-btn px-md py-xs min-h-11 rounded-full border border-outline bg-surface-card font-body text-label-lg text-on-surface hover:border-primary transition-colors">Ngập mặn & phèn</button><button type="button" data-filter="thuy" aria-pressed="false" class="ui-press filter-btn px-md py-xs min-h-11 rounded-full border border-outline bg-surface-card font-body text-label-lg text-on-surface hover:border-primary transition-colors">Thủy sinh</button></div></div>
 <section class="w-full max-w-[min(1440px,96vw)] mx-auto px-xl"><div class="grid grid-auto-fit gap-lg">
 <article class="species-card taxon-card group bg-surface-card border border-outline rounded-xl overflow-hidden flex flex-col" data-group="lua">
-  <a href="species.html?id=lua-mua-noi" class="block" aria-label="Xem Lúa mùa nổi">
-    <div class="art g1 relative flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1.15em;vertical-align:-0.2em">grass</span></div>
+  <a href="plant-detail.html?id=lua-mua-noi" class="block" aria-label="Xem Lúa mùa nổi">
+    <div class="art g1 relative flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1.15em;vertical-align:-0.2em">grass</span><span class="fg-tag">Đồng lũ</span></div>
   </a>
   <div class="p-lg flex flex-col gap-xs flex-1">
-    <h3 class="font-title text-title-lg text-on-surface"><a href="species.html?id=lua-mua-noi" class="hover:text-primary-strong">Lúa mùa nổi</a></h3>
+    <h3 class="font-title text-title-lg text-on-surface"><a href="plant-detail.html?id=lua-mua-noi" class="hover:text-primary-strong">Lúa mùa nổi</a></h3>
     <p class="font-body text-body-md italic text-on-surface-muted">Oryza sativa</p>
     <p class="font-body text-body-md text-on-surface-muted">Cây lúa · Đồng lũ sâu · An Giang (gồm Kiên Giang cũ)</p>
-    <a href="species.html?id=lua-mua-noi" class="mt-auto pt-sm font-body text-label-lg text-primary-strong hover:underline">Xem chi tiết →</a>
+    <a href="plant-detail.html?id=lua-mua-noi" class="mt-auto pt-sm font-body text-label-lg text-primary-strong hover:underline">Xem chi tiết →</a>
   </div>
 </article>
 <article class="species-card taxon-card group bg-surface-card border border-outline rounded-xl overflow-hidden flex flex-col" data-group="thuy">
-  <a href="species.html?id=sen-hong" class="block" aria-label="Xem Sen hồng">
-    <div class="art g2 relative flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1.15em;vertical-align:-0.2em">water_lily</span></div>
+  <a href="plant-detail.html?id=sen-hong" class="block" aria-label="Xem Sen hồng">
+    <div class="art g2 relative flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1.15em;vertical-align:-0.2em">local_florist</span><span class="fg-tag">Đầm sen</span></div>
   </a>
   <div class="p-lg flex flex-col gap-xs flex-1">
-    <h3 class="font-title text-title-lg text-on-surface"><a href="species.html?id=sen-hong" class="hover:text-primary-strong">Sen hồng</a></h3>
+    <h3 class="font-title text-title-lg text-on-surface"><a href="plant-detail.html?id=sen-hong" class="hover:text-primary-strong">Sen hồng</a></h3>
     <p class="font-body text-body-md italic text-on-surface-muted">Nelumbo nucifera</p>
     <p class="font-body text-body-md text-on-surface-muted">Cây thủy sinh · Ao đầm, đồng trũng · Đồng Tháp</p>
-    <a href="species.html?id=sen-hong" class="mt-auto pt-sm font-body text-label-lg text-primary-strong hover:underline">Xem chi tiết →</a>
+    <a href="plant-detail.html?id=sen-hong" class="mt-auto pt-sm font-body text-label-lg text-primary-strong hover:underline">Xem chi tiết →</a>
   </div>
 </article>
 <article class="species-card taxon-card group bg-surface-card border border-outline rounded-xl overflow-hidden flex flex-col" data-group="cantrai">
-  <a href="plants.html" class="block" aria-label="Xem Xoài cát Hòa Lộc">
-    <div class="art g3 relative flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1.15em;vertical-align:-0.2em">nutrition</span></div>
+  <a href="plant-detail.html?id=xoai-cat" class="block" aria-label="Xem Xoài cát Hòa Lộc">
+    <div class="art g3 relative flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1.15em;vertical-align:-0.2em">nutrition</span><span class="fg-tag">Vườn cây</span></div>
   </a>
   <div class="p-lg flex flex-col gap-xs flex-1">
-    <h3 class="font-title text-title-lg text-on-surface"><a href="plants.html" class="hover:text-primary-strong">Xoài cát Hòa Lộc</a></h3>
+    <h3 class="font-title text-title-lg text-on-surface"><a href="plant-detail.html?id=xoai-cat" class="hover:text-primary-strong">Xoài cát Hòa Lộc</a></h3>
     <p class="font-body text-body-md italic text-on-surface-muted">Mangifera indica</p>
     <p class="font-body text-body-md text-on-surface-muted">Cây ăn trái · Vườn Tiền Giang cũ · Nay thuộc Đồng Tháp</p>
-    <a href="plants.html" class="mt-auto pt-sm font-body text-label-lg text-primary-strong hover:underline">Xem chi tiết →</a>
+    <a href="plant-detail.html?id=xoai-cat" class="mt-auto pt-sm font-body text-label-lg text-primary-strong hover:underline">Xem chi tiết →</a>
   </div>
 </article>
 <article class="species-card taxon-card group bg-surface-card border border-outline rounded-xl overflow-hidden flex flex-col" data-group="cantrai">
-  <a href="plants.html" class="block" aria-label="Xem Quýt hồng">
-    <div class="art g4 relative flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1.15em;vertical-align:-0.2em">citrus</span></div>
+  <a href="plant-detail.html?id=quyt-hong" class="block" aria-label="Xem Quýt hồng">
+    <div class="art g4 relative flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1.15em;vertical-align:-0.2em">nutrition</span><span class="fg-tag">Cù lao</span></div>
   </a>
   <div class="p-lg flex flex-col gap-xs flex-1">
-    <h3 class="font-title text-title-lg text-on-surface"><a href="plants.html" class="hover:text-primary-strong">Quýt hồng</a></h3>
+    <h3 class="font-title text-title-lg text-on-surface"><a href="plant-detail.html?id=quyt-hong" class="hover:text-primary-strong">Quýt hồng</a></h3>
     <p class="font-body text-body-md italic text-on-surface-muted">Citrus reticulata</p>
     <p class="font-body text-body-md text-on-surface-muted">Cây ăn trái · Cù lao Vĩnh Long · Quanh năm</p>
-    <a href="plants.html" class="mt-auto pt-sm font-body text-label-lg text-primary-strong hover:underline">Xem chi tiết →</a>
+    <a href="plant-detail.html?id=quyt-hong" class="mt-auto pt-sm font-body text-label-lg text-primary-strong hover:underline">Xem chi tiết →</a>
   </div>
 </article>
 <article class="species-card taxon-card group bg-surface-card border border-outline rounded-xl overflow-hidden flex flex-col" data-group="cantrai">
-  <a href="plants.html" class="block" aria-label="Xem Sầu riêng Ri6">
-    <div class="art g1 relative flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1.15em;vertical-align:-0.2em">park</span></div>
+  <a href="plant-detail.html?id=sau-rieng" class="block" aria-label="Xem Sầu riêng Ri6">
+    <div class="art g1 relative flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1.15em;vertical-align:-0.2em">park</span><span class="fg-tag">Phù sa</span></div>
   </a>
   <div class="p-lg flex flex-col gap-xs flex-1">
-    <h3 class="font-title text-title-lg text-on-surface"><a href="plants.html" class="hover:text-primary-strong">Sầu riêng Ri6</a></h3>
+    <h3 class="font-title text-title-lg text-on-surface"><a href="plant-detail.html?id=sau-rieng" class="hover:text-primary-strong">Sầu riêng Ri6</a></h3>
     <p class="font-body text-body-md italic text-on-surface-muted">Durio zibethinus</p>
     <p class="font-body text-body-md text-on-surface-muted">Cây ăn trái · Đất vườn phù sa · Đồng Tháp</p>
-    <a href="plants.html" class="mt-auto pt-sm font-body text-label-lg text-primary-strong hover:underline">Xem chi tiết →</a>
+    <a href="plant-detail.html?id=sau-rieng" class="mt-auto pt-sm font-body text-label-lg text-primary-strong hover:underline">Xem chi tiết →</a>
   </div>
 </article>
 <article class="species-card taxon-card group bg-surface-card border border-outline rounded-xl overflow-hidden flex flex-col" data-group="ngap">
-  <a href="species.html?id=tram" class="block" aria-label="Xem Tràm">
-    <div class="art g2 relative flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1.15em;vertical-align:-0.2em">forest</span></div>
+  <a href="plant-detail.html?id=tram" class="block" aria-label="Xem Tràm">
+    <div class="art g2 relative flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1.15em;vertical-align:-0.2em">forest</span><span class="fg-tag">Đất phèn</span></div>
   </a>
   <div class="p-lg flex flex-col gap-xs flex-1">
-    <h3 class="font-title text-title-lg text-on-surface"><a href="species.html?id=tram" class="hover:text-primary-strong">Tràm</a></h3>
+    <h3 class="font-title text-title-lg text-on-surface"><a href="plant-detail.html?id=tram" class="hover:text-primary-strong">Tràm</a></h3>
     <p class="font-body text-body-md italic text-on-surface-muted">Melaleuca cajuputi</p>
     <p class="font-body text-body-md text-on-surface-muted">Cây rừng ngập nước · Đất phèn · Tứ giác Long Xuyên</p>
-    <a href="species.html?id=tram" class="mt-auto pt-sm font-body text-label-lg text-primary-strong hover:underline">Xem chi tiết →</a>
+    <a href="plant-detail.html?id=tram" class="mt-auto pt-sm font-body text-label-lg text-primary-strong hover:underline">Xem chi tiết →</a>
   </div>
 </article>
 <article class="species-card taxon-card group bg-surface-card border border-outline rounded-xl overflow-hidden flex flex-col" data-group="ngap">
-  <a href="species.html?id=duoc-doi" class="block" aria-label="Xem Đước đôi">
-    <div class="art g3 relative flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1.15em;vertical-align:-0.2em">waves</span></div>
+  <a href="plant-detail.html?id=duoc-doi" class="block" aria-label="Xem Đước đôi">
+    <div class="art g3 relative flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1.15em;vertical-align:-0.2em">waves</span><span class="fg-tag">Ven biển</span></div>
   </a>
   <div class="p-lg flex flex-col gap-xs flex-1">
-    <h3 class="font-title text-title-lg text-on-surface"><a href="species.html?id=duoc-doi" class="hover:text-primary-strong">Đước đôi</a></h3>
+    <h3 class="font-title text-title-lg text-on-surface"><a href="plant-detail.html?id=duoc-doi" class="hover:text-primary-strong">Đước đôi</a></h3>
     <p class="font-body text-body-md italic text-on-surface-muted">Rhizophora apiculata</p>
     <p class="font-body text-body-md text-on-surface-muted">Cây ngập mặn · Chắn sóng ven biển · Cà Mau</p>
-    <a href="species.html?id=duoc-doi" class="mt-auto pt-sm font-body text-label-lg text-primary-strong hover:underline">Xem chi tiết →</a>
+    <a href="plant-detail.html?id=duoc-doi" class="mt-auto pt-sm font-body text-label-lg text-primary-strong hover:underline">Xem chi tiết →</a>
   </div>
 </article>
 <article class="species-card taxon-card group bg-surface-card border border-outline rounded-xl overflow-hidden flex flex-col" data-group="ngap">
-  <a href="plants.html" class="block" aria-label="Xem Mắm trắng">
-    <div class="art g4 relative flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1.15em;vertical-align:-0.2em">anchor</span></div>
+  <a href="plant-detail.html?id=mam-trang" class="block" aria-label="Xem Mắm trắng">
+    <div class="art g4 relative flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1.15em;vertical-align:-0.2em">forest</span><span class="fg-tag">Bãi bồi</span></div>
   </a>
   <div class="p-lg flex flex-col gap-xs flex-1">
-    <h3 class="font-title text-title-lg text-on-surface"><a href="plants.html" class="hover:text-primary-strong">Mắm trắng</a></h3>
+    <h3 class="font-title text-title-lg text-on-surface"><a href="plant-detail.html?id=mam-trang" class="hover:text-primary-strong">Mắm trắng</a></h3>
     <p class="font-body text-body-md italic text-on-surface-muted">Avicennia alba</p>
     <p class="font-body text-body-md text-on-surface-muted">Cây ngập mặn tiên phong · Bạc Liêu cũ, nay thuộc Cà Mau</p>
-    <a href="plants.html" class="mt-auto pt-sm font-body text-label-lg text-primary-strong hover:underline">Xem chi tiết →</a>
+    <a href="plant-detail.html?id=mam-trang" class="mt-auto pt-sm font-body text-label-lg text-primary-strong hover:underline">Xem chi tiết →</a>
   </div>
 </article>
 <article class="species-card taxon-card group bg-surface-card border border-outline rounded-xl overflow-hidden flex flex-col" data-group="thuy">
-  <a href="species.html?id=dua-nuoc" class="block" aria-label="Xem Dừa nước">
-    <div class="art g2 relative flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1.15em;vertical-align:-0.2em">water</span></div>
+  <a href="plant-detail.html?id=dua-nuoc" class="block" aria-label="Xem Dừa nước">
+    <div class="art g2 relative flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1.15em;vertical-align:-0.2em">water</span><span class="fg-tag">Nước lợ</span></div>
   </a>
   <div class="p-lg flex flex-col gap-xs flex-1">
-    <h3 class="font-title text-title-lg text-on-surface"><a href="species.html?id=dua-nuoc" class="hover:text-primary-strong">Dừa nước</a></h3>
+    <h3 class="font-title text-title-lg text-on-surface"><a href="plant-detail.html?id=dua-nuoc" class="hover:text-primary-strong">Dừa nước</a></h3>
     <p class="font-body text-body-md italic text-on-surface-muted">Nypa fruticans</p>
     <p class="font-body text-body-md text-on-surface-muted">Cây nước lợ · Bờ sông, kênh rạch · Sóc Trăng cũ</p>
-    <a href="species.html?id=dua-nuoc" class="mt-auto pt-sm font-body text-label-lg text-primary-strong hover:underline">Xem chi tiết →</a>
+    <a href="plant-detail.html?id=dua-nuoc" class="mt-auto pt-sm font-body text-label-lg text-primary-strong hover:underline">Xem chi tiết →</a>
   </div>
 </article>
 <article class="species-card taxon-card group bg-surface-card border border-outline rounded-xl overflow-hidden flex flex-col" data-group="thuy">
-  <a href="species.html?id=luc-binh" class="block" aria-label="Xem Lục bình">
-    <div class="art g3 relative flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1.15em;vertical-align:-0.2em">warning</span></div>
+  <a href="plant-detail.html?id=luc-binh" class="block" aria-label="Xem Lục bình">
+    <div class="art g3 relative flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1.15em;vertical-align:-0.2em">warning</span><span class="fg-tag">Kênh rạch</span></div>
   </a>
   <div class="p-lg flex flex-col gap-xs flex-1">
-    <h3 class="font-title text-title-lg text-on-surface"><a href="species.html?id=luc-binh" class="hover:text-primary-strong">Lục bình</a></h3>
+    <h3 class="font-title text-title-lg text-on-surface"><a href="plant-detail.html?id=luc-binh" class="hover:text-primary-strong">Lục bình</a></h3>
     <p class="font-body text-body-md italic text-on-surface-muted">Eichhornia crassipes</p>
     <p class="font-body text-body-md text-on-surface-muted">Thủy sinh xâm lấn · Kênh rạch · Cần kiểm soát sinh khối</p>
-    <a href="species.html?id=luc-binh" class="mt-auto pt-sm font-body text-label-lg text-primary-strong hover:underline">Xem chi tiết →</a>
+    <a href="plant-detail.html?id=luc-binh" class="mt-auto pt-sm font-body text-label-lg text-primary-strong hover:underline">Xem chi tiết →</a>
   </div>
 </article></div></section>
 <section class="w-full max-w-[min(1440px,96vw)] mx-auto px-xl mt-3xl">
@@ -281,8 +279,6 @@ globalThis.tailwind.config = {
 })();
 </script>
 </main>
-
-  </main>
 
   <!-- Shell Footer -->
   <footer class="bg-surface border-t border-outline">
@@ -349,9 +345,12 @@ globalThis.tailwind.config = {
   </footer>
 
   <script src="../js/data.js"></script>
+  <script src="../js/illustrations.js"></script>
   <script src="../js/roles.js"></script>
+  <script src="../js/wiki-store.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>
+  <script src="../js/science-extra.js"></script>
   <script src="../js/admin-interactive.js"></script>
 </body>
 </html>
