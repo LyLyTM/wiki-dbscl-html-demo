@@ -110,9 +110,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         color-mix(in srgb, #0D6847 20%, transparent) 100%
       );
     }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
   </style>
 </head>
 <body class="bg-surface herbarium-grid text-on-surface font-body min-h-screen flex flex-col">
+  <a href="#main-content" class="skip">Bỏ qua đến nội dung chính</a>
 
   <header class="border-b border-outline bg-surface">
     <div class="max-w-[min(1360px,96vw)] mx-auto px-xl h-[68px] flex items-center justify-between gap-md">
@@ -130,11 +134,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
   </header>
 
-  <main class="flex-1 flex items-center justify-center px-xl py-2xl">
+  <main id="main-content" tabindex="-1" class="flex-1 flex items-center justify-center px-4 sm:px-xl py-6 sm:py-2xl">
     <div class="w-full max-w-[1040px] bg-surface-card border border-outline rounded-xl overflow-hidden soft-card grid grid-cols-1 lg:grid-cols-12 items-stretch">
 
       <!-- Cột trái: Xác minh Số điện thoại OTP -->
-      <section class="lg:col-span-7 p-xl md:p-2xl flex flex-col justify-between gap-lg min-w-0">
+      <section class="lg:col-span-7 p-5 sm:p-xl md:p-2xl flex flex-col justify-between gap-lg min-w-0">
         <div class="flex flex-col gap-lg">
           <div class="flex items-center gap-md">
             <div class="w-11 h-11 rounded-lg bg-surface border border-outline flex items-center justify-center text-primary-strong shrink-0">
@@ -150,14 +154,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             Nhập mã OTP 6 chữ số đã gửi qua tin nhắn SMS tới số điện thoại liên kết để đặt lại mật khẩu mới.
           </p>
 
-          <div role="tablist" aria-label="Phương thức khôi phục mật khẩu" class="grid grid-cols-3 gap-xs p-xs rounded-lg bg-surface border border-outline">
-            <a href="forgot-password.html" role="tab" aria-selected="false" class="inline-flex items-center justify-center px-sm py-sm min-h-10 rounded font-body text-label-sm text-on-surface-muted hover:text-on-surface transition-colors duration-state-change">
+          <div role="tablist" aria-label="Phương thức khôi phục mật khẩu" class="grid grid-cols-1 sm:grid-cols-3 gap-xs p-xs rounded-lg bg-surface border border-outline">
+            <a href="forgot-password.html" role="tab" aria-selected="false" class="inline-flex items-center justify-center px-sm py-sm min-h-[44px] rounded font-body text-label-sm text-on-surface-muted hover:text-on-surface transition-colors duration-state-change">
               Email liên kết
             </a>
-            <a href="forgot-email-otp.html" role="tab" aria-selected="false" class="inline-flex items-center justify-center px-sm py-sm min-h-10 rounded font-body text-label-sm text-on-surface-muted hover:text-on-surface transition-colors duration-state-change">
+            <a href="forgot-email-otp.html" role="tab" aria-selected="false" class="inline-flex items-center justify-center px-sm py-sm min-h-[44px] rounded font-body text-label-sm text-on-surface-muted hover:text-on-surface transition-colors duration-state-change">
               Email OTP
             </a>
-            <button type="button" role="tab" aria-selected="true" class="px-sm py-sm min-h-10 rounded font-body text-label-sm bg-surface-card text-primary-strong border border-outline">
+            <button type="button" role="tab" aria-selected="true" class="px-sm py-sm min-h-[44px] rounded font-body text-label-sm bg-surface-card text-primary-strong border border-outline">
               Số điện thoại OTP
             </button>
           </div>
@@ -171,7 +175,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                     <span class="font-mono text-mono-sm text-on-surface-muted absolute left-3 pointer-events-none">+84</span>
                     <input id="forgot-otp-contact" type="tel" required value="912 345 678" inputmode="numeric" class="w-full pl-12 pr-md py-sm min-h-[44px] rounded bg-surface border border-outline text-on-surface font-mono text-mono-md tabular-nums focus:bg-surface-card focus:outline-none focus:border-primary focus:ring-2 focus:ring-accent/30">
                   </div>
-                  <button type="button" data-otp-resend data-otp-autostart="true" data-otp-seconds="60" data-otp-prefix="Gửi lại SMS" data-otp-default-label="Gửi SMS OTP" data-otp-channel="sms" data-otp-source="forgot-otp-contact" data-otp-status="forgot-otp-status" class="px-md py-sm min-h-[44px] rounded bg-surface-card border border-outline text-primary-strong font-body text-label-sm hover:border-primary shrink-0 transition-colors duration-state-change">
+                  <button type="button" data-otp-resend data-otp-autostart="true" data-otp-seconds="60" data-otp-prefix="Gửi lại SMS" data-otp-default-label="Gửi SMS OTP" data-otp-channel="sms" data-otp-source="forgot-otp-contact" data-otp-status="forgot-otp-status" class="px-md py-sm min-h-[44px] rounded bg-surface-card border border-outline text-primary-strong font-body text-label-sm tabular-nums hover:border-primary shrink-0 transition-colors duration-state-change">
                     Gửi lại SMS (60s)
                   </button>
                 </div>
@@ -181,9 +185,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <div class="flex flex-col gap-xs">
                 <div class="flex items-center justify-between gap-sm">
                   <span class="font-body text-label-lg text-on-surface">Mã OTP qua tin nhắn SMS</span>
-                  <span class="font-mono text-mono-sm text-primary-strong">HIỆU LỰC 03:00</span>
+                  <span class="font-mono text-mono-sm text-primary-strong tabular-nums">HIỆU LỰC 03:00</span>
                 </div>
-                <div id="forgot-otp-grid" data-otp-grid class="grid grid-cols-6 gap-sm">
+                <div id="forgot-otp-grid" data-otp-grid class="grid grid-cols-6 gap-1.5 sm:gap-sm">
                   <input type="text" inputmode="numeric" maxlength="1" aria-label="Chữ số 1" value="8" class="w-full min-h-[48px] rounded bg-surface-card border border-primary text-on-surface font-mono text-title-lg tabular-nums text-center focus:outline-none focus:ring-2 focus:ring-accent/30">
                   <input type="text" inputmode="numeric" maxlength="1" aria-label="Chữ số 2" value="4" class="w-full min-h-[48px] rounded bg-surface-card border border-primary text-on-surface font-mono text-title-lg tabular-nums text-center focus:outline-none focus:ring-2 focus:ring-accent/30">
                   <input type="text" inputmode="numeric" maxlength="1" aria-label="Chữ số 3" value="0" class="w-full min-h-[48px] rounded bg-surface-card border border-primary text-on-surface font-mono text-title-lg tabular-nums text-center focus:outline-none focus:ring-2 focus:ring-accent/30">
@@ -195,7 +199,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <span id="forgot-otp-code-err" class="font-body text-label-sm text-error" hidden></span>
               </div>
 
-              <button type="submit" class="w-full inline-flex items-center justify-center gap-sm px-lg py-sm min-h-12 rounded bg-primary text-on-primary font-body text-label-lg transition-colors duration-state-change hover:bg-primary-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2">
+              <button type="submit" class="ds-btn w-full min-h-[48px]">
                 <span>Xác nhận &amp; Đặt mật khẩu mới</span>
               </button>
             </form>
@@ -222,14 +226,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
         </div>
 
-        <div class="pt-md border-t border-outline flex items-center justify-between gap-sm">
+        <div class="pt-md border-t border-outline flex flex-wrap items-center justify-between gap-sm">
           <a href="login.html" class="inline-flex items-center gap-xs font-body text-label-lg text-primary hover:text-primary-strong hover:underline">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
             <span>Quay lại Đăng nhập</span>
           </a>
-          <a href="register.html" class="font-body text-label-sm text-on-surface-muted hover:text-on-surface">
-            Tạo tài khoản mới
-          </a>
+          <div class="flex flex-wrap items-center gap-md font-body text-label-sm">
+            <a href="sessions-security.html" data-rbac-page="P75" class="text-on-surface-muted hover:text-primary-strong">Phiên &amp; 2FA</a>
+            <a href="register.html" class="text-on-surface-muted hover:text-on-surface">Tạo tài khoản mới</a>
+          </div>
         </div>
       </section>
 

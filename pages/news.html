@@ -108,10 +108,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+  <a href="#news-hub" class="skip">Chuyển tới nội dung chính</a>
 
   <!-- Shell Header -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
-    <div class="max-w-[1360px] mx-auto px-xl h-[68px] flex items-center justify-between gap-lg">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-xl h-[68px] flex items-center justify-between gap-lg">
       <a href="../index.html" class="flex items-center gap-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded">
         <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
         <span class="font-body text-title-md text-on-surface" data-design-text-token="title-md">Biosphere Wiki ĐBSCL</span>
@@ -141,10 +142,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
   </header>
 
-  <main id="news-hub" class="flex-1 pb-2xl">
+  <main id="news-hub" class="flex-1 pb-2xl" tabindex="-1">
     <!-- Page Header -->
     <section class="border-b border-outline bg-surface-card/60">
-      <div class="max-w-[1360px] mx-auto px-xl py-lg flex flex-col lg:flex-row lg:items-end justify-between gap-lg">
+      <div class="max-w-[1360px] mx-auto px-4 sm:px-xl py-lg flex flex-col lg:flex-row lg:items-end justify-between gap-lg">
         <div class="flex flex-col gap-xs">
           <nav aria-label="Breadcrumb" class="flex items-center gap-xs font-body text-label-sm text-on-surface-muted">
             <a href="community.html" class="hover:text-primary-strong">Cộng đồng</a>
@@ -176,7 +177,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </section>
 
-    <div class="max-w-[1360px] mx-auto px-xl py-lg flex flex-col gap-lg">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-xl py-lg flex flex-col gap-lg">
       <!-- Filter & Search -->
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-sm">
         <div class="flex flex-wrap items-center gap-xs">
@@ -311,11 +312,60 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </section>
     </div>
+  
+    <!-- Liên kết chéo ngữ nghĩa Đợt 2 (Design System .bento-card / .ds-*) -->
+    <section data-bento-crossnav="1" aria-label="Liên kết phân hệ liên quan" class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl mt-xl">
+      <div class="bento-card flex flex-col gap-md">
+        <div class="flex flex-col gap-xs">
+          <span class="ds-badge ds-badge--accent self-start">Thông tin Mùa vụ & Xuất bản Khoa học</span>
+          <h2 class="font-headline text-headline-md text-on-surface text-balance">Theo dõi Loài Cảnh báo, Quan sát Mới & Tòa soạn Mekong</h2>
+          <p class="font-body text-body-md text-on-surface-muted max-w-[74ch]">Kết nối bản tin mùa vụ với danh sách theo dõi cá nhân, dữ liệu quan sát thực địa và thư viện bài viết đã duyệt.</p>
+        </div>
+        <div class="bento-grid">
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P68 · Tạp chí Mekong</span>
+              <p class="font-body text-body-md text-on-surface-muted">Chuyên trang nghiên cứu khoa học vùng châu thổ có lọc DOI & Truy cập mở.</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="editorial.html" class="ds-btn ds-btn-secondary ds-btn-sm">Vào Tạp chí Mekong →</a>
+            </div>
+          </article>
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P54 · Quan sát SD-2</span>
+              <p class="font-body text-body-md text-on-surface-muted">Theo dõi các điểm ghi nhận sâu hại – thiên địch theo 4 mùa nước ĐBSCL.</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="observations.html" class="ds-btn ds-btn-secondary ds-btn-sm">Xem Quan sát mới →</a>
+            </div>
+          </article>
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P64 · Watchlist 50 loài</span>
+              <p class="font-body text-body-md text-on-surface-muted">Lưu danh sách loài cần theo dõi sát mùa vụ ngay trên thiết bị cá nhân.</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="watchlist.html" class="ds-btn ds-btn-secondary ds-btn-sm">Mở Watchlist →</a>
+            </div>
+          </article>
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P73 · Kho tài liệu DOI</span>
+              <p class="font-body text-body-md text-on-surface-muted">Tra cứu báo cáo kỹ thuật, văn bản hướng dẫn IPM và trích dẫn chuẩn.</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="documents.html" class="ds-btn ds-btn-secondary ds-btn-sm">Xem Kho tài liệu →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Shell Footer -->
   <footer class="bg-surface border-t border-outline">
-    <div class="max-w-[1360px] mx-auto px-xl py-2xl">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-xl py-2xl">
       <div class="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-xl items-start">
         <div class="flex flex-col gap-md">
           <div class="flex items-center gap-sm">
@@ -381,5 +431,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <script src="../js/roles.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>
+  <script src="../js/app.js"></script>
   <script src="../js/ai-community.js"></script>
 </body></html>

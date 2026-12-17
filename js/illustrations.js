@@ -176,12 +176,80 @@ window.WIKI_ART = (function () {
     '</svg>';
   }
 
+  function knowledgeGraphSVG() {
+    return '<svg viewBox="0 0 340 190" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Đồ thị tri thức sinh học ĐBSCL">' +
+      '<g stroke="currentColor" stroke-opacity="0.4" stroke-width="1.5">' +
+        '<line x1="170" y1="95" x2="62" y2="42"/><line x1="170" y1="95" x2="278" y2="42"/>' +
+        '<line x1="170" y1="95" x2="62" y2="150"/><line x1="170" y1="95" x2="278" y2="150"/>' +
+        '<line x1="62" y1="42" x2="62" y2="150" stroke-dasharray="3 3"/>' +
+      '</g>' +
+      '<g font-family="var(--font-sans)" font-size="10" font-weight="700">' +
+        '<circle cx="170" cy="95" r="28" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2"/>' +
+        '<text x="170" y="99" text-anchor="middle" fill="currentColor">Rầy nâu</text>' +
+        '<rect x="16" y="24" width="92" height="34" rx="10" fill="var(--surface)" stroke="currentColor" stroke-width="1.4"/>' +
+        '<text x="62" y="45" text-anchor="middle" fill="currentColor">Nhện sói</text>' +
+        '<rect x="232" y="24" width="92" height="34" rx="10" fill="var(--surface)" stroke="currentColor" stroke-width="1.4"/>' +
+        '<text x="278" y="45" text-anchor="middle" fill="currentColor">Ong ký sinh</text>' +
+        '<rect x="16" y="132" width="92" height="34" rx="10" fill="var(--surface)" stroke="currentColor" stroke-width="1.4"/>' +
+        '<text x="62" y="153" text-anchor="middle" fill="currentColor">Lúa mùa nổi</text>' +
+        '<rect x="232" y="132" width="92" height="34" rx="10" fill="var(--surface)" stroke="currentColor" stroke-width="1.4"/>' +
+        '<text x="278" y="153" text-anchor="middle" fill="currentColor">Bệnh Đạo ôn</text>' +
+      '</g>' +
+    '</svg>';
+  }
+
+  function phylogenyTreeSVG() {
+    return '<svg viewBox="0 0 320 180" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ cây phát sinh 7 bậc">' +
+      '<path d="M28 90H82V42H148M82 90V138H148M148 42H208V26H280M208 42V58H280M148 138H208V122H280M208 138V154H280" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<circle cx="28" cy="90" r="5" fill="currentColor"/>' +
+      '<circle cx="82" cy="90" r="4" fill="currentColor"/><circle cx="148" cy="42" r="4" fill="currentColor"/><circle cx="148" cy="138" r="4" fill="currentColor"/>' +
+      '<g font-family="var(--font-mono)" font-size="9" fill="currentColor">' +
+        '<text x="24" y="78">Biota</text>' +
+        '<text x="286" y="30">Insecta</text>' +
+        '<text x="286" y="62">Arachnida</text>' +
+        '<text x="286" y="126">Poales</text>' +
+        '<text x="286" y="158">Myrtales</text>' +
+      '</g>' +
+    '</svg>';
+  }
+
+  function jetsonEdgeSVG() {
+    return '<svg viewBox="0 0 300 170" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Trạm biên Jetson Orin Nano E1-E10">' +
+      '<rect x="20" y="26" width="110" height="118" rx="14" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1.6"/>' +
+      '<text x="75" y="54" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="currentColor">JETSON ORIN</text>' +
+      '<text x="75" y="76" text-anchor="middle" font-family="var(--font-mono)" font-size="16" font-weight="700" fill="currentColor">192 FPS</text>' +
+      '<text x="75" y="98" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="currentColor" fill-opacity="0.72">YOLOv12 · 5.2ms</text>' +
+      '<rect x="40" y="112" width="70" height="18" rx="9" fill="currentColor" fill-opacity="0.16"/>' +
+      '<text x="75" y="124" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="currentColor">X-Api-Key</text>' +
+      '<path d="M134 64H184M134 104H184" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 3"/>' +
+      '<rect x="186" y="34" width="96" height="44" rx="10" fill="var(--surface)" stroke="currentColor" stroke-width="1.4"/>' +
+      '<text x="234" y="54" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="currentColor">E5 · ETag 304</text>' +
+      '<text x="234" y="68" text-anchor="middle" font-family="var(--font-sans)" font-size="8.5" fill="currentColor" fill-opacity="0.75">Đồng bộ nhãn</text>' +
+      '<rect x="186" y="90" width="96" height="44" rx="10" fill="var(--surface)" stroke="currentColor" stroke-width="1.4"/>' +
+      '<text x="234" y="110" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="currentColor">E6 · Retry</text>' +
+      '<text x="234" y="124" text-anchor="middle" font-family="var(--font-sans)" font-size="8.5" fill="currentColor" fill-opacity="0.75">Log thực địa</text>' +
+    '</svg>';
+  }
+
+  function certificateSealSVG() {
+    return '<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Con dấu xác nhận tri thức ĐBSCL">' +
+      '<circle cx="60" cy="60" r="52" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/>' +
+      '<circle cx="60" cy="60" r="42" stroke="currentColor" stroke-width="1.2" fill="currentColor" fill-opacity="0.08"/>' +
+      '<text x="60" y="54" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="currentColor">KB-CERT</text>' +
+      '<text x="60" y="70" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="currentColor">BR-02 · BR-06</text>' +
+    '</svg>';
+  }
+
   return {
     mekongMapSVG: mekongMapSVG,
     speciesSVG: speciesSVG,
     habitatSVG: habitatSVG,
     ecoWebSVG: ecoWebSVG,
     aiVisionSVG: aiVisionSVG,
-    darwinCoreSVG: darwinCoreSVG
+    darwinCoreSVG: darwinCoreSVG,
+    knowledgeGraphSVG: knowledgeGraphSVG,
+    phylogenyTreeSVG: phylogenyTreeSVG,
+    jetsonEdgeSVG: jetsonEdgeSVG,
+    certificateSealSVG: certificateSealSVG
   };
 })();

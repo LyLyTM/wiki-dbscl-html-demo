@@ -114,10 +114,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link rel="stylesheet" href="../css/stitch-bridge.css">
 </head>
 <body class="bg-surface text-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <a href="#atlas-main" class="skip sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 ds-btn ds-btn-sm">Bỏ qua đến nội dung chính</a>
 
   <!-- Shell Header -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
-    <div class="max-w-[1360px] mx-auto px-xl h-[68px] flex items-center justify-between gap-lg">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-xl h-[68px] flex items-center justify-between gap-lg">
       <a href="../index.html" class="flex items-center gap-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded">
         <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
         <span class="font-body text-title-md text-on-surface" data-design-text-token="title-md">Biosphere Wiki ĐBSCL</span>
@@ -147,10 +148,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
   </header>
 
-  <main id="atlas-main" class="flex-1 pb-2xl">
+  <main tabindex="-1" id="atlas-main" class="flex-1 pb-2xl">
     <!-- Page Header -->
     <section class="border-b border-outline bg-surface-card/60">
-      <div class="max-w-[1360px] mx-auto px-xl py-lg flex flex-col lg:flex-row lg:items-end justify-between gap-lg">
+      <div class="max-w-[1360px] mx-auto px-4 sm:px-xl py-lg flex flex-col lg:flex-row lg:items-end justify-between gap-lg">
         <div class="flex flex-col gap-xs">
           <nav aria-label="Breadcrumb" class="flex items-center gap-xs font-body text-label-sm text-on-surface-muted">
             <a href="../index.html" class="hover:text-primary-strong">Trang chủ</a>
@@ -178,7 +179,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </section>
 
-    <div class="max-w-[1360px] mx-auto px-xl py-lg flex flex-col gap-lg">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-xl py-lg flex flex-col gap-lg">
 
       <!-- 1. Top Geospatial KPI Strip (4 cards) -->
       <section class="grid grid-cols-2 lg:grid-cols-4 gap-md items-stretch">
@@ -605,11 +606,68 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </section>
 
     </div>
+  
+      <!-- Phân hệ liên kết chéo P49–P80 (Đợt 2 Polish) -->
+      <section data-batch2-crosslinks="1" aria-label="Phân hệ khoa học liên quan" class="max-w-[1360px] mx-auto px-4 sm:px-xl mt-xl">
+        <div class="flex flex-wrap items-end justify-between gap-2 mb-4">
+          <div>
+            <span class="font-mono text-mono-sm text-primary-strong uppercase">Mở rộng quy trình nghiên cứu</span>
+            <h2 class="font-headline text-headline-md text-on-surface">Phân hệ liên kết chuyên sâu (P49–P80)</h2>
+          </div>
+          <a href="about-sitemap.html" class="ds-btn ds-btn-ghost ds-btn-sm">Xem toàn bộ 83 trang →</a>
+        </div>
+        <div class="bento-grid">
+          <article class="bento-card flex flex-col justify-between gap-3">
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="ds-badge ds-badge--mono">P54</span>
+                <span class="font-mono text-mono-sm text-on-surface-muted">Liên kết chuyên sâu</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-on-surface">Danh sách Quan sát SD-2</h3>
+              <p class="font-body text-body-md text-on-surface-muted">Lọc điểm xuất hiện theo mùa nước, cơ sở DwC và gửi bản nháp.</p>
+            </div>
+            <a href="observations.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Mở danh sách SD-2 →</a>
+          </article>
+          <article class="bento-card flex flex-col justify-between gap-3">
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="ds-badge ds-badge--mono">P55</span>
+                <span class="font-mono text-mono-sm text-on-surface-muted">Liên kết chuyên sâu</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-on-surface">Bảo vệ Tọa độ 5×5 km</h3>
+              <p class="font-body text-body-md text-on-surface-muted">Minh họa làm mờ ô lưới tự động cho loài IUCN VU/EN/CR.</p>
+            </div>
+            <a href="observation-detail.html?id=OBS-2026-002" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Xem chi tiết mẫu →</a>
+          </article>
+          <article class="bento-card flex flex-col justify-between gap-3">
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="ds-badge ds-badge--mono">P57</span>
+                <span class="font-mono text-mono-sm text-on-surface-muted">Liên kết chuyên sâu</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-on-surface">Trình tạo Dataset &amp; GeoJSON</h3>
+              <p class="font-body text-body-md text-on-surface-muted">Đóng gói tập ĐãDuyệt kèm cảnh báo nhạy cảm và xuất GeoJSON.</p>
+            </div>
+            <a href="dataset-builder.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Tạo gói GeoJSON →</a>
+          </article>
+          <article class="bento-card flex flex-col justify-between gap-3">
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="ds-badge ds-badge--mono">P31</span>
+                <span class="font-mono text-mono-sm text-on-surface-muted">Liên kết chuyên sâu</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-on-surface">Mạng lưới Trạm Thực địa</h3>
+              <p class="font-body text-body-md text-on-surface-muted">Theo dõi tình trạng 42 trạm quan trắc và bẫy đèn ĐBSCL.</p>
+            </div>
+            <a href="stations.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Xem mạng trạm →</a>
+          </article>
+        </div>
+      </section>
   </main>
 
   <!-- Shell Footer -->
   <footer class="bg-surface border-t border-outline">
-    <div class="max-w-[1360px] mx-auto px-xl py-2xl">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-xl py-2xl">
       <div class="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-xl items-start">
         <div class="flex flex-col gap-md">
           <div class="flex items-center gap-sm">

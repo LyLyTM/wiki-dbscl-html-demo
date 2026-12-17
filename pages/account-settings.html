@@ -1,0 +1,227 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Cài đặt Tài khoản &amp; Quyền riêng tư · Biosphere Wiki ĐBSCL</title>
+  <script>
+    (function () {
+      try {
+        var r = document.documentElement;
+        var sz = localStorage.getItem('kb-text-size');
+        if (sz === '100' || sz === '112' || sz === '125') r.dataset.kbTextSize = sz;
+        var lg = localStorage.getItem('kb-lang');
+        if (lg === 'vi' || lg === 'en') r.setAttribute('lang', lg);
+        var pr = localStorage.getItem('wiki_theme_preset');
+        if (pr) r.dataset.themePreset = pr;
+        var ct = localStorage.getItem('wiki_a11y_contrast');
+        if (ct) r.dataset.a11yContrast = ct;
+        var mt = localStorage.getItem('wiki_a11y_motion');
+        if (mt) r.dataset.a11yMotion = mt;
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../css/fluid.css">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-strong': '#0D6847',
+        'on-primary-strong': '#FFFFFF',
+        'primary': '#188058',
+        'on-primary': '#FFFFFF',
+        'accent': '#52A882',
+        'on-accent': '#161B19',
+        'surface': '#FAF6ED',
+        'on-surface': '#161B19',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#161B19',
+        'on-surface-muted': '#5A635E',
+        'outline': '#E5DFD2',
+        'error': '#C94040',
+        'on-error': '#FFFFFF'
+      },
+      borderRadius: { 'sm': '4px', 'DEFAULT': '8px', 'md': '12px', 'lg': '16px', 'xl': '20px', 'full': '9999px' },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace']
+      }
+    }
+  }
+};</script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../css/stitch-bridge.css">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .glass-nav { background-color: color-mix(in srgb, #FAF6ED 92%, transparent); backdrop-filter: blur(12px); }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+  <a href="#main-content" class="skip">Bỏ qua đến nội dung chính</a>
+
+  <header class="sticky top-0 z-30 glass-nav border-b border-outline">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 h-[68px] flex items-center justify-between gap-4">
+      <a href="../index.html" class="flex items-center gap-2 shrink-0 rounded">
+        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
+        <span class="font-body font-semibold text-sm sm:text-base text-on-surface">Biosphere Wiki ĐBSCL</span>
+      </a>
+      <nav aria-label="Điều hướng chính" class="hidden lg:flex items-center gap-6">
+        <a href="profile.html" class="text-sm text-on-surface-muted hover:text-on-surface">Hồ sơ</a>
+        <a href="account-settings.html" class="text-sm text-primary-strong font-semibold" aria-current="page">Cài đặt tài khoản</a>
+        <a href="sessions-security.html" class="text-sm text-on-surface-muted hover:text-on-surface">Phiên &amp; 2FA</a>
+        <a href="themes-studio.html" class="text-sm text-on-surface-muted hover:text-on-surface">Giao diện</a>
+        <a href="about-sitemap.html" class="text-sm text-on-surface-muted hover:text-on-surface">Sitemap</a>
+      </nav>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" data-open-cmd class="hidden md:inline-flex items-center gap-2 px-3 min-h-[40px] rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+          <span class="text-xs">Tìm kiếm</span>
+          <kbd class="ds-kbd">Ctrl K</kbd>
+        </button>
+        <a href="sessions-security.html" class="inline-flex items-center justify-center px-3 min-h-[40px] rounded text-sm text-primary-strong hover:bg-surface-card">Bảo mật phiên</a>
+        <a href="profile.html" class="inline-flex items-center justify-center px-4 min-h-[40px] rounded bg-primary text-on-primary text-sm hover:bg-primary-strong">Về hồ sơ</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1" class="flex-1 pb-12">
+    <div id="page-account-settings">
+      <section class="border-b border-outline bg-surface-card/60">
+        <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 py-6 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div class="flex flex-col gap-1 min-w-0">
+            <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-on-surface-muted">
+              <a href="profile.html" class="hover:text-primary-strong">Hồ sơ thành viên</a>
+              <span aria-hidden="true">›</span>
+              <span class="text-on-surface font-medium">P77 · Cài đặt Tài khoản &amp; Quyền riêng tư</span>
+            </nav>
+            <h1 class="font-headline text-2xl sm:text-3xl font-semibold text-on-surface">Cài đặt Tài khoản &amp; Quyền riêng tư</h1>
+            <p class="text-sm text-on-surface-muted max-w-[76ch]">
+              Chỉnh sửa thông tin hiển thị, bật/tắt công khai thành tựu (<code class="font-mono">AchievementsPublic</code>, mặc định riêng tư), tùy chọn thông báo và đổi mật khẩu chuẩn Argon2id.
+            </p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <a href="themes-studio.html" class="ds-btn ds-btn-secondary ds-btn-sm">Studio Giao diện &amp; A11y</a>
+          </div>
+        </div>
+      </section>
+
+      <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 py-6 bento-12 items-start">
+        <!-- Form hồ sơ & riêng tư -->
+        <section class="bento-span-7 ds-card flex flex-col gap-4 min-w-0">
+          <h2 class="font-headline text-xl font-semibold text-on-surface">Thông tin Cá nhân &amp; Quyền riêng tư</h2>
+          <form id="acc-profile-form" class="flex flex-col gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="ds-field mb-0">
+                <label for="acc-display-name">Tên hiển thị học thuật</label>
+                <input id="acc-display-name" type="text" class="ds-input text-sm" required>
+              </div>
+              <div class="ds-field mb-0">
+                <label for="acc-province">Tỉnh công tác mặc định</label>
+                <select id="acc-province" class="ds-select text-sm">
+                  <option value="Cần Thơ">Cần Thơ</option>
+                  <option value="An Giang">An Giang</option>
+                  <option value="Đồng Tháp">Đồng Tháp</option>
+                  <option value="Kiên Giang">Kiên Giang</option>
+                  <option value="Cà Mau">Cà Mau</option>
+                  <option value="Vĩnh Long">Vĩnh Long</option>
+                </select>
+              </div>
+            </div>
+            <div class="ds-field mb-0">
+              <label for="acc-station">Đơn vị / Trạm quan trắc ĐBSCL</label>
+              <input id="acc-station" type="text" class="ds-input text-sm">
+            </div>
+
+            <div class="p-4 rounded-xl border border-outline bg-surface flex flex-col gap-3">
+              <label class="flex items-start gap-3 cursor-pointer">
+                <input id="acc-achievements-public" type="checkbox" class="mt-1 rounded text-primary">
+                <div>
+                  <strong class="text-sm block text-on-surface">Công khai Hồ sơ Thành tựu &amp; Bảng tri ân (<code class="font-mono">AchievementsPublic</code>)</strong>
+                  <span id="acc-public-status" class="text-xs text-on-surface-muted block mt-0.5"></span>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-3 cursor-pointer pt-2 border-t border-outline">
+                <input id="acc-notify-4eyes" type="checkbox" class="mt-1 rounded text-primary">
+                <div>
+                  <strong class="text-sm block text-on-surface">Nhận thông báo kết quả kiểm duyệt 4 mắt (BR-06)</strong>
+                  <span class="text-xs text-on-surface-muted">Gửi qua trung tâm thông báo và email đã xác minh.</span>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-3 cursor-pointer">
+                <input id="acc-notify-season" type="checkbox" class="mt-1 rounded text-primary">
+                <div>
+                  <strong class="text-sm block text-on-surface">Cảnh báo bùng phát sâu bệnh theo mùa nước ĐBSCL</strong>
+                  <span class="text-xs text-on-surface-muted">Cập nhật mật số rầy nâu, đạo ôn theo tỉnh đã chọn.</span>
+                </div>
+              </label>
+            </div>
+
+            <div class="flex flex-wrap gap-3">
+              <button type="submit" class="ds-btn">Lưu thay đổi hồ sơ</button>
+              <a href="notifications.html" class="ds-btn ds-btn-secondary">Trung tâm thông báo</a>
+            </div>
+          </form>
+        </section>
+
+        <!-- Đổi mật khẩu Argon2id -->
+        <aside class="bento-span-5 ds-card flex flex-col gap-4 min-w-0">
+          <div>
+            <span class="ds-badge ds-badge--mono">Chính sách Bảo mật KB-PERF</span>
+            <h2 class="font-headline text-xl font-semibold text-on-surface mt-1">Đổi mật khẩu (Argon2id)</h2>
+            <p class="text-xs text-on-surface-muted mt-1">
+              Hệ thống sử dụng Argon2id cố định tham số <code class="font-mono">m=65536, t=4, p=2</code> (64 MB RAM, ~670 ms verify) để chống brute-force. Đổi mật khẩu sẽ tự động thu hồi mọi phiên SSO cũ.
+            </p>
+          </div>
+          <form id="acc-password-form" class="flex flex-col gap-3">
+            <div class="ds-field mb-0">
+              <label for="acc-cur-pwd">Mật khẩu hiện tại</label>
+              <input id="acc-cur-pwd" type="password" autocomplete="current-password" placeholder="••••••••••••" class="ds-input text-sm" required>
+            </div>
+            <div class="ds-field mb-0">
+              <label for="acc-new-pwd">Mật khẩu mới (tối thiểu 12 ký tự)</label>
+              <input id="acc-new-pwd" type="password" autocomplete="new-password" placeholder="Tối thiểu 12 ký tự hoa/thường/số/ký tự" class="ds-input text-sm" required>
+              <span id="acc-pwd-strength" class="font-mono text-xs text-primary-strong mt-1" aria-live="polite">Độ mạnh: Chưa nhập</span>
+            </div>
+            <button type="submit" class="ds-btn ds-btn-secondary w-full">Cập nhật mật khẩu &amp; Xoay Stamp</button>
+          </form>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-surface border-t border-outline">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" width="36" height="36" class="h-9 w-9 object-contain">
+        <div>
+          <p class="text-sm font-semibold text-on-surface">Biosphere Wiki ĐBSCL</p>
+          <p class="text-xs text-on-surface-muted">Argon2id + Pepper Rotation · Bảo mật hồ sơ mặc định riêng tư</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-4 text-xs text-on-surface-muted">
+        <a href="sessions-security.html" class="hover:text-primary-strong">Phiên &amp; 2FA</a>
+        <a href="themes-studio.html" class="hover:text-primary-strong">Giao diện &amp; Trợ năng</a>
+        <a href="about-sitemap.html" class="hover:text-primary-strong">Sitemap hệ thống</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="platform-live-region" class="sr-only" aria-live="polite"></div>
+  <script src="../js/data.js"></script>
+  <script src="../js/roles.js"></script>
+  <script src="../js/manifest.js"></script>
+  <script src="../js/rbac-shell.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/platform-pages.js"></script>
+</body></html>

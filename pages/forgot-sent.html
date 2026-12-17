@@ -110,9 +110,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         color-mix(in srgb, #0D6847 20%, transparent) 100%
       );
     }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
   </style>
 </head>
 <body class="bg-surface herbarium-grid text-on-surface font-body min-h-screen flex flex-col">
+  <a href="#main-content" class="skip">Bỏ qua đến nội dung chính</a>
 
   <header class="border-b border-outline bg-surface">
     <div class="max-w-[min(1360px,96vw)] mx-auto px-xl h-[68px] flex items-center justify-between gap-md">
@@ -130,11 +134,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
   </header>
 
-  <main class="flex-1 flex items-center justify-center px-xl py-2xl">
+  <main id="main-content" tabindex="-1" class="flex-1 flex items-center justify-center px-4 sm:px-xl py-6 sm:py-2xl">
     <div class="w-full max-w-[1040px] bg-surface-card border border-outline rounded-xl overflow-hidden soft-card grid grid-cols-1 lg:grid-cols-12 items-stretch">
 
       <!-- Cột trái: Xác nhận đã gửi liên kết -->
-      <section class="lg:col-span-7 p-xl md:p-2xl flex flex-col justify-between gap-lg min-w-0">
+      <section class="lg:col-span-7 p-5 sm:p-xl md:p-2xl flex flex-col justify-between gap-lg min-w-0">
         <div class="flex flex-col gap-lg">
           <div class="flex items-center gap-md">
             <div class="w-11 h-11 rounded-lg bg-primary-strong text-on-primary-strong flex items-center justify-center shrink-0">
@@ -154,7 +158,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="rounded-lg border border-outline bg-surface p-lg flex flex-col gap-sm">
             <div class="flex items-center justify-between gap-sm">
               <span class="font-mono text-mono-sm text-on-surface-muted">ĐỊA CHỈ NHẬN LIÊN KẾT</span>
-              <span class="px-sm py-xs rounded-full bg-surface-card border border-primary text-primary-strong font-mono text-mono-sm">HIỆU LỰC 30:00</span>
+              <span class="px-sm py-xs rounded-full bg-surface-card border border-primary text-primary-strong font-mono text-mono-sm tabular-nums">HIỆU LỰC 30:00</span>
             </div>
             <div class="flex items-center gap-sm">
               <span class="material-symbols-outlined text-[18px] text-primary-strong" aria-hidden="true">mail</span>
@@ -163,11 +167,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
 
           <div class="flex flex-col gap-sm">
-            <a href="login.html" class="w-full inline-flex items-center justify-center gap-sm px-lg py-sm min-h-12 rounded bg-primary text-on-primary font-body text-label-lg transition-colors duration-state-change hover:bg-primary-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2">
+            <a href="login.html" class="ds-btn w-full min-h-[48px]">
               <span>Quay lại Đăng nhập</span>
             </a>
 
-            <button type="button" data-otp-resend data-otp-autostart="true" data-otp-seconds="60" data-otp-prefix="Gửi lại liên kết" data-otp-default-label="Gửi lại liên kết" data-otp-channel="link" class="w-full inline-flex items-center justify-center gap-sm px-lg py-sm min-h-[44px] rounded bg-surface-card border border-outline text-on-surface font-body text-label-lg transition-colors duration-state-change hover:border-primary hover:text-primary-strong">
+            <button type="button" data-otp-resend data-otp-autostart="true" data-otp-seconds="60" data-otp-prefix="Gửi lại liên kết" data-otp-default-label="Gửi lại liên kết" data-otp-channel="link" class="ds-btn ds-btn-secondary w-full tabular-nums">
               <span data-otp-btn-label>Gửi lại liên kết (60s)</span>
             </button>
           </div>
@@ -181,13 +185,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
         </div>
 
-        <div class="pt-md border-t border-outline flex items-center justify-between gap-sm">
+        <div class="pt-md border-t border-outline flex flex-wrap items-center justify-between gap-sm">
           <a href="forgot-email-otp.html" class="font-body text-label-sm text-primary hover:text-primary-strong hover:underline">
             Chuyển sang xác minh Email OTP
           </a>
-          <a href="forgot-phone-otp.html" class="font-body text-label-sm text-on-surface-muted hover:text-on-surface">
-            Dùng SMS OTP
-          </a>
+          <div class="flex flex-wrap items-center gap-md font-body text-label-sm">
+            <a href="forgot-phone-otp.html" class="text-on-surface-muted hover:text-on-surface">Dùng SMS OTP</a>
+            <a href="sso-authorize.html" class="text-on-surface-muted hover:text-primary-strong">One-Login SSO</a>
+          </div>
         </div>
       </section>
 

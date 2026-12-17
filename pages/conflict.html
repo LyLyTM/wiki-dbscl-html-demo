@@ -92,10 +92,11 @@ globalThis.tailwind.config = {
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+  <a href="#conflict-complaints" class="skip">Chuyển tới nội dung chính</a>
 
   <!-- Shell Header -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
-    <div class="max-w-[min(1440px,96vw)] mx-auto px-xl h-[68px] flex items-center justify-between gap-lg">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl h-[68px] flex items-center justify-between gap-lg">
       <a href="../index.html" class="flex items-center gap-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded">
         <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
         <span class="font-body text-title-md text-on-surface">Biosphere Wiki ĐBSCL</span>
@@ -121,10 +122,10 @@ globalThis.tailwind.config = {
     </div>
   </header>
 
-  <main id="conflict-complaints" class="flex-1 pb-2xl">
+  <main id="conflict-complaints" class="flex-1 pb-2xl" tabindex="-1">
     <!-- Page Header -->
     <section class="border-b border-outline bg-surface-card/60">
-      <div class="max-w-[min(1440px,96vw)] mx-auto px-xl py-lg flex flex-col lg:flex-row lg:items-end justify-between gap-lg">
+      <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl py-lg flex flex-col lg:flex-row lg:items-end justify-between gap-lg">
         <div class="flex flex-col gap-xs">
           <nav aria-label="Breadcrumb" class="flex items-center gap-xs font-body text-label-sm text-on-surface-muted">
             <a href="review.html" class="hover:text-primary-strong">Kiểm duyệt 4 mắt</a>
@@ -147,7 +148,7 @@ globalThis.tailwind.config = {
       </div>
     </section>
 
-    <div class="max-w-[min(1440px,96vw)] mx-auto px-xl py-lg grid grid-cols-1 lg:grid-cols-[1.2fr_0.8fr] gap-lg items-start">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl py-lg grid grid-cols-1 lg:grid-cols-[1.2fr_0.8fr] gap-lg items-start">
 
       <!-- Left: Urgent 24h Sensitive Coordinate Complaints -->
       <section class="bg-surface-card border border-outline rounded-lg overflow-hidden soft-card">
@@ -227,11 +228,60 @@ globalThis.tailwind.config = {
       </section>
 
     </div>
+  
+    <!-- Liên kết chéo ngữ nghĩa Đợt 2 (Design System .bento-card / .ds-*) -->
+    <section data-bento-crossnav="1" aria-label="Liên kết phân hệ liên quan" class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl mt-xl">
+      <div class="bento-card flex flex-col gap-md">
+        <div class="flex flex-col gap-xs">
+          <span class="ds-badge ds-badge--accent self-start">Quản trị Xung đột Lợi ích & Khiếu nại 24h</span>
+          <h2 class="font-headline text-headline-md text-on-surface text-balance">Liên kết Điều tiết, Đối chiếu Phân loại & Kiểm toán</h2>
+          <p class="font-body text-body-md text-on-surface-muted max-w-[74ch]">Chuyển tiếp nhanh sang trung tâm điều tiết khóa/gỡ ban, bảng đối chiếu phân loại học và nhật ký kiểm toán.</p>
+        </div>
+        <div class="bento-grid">
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P76 · Điều tiết Ban/Gỡ ban</span>
+              <p class="font-body text-body-md text-on-surface-muted">Quản lý lệnh khóa IP/Device/Key đang hiệu lực kèm AuditLog.</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="admin-moderation.html" class="ds-btn ds-btn-secondary ds-btn-sm">Trung tâm Điều tiết →</a>
+            </div>
+          </article>
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P53 · Đối chiếu Backbone</span>
+              <p class="font-body text-body-md text-on-surface-muted">Giải quyết tranh chấp định danh theo GBIF, COL và World Flora Online.</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="taxonomic-backbone.html" class="ds-btn ds-btn-secondary ds-btn-sm">Đối chiếu Backbone →</a>
+            </div>
+          </article>
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P39 · Kiểm duyệt 4 mắt</span>
+              <p class="font-body text-body-md text-on-surface-muted">Quay lại hàng đợi thẩm định độc lập phân tách người tạo và người duyệt.</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="review.html" class="ds-btn ds-btn-secondary ds-btn-sm">Hàng đợi Kiểm duyệt →</a>
+            </div>
+          </article>
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P43 · Audit Log bất biến</span>
+              <p class="font-body text-body-md text-on-surface-muted">Kiểm tra dấu vết xử lý khiếu nại nhạy cảm trong 24 giờ.</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="audit-log.html" class="ds-btn ds-btn-secondary ds-btn-sm">Xem Audit Log →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Shell Footer -->
   <footer class="bg-surface border-t border-outline">
-    <div class="max-w-[min(1440px,96vw)] mx-auto px-xl py-2xl">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl py-2xl">
       <div class="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-xl items-start">
         <div class="flex flex-col gap-md">
           <div class="flex items-center gap-sm">
@@ -297,6 +347,7 @@ globalThis.tailwind.config = {
   <script src="../js/roles.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>
+  <script src="../js/app.js"></script>
   <script src="../js/admin-interactive.js"></script>
 </body>
 </html>

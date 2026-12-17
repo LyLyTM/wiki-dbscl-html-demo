@@ -1,0 +1,182 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Bảng Sức khỏe Hạ tầng &amp; Hiệu năng SLA · Biosphere Wiki ĐBSCL</title>
+  <script>
+    (function () {
+      try {
+        var r = document.documentElement;
+        var sz = localStorage.getItem('kb-text-size');
+        if (sz === '100' || sz === '112' || sz === '125') r.dataset.kbTextSize = sz;
+        var lg = localStorage.getItem('kb-lang');
+        if (lg === 'vi' || lg === 'en') r.setAttribute('lang', lg);
+        var pr = localStorage.getItem('wiki_theme_preset');
+        if (pr) r.dataset.themePreset = pr;
+        var ct = localStorage.getItem('wiki_a11y_contrast');
+        if (ct) r.dataset.a11yContrast = ct;
+        var mt = localStorage.getItem('wiki_a11y_motion');
+        if (mt) r.dataset.a11yMotion = mt;
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../css/fluid.css">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-strong': '#0D6847',
+        'on-primary-strong': '#FFFFFF',
+        'primary': '#188058',
+        'on-primary': '#FFFFFF',
+        'accent': '#52A882',
+        'on-accent': '#161B19',
+        'surface': '#FAF6ED',
+        'on-surface': '#161B19',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#161B19',
+        'on-surface-muted': '#5A635E',
+        'outline': '#E5DFD2',
+        'error': '#C94040',
+        'on-error': '#FFFFFF'
+      },
+      borderRadius: { 'sm': '4px', 'DEFAULT': '8px', 'md': '12px', 'lg': '16px', 'xl': '20px', 'full': '9999px' },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace']
+      }
+    }
+  }
+};</script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../css/stitch-bridge.css">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .glass-nav { background-color: color-mix(in srgb, #FAF6ED 92%, transparent); backdrop-filter: blur(12px); }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+  <a href="#main-content" class="skip">Bỏ qua đến nội dung chính</a>
+
+  <header class="sticky top-0 z-30 glass-nav border-b border-outline">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 h-[68px] flex items-center justify-between gap-4">
+      <a href="../index.html" class="flex items-center gap-2 shrink-0 rounded">
+        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
+        <span class="font-body font-semibold text-sm sm:text-base text-on-surface">Biosphere Wiki ĐBSCL</span>
+      </a>
+      <nav aria-label="Điều hướng chính" class="hidden lg:flex items-center gap-6">
+        <a href="portal.html" class="text-sm text-on-surface-muted hover:text-on-surface">Quản trị</a>
+        <a href="jetson-edge.html" class="text-sm text-on-surface-muted hover:text-on-surface">Jetson Edge</a>
+        <a href="system-status.html" class="text-sm text-primary-strong font-semibold" aria-current="page">Hạ tầng &amp; SLA</a>
+        <a href="quota-ai.html" class="text-sm text-on-surface-muted hover:text-on-surface">AI Quota</a>
+        <a href="about-sitemap.html" class="text-sm text-on-surface-muted hover:text-on-surface">Sitemap</a>
+      </nav>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" data-open-cmd class="hidden md:inline-flex items-center gap-2 px-3 min-h-[40px] rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+          <span class="text-xs">Tìm kiếm</span>
+          <kbd class="ds-kbd">Ctrl K</kbd>
+        </button>
+        <a href="login.html" class="inline-flex items-center justify-center px-3 min-h-[40px] rounded text-sm text-primary-strong hover:bg-surface-card">Đăng nhập</a>
+        <a href="register.html" class="inline-flex items-center justify-center px-4 min-h-[40px] rounded bg-primary text-on-primary text-sm hover:bg-primary-strong">Đăng ký</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1" class="flex-1 pb-12">
+    <div id="page-system-status">
+      <section class="border-b border-outline bg-surface-card/60">
+        <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 py-6 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div class="flex flex-col gap-1 min-w-0">
+            <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-on-surface-muted">
+              <a href="../index.html" class="hover:text-primary-strong">Trang chủ</a>
+              <span aria-hidden="true">›</span>
+              <span class="text-on-surface font-medium">P79 · Sức khỏe Hạ tầng .100 &amp; Hiệu năng KB-PERF</span>
+            </nav>
+            <h1 class="font-headline text-2xl sm:text-3xl font-semibold text-on-surface">Sức khỏe Hạ tầng &amp; Mốc Hiệu năng (KB-PERF)</h1>
+            <p class="text-sm text-on-surface-muted max-w-[78ch]">
+              Tổng hợp trạng thái cụm dùng chung trên Server .100 (PostgreSQL 16 48 bảng, SeaweedFS S3 private, RAG Sidecar :8091, Jetson E7) và số liệu đo đường nóng thực tế.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <span id="status-e7-time" class="ds-badge ds-badge--mono tabular-nums">2026-12-18T09:00:00+07:00</span>
+            <button id="status-ping-e7" type="button" class="ds-btn ds-btn-sm">Ping Health E7</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 py-6 flex flex-col gap-6">
+        <!-- Trạng thái 5 dịch vụ -->
+        <section class="flex flex-col gap-3">
+          <h2 class="font-headline text-xl font-semibold text-on-surface">Trạng thái Các Thành phần Hạ tầng</h2>
+          <div id="status-services-grid" class="wiki-grid-auto"></div>
+        </section>
+
+        <!-- Bento 12: SVG Performance Chart + Bảng Benchmark KB-PERF -->
+        <section class="bento-12 items-start">
+          <div class="bento-span-6 ds-card flex flex-col gap-3 min-w-0">
+            <span class="ds-badge ds-badge--mono w-fit">KB-PERF · Đường nóng RAG &amp; Catalog</span>
+            <h2 class="font-headline text-xl font-semibold text-on-surface">So sánh Độ trễ Trước &amp; Sau Tối ưu (ms)</h2>
+            <p class="text-xs text-on-surface-muted">Thanh xám: trước tối ưu · Thanh xanh: sau tối ưu (tối ưu tiền tính toán &amp; batch query loại bỏ N+1).</p>
+            <div id="status-perf-chart" class="ds-graph-stage p-4 min-h-[220px] flex items-center"></div>
+          </div>
+
+          <div class="bento-span-6 ds-card flex flex-col gap-3 min-w-0">
+            <h2 class="font-headline text-xl font-semibold text-on-surface">Bảng Số liệu Hồi quy KB-PERF</h2>
+            <div class="ds-table-wrap">
+              <table class="ds-table text-xs">
+                <thead>
+                  <tr>
+                    <th>Đường nóng</th>
+                    <th>Trước vá</th>
+                    <th>Sau vá</th>
+                    <th>Cải thiện</th>
+                  </tr>
+                </thead>
+                <tbody id="status-bench-body"></tbody>
+              </table>
+            </div>
+            <p class="text-xs text-on-surface-muted">
+              Lưu ý bảo mật: Hàm băm mật khẩu <code class="font-mono">Argon2id (m=65536, t=4, p=2)</code> giữ nguyên độ trễ ~670 ms để chống dò mật khẩu ngoại tuyến.
+            </p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-surface border-t border-outline">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" width="36" height="36" class="h-9 w-9 object-contain">
+        <div>
+          <p class="text-sm font-semibold text-on-surface">Biosphere Wiki ĐBSCL</p>
+          <p class="text-xs text-on-surface-muted">PostgreSQL 16 (48 bảng) · SeaweedFS S3 · RAG Sidecar :8091</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-4 text-xs text-on-surface-muted">
+        <a href="jetson-edge.html" class="hover:text-primary-strong">Jetson Edge</a>
+        <a href="themes-studio.html" class="hover:text-primary-strong">Studio Giao diện</a>
+        <a href="about-sitemap.html" class="hover:text-primary-strong">Sitemap hệ thống</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="platform-live-region" class="sr-only" aria-live="polite"></div>
+  <script src="../js/data.js"></script>
+  <script src="../js/roles.js"></script>
+  <script src="../js/manifest.js"></script>
+  <script src="../js/rbac-shell.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/platform-pages.js"></script>
+</body></html>

@@ -107,9 +107,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       border-color: #52A882 !important;
       color: #FFFFFF !important;
     }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
   </style>
 </head>
 <body class="bg-surface herbarium-grid text-on-surface font-body min-h-screen flex flex-col">
+  <a href="#main-content" class="skip">Bỏ qua đến nội dung chính</a>
 
   <!-- Header tối giản -->
   <header class="border-b border-outline bg-surface">
@@ -128,7 +132,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
   </header>
 
-  <main class="flex-1 flex flex-col items-center px-xl py-2xl gap-lg">
+  <main id="main-content" tabindex="-1" class="flex-1 flex flex-col items-center px-4 sm:px-xl py-6 sm:py-2xl gap-lg">
     <!-- Thanh tiến trình 3 bước nằm ngang -->
     <nav aria-label="Tiến trình xác minh" class="w-full max-w-[780px] bg-surface-card border border-outline rounded-xl px-lg py-md flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
       <div class="flex items-center gap-sm">
@@ -148,7 +152,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </nav>
 
     <!-- Thẻ biểu mẫu tập trung 1 cột -->
-    <section class="w-full max-w-[780px] bg-surface-card border border-outline rounded-xl p-xl md:p-2xl soft-card flex flex-col gap-lg">
+    <section class="w-full max-w-[780px] bg-surface-card border border-outline rounded-xl p-5 sm:p-xl md:p-2xl soft-card flex flex-col gap-lg">
       <div class="flex flex-col gap-xs">
         <div class="flex items-center justify-between gap-sm">
           <span class="font-mono text-mono-sm text-primary-strong">NÂNG CẤP VAI TRÒ CHUYÊN MÔN</span>
@@ -252,11 +256,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
 
         <div class="flex flex-col sm:flex-row items-center justify-between gap-md pt-sm border-t border-outline">
-          <p class="font-body text-label-sm text-on-surface-muted">
-            Chưa có tài khoản thường?
-            <a href="register.html" class="text-primary hover:text-primary-strong hover:underline ml-xs">Đăng ký trước</a>
-          </p>
-          <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-sm px-xl py-sm min-h-12 rounded bg-primary text-on-primary font-body text-label-lg transition-colors duration-state-change hover:bg-primary-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 shrink-0">
+          <div class="flex flex-wrap items-center gap-md font-body text-label-sm text-on-surface-muted">
+            <span>
+              Chưa có tài khoản thường?
+              <a href="register.html" class="text-primary hover:text-primary-strong hover:underline ml-xs">Đăng ký trước</a>
+            </span>
+            <a href="documents.html" class="text-on-surface-muted hover:text-primary-strong">Quy chế BR-06</a>
+          </div>
+          <button type="submit" class="ds-btn w-full sm:w-auto min-h-[48px] shrink-0">
             <span>Tiếp tục: Đơn vị &amp; Minh chứng</span>
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
           </button>

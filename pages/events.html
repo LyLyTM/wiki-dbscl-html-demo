@@ -108,10 +108,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+  <a href="#events-bioblitz" class="skip">Chuyển tới nội dung chính</a>
 
   <!-- Shell Header -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
-    <div class="max-w-[1360px] mx-auto px-xl h-[68px] flex items-center justify-between gap-lg">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-xl h-[68px] flex items-center justify-between gap-lg">
       <a href="../index.html" class="flex items-center gap-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded">
         <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
         <span class="font-body text-title-md text-on-surface" data-design-text-token="title-md">Biosphere Wiki ĐBSCL</span>
@@ -141,10 +142,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
   </header>
 
-  <main id="events-bioblitz" class="flex-1 pb-2xl">
+  <main id="events-bioblitz" class="flex-1 pb-2xl" tabindex="-1">
     <!-- Page Header -->
     <section class="border-b border-outline bg-surface-card/60">
-      <div class="max-w-[1360px] mx-auto px-xl py-lg flex flex-col lg:flex-row lg:items-end justify-between gap-lg">
+      <div class="max-w-[1360px] mx-auto px-4 sm:px-xl py-lg flex flex-col lg:flex-row lg:items-end justify-between gap-lg">
         <div class="flex flex-col gap-xs">
           <nav aria-label="Breadcrumb" class="flex items-center gap-xs font-body text-label-sm text-on-surface-muted">
             <a href="community.html" class="hover:text-primary-strong">Cộng đồng</a>
@@ -172,7 +173,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </section>
 
-    <div class="max-w-[1360px] mx-auto px-xl py-lg flex flex-col gap-lg">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-xl py-lg flex flex-col gap-lg">
       <!-- Filter bar -->
       <div class="flex flex-wrap items-center gap-xs">
         <button type="button" data-region="all" class="event-filter-btn px-md py-xs rounded-full bg-primary text-on-primary font-body text-label-sm">Tất cả khu vực</button>
@@ -230,11 +231,60 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       </div>
     </div>
+  
+    <!-- Liên kết chéo ngữ nghĩa Đợt 2 (Design System .bento-card / .ds-*) -->
+    <section data-bento-crossnav="1" aria-label="Liên kết phân hệ liên quan" class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl mt-xl">
+      <div class="bento-card flex flex-col gap-md">
+        <div class="flex flex-col gap-xs">
+          <span class="ds-badge ds-badge--accent self-start">Hành trình Thực địa & Ghi nhận Đóng góp</span>
+          <h2 class="font-headline text-headline-md text-on-surface text-balance">Chuỗi Công cụ Thực địa sau Sự kiện BioBlitz</h2>
+          <p class="font-body text-body-md text-on-surface-muted max-w-[74ch]">Nộp quan sát thực địa từ chiến dịch BioBlitz, tích lũy điểm thành tựu và nhận chứng nhận đóng góp có mã QR.</p>
+        </div>
+        <div class="bento-grid">
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P54 · Bản ghi xuất hiện</span>
+              <p class="font-body text-body-md text-on-surface-muted">Xem các điểm quan sát SD-2 theo mùa nước và gửi bản ghi thực địa.</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="observations.html" class="ds-btn ds-btn-secondary ds-btn-sm">Xem Quan sát SD-2 →</a>
+            </div>
+          </article>
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P59 · Thành tựu</span>
+              <p class="font-body text-body-md text-on-surface-muted">Tích lũy điểm từ Taxon bậc Loài (+10đ) và mở khóa huy hiệu thực địa.</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="achievements.html" class="ds-btn ds-btn-secondary ds-btn-sm">Xem Thành tựu →</a>
+            </div>
+          </article>
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P60 · Chứng nhận</span>
+              <p class="font-body text-body-md text-on-surface-muted">Cấp chứng nhận đóng góp kèm mã xác thực một lần và khung in A4.</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="certificates.html" class="ds-btn ds-btn-secondary ds-btn-sm">Cấp Chứng nhận →</a>
+            </div>
+          </article>
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P69 · Danh bạ 13 tỉnh</span>
+              <p class="font-body text-body-md text-on-surface-muted">Tìm trạm vùng và điều phối viên tại địa phương tổ chức BioBlitz.</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="directory.html" class="ds-btn ds-btn-secondary ds-btn-sm">Xem Danh bạ trạm →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Shell Footer -->
   <footer class="bg-surface border-t border-outline">
-    <div class="max-w-[1360px] mx-auto px-xl py-2xl">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-xl py-2xl">
       <div class="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-xl items-start">
         <div class="flex flex-col gap-md">
           <div class="flex items-center gap-sm">
@@ -300,5 +350,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <script src="../js/roles.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>
+  <script src="../js/app.js"></script>
   <script src="../js/ai-community.js"></script>
 </body></html>

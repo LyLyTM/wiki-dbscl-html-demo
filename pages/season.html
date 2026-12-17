@@ -108,10 +108,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link rel="stylesheet" href="../css/stitch-bridge.css">
 </head>
 <body class="bg-surface text-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <a href="#season-phenology" class="skip sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 ds-btn ds-btn-sm">Bỏ qua đến nội dung chính</a>
 
   <!-- Shell Header -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
-    <div class="max-w-[1360px] mx-auto px-xl h-[68px] flex items-center justify-between gap-lg">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-xl h-[68px] flex items-center justify-between gap-lg">
       <a href="../index.html" class="flex items-center gap-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded">
         <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
         <span class="font-body text-title-md text-on-surface" data-design-text-token="title-md">Biosphere Wiki ĐBSCL</span>
@@ -141,10 +142,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
   </header>
 
-  <main id="season-phenology" class="flex-1 pb-2xl">
+  <main tabindex="-1" id="season-phenology" class="flex-1 pb-2xl">
     <!-- Page Header -->
     <section class="border-b border-outline bg-surface-card/60">
-      <div class="max-w-[1360px] mx-auto px-xl py-lg flex flex-col lg:flex-row lg:items-end justify-between gap-lg">
+      <div class="max-w-[1360px] mx-auto px-4 sm:px-xl py-lg flex flex-col lg:flex-row lg:items-end justify-between gap-lg">
         <div class="flex flex-col gap-xs">
           <nav aria-label="Breadcrumb" class="flex items-center gap-xs font-body text-label-sm text-on-surface-muted">
             <a href="../index.html" class="hover:text-primary-strong">Trang chủ</a>
@@ -168,7 +169,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </section>
 
-    <div class="max-w-[1360px] mx-auto px-xl py-lg flex flex-col gap-lg">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-xl py-lg flex flex-col gap-lg">
 
       <!-- 4 Con Nước Selector Strip -->
       <section aria-label="Chọn con nước ĐBSCL" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-md items-stretch">
@@ -416,11 +417,68 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </section>
 
     </div>
+  
+      <!-- Phân hệ liên kết chéo P49–P80 (Đợt 2 Polish) -->
+      <section data-batch2-crosslinks="1" aria-label="Phân hệ khoa học liên quan" class="max-w-[1360px] mx-auto px-4 sm:px-xl mt-xl">
+        <div class="flex flex-wrap items-end justify-between gap-2 mb-4">
+          <div>
+            <span class="font-mono text-mono-sm text-primary-strong uppercase">Mở rộng quy trình nghiên cứu</span>
+            <h2 class="font-headline text-headline-md text-on-surface">Phân hệ liên kết chuyên sâu (P49–P80)</h2>
+          </div>
+          <a href="about-sitemap.html" class="ds-btn ds-btn-ghost ds-btn-sm">Xem toàn bộ 83 trang →</a>
+        </div>
+        <div class="bento-grid">
+          <article class="bento-card flex flex-col justify-between gap-3">
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="ds-badge ds-badge--mono">P54</span>
+                <span class="font-mono text-mono-sm text-on-surface-muted">Liên kết chuyên sâu</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-on-surface">Quan sát theo Mùa Việt Nam</h3>
+              <p class="font-body text-body-md text-on-surface-muted">Lọc bản ghi thực địa theo Mùa khô, Mùa mưa và Chuyển mùa.</p>
+            </div>
+            <a href="observations.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Lọc quan sát SD-2 →</a>
+          </article>
+          <article class="bento-card flex flex-col justify-between gap-3">
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="ds-badge ds-badge--mono">P52</span>
+                <span class="font-mono text-mono-sm text-on-surface-muted">Liên kết chuyên sâu</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-on-surface">Vòng đời &amp; Biến thái FR-68</h3>
+              <p class="font-body text-body-md text-on-surface-muted">Theo dõi thời gian ủ trứng, tuổi ấu trùng và pha trưởng thành.</p>
+            </div>
+            <a href="species-lifestage.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Xem vòng đời →</a>
+          </article>
+          <article class="bento-card flex flex-col justify-between gap-3">
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="ds-badge ds-badge--mono">P51</span>
+                <span class="font-mono text-mono-sm text-on-surface-muted">Liên kết chuyên sâu</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-on-surface">Sinh thái Chế độ ngập lũ</h3>
+              <p class="font-body text-body-md text-on-surface-muted">Ngưỡng thích nghi môi trường của loài theo 4 con nước.</p>
+            </div>
+            <a href="species-ecology.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Xem sinh thái →</a>
+          </article>
+          <article class="bento-card flex flex-col justify-between gap-3">
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="ds-badge ds-badge--mono">P65</span>
+                <span class="font-mono text-mono-sm text-on-surface-muted">Liên kết chuyên sâu</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-on-surface">Sổ tay Thực địa Offline</h3>
+              <p class="font-body text-body-md text-on-surface-muted">Ghi nhận nhật ký khảo sát mùa vụ trực tiếp trên thiết bị.</p>
+            </div>
+            <a href="field-notebook.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Mở sổ tay →</a>
+          </article>
+        </div>
+      </section>
   </main>
 
   <!-- Shell Footer -->
   <footer class="bg-surface border-t border-outline">
-    <div class="max-w-[1360px] mx-auto px-xl py-2xl">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-xl py-2xl">
       <div class="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-xl items-start">
         <div class="flex flex-col gap-md">
           <div class="flex items-center gap-sm">

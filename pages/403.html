@@ -91,6 +91,7 @@ globalThis.tailwind.config = {
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+  <a href="#main-content" class="skip">Bỏ qua đến nội dung chính</a>
 
   <!-- Shell Header -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
@@ -120,8 +121,8 @@ globalThis.tailwind.config = {
     </div>
   </header>
 
-  <main id="error-403" class="flex-1 flex items-center justify-center px-xl py-3xl">
-    <section class="max-w-[720px] w-full bg-surface-card border border-outline rounded-xl p-2xl flex flex-col items-center text-center gap-lg soft-card">
+  <main id="main-content" tabindex="-1" class="flex-1 flex items-center justify-center px-4 sm:px-xl py-10 sm:py-3xl">
+    <section id="error-403" class="max-w-[720px] w-full bg-surface-card border border-outline rounded-xl p-6 sm:p-2xl flex flex-col items-center text-center gap-lg soft-card">
       <div class="w-16 h-16 rounded-full bg-error/10 flex items-center justify-center text-error">
         <span class="material-symbols-outlined text-[32px]" aria-hidden="true">gpp_bad</span>
       </div>
@@ -155,16 +156,19 @@ globalThis.tailwind.config = {
       </div>
 
       <div class="flex flex-wrap items-center justify-center gap-sm pt-xs">
-        <a id="forbidden-retry-link" hidden href="atlas.html" class="inline-flex items-center justify-center px-lg py-xs min-h-10 rounded bg-primary-strong text-on-primary-strong font-body text-label-lg transition-colors">
+        <a id="forbidden-retry-link" hidden href="atlas.html" class="ds-btn">
           Mở trang vừa yêu cầu →
         </a>
-        <a href="explore.html" class="inline-flex items-center justify-center px-lg py-xs min-h-10 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg transition-colors">
+        <a href="sso-authorize.html" class="ds-btn">
+          Ủy quyền One-Login SSO
+        </a>
+        <a href="about-sitemap.html" class="ds-btn ds-btn-secondary">
+          Xem Sitemap 83 trang
+        </a>
+        <a href="explore.html" class="ds-btn ds-btn-secondary">
           Khám phá loài
         </a>
-        <a href="../index.html" class="inline-flex items-center justify-center px-lg py-xs min-h-10 rounded bg-surface border border-outline text-on-surface hover:border-primary font-body text-label-lg transition-colors">
-          Về trang chủ
-        </a>
-        <a href="login.html" class="inline-flex items-center justify-center px-lg py-xs min-h-10 rounded bg-surface border border-outline text-primary-strong hover:border-primary font-body text-label-lg transition-colors">
+        <a href="login.html" class="ds-btn ds-btn-secondary text-primary-strong">
           Chuyển sang Đăng nhập
         </a>
       </div>

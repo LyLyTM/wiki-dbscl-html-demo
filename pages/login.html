@@ -110,9 +110,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         transparent 100%
       );
     }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
   </style>
 </head>
 <body class="bg-surface herbarium-grid text-on-surface font-body min-h-screen flex flex-col">
+  <a href="#main-content" class="skip">Bỏ qua đến nội dung chính</a>
 
   <!-- Header tối giản dành cho Auth -->
   <header class="border-b border-outline bg-surface">
@@ -131,12 +135,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
   </header>
 
-  <main class="flex-1 flex items-center justify-center px-xl py-2xl">
+  <main id="main-content" tabindex="-1" class="flex-1 flex items-center justify-center px-4 sm:px-xl py-6 sm:py-2xl">
     <!-- Khung Split-Card liền mạch -->
     <div class="w-full max-w-[1040px] bg-surface-card border border-outline rounded-xl overflow-hidden soft-card grid grid-cols-1 lg:grid-cols-12 items-stretch">
 
       <!-- Cột trái: Biểu mẫu Đăng nhập -->
-      <section class="lg:col-span-7 p-xl md:p-2xl flex flex-col justify-between gap-lg min-w-0">
+      <section class="lg:col-span-7 p-5 sm:p-xl md:p-2xl flex flex-col justify-between gap-lg min-w-0">
         <div class="flex flex-col gap-lg">
           <div class="flex flex-col gap-xs">
             <span class="font-mono text-mono-sm text-primary-strong">CỔNG XÁC THỰC NGHIÊN CỨU</span>
@@ -147,14 +151,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
 
           <!-- Bộ chuyển 3 phương thức đăng nhập liên kết mạch lạc giữa các trang Auth -->
-          <div role="tablist" aria-label="Phương thức đăng nhập" class="grid grid-cols-3 gap-xs p-xs rounded-lg bg-surface border border-outline">
-            <button type="button" role="tab" aria-selected="true" class="px-sm py-sm min-h-10 rounded font-body text-label-sm bg-surface-card text-primary-strong border border-outline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+          <div role="tablist" aria-label="Phương thức đăng nhập" class="grid grid-cols-1 sm:grid-cols-3 gap-xs p-xs rounded-lg bg-surface border border-outline">
+            <button type="button" role="tab" aria-selected="true" class="px-sm py-sm min-h-[44px] rounded font-body text-label-sm bg-surface-card text-primary-strong border border-outline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
               Email &amp; Mật khẩu
             </button>
-            <a href="login-email-otp.html" role="tab" aria-selected="false" class="inline-flex items-center justify-center px-sm py-sm min-h-10 rounded font-body text-label-sm text-on-surface-muted hover:text-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <a href="login-email-otp.html" role="tab" aria-selected="false" class="inline-flex items-center justify-center px-sm py-sm min-h-[44px] rounded font-body text-label-sm text-on-surface-muted hover:text-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
               Email OTP
             </a>
-            <a href="login-phone-otp.html" role="tab" aria-selected="false" class="inline-flex items-center justify-center px-sm py-sm min-h-10 rounded font-body text-label-sm text-on-surface-muted hover:text-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <a href="login-phone-otp.html" role="tab" aria-selected="false" class="inline-flex items-center justify-center px-sm py-sm min-h-[44px] rounded font-body text-label-sm text-on-surface-muted hover:text-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
               Số điện thoại OTP
             </a>
           </div>
@@ -180,7 +184,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <div class="relative flex items-center">
                 <span class="material-symbols-outlined absolute left-3 text-[18px] text-on-surface-muted pointer-events-none" aria-hidden="true">lock</span>
                 <input id="login-password" type="password" required placeholder="Nhập mật khẩu của bạn" autocomplete="current-password" class="w-full pl-10 pr-11 py-sm min-h-[44px] rounded bg-surface border border-outline text-on-surface placeholder:text-on-surface-muted font-body text-body-md transition-colors duration-state-change focus:bg-surface-card focus:outline-none focus:border-primary focus:ring-2 focus:ring-accent/30">
-                <button type="button" data-pw-toggle="login-password" aria-label="Hiện mật khẩu" class="absolute right-2 p-xs rounded text-on-surface-muted hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                <button type="button" data-pw-toggle="login-password" aria-label="Hiện mật khẩu" class="absolute right-1 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded text-on-surface-muted hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
                   <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
                 </button>
               </div>
@@ -192,34 +196,43 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <span class="font-body text-body-md text-on-surface-muted">Duy trì đăng nhập trên thiết bị này</span>
             </label>
 
-            <button type="submit" class="w-full inline-flex items-center justify-center gap-sm px-lg py-sm min-h-12 rounded bg-primary text-on-primary font-body text-label-lg transition-colors duration-state-change hover:bg-primary-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 mt-xs">
+            <button type="submit" class="ds-btn w-full min-h-[48px] mt-xs">
               <span>Đăng nhập</span>
             </button>
           </form>
 
           <!-- Đăng nhập nhanh theo 5 vai trò kiểm thử RBAC -->
           <div class="rounded-lg border border-outline bg-surface p-md flex flex-col gap-sm">
-            <div class="flex items-center justify-between gap-sm">
+            <div class="flex flex-wrap items-center justify-between gap-sm">
               <span class="font-mono text-mono-sm text-primary-strong">ĐĂNG NHẬP MẪU NHANH · RBAC</span>
               <span class="font-body text-label-sm text-on-surface-muted">Lưu vai trò &amp; chuyển trang</span>
             </div>
             <div class="flex flex-wrap gap-xs">
-              <button type="button" data-quick-role="guest" data-quick-target="explore.html" class="px-sm py-xs min-h-9 rounded bg-surface-card border border-outline text-on-surface font-body text-label-sm hover:border-primary hover:text-primary-strong transition-colors duration-state-change">Khách</button>
-              <button type="button" data-quick-role="member" data-quick-target="explore.html" class="px-sm py-xs min-h-9 rounded bg-surface-card border border-outline text-on-surface font-body text-label-sm hover:border-primary hover:text-primary-strong transition-colors duration-state-change">Thành viên</button>
-              <button type="button" data-quick-role="expert" data-quick-target="explore.html" class="px-sm py-xs min-h-9 rounded bg-surface-card border border-outline text-on-surface font-body text-label-sm hover:border-primary hover:text-primary-strong transition-colors duration-state-change">Chuyên gia</button>
-              <button type="button" data-quick-role="admin" data-quick-target="portal.html" class="px-sm py-xs min-h-9 rounded bg-surface-card border border-outline text-on-surface font-body text-label-sm hover:border-primary hover:text-primary-strong transition-colors duration-state-change">Quản trị</button>
-              <button type="button" data-quick-role="director" data-quick-target="portal.html" class="px-sm py-xs min-h-9 rounded bg-primary-strong border border-primary-strong text-on-primary-strong font-body text-label-sm hover:bg-primary transition-colors duration-state-change">Viện trưởng</button>
+              <button type="button" data-quick-role="guest" data-quick-target="explore.html" class="px-sm py-xs min-h-[44px] rounded bg-surface-card border border-outline text-on-surface font-body text-label-sm hover:border-primary hover:text-primary-strong active:scale-[0.97] transition-all duration-state-change">Khách</button>
+              <button type="button" data-quick-role="member" data-quick-target="explore.html" class="px-sm py-xs min-h-[44px] rounded bg-surface-card border border-outline text-on-surface font-body text-label-sm hover:border-primary hover:text-primary-strong active:scale-[0.97] transition-all duration-state-change">Thành viên</button>
+              <button type="button" data-quick-role="expert" data-quick-target="explore.html" class="px-sm py-xs min-h-[44px] rounded bg-surface-card border border-outline text-on-surface font-body text-label-sm hover:border-primary hover:text-primary-strong active:scale-[0.97] transition-all duration-state-change">Chuyên gia</button>
+              <button type="button" data-quick-role="admin" data-quick-target="portal.html" class="px-sm py-xs min-h-[44px] rounded bg-surface-card border border-outline text-on-surface font-body text-label-sm hover:border-primary hover:text-primary-strong active:scale-[0.97] transition-all duration-state-change">Quản trị</button>
+              <button type="button" data-quick-role="director" data-quick-target="portal.html" class="px-sm py-xs min-h-[44px] rounded bg-primary-strong border border-primary-strong text-on-primary-strong font-body text-label-sm hover:bg-primary active:scale-[0.97] transition-all duration-state-change">Viện trưởng</button>
             </div>
           </div>
 
           <div class="flex items-center gap-md">
             <div class="flex-1 h-px bg-outline"></div>
-            <span class="font-body text-label-sm text-on-surface-muted">Hoặc tiếp tục với</span>
+            <span class="font-body text-label-sm text-on-surface-muted">Hoặc tiếp tục với One-Login SSO &amp; Liên kết</span>
             <div class="flex-1 h-px bg-outline"></div>
           </div>
 
+          <!-- One-Login SSO OIDC + PKCE S256 -->
+          <a href="sso-authorize.html" class="ds-btn ds-btn-secondary w-full justify-between px-md">
+            <span class="inline-flex items-center gap-sm">
+              <span class="material-symbols-outlined text-[18px] text-primary-strong" aria-hidden="true">shield_person</span>
+              <span>Đăng nhập Một lần · One-Login SSO</span>
+            </span>
+            <span class="ds-badge ds-badge--mono">OIDC · PKCE</span>
+          </a>
+
           <!-- 3 tùy chọn liên kết: Google · Facebook · ORCID -->
-          <div class="grid grid-cols-3 gap-sm">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-sm">
             <button type="button" data-sso="Google" class="inline-flex items-center justify-center gap-sm px-md py-sm min-h-[44px] rounded bg-surface-card border border-outline text-on-surface font-body text-label-lg transition-colors duration-state-change hover:border-primary hover:text-primary-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
               <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                 <path fill="currentColor" d="M21.8 10.2h-9.6v3.8h5.5c-.2 1.4-1.6 4.1-5.5 4.1-3.3 0-6-2.7-6-6.1s2.7-6.1 6-6.1c1.9 0 3.2.8 3.9 1.5l2.7-2.6C17.1 3.2 14.8 2.2 12.2 2.2 6.8 2.2 2.4 6.6 2.4 12s4.4 9.8 9.8 9.8c5.7 0 9.4-4 9.4-9.6 0-.7-.1-1.3-.2-2z"></path>
@@ -241,12 +254,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
         </div>
 
-        <p class="font-body text-body-md text-on-surface-muted text-center pt-md border-t border-outline">
-          Chưa có tài khoản nghiên cứu?
-          <a href="register.html" class="font-body text-label-lg text-primary hover:text-primary-strong hover:underline ml-xs">
-            Đăng ký ngay
-          </a>
-        </p>
+        <div class="flex flex-wrap items-center justify-between gap-sm pt-md border-t border-outline font-body text-body-md text-on-surface-muted">
+          <span>
+            Chưa có tài khoản?
+            <a href="register.html" class="font-body text-label-lg text-primary hover:text-primary-strong hover:underline ml-xs">Đăng ký ngay</a>
+          </span>
+          <div class="flex flex-wrap items-center gap-md font-body text-label-sm">
+            <a href="sessions-security.html" data-rbac-page="P75" class="text-on-surface-muted hover:text-primary-strong">Phiên &amp; 2FA</a>
+            <a href="about-sitemap.html" class="text-on-surface-muted hover:text-primary-strong">Sitemap 83 trang</a>
+          </div>
+        </div>
       </section>
 
       <!-- Cột phải: Ảnh thiên nhiên ĐBSCL tràn viền với lớp phủ chuyển sắc -->

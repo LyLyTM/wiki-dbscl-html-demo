@@ -96,7 +96,7 @@ globalThis.tailwind.config = {
 
   <!-- Top Navigation Bar -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
-    <div class="max-w-[min(1440px,96vw)] mx-auto px-xl h-[68px] flex items-center justify-between gap-lg">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl h-[68px] flex items-center justify-between gap-lg">
       <a href="../index.html" class="flex items-center gap-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded">
         <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
         <span class="font-body text-title-md text-on-surface">Biosphere Wiki ĐBSCL</span>
@@ -124,7 +124,7 @@ globalThis.tailwind.config = {
     </div>
   </header>
 
-  <main id="rbac-matrix-workbench" class="flex-1 max-w-[min(1440px,96vw)] w-full mx-auto px-xl py-xl flex flex-col gap-xl">
+  <main id="rbac-matrix-workbench" class="flex-1 max-w-[min(1440px,96vw)] w-full mx-auto px-4 sm:px-xl py-xl flex flex-col gap-xl" tabindex="-1">
 
     <!-- Tiêu đề Workbench & Tóm tắt cơ chế quản trị -->
     <section class="flex flex-col lg:flex-row lg:items-end justify-between gap-lg pb-lg border-b border-outline">
@@ -489,6 +489,55 @@ globalThis.tailwind.config = {
       </aside>
 
     </div>
+  
+    <!-- Liên kết chéo ngữ nghĩa Đợt 2 (Design System .bento-card / .ds-*) -->
+    <section data-bento-crossnav="1" aria-label="Liên kết phân hệ liên quan" class="w-full mt-md">
+      <div class="bento-card flex flex-col gap-md">
+        <div class="flex flex-col gap-xs">
+          <span class="ds-badge ds-badge--accent self-start">Kiến trúc Bảo mật One-Login & Zero-Load Navigation</span>
+          <h2 class="font-headline text-headline-md text-on-surface text-balance">Liên thông OIDC One-Login, Phiên Bảo mật & Sitemap 83 Trang</h2>
+          <p class="font-body text-body-md text-on-surface-muted max-w-[74ch]">Kiểm chứng luồng cấp quyền từ màn hình ủy quyền SSO OAuth2/PKCE tới quản lý phiên và sơ đồ toàn trang.</p>
+        </div>
+        <div class="bento-grid">
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P74 · One-Login SSO</span>
+              <p class="font-body text-body-md text-on-surface-muted">Mô phỏng màn hình ủy quyền OAuth 2.1 + PKCE S256 (Access 15m/Resume 7d).</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="sso-authorize.html" class="ds-btn ds-btn-secondary ds-btn-sm">Mở SSO Authorize →</a>
+            </div>
+          </article>
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P75 · Phiên & Passkey</span>
+              <p class="font-body text-body-md text-on-surface-muted">Quản lý thiết bị đăng nhập và đăng xuất mọi thiết bị khác.</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="sessions-security.html" class="ds-btn ds-btn-secondary ds-btn-sm">Phiên & Bảo mật →</a>
+            </div>
+          </article>
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P76 · Điều tiết Ban</span>
+              <p class="font-body text-body-md text-on-surface-muted">Kiểm soát giới hạn tốc độ và lệnh ban phát sinh từ vi phạm.</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="admin-moderation.html" class="ds-btn ds-btn-secondary ds-btn-sm">Trung tâm Điều tiết →</a>
+            </div>
+          </article>
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P80 · Sơ đồ 80+ trang</span>
+              <p class="font-body text-body-md text-on-surface-muted">Kiểm tra trực tiếp số trang Allowed/Denied theo role từ WIKI_MANIFEST.</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="about-sitemap.html" class="ds-btn ds-btn-secondary ds-btn-sm">Xem Sitemap 83 trang →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Modal Cấp Role Nội bộ có thời hạn -->
@@ -530,7 +579,7 @@ globalThis.tailwind.config = {
 
   <!-- Shell Footer -->
   <footer class="bg-surface border-t border-outline">
-    <div class="max-w-[min(1440px,96vw)] mx-auto px-xl py-2xl">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl py-2xl">
       <div class="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-xl items-start">
         <div class="flex flex-col gap-md">
           <div class="flex items-center gap-sm">
@@ -596,6 +645,7 @@ globalThis.tailwind.config = {
   <script src="../js/roles.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>
+  <script src="../js/app.js"></script>
   <script src="../js/admin-interactive.js"></script>
 </body>
 </html>

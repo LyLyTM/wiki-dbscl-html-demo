@@ -92,10 +92,11 @@ globalThis.tailwind.config = {
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+  <a href="#ai-quota-monitor" class="skip">Chuyển tới nội dung chính</a>
 
   <!-- Shell Header -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
-    <div class="max-w-[min(1440px,96vw)] mx-auto px-xl h-[68px] flex items-center justify-between gap-lg">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl h-[68px] flex items-center justify-between gap-lg">
       <a href="../index.html" class="flex items-center gap-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded">
         <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
         <span class="font-body text-title-md text-on-surface">Biosphere Wiki ĐBSCL</span>
@@ -121,10 +122,10 @@ globalThis.tailwind.config = {
     </div>
   </header>
 
-  <main id="ai-quota-monitor" class="flex-1 pb-2xl">
+  <main id="ai-quota-monitor" class="flex-1 pb-2xl" tabindex="-1">
     <!-- Page Header -->
     <section class="border-b border-outline bg-surface-card/60">
-      <div class="max-w-[min(1440px,96vw)] mx-auto px-xl py-lg flex flex-col lg:flex-row lg:items-end justify-between gap-lg">
+      <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl py-lg flex flex-col lg:flex-row lg:items-end justify-between gap-lg">
         <div class="flex flex-col gap-xs">
           <nav aria-label="Breadcrumb" class="flex items-center gap-xs font-body text-label-sm text-on-surface-muted">
             <a href="portal.html" class="hover:text-primary-strong">Siêu dữ liệu &amp; Quản trị</a>
@@ -145,7 +146,7 @@ globalThis.tailwind.config = {
       </div>
     </section>
 
-    <div class="max-w-[min(1440px,96vw)] mx-auto px-xl py-lg flex flex-col gap-lg">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl py-lg flex flex-col gap-lg">
 
       <!-- Budget Cap Gauge & 3 Thresholds -->
       <section class="bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-md soft-card">
@@ -285,11 +286,60 @@ globalThis.tailwind.config = {
       </section>
 
     </div>
+  
+    <!-- Liên kết chéo ngữ nghĩa Đợt 2 (Design System .bento-card / .ds-*) -->
+    <section data-bento-crossnav="1" aria-label="Liên kết phân hệ liên quan" class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl mt-xl">
+      <div class="bento-card flex flex-col gap-md">
+        <div class="flex flex-col gap-xs">
+          <span class="ds-badge ds-badge--accent self-start">Quản trị Tài nguyên AI & Đường nóng RAG/Vision</span>
+          <h2 class="font-headline text-headline-md text-on-surface text-balance">Kiểm soát Khóa API Jetson, Chatbot RAG & Hiệu năng</h2>
+          <p class="font-body text-body-md text-on-surface-muted max-w-[74ch]">Liên kết giám sát chi phí AI với quản lý khóa API thiết bị biên, chatbot trích dẫn nguồn và dashboard latency.</p>
+        </div>
+        <div class="bento-grid">
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P71 · Cụm Jetson Edge</span>
+              <p class="font-body text-body-md text-on-surface-muted">Giám sát lưu lượng E6 nhận diện thực địa và tỷ lệ retry offline.</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="jetson-edge.html" class="ds-btn ds-btn-secondary ds-btn-sm">Mở Jetson Edge →</a>
+            </div>
+          </article>
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P72 · Quản lý API Key</span>
+              <p class="font-body text-body-md text-on-surface-muted">Tạo mới, xoay vòng và thu hồi khóa kb_live_ (60 req/phút/key).</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="jetson-api-keys.html" class="ds-btn ds-btn-secondary ds-btn-sm">Quản lý API Keys →</a>
+            </div>
+          </article>
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P70 · Chatbot RAG</span>
+              <p class="font-body text-body-md text-on-surface-muted">Kiểm tra phản hồi hỏi đáp có nguồn và chế độ fallback khi sidecar nghỉ.</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="chatbot-rag.html" class="ds-btn ds-btn-secondary ds-btn-sm">Thử Chatbot RAG →</a>
+            </div>
+          </article>
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P79 · Hiệu năng Hệ thống</span>
+              <p class="font-body text-body-md text-on-surface-muted">Đối chiếu mốc latency keyword 4.0ms, TF-IDF 11.9ms và Argon2id.</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="system-status.html" class="ds-btn ds-btn-secondary ds-btn-sm">Sức khỏe Hạ tầng →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Shell Footer -->
   <footer class="bg-surface border-t border-outline">
-    <div class="max-w-[min(1440px,96vw)] mx-auto px-xl py-2xl">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl py-2xl">
       <div class="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-xl items-start">
         <div class="flex flex-col gap-md">
           <div class="flex items-center gap-sm">
@@ -355,6 +405,7 @@ globalThis.tailwind.config = {
   <script src="../js/roles.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>
+  <script src="../js/app.js"></script>
   <script src="../js/admin-interactive.js"></script>
 </body>
 </html>

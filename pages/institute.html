@@ -92,10 +92,11 @@ globalThis.tailwind.config = {
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+  <a href="#research-institute" class="skip">Chuyển tới nội dung chính</a>
 
   <!-- Shell Header -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
-    <div class="max-w-[min(1440px,96vw)] mx-auto px-xl h-[68px] flex items-center justify-between gap-lg">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl h-[68px] flex items-center justify-between gap-lg">
       <a href="../index.html" class="flex items-center gap-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded">
         <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
         <span class="font-body text-title-md text-on-surface">Biosphere Wiki ĐBSCL</span>
@@ -121,10 +122,10 @@ globalThis.tailwind.config = {
     </div>
   </header>
 
-  <main id="research-institute" class="flex-1 pb-2xl">
+  <main id="research-institute" class="flex-1 pb-2xl" tabindex="-1">
     <!-- Page Header -->
     <section class="border-b border-outline bg-surface-card/60">
-      <div class="max-w-[min(1440px,96vw)] mx-auto px-xl py-lg flex flex-col lg:flex-row lg:items-end justify-between gap-lg">
+      <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl py-lg flex flex-col lg:flex-row lg:items-end justify-between gap-lg">
         <div class="flex flex-col gap-xs">
           <nav aria-label="Breadcrumb" class="flex items-center gap-xs font-body text-label-sm text-on-surface-muted">
             <a href="../index.html" class="hover:text-primary-strong">Trang chủ</a>
@@ -152,7 +153,7 @@ globalThis.tailwind.config = {
       </div>
     </section>
 
-    <div class="max-w-[min(1440px,96vw)] mx-auto px-xl py-lg flex flex-col gap-lg">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl py-lg flex flex-col gap-lg">
 
       <!-- 4 Tabs Navigation -->
       <div class="flex flex-wrap items-center gap-xs border-b border-outline pb-sm" role="tablist" aria-label="Các phân mục Viện Nghiên cứu">
@@ -275,11 +276,69 @@ globalThis.tailwind.config = {
       </section>
 
     </div>
+  
+    <!-- Liên kết chéo ngữ nghĩa Đợt 2 (Design System .bento-card / .ds-*) -->
+    <section data-bento-crossnav="1" aria-label="Liên kết phân hệ liên quan" class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl mt-xl">
+      <div class="bento-card flex flex-col gap-md">
+        <div class="flex flex-col gap-xs">
+          <span class="ds-badge ds-badge--accent self-start">Hội đồng Khoa học & Quản trị Tri thức Mở</span>
+          <h2 class="font-headline text-headline-md text-on-surface text-balance">Khám phá Tòa soạn, Tri ân Cộng đồng & Toàn bộ 83 Trang</h2>
+          <p class="font-body text-body-md text-on-surface-muted max-w-[74ch]">Kết nối cổng Viện Nghiên cứu với Tạp chí Mekong, bảng tri ân đóng góp, thư viện tài liệu và sơ đồ toàn hệ thống.</p>
+        </div>
+        <div class="bento-grid">
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P62 · Tri ân cộng đồng</span>
+              <p class="font-body text-body-md text-on-surface-muted">Tổng hợp đóng góp đã duyệt và nguyên tắc minh bạch nhà tài trợ.</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="gratitude.html" class="ds-btn ds-btn-secondary ds-btn-sm">Bảng Tri ân →</a>
+            </div>
+          </article>
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P68 · Tạp chí Mekong</span>
+              <p class="font-body text-body-md text-on-surface-muted">Ấn phẩm nghiên cứu khoa học vùng ĐBSCL đã kiểm duyệt BR-02.</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="editorial.html" class="ds-btn ds-btn-secondary ds-btn-sm">Tạp chí Mekong →</a>
+            </div>
+          </article>
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P73 · Thư viện DOI</span>
+              <p class="font-body text-body-md text-on-surface-muted">Kho tài liệu học thuật, văn bản chuẩn hóa và trích dẫn mở.</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="documents.html" class="ds-btn ds-btn-secondary ds-btn-sm">Thư viện Tài liệu →</a>
+            </div>
+          </article>
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P69 · Danh bạ 13 tỉnh</span>
+              <p class="font-body text-body-md text-on-surface-muted">Mạng lưới trạm nghiên cứu và chuyên gia phụ trách 13 tỉnh ĐBSCL.</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="directory.html" class="ds-btn ds-btn-secondary ds-btn-sm">Danh bạ 13 tỉnh →</a>
+            </div>
+          </article>
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P80 · Sơ đồ 80+ trang</span>
+              <p class="font-body text-body-md text-on-surface-muted">Kiến trúc tổng thể và bản đồ truy cập toàn bộ 83 trang theo vai trò.</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="about-sitemap.html" class="ds-btn ds-btn-secondary ds-btn-sm">Sơ đồ Toàn hệ thống →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Shell Footer -->
   <footer class="bg-surface border-t border-outline">
-    <div class="max-w-[min(1440px,96vw)] mx-auto px-xl py-2xl">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl py-2xl">
       <div class="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-xl items-start">
         <div class="flex flex-col gap-md">
           <div class="flex items-center gap-sm">
@@ -345,6 +404,7 @@ globalThis.tailwind.config = {
   <script src="../js/roles.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>
+  <script src="../js/app.js"></script>
   <script src="../js/admin-interactive.js"></script>
 </body>
 </html>

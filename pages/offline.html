@@ -92,6 +92,7 @@ globalThis.tailwind.config = {
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+  <a href="#main-content" class="skip">Bỏ qua đến nội dung chính</a>
 
   <!-- Shell Header -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
@@ -115,10 +116,11 @@ globalThis.tailwind.config = {
     </div>
   </header>
 
-  <main id="offline-pwa" class="flex-1 pb-2xl">
-    <!-- Page Header -->
-    <section class="border-b border-outline bg-surface-card/60">
-      <div class="max-w-[min(1440px,96vw)] mx-auto px-xl py-lg flex flex-col lg:flex-row lg:items-end justify-between gap-lg">
+  <main id="main-content" tabindex="-1" class="flex-1 pb-2xl">
+    <div id="offline-pwa">
+      <!-- Page Header -->
+      <section class="border-b border-outline bg-surface-card/60">
+        <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl py-lg flex flex-col lg:flex-row lg:items-end justify-between gap-lg">
         <div class="flex flex-col gap-xs">
           <div class="inline-flex items-center gap-xs font-mono text-mono-sm text-error">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">wifi_off</span>
@@ -133,10 +135,14 @@ globalThis.tailwind.config = {
         </div>
 
         <div class="flex flex-wrap items-center gap-sm shrink-0">
-          <a href="../index.html" class="inline-flex items-center gap-xs px-md py-xs min-h-10 rounded bg-surface-card border border-outline hover:border-primary font-body text-label-lg text-on-surface transition-colors">
+          <a href="field-notebook.html" data-rbac-page="P65" class="ds-btn ds-btn-secondary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit_note</span>
+            <span>Sổ tay Thực địa Offline</span>
+          </a>
+          <a href="../index.html" class="ds-btn ds-btn-secondary">
             Về trang chủ
           </a>
-          <button type="button" id="offline-sync-btn" class="inline-flex items-center gap-xs px-lg py-xs min-h-10 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg transition-colors">
+          <button type="button" id="offline-sync-btn" class="ds-btn">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">sync</span>
             <span>Thử đồng bộ lại (3 bản nháp)</span>
           </button>
@@ -144,7 +150,7 @@ globalThis.tailwind.config = {
       </div>
     </section>
 
-    <div class="max-w-[min(1440px,96vw)] mx-auto px-xl py-lg flex flex-col gap-md">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl py-lg flex flex-col gap-md">
       <div id="offline-sync-status" hidden class="p-md rounded-lg bg-primary/10 border border-primary font-body text-body-md text-primary-strong"></div>
 
       <div class="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-lg items-start">
@@ -194,14 +200,19 @@ globalThis.tailwind.config = {
             </div>
             <div class="flex justify-between py-xs">
               <span class="text-on-surface-muted">Dung lượng còn trống</span>
-              <span class="font-mono text-mono-sm text-on-surface">1,4 GB</span>
+              <span class="font-mono text-mono-sm text-on-surface tabular-nums">1,4 GB</span>
             </div>
           </div>
-          <a href="explore.html" class="inline-flex items-center justify-center px-md py-xs min-h-10 rounded bg-surface border border-outline hover:border-primary font-body text-label-lg text-primary-strong transition-colors">
-            Tra cứu kho đã lưu cục bộ →
+          <a href="field-notebook.html" data-rbac-page="P65" class="ds-btn w-full">
+            Mở Sổ tay Thực địa Offline →
           </a>
+          <div class="grid grid-cols-2 gap-xs">
+            <a href="observations.html" class="ds-btn ds-btn-secondary ds-btn-sm">Quan sát SD-2</a>
+            <a href="about-sitemap.html" class="ds-btn ds-btn-secondary ds-btn-sm">Sitemap</a>
+          </div>
         </aside>
       </div>
+    </div>
     </div>
   </main>
 

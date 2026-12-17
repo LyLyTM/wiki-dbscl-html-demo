@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Nhật ký cập nhật — Biosphere Wiki ĐBSCL</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-strong': '#0D6847',
+        'on-primary-strong': '#FFFFFF',
+        'primary': '#188058',
+        'on-primary': '#FFFFFF',
+        'accent': '#52A882',
+        'on-accent': '#161B19',
+        'surface': '#FAF6ED',
+        'on-surface': '#161B19',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#161B19',
+        'on-surface-muted': '#5A635E',
+        'outline': '#E5DFD2',
+        'error': '#C94040',
+        'on-error': '#FFFFFF'
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px'
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        '3xl': '64px',
+        'shell-padding': '32px'
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace']
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }]
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms'
+      }
+    }
+  }
+};</script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../css/fluid.css">
+  <link rel="stylesheet" href="../css/stitch-bridge.css">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .glass-nav { background-color: color-mix(in srgb, #FAF6ED 92%, transparent); backdrop-filter: blur(12px); }
+    .soft-card { box-shadow: 0 8px 24px color-mix(in srgb, #161B19 4%, transparent); }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+<style>.skip{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}.skip:focus{left:8px;top:8px;width:auto;height:auto;padding:10px 16px;z-index:99;background:#0D6847;color:#FFFFFF;border-radius:8px}</style><meta name="description" content="Lịch sử phiên bản giao diện và các thay đổi theo từng đợt phát hành.">
+</head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+
+  <!-- Shell Header -->
+  <header class="sticky top-0 z-30 glass-nav border-b border-outline">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-xl h-[68px] flex items-center justify-between gap-lg">
+      <a href="../index.html" class="flex items-center gap-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded">
+        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
+        <span class="font-body text-title-md text-on-surface">Biosphere Wiki ĐBSCL</span>
+      </a>
+
+      <nav aria-label="Điều hướng chính" class="hidden lg:flex items-center gap-xl">
+        <a href="explore.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface transition-colors">Tra cứu</a>
+        <a href="taxonomy.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface transition-colors">Phân loại</a>
+        <a href="map.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface transition-colors">Bản đồ</a>
+        <a href="ask.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface transition-colors">Hỏi đáp</a>
+        <a href="atlas.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface transition-colors">Atlas</a>
+      </nav>
+
+      <div class="flex items-center gap-sm shrink-0">
+        <button type="button" data-open-cmd class="hidden md:inline-flex items-center gap-sm px-md py-xs min-h-10 rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary transition-colors">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+          <span class="font-body text-label-sm">Tìm kiếm</span>
+          <kbd class="px-xs rounded bg-surface border border-outline font-mono text-mono-sm text-on-surface">Ctrl K</kbd>
+        </button>
+        <a href="login.html" class="inline-flex items-center justify-center px-md py-xs min-h-10 rounded font-body text-label-lg text-primary-strong hover:bg-surface-card transition-colors">Đăng nhập</a>
+        <a href="register.html" class="inline-flex items-center justify-center px-lg py-xs min-h-10 rounded bg-primary text-on-primary font-body text-label-lg hover:bg-primary-strong transition-colors">Đăng ký</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-changelog" class="pb-3xl">
+
+<section class="w-full max-w-[min(1440px,96vw)] mx-auto px-xl pt-2xl pb-xl">
+  <div class="grid grid-cols-1  gap-xl items-end">
+    <div>
+      <p class="font-mono text-mono-sm text-primary-strong">CHANGELOG — NHẬT KÝ THAY ĐỔI</p>
+      <h1 class="mt-sm font-headline text-headline-lg text-on-surface text-balance">Nhật ký cập nhật</h1>
+      <p class="mt-md max-w-[62ch] font-body text-body-lg text-on-surface-muted text-pretty">Mỗi phiên bản một mục ngắn: thêm gì, đổi gì, sửa gì. Khi port sang .NET, nhật ký này đi kèm release để người dùng biết nút vừa bấm thay đổi ra sao.</p>
+      <div class="mt-lg flex flex-wrap gap-sm"><a href="atlas.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg transition-colors">Sơ đồ Atlas</a><a href="institute.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-surface-card border border-outline text-on-surface hover:border-primary font-body text-label-lg transition-colors">Viện nghiên cứu</a></div>
+    </div>
+    
+  </div>
+</section>
+<section class="w-full max-w-[min(1440px,96vw)] mx-auto px-xl"><ol class="flex flex-col gap-md max-w-[860px]"><li class="rounded-xl border border-outline bg-surface-card p-lg"><p class="font-mono text-mono-sm text-primary-strong">v2.4 · 12/2026</p><h3 class="mt-xs font-title text-title-lg text-on-surface">Mở rộng 21 page mới</h3><p class="mt-xs font-body text-body-md text-on-surface-muted max-w-[72ch]">Bệnh lý, cây trồng, mạng sinh thái, thư viện ảnh, sổ hiện trường, bộ sưu tập trình duyệt, thành tựu, chứng nhận và các trang vận hành.</p></li><li class="rounded-xl border border-outline bg-surface-card p-lg"><p class="font-mono text-mono-sm text-primary-strong">v2.3 · 12/2026</p><h3 class="mt-xs font-title text-title-lg text-on-surface">Manifest RBAC 5 bảng</h3><p class="mt-xs font-body text-body-md text-on-surface-muted max-w-[72ch]">Trang Atlas tự dựng theo vai trò; chuyển role demo đổi cả điều hướng lẫn vùng bị khóa.</p></li><li class="rounded-xl border border-outline bg-surface-card p-lg"><p class="font-mono text-mono-sm text-primary-strong">v2.2 · 11/2026</p><h3 class="mt-xs font-title text-title-lg text-on-surface">Dark mode trong palette 9 màu</h3><p class="mt-xs font-body text-body-md text-on-surface-muted max-w-[72ch]">Nút Sáng/Tối lưu lựa chọn, mặc định theo hệ thống.</p></li><li class="rounded-xl border border-outline bg-surface-card p-lg"><p class="font-mono text-mono-sm text-primary-strong">v2.1 · 11/2026</p><h3 class="mt-xs font-title text-title-lg text-on-surface">Bản đồ 5 đơn vị BR-18</h3><p class="mt-xs font-body text-body-md text-on-surface-muted max-w-[72ch]">Chuyển tên tỉnh cũ sang 5 đơn vị theo NQ 202/2025, giữ tên cũ trong ngoặc.</p></li><li class="rounded-xl border border-outline bg-surface-card p-lg"><p class="font-mono text-mono-sm text-primary-strong">v2.0 · 10/2026</p><h3 class="mt-xs font-title text-title-lg text-on-surface">51 trang Siêu Frontend</h3><p class="mt-xs font-body text-body-md text-on-surface-muted max-w-[72ch]">Chuyển đổi toàn bộ màn hình mẫu thành giao diện HTML hoàn chỉnh.</p></li></ol></section>
+</main>
+
+  </main>
+
+  <!-- Shell Footer -->
+  <footer class="bg-surface border-t border-outline">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-xl py-2xl">
+      <div class="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-xl items-start">
+        <div class="flex flex-col gap-md">
+          <div class="flex items-center gap-sm">
+            <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" width="44" height="44" class="h-11 w-11 object-contain shrink-0">
+            <div>
+              <p class="font-body text-title-md text-on-surface">Biosphere Wiki ĐBSCL</p>
+              <p class="font-body text-label-sm text-on-surface-muted">Atlas Sinh Học Cửu Long</p>
+            </div>
+          </div>
+          <p class="font-body text-body-md text-on-surface-muted max-w-[340px]">
+            Nền tảng tra cứu côn trùng, thực vật, thiên địch và bệnh lý cây trồng vùng ĐBSCL — minh bạch nguồn gốc và kiểm duyệt bốn mắt.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-lg">
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-body text-label-lg text-on-surface font-medium">Tra cứu</h3>
+            <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
+              <li><a href="../index.html" class="hover:text-primary-strong">Trang chủ Portfolio</a></li>
+              <li><a href="explore.html" class="hover:text-primary-strong">Danh mục loài</a></li>
+              <li><a href="taxonomy.html" class="hover:text-primary-strong">Cây phân loại học</a></li>
+              <li><a href="map.html" class="hover:text-primary-strong">Bản đồ 13 tỉnh</a></li>
+            </ul>
+          </div>
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h3>
+            <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
+              <li><a href="identify.html" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
+              <li><a href="ask.html" class="hover:text-primary-strong">Hỏi đáp có nguồn</a></li>
+              <li><a href="data.html" class="hover:text-primary-strong">Dữ liệu Darwin Core</a></li>
+              <li><a href="atlas.html" class="hover:text-primary-strong">Sơ đồ Atlas hệ thống</a></li>
+            </ul>
+          </div>
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-body text-label-lg text-on-surface font-medium">Cộng đồng</h3>
+            <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
+              <li><a href="login.html" class="hover:text-primary-strong">Đăng nhập</a></li>
+              <li><a href="register.html" class="hover:text-primary-strong">Đăng ký thành viên</a></li>
+              <li><a href="forgot-password.html" class="hover:text-primary-strong">Quên mật khẩu</a></li>
+              <li><a href="verify-identity.html" class="hover:text-primary-strong">Xác minh danh tính</a></li>
+            </ul>
+          </div>
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-body text-label-lg text-on-surface font-medium">Chuẩn và quản trị</h3>
+            <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
+              <li><a href="institute.html" class="hover:text-primary-strong">Viện Nghiên cứu</a></li>
+              <li><a href="map.html" class="hover:text-primary-strong">Bảo mật tọa độ</a></li>
+              <li><a href="atlas.html" class="hover:text-primary-strong">Trang theo quyền</a></li>
+              <li><a href="diseases.html" class="hover:text-primary-strong">Bệnh lý &amp; phòng trừ</a></li><li><a href="plants.html" class="hover:text-primary-strong">Cây trồng ĐBSCL</a></li><li><a href="ecology-web.html" class="hover:text-primary-strong">Mạng liên kết sinh thái</a></li><li><a href="stats-lab.html" class="hover:text-primary-strong">Phòng thống kê</a></li><li><a href="media-library.html" class="hover:text-primary-strong">Thư viện ảnh mẫu vật</a></li><li><a href="collections.html" class="hover:text-primary-strong">Bộ sưu tập của tôi</a></li><li><a href="achievements.html" class="hover:text-primary-strong">Thành tựu &amp; huy hiệu</a></li><li><a href="certificates.html" class="hover:text-primary-strong">Chứng nhận đóng góp</a></li><li><a href="offline.html" class="hover:text-primary-strong">Chế độ ngoại tuyến PWA</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-xl pt-lg border-t border-outline flex flex-col sm:flex-row items-start sm:items-center justify-between gap-sm">
+        <span class="font-mono text-mono-sm text-on-surface-muted">2026 · MEKONG BIOSPHERE · ĐBSCL</span>
+        <span class="font-body text-label-sm text-on-surface-muted">Chuẩn dữ liệu Darwin Core · Giấy phép ảnh CC BY-NC 4.0</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/roles.js"></script>
+  <script src="../js/manifest.js"></script>
+  <script src="../js/rbac-shell.js"></script>
+  <script src="../js/admin-interactive.js"></script>
+</body>
+</html>

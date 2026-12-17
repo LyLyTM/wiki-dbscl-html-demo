@@ -102,9 +102,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     .soft-card {
       box-shadow: 0 16px 40px color-mix(in srgb, #161B19 6%, transparent);
     }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
   </style>
 </head>
 <body class="bg-surface herbarium-grid text-on-surface font-body min-h-screen flex flex-col">
+  <a href="#main-content" class="skip">Bỏ qua đến nội dung chính</a>
 
   <!-- Header tối giản -->
   <header class="border-b border-outline bg-surface">
@@ -123,7 +127,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
   </header>
 
-  <main class="flex-1 flex flex-col items-center px-xl py-2xl gap-lg">
+  <main id="main-content" tabindex="-1" class="flex-1 flex flex-col items-center px-4 sm:px-xl py-6 sm:py-2xl gap-lg">
     <!-- Thanh tiến trình 3 bước: Bước 1 & 2 hoàn thành, Bước 3 đang hoạt động -->
     <nav aria-label="Tiến trình xác minh" class="w-full max-w-[780px] bg-surface-card border border-outline rounded-xl px-lg py-md flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
       <a href="verify-identity.html" class="flex items-center gap-sm hover:opacity-80">
@@ -147,7 +151,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </nav>
 
     <!-- Thẻ biểu mẫu Bước 3 -->
-    <section class="w-full max-w-[780px] bg-surface-card border border-outline rounded-xl p-xl md:p-2xl soft-card flex flex-col gap-lg">
+    <section class="w-full max-w-[780px] bg-surface-card border border-outline rounded-xl p-5 sm:p-xl md:p-2xl soft-card flex flex-col gap-lg">
       <div id="verify-step3-form-wrap" class="flex flex-col gap-lg">
         <div class="flex flex-col gap-xs">
           <div class="flex items-center justify-between gap-sm">
@@ -233,7 +237,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <span>Quay lại Bước 2</span>
             </a>
 
-            <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-sm px-xl py-sm min-h-12 rounded bg-primary text-on-primary font-body text-label-lg transition-colors duration-state-change hover:bg-primary-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 shrink-0">
+            <button type="submit" class="ds-btn w-full sm:w-auto min-h-[48px] shrink-0">
               <span>Gửi hồ sơ xác minh</span>
             </button>
           </div>
@@ -253,14 +257,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-sm">
-          <a href="profile.html" class="inline-flex items-center justify-center gap-sm px-xl py-sm min-h-12 rounded bg-primary text-on-primary font-body text-label-lg hover:bg-primary-strong transition-colors duration-state-change">
+          <a href="profile.html" class="ds-btn min-h-[48px]">
             <span>Xem Hồ sơ thành viên</span>
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
           </a>
-          <a href="portal.html" data-rbac-page="P41" class="inline-flex items-center justify-center gap-sm px-lg py-sm min-h-12 rounded bg-surface-card border border-outline text-on-surface font-body text-label-lg hover:border-primary hover:text-primary-strong transition-colors duration-state-change">
+          <a href="account-settings.html" data-rbac-page="P77" class="ds-btn ds-btn-secondary min-h-[48px]">
+            <span>Cài đặt tài khoản</span>
+          </a>
+          <a href="portal.html" data-rbac-page="P41" class="ds-btn ds-btn-secondary min-h-[48px]">
             <span>Mở Bảng điều khiển</span>
           </a>
-          <a href="explore.html" class="inline-flex items-center justify-center gap-sm px-lg py-sm min-h-12 rounded bg-surface-card border border-outline text-on-surface font-body text-label-lg hover:border-primary hover:text-primary-strong transition-colors duration-state-change">
+          <a href="explore.html" class="ds-btn ds-btn-secondary min-h-[48px]">
             <span>Khám phá Danh mục loài</span>
           </a>
         </div>

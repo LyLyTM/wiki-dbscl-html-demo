@@ -1,4 +1,4 @@
-/* Design tokens — palette 9 màu chuẩn Biosphere Wiki ĐBSCL + Fluid tokens mọi kích thước màn hình. */
+/* Design tokens — palette 9 màu chuẩn Biosphere Wiki ĐBSCL + Fluid tokens + Spring motion + A11y presets */
 :root{
   --primary-strong:#0D6847;
   --primary:#188058;
@@ -14,11 +14,18 @@
   --ink-soft:color-mix(in srgb,var(--ink) 80%,var(--bg));
   --primary-soft:color-mix(in srgb,var(--primary) 10%,var(--bg));
   --primary-deep:color-mix(in srgb,var(--primary-strong) 84%,var(--ink));
+  --primary-hover:color-mix(in srgb,var(--primary-strong) 90%,var(--ink));
   --accent-soft:color-mix(in srgb,var(--accent) 16%,var(--bg));
+  --accent-glow:color-mix(in srgb,var(--accent) 28%,transparent);
   --surface-2:color-mix(in srgb,var(--surface) 58%,var(--bg));
-  --surface-glass:color-mix(in srgb,var(--bg) 84%,transparent);
+  --surface-elevated:var(--surface);
+  --surface-subtle:color-mix(in srgb,var(--bg) 65%,var(--surface));
+  --surface-glass:color-mix(in srgb,var(--bg) 86%,transparent);
   --border-strong:color-mix(in srgb,var(--ink) 18%,var(--border));
   --danger-soft:color-mix(in srgb,var(--danger) 11%,var(--bg));
+  --danger-border:color-mix(in srgb,var(--danger) 32%,var(--border));
+  --warning:color-mix(in srgb,var(--danger) 55%,var(--accent));
+  --warning-soft:color-mix(in srgb,var(--warning) 14%,var(--bg));
 
   /* Typography Desktop Editorial */
   --font-sans:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
@@ -26,38 +33,64 @@
   --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
   --font:var(--font-sans);
 
-  /* Khung vỏ & khoảng cách co giãn liên tục (Auto-fill từ 960px đến 2560px+) */
-  --radius:clamp(14px,1.6vw,26px);
-  --radius-sm:clamp(10px,1vw,14px);
-  --radius-lg:clamp(22px,2.2vw,34px);
-  --shell:min(96vw,160rem);
+  /* Khung vỏ & khoảng cách co giãn liên tục */
+  --radius:clamp(14px,1.5vw,24px);
+  --radius-sm:clamp(8px,0.9vw,12px);
+  --radius-md:clamp(12px,1.2vw,16px);
+  --radius-lg:clamp(20px,2vw,30px);
+  --shell:min(96vw,1440px);
   --space:clamp(16px,2.4vw,44px);
   --gutter:clamp(14px,1.8vw,28px);
-  --ease-out:cubic-bezier(0.22,1,0.36,1);
 
-  --shadow-sm:0 4px 14px color-mix(in srgb,var(--ink) 6%,transparent);
-  --shadow-md:0 14px 36px color-mix(in srgb,var(--primary-strong) 12%,transparent);
-  --shadow:0 18px 45px color-mix(in srgb,var(--primary-strong) 15%,transparent);
-  --shadow-lg:0 32px 72px color-mix(in srgb,var(--primary-strong) 20%,transparent);
+  /* Emil Design Engineering: Spring & Snappy motion curves (< 300ms) */
+  --ease-out:cubic-bezier(0.22,1,0.36,1);
+  --ease-out-expo:cubic-bezier(0.16,1,0.3,1);
+  --ease-out-quart:cubic-bezier(0.25,1,0.5,1);
+  --ease-spring:cubic-bezier(0.34,1.36,0.64,1);
+  --ease-snappy:cubic-bezier(0.2,0,0,1);
+  --dur-fast:140ms;
+  --dur-med:220ms;
+  --dur-slow:280ms;
+
+  /* Layer scale */
+  --z-sticky:30;
+  --z-header:60;
+  --z-mega:70;
+  --z-dock:80;
+  --z-modal:90;
+  --z-cmd:95;
+  --z-toast:100;
+
+  /* Elevation shadows */
+  --shadow-sm:0 4px 14px color-mix(in srgb,var(--ink) 5%,transparent);
+  --shadow-md:0 14px 36px color-mix(in srgb,var(--primary-strong) 10%,transparent);
+  --shadow:0 18px 45px color-mix(in srgb,var(--primary-strong) 13%,transparent);
+  --shadow-lg:0 32px 72px color-mix(in srgb,var(--primary-strong) 18%,transparent);
+  --focus-ring:0 0 0 3px color-mix(in srgb,var(--accent) 42%,transparent);
 }
 
 /* Dark mode: đảo token theo 3 tầng bề mặt dịu mắt trong palette 9 màu */
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
+    color-scheme:dark;
     --bg:#161B19;
     --surface:color-mix(in srgb,#161B19 86%,#FAF6ED);
     --surface-2:color-mix(in srgb,#161B19 78%,#FAF6ED);
-    --surface-glass:color-mix(in srgb,#161B19 84%,transparent);
+    --surface-elevated:color-mix(in srgb,#161B19 82%,#FAF6ED);
+    --surface-subtle:color-mix(in srgb,#161B19 92%,#FAF6ED);
+    --surface-glass:color-mix(in srgb,#161B19 86%,transparent);
     --ink:#FAF6ED;
     --ink-soft:color-mix(in srgb,#FAF6ED 84%,#161B19);
-    --muted:color-mix(in srgb,#FAF6ED 64%,#161B19);
+    --muted:color-mix(in srgb,#FAF6ED 68%,#161B19);
     --border:color-mix(in srgb,#FAF6ED 16%,#161B19);
-    --border-strong:color-mix(in srgb,#FAF6ED 28%,#161B19);
+    --border-strong:color-mix(in srgb,#FAF6ED 30%,#161B19);
     --primary-strong:#52A882;
     --primary:#188058;
+    --primary-hover:color-mix(in srgb,#52A882 88%,#FAF6ED);
     --primary-soft:color-mix(in srgb,#52A882 16%,#161B19);
-    --accent-soft:color-mix(in srgb,#52A882 20%,#161B19);
-    --danger-soft:color-mix(in srgb,#C94040 18%,#161B19);
+    --accent-soft:color-mix(in srgb,#52A882 22%,#161B19);
+    --danger-soft:color-mix(in srgb,#C94040 20%,#161B19);
+    --danger-border:color-mix(in srgb,#C94040 42%,#161B19);
     --shadow-sm:0 6px 18px color-mix(in srgb,#161B19 55%,transparent);
     --shadow-md:0 18px 40px color-mix(in srgb,#161B19 65%,transparent);
     --shadow:0 22px 52px color-mix(in srgb,#161B19 72%,transparent);
@@ -65,23 +98,51 @@
   }
 }
 
+:root.dark,
 :root[data-theme="dark"]{
+  color-scheme:dark;
   --bg:#161B19;
   --surface:color-mix(in srgb,#161B19 86%,#FAF6ED);
   --surface-2:color-mix(in srgb,#161B19 78%,#FAF6ED);
-  --surface-glass:color-mix(in srgb,#161B19 84%,transparent);
+  --surface-elevated:color-mix(in srgb,#161B19 82%,#FAF6ED);
+  --surface-subtle:color-mix(in srgb,#161B19 92%,#FAF6ED);
+  --surface-glass:color-mix(in srgb,#161B19 86%,transparent);
   --ink:#FAF6ED;
   --ink-soft:color-mix(in srgb,#FAF6ED 84%,#161B19);
-  --muted:color-mix(in srgb,#FAF6ED 64%,#161B19);
+  --muted:color-mix(in srgb,#FAF6ED 68%,#161B19);
   --border:color-mix(in srgb,#FAF6ED 16%,#161B19);
-  --border-strong:color-mix(in srgb,#FAF6ED 28%,#161B19);
+  --border-strong:color-mix(in srgb,#FAF6ED 30%,#161B19);
   --primary-strong:#52A882;
   --primary:#188058;
+  --primary-hover:color-mix(in srgb,#52A882 88%,#FAF6ED);
   --primary-soft:color-mix(in srgb,#52A882 16%,#161B19);
-  --accent-soft:color-mix(in srgb,#52A882 20%,#161B19);
-  --danger-soft:color-mix(in srgb,#C94040 18%,#161B19);
+  --accent-soft:color-mix(in srgb,#52A882 22%,#161B19);
+  --danger-soft:color-mix(in srgb,#C94040 20%,#161B19);
+  --danger-border:color-mix(in srgb,#C94040 42%,#161B19);
   --shadow-sm:0 6px 18px color-mix(in srgb,#161B19 55%,transparent);
   --shadow-md:0 18px 40px color-mix(in srgb,#161B19 65%,transparent);
   --shadow:0 22px 52px color-mix(in srgb,#161B19 72%,transparent);
   --shadow-lg:0 34px 80px color-mix(in srgb,#161B19 82%,transparent);
+}
+
+/* Presets & Accessibility Studio (P78) */
+:root[data-theme-preset="herbarium"]:not(.dark):not([data-theme="dark"]){
+  --bg:color-mix(in srgb,#FAF6ED 88%,#E5DFD2);
+  --surface:#FAF6ED;
+}
+:root[data-a11y-contrast="high"]{
+  --border:var(--border-strong);
+}
+:root[data-a11y-contrast="high"]:not(.dark):not([data-theme="dark"]){
+  --muted:#161B19;
+}
+:root[data-a11y-scale="compact"],:root[data-kb-text-size="100"]{font-size:16px}
+:root[data-kb-text-size="112"]{font-size:18px}
+:root[data-a11y-scale="large"],:root[data-kb-text-size="125"]{font-size:20px}
+:root[data-a11y-motion="reduce"] *,
+:root[data-a11y-motion="reduce"] *::before,
+:root[data-a11y-motion="reduce"] *::after{
+  animation-duration:0.01ms!important;
+  transition-duration:0.01ms!important;
+  scroll-behavior:auto!important;
 }

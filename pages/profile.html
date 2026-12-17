@@ -92,10 +92,11 @@ globalThis.tailwind.config = {
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+  <a href="#user-profile" class="skip">Chuyển tới nội dung chính</a>
 
   <!-- Shell Header -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
-    <div class="max-w-[min(1440px,96vw)] mx-auto px-xl h-[68px] flex items-center justify-between gap-lg">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl h-[68px] flex items-center justify-between gap-lg">
       <a href="../index.html" class="flex items-center gap-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded">
         <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
         <span class="font-body text-title-md text-on-surface">Biosphere Wiki ĐBSCL</span>
@@ -121,10 +122,10 @@ globalThis.tailwind.config = {
     </div>
   </header>
 
-  <main id="user-profile" class="flex-1 pb-2xl">
+  <main id="user-profile" class="flex-1 pb-2xl" tabindex="-1">
     <!-- Profile Header -->
     <section class="border-b border-outline bg-surface-card/60">
-      <div class="max-w-[min(1440px,96vw)] mx-auto px-xl py-lg flex flex-col lg:flex-row lg:items-center justify-between gap-lg">
+      <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl py-lg flex flex-col lg:flex-row lg:items-center justify-between gap-lg">
         <div class="flex items-center gap-md">
           <div id="profile-avatar" class="w-16 h-16 rounded-full bg-primary/10 border border-primary flex items-center justify-center font-headline text-headline-md text-primary-strong shrink-0">
             MK
@@ -153,7 +154,7 @@ globalThis.tailwind.config = {
       </div>
     </section>
 
-    <div class="max-w-[min(1440px,96vw)] mx-auto px-xl py-lg flex flex-col gap-lg">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl py-lg flex flex-col gap-lg">
 
       <!-- 1. Contribution KPIs (4 cards) -->
       <section class="grid grid-cols-2 lg:grid-cols-4 gap-md items-stretch">
@@ -295,11 +296,87 @@ globalThis.tailwind.config = {
       </section>
 
     </div>
+  
+    <!-- Liên kết chéo ngữ nghĩa Đợt 2 (Design System .bento-card / .ds-*) -->
+    <section data-bento-crossnav="1" aria-label="Liên kết phân hệ liên quan" class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl mt-xl">
+      <div class="bento-card flex flex-col gap-md">
+        <div class="flex flex-col gap-xs">
+          <span class="ds-badge ds-badge--accent self-start">Không gian Cá nhân & Thành tựu Cộng tác viên</span>
+          <h2 class="font-headline text-headline-md text-on-surface text-balance">Truy cập Thành tựu, Chứng nhận, Bộ sưu tập & Bảo mật</h2>
+          <p class="font-body text-body-md text-on-surface-muted max-w-[74ch]">Quản lý toàn bộ thành quả đóng góp, bộ sưu tập lưu cục bộ và phiên đăng nhập bảo mật từ hồ sơ của bạn.</p>
+        </div>
+        <div class="bento-grid">
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P59 · Thành tựu</span>
+              <p class="font-body text-body-md text-on-surface-muted">Xem tiến độ 5 cấp bậc, huy hiệu đạt được và bật/tắt công khai BXH.</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="achievements.html" class="ds-btn ds-btn-secondary ds-btn-sm">Hồ sơ Thành tựu →</a>
+            </div>
+          </article>
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P60 · Chứng nhận</span>
+              <p class="font-body text-body-md text-on-surface-muted">Cấp mã xác thực một lần, xem khung in A4 và mã QR kiểm chứng.</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="certificates.html" class="ds-btn ds-btn-secondary ds-btn-sm">Chứng nhận của tôi →</a>
+            </div>
+          </article>
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P63 · Bộ sưu tập</span>
+              <p class="font-body text-body-md text-on-surface-muted">Quản lý loài đã lưu, 20 tìm kiếm đã lưu và xuất JSON sao lưu.</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="collections.html" class="ds-btn ds-btn-secondary ds-btn-sm">Bộ sưu tập →</a>
+            </div>
+          </article>
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P64 · Watchlist loài</span>
+              <p class="font-body text-body-md text-on-surface-muted">Theo dõi tối đa 50 loài quan tâm với chia sẻ #fragment bảo mật.</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="watchlist.html" class="ds-btn ds-btn-secondary ds-btn-sm">Watchlist loài →</a>
+            </div>
+          </article>
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P65 · Sổ tay thực địa</span>
+              <p class="font-body text-body-md text-on-surface-muted">Nhật ký ghi chép hiện trường theo 13 tỉnh ĐBSCL sẵn sàng offline.</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="field-notebook.html" class="ds-btn ds-btn-secondary ds-btn-sm">Sổ tay thực địa →</a>
+            </div>
+          </article>
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P77 · Cài đặt tài khoản</span>
+              <p class="font-body text-body-md text-on-surface-muted">Cập nhật thông tin hiển thị, cấu hình riêng tư và chính sách mật khẩu.</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="account-settings.html" class="ds-btn ds-btn-secondary ds-btn-sm">Cài đặt tài khoản →</a>
+            </div>
+          </article>
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P75 · Phiên & Bảo mật</span>
+              <p class="font-body text-body-md text-on-surface-muted">Kiểm soát thiết bị đăng nhập, thu hồi phiên và xác thực 2FA/Passkey.</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="sessions-security.html" class="ds-btn ds-btn-secondary ds-btn-sm">Quản lý phiên →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Shell Footer -->
   <footer class="bg-surface border-t border-outline">
-    <div class="max-w-[min(1440px,96vw)] mx-auto px-xl py-2xl">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl py-2xl">
       <div class="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-xl items-start">
         <div class="flex flex-col gap-md">
           <div class="flex items-center gap-sm">
@@ -365,6 +442,7 @@ globalThis.tailwind.config = {
   <script src="../js/roles.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>
+  <script src="../js/app.js"></script>
   <script src="../js/admin-interactive.js"></script>
 </body>
 </html>

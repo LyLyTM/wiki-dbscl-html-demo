@@ -1,0 +1,208 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Quản trị API Key Jetson · Biosphere Wiki ĐBSCL</title>
+  <script>
+    (function () {
+      try {
+        var r = document.documentElement;
+        var sz = localStorage.getItem('kb-text-size');
+        if (sz === '100' || sz === '112' || sz === '125') r.dataset.kbTextSize = sz;
+        var lg = localStorage.getItem('kb-lang');
+        if (lg === 'vi' || lg === 'en') r.setAttribute('lang', lg);
+        var pr = localStorage.getItem('wiki_theme_preset');
+        if (pr) r.dataset.themePreset = pr;
+        var ct = localStorage.getItem('wiki_a11y_contrast');
+        if (ct) r.dataset.a11yContrast = ct;
+        var mt = localStorage.getItem('wiki_a11y_motion');
+        if (mt) r.dataset.a11yMotion = mt;
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../css/fluid.css">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-strong': '#0D6847',
+        'on-primary-strong': '#FFFFFF',
+        'primary': '#188058',
+        'on-primary': '#FFFFFF',
+        'accent': '#52A882',
+        'on-accent': '#161B19',
+        'surface': '#FAF6ED',
+        'on-surface': '#161B19',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#161B19',
+        'on-surface-muted': '#5A635E',
+        'outline': '#E5DFD2',
+        'error': '#C94040',
+        'on-error': '#FFFFFF'
+      },
+      borderRadius: { 'sm': '4px', 'DEFAULT': '8px', 'md': '12px', 'lg': '16px', 'xl': '20px', 'full': '9999px' },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace']
+      }
+    }
+  }
+};</script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../css/stitch-bridge.css">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .glass-nav { background-color: color-mix(in srgb, #FAF6ED 92%, transparent); backdrop-filter: blur(12px); }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+  <a href="#main-content" class="skip">Bỏ qua đến nội dung chính</a>
+
+  <header class="sticky top-0 z-30 glass-nav border-b border-outline">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 h-[68px] flex items-center justify-between gap-4">
+      <a href="../index.html" class="flex items-center gap-2 shrink-0 rounded">
+        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
+        <span class="font-body font-semibold text-sm sm:text-base text-on-surface">Biosphere Wiki ĐBSCL</span>
+      </a>
+      <nav aria-label="Điều hướng chính" class="hidden lg:flex items-center gap-6">
+        <a href="portal.html" class="text-sm text-on-surface-muted hover:text-on-surface">Quản trị</a>
+        <a href="jetson-edge.html" class="text-sm text-on-surface-muted hover:text-on-surface">Jetson Edge</a>
+        <a href="jetson-api-keys.html" class="text-sm text-primary-strong font-semibold" aria-current="page">API Keys</a>
+        <a href="admin-moderation.html" class="text-sm text-on-surface-muted hover:text-on-surface">Điều tiết Ban</a>
+        <a href="system-status.html" class="text-sm text-on-surface-muted hover:text-on-surface">Hạ tầng</a>
+      </nav>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" data-open-cmd class="hidden md:inline-flex items-center gap-2 px-3 min-h-[40px] rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+          <span class="text-xs">Tìm kiếm</span>
+          <kbd class="ds-kbd">Ctrl K</kbd>
+        </button>
+        <a href="login.html" class="inline-flex items-center justify-center px-3 min-h-[40px] rounded text-sm text-primary-strong hover:bg-surface-card">Đăng nhập</a>
+        <a href="register.html" class="inline-flex items-center justify-center px-4 min-h-[40px] rounded bg-primary text-on-primary text-sm hover:bg-primary-strong">Đăng ký</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1" class="flex-1 pb-12">
+    <div id="page-jetson-api-keys">
+      <section class="border-b border-outline bg-surface-card/60">
+        <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 py-6 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div class="flex flex-col gap-1 min-w-0">
+            <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-on-surface-muted">
+              <a href="portal.html" class="hover:text-primary-strong">Quản trị</a>
+              <span aria-hidden="true">›</span>
+              <a href="jetson-edge.html" class="hover:text-primary-strong">Jetson Edge</a>
+              <span aria-hidden="true">›</span>
+              <span class="text-on-surface font-medium">P72 · API Keys Thiết bị</span>
+            </nav>
+            <h1 class="font-headline text-2xl sm:text-3xl font-semibold text-on-surface">Quản lý &amp; Xoay khóa API Jetson (<code class="font-mono text-xl">kb_live_...</code>)</h1>
+            <p class="text-sm text-on-surface-muted max-w-[76ch]">
+              Mỗi thiết bị biên sở hữu một khóa riêng (R15), phạm vi <code class="font-mono">metadata:read</code>, giới hạn 60 req/phút/key. Máy chủ chỉ lưu SHA-256 + salt; khóa plaintext chỉ hiển thị một lần duy nhất khi tạo hoặc xoay.
+            </p>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <div class="ds-badge ds-badge--mono">Đang hoạt động: <strong id="apikeys-active-count" class="ml-1 tabular-nums">2</strong></div>
+            <a href="jetson-edge.html" class="ds-btn ds-btn-secondary ds-btn-sm">Xem luồng E1–E10</a>
+          </div>
+        </div>
+      </section>
+
+      <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 py-6 flex flex-col gap-6">
+        <!-- Banner khóa hiện 1 lần -->
+        <section id="apikey-once-banner" hidden class="ds-card border-primary bg-primary/10 flex flex-col gap-3" role="status" aria-live="polite">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <strong class="text-sm text-primary-strong">Khóa API vừa cấp (CHỈ HIỆN MỘT LẦN DUY NHẤT)</strong>
+            <button id="apikey-hide-once" type="button" class="ds-btn ds-btn-ghost ds-btn-sm">Đã lưu &amp; Ẩn</button>
+          </div>
+          <div class="p-3 rounded-lg bg-surface border border-primary flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <code id="apikey-once-plaintext" class="font-mono text-sm font-bold text-primary-strong break-all"></code>
+            <button id="apikey-copy-once" type="button" class="ds-btn ds-btn-sm shrink-0">Sao chép ngay</button>
+          </div>
+          <code id="apikey-once-hash" class="font-mono text-xs text-on-surface-muted break-all"></code>
+        </section>
+
+        <div class="bento-12 items-start">
+          <!-- Form cấp khóa mới -->
+          <section class="bento-span-4 ds-card flex flex-col gap-4 min-w-0">
+            <h2 class="font-headline text-xl font-semibold text-on-surface">Cấp API Key Thiết bị Mới</h2>
+            <form id="apikey-create-form" class="flex flex-col gap-3">
+              <div class="ds-field mb-0">
+                <label for="new-key-device">Mã thiết bị (Device ID duy nhất · R15)</label>
+                <input id="new-key-device" type="text" placeholder="Ví dụ: jetson-bentre-05" class="ds-input font-mono text-sm" required>
+              </div>
+              <div class="ds-field mb-0">
+                <label for="new-key-days">Thời hạn hiệu lực</label>
+                <select id="new-key-days" class="ds-select text-sm">
+                  <option value="90">90 ngày (Khuyến nghị thực địa)</option>
+                  <option value="180" selected>180 ngày (Chuẩn trạm vùng)</option>
+                  <option value="365">365 ngày (Trạm cố định)</option>
+                </select>
+              </div>
+              <div class="p-3 rounded-lg bg-surface border border-outline text-xs text-on-surface-muted flex flex-col gap-1">
+                <span><strong class="text-on-surface">Scope cố định v1:</strong> <code class="font-mono">metadata:read</code></span>
+                <span><strong class="text-on-surface">Rate Limit:</strong> 60 req/phút (vượt 10 lần 429 trong 5p tự động ban theo hash key)</span>
+              </div>
+              <button type="submit" class="ds-btn w-full">Sinh khóa kb_live_ (32+ ký tự)</button>
+            </form>
+          </section>
+
+          <!-- Bảng khóa hiện hành -->
+          <section class="bento-span-8 ds-card flex flex-col gap-3 min-w-0">
+            <h2 class="font-headline text-xl font-semibold text-on-surface">Kho Khóa Thiết bị (SHA-256 + Salt)</h2>
+            <div class="ds-table-wrap">
+              <table class="ds-table">
+                <thead>
+                  <tr>
+                    <th>Thiết bị</th>
+                    <th>Prefix / Hash</th>
+                    <th>Scope</th>
+                    <th>Lưu lượng</th>
+                    <th>Hết hạn</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="apikeys-table-body"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-surface border-t border-outline">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" width="36" height="36" class="h-9 w-9 object-contain">
+        <div>
+          <p class="text-sm font-semibold text-on-surface">Biosphere Wiki ĐBSCL</p>
+          <p class="text-xs text-on-surface-muted">Xác thực thiết bị X-Api-Key · Hash SHA-256 + Salt</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-4 text-xs text-on-surface-muted">
+        <a href="jetson-edge.html" class="hover:text-primary-strong">Jetson Edge E1–E10</a>
+        <a href="admin-moderation.html" class="hover:text-primary-strong">Điều tiết Ban</a>
+        <a href="about-sitemap.html" class="hover:text-primary-strong">Sitemap hệ thống</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="platform-live-region" class="sr-only" aria-live="polite"></div>
+  <script src="../js/data.js"></script>
+  <script src="../js/roles.js"></script>
+  <script src="../js/manifest.js"></script>
+  <script src="../js/rbac-shell.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/platform-pages.js"></script>
+</body></html>

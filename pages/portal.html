@@ -92,10 +92,11 @@ globalThis.tailwind.config = {
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+  <a href="#admin-dashboard" class="skip">Chuyển tới nội dung chính</a>
 
   <!-- Shell Header -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
-    <div class="max-w-[min(1440px,96vw)] mx-auto px-xl h-[68px] flex items-center justify-between gap-lg">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl h-[68px] flex items-center justify-between gap-lg">
       <a href="../index.html" class="flex items-center gap-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded">
         <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
         <span class="font-body text-title-md text-on-surface">Biosphere Wiki ĐBSCL</span>
@@ -121,10 +122,10 @@ globalThis.tailwind.config = {
     </div>
   </header>
 
-  <main id="admin-dashboard" class="flex-1 pb-2xl">
+  <main id="admin-dashboard" class="flex-1 pb-2xl" tabindex="-1">
     <!-- Page Header -->
     <section class="border-b border-outline bg-surface-card/60">
-      <div class="max-w-[min(1440px,96vw)] mx-auto px-xl py-lg flex flex-col lg:flex-row lg:items-end justify-between gap-lg">
+      <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl py-lg flex flex-col lg:flex-row lg:items-end justify-between gap-lg">
         <div class="flex flex-col gap-xs">
           <nav aria-label="Breadcrumb" class="flex items-center gap-xs font-body text-label-sm text-on-surface-muted">
             <a href="../index.html" class="hover:text-primary-strong">Trang chủ</a>
@@ -160,7 +161,7 @@ globalThis.tailwind.config = {
       </div>
     </section>
 
-    <div class="max-w-[min(1440px,96vw)] mx-auto px-xl py-lg flex flex-col gap-lg">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl py-lg flex flex-col gap-lg">
 
       <!-- Bộ lọc KPI & chuyên ngành -->
       <section class="flex flex-wrap items-center justify-between gap-md bg-surface-card border border-outline rounded-lg p-md soft-card">
@@ -301,11 +302,60 @@ globalThis.tailwind.config = {
       </div>
 
     </div>
+  
+    <!-- Liên kết chéo ngữ nghĩa Đợt 2 (Design System .bento-card / .ds-*) -->
+    <section data-bento-crossnav="1" aria-label="Liên kết phân hệ liên quan" class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl mt-xl">
+      <div class="bento-card flex flex-col gap-md">
+        <div class="flex flex-col gap-xs">
+          <span class="ds-badge ds-badge--accent self-start">Điều hành Vận hành & Giám sát Hạ tầng</span>
+          <h2 class="font-headline text-headline-md text-on-surface text-balance">Truy cập Nhanh Edge Jetson, Sức khỏe SLA & Điều tiết</h2>
+          <p class="font-body text-body-md text-on-surface-muted max-w-[74ch]">Điểm trung chuyển quản trị tới cụm thiết bị Jetson Orin Nano, giám sát hiệu năng hệ thống và điều tiết bảo mật.</p>
+        </div>
+        <div class="bento-grid">
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P71 · Cụm Jetson Edge</span>
+              <p class="font-body text-body-md text-on-surface-muted">Theo dõi endpoint E1–E10, biểu đồ Latency/FPS và cờ LowConfidence.</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="jetson-edge.html" class="ds-btn ds-btn-secondary ds-btn-sm">Bảng Jetson E1–E10 →</a>
+            </div>
+          </article>
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P79 · Trạng thái Hạ tầng</span>
+              <p class="font-body text-body-md text-on-surface-muted">Giám sát PostgreSQL 48 bảng, SeaweedFS, RAG Sidecar & mốc latency.</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="system-status.html" class="ds-btn ds-btn-secondary ds-btn-sm">Sức khỏe Hệ thống →</a>
+            </div>
+          </article>
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P76 · Điều tiết & Ban</span>
+              <p class="font-body text-body-md text-on-surface-muted">Xem và gỡ lệnh ban IP/Device/API Key kèm nhật ký Audit.</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="admin-moderation.html" class="ds-btn ds-btn-secondary ds-btn-sm">Trung tâm Điều tiết →</a>
+            </div>
+          </article>
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P80 · Sơ đồ 80+ trang</span>
+              <p class="font-body text-body-md text-on-surface-muted">Toàn cảnh 83 trang hệ thống nhóm theo quyền hạn RolePages.</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="about-sitemap.html" class="ds-btn ds-btn-secondary ds-btn-sm">Xem Sitemap P80 →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Shell Footer -->
   <footer class="bg-surface border-t border-outline">
-    <div class="max-w-[min(1440px,96vw)] mx-auto px-xl py-2xl">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl py-2xl">
       <div class="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-xl items-start">
         <div class="flex flex-col gap-md">
           <div class="flex items-center gap-sm">
@@ -371,6 +421,7 @@ globalThis.tailwind.config = {
   <script src="../js/roles.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>
+  <script src="../js/app.js"></script>
   <script src="../js/admin-interactive.js"></script>
 </body>
 </html>

@@ -1,0 +1,228 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>P50 — Đồ thị tri thức sinh học (Biodiversity KG) — Biosphere Wiki ĐBSCL</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-strong': '#0D6847',
+        'on-primary-strong': '#FFFFFF',
+        'primary': '#188058',
+        'on-primary': '#FFFFFF',
+        'accent': '#52A882',
+        'on-accent': '#161B19',
+        'surface': '#FAF6ED',
+        'on-surface': '#161B19',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#161B19',
+        'on-surface-muted': '#5A635E',
+        'outline': '#E5DFD2',
+        'error': '#C94040',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: { 'sm': '4px', 'DEFAULT': '8px', 'md': '12px', 'lg': '16px', 'xl': '20px', 'full': '9999px' },
+      spacing: { 'xs': '4px', 'sm': '8px', 'md': '16px', 'lg': '24px', 'xl': '32px', '2xl': '48px', '3xl': '64px', 'shell-padding': '32px' },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      }
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .glass-nav { background-color: color-mix(in srgb, #FAF6ED 92%, transparent); backdrop-filter: blur(12px); }
+    .soft-card { box-shadow: 0 8px 24px color-mix(in srgb, #161B19 4%, transparent); }
+  </style>
+  <link rel="stylesheet" href="../css/fluid.css">
+  <link rel="stylesheet" href="../css/stitch-bridge.css">
+</head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+  <a href="#main-content" class="skip sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 ds-btn ds-btn-sm">Bỏ qua đến nội dung chính</a>
+
+  <header class="sticky top-0 z-30 glass-nav border-b border-outline">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-xl h-[68px] flex items-center justify-between gap-4">
+      <a href="../index.html" class="flex items-center gap-sm shrink-0 rounded">
+        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
+        <span class="font-body text-title-md text-on-surface whitespace-nowrap">Biosphere Wiki ĐBSCL</span>
+      </a>
+      <nav aria-label="Điều hướng chính" class="hidden lg:flex items-center gap-xl">
+        <a href="explore.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface">Tra cứu</a>
+        <a href="taxonomy.html" class="font-body text-label-lg text-primary-strong font-medium" aria-current="page">Phân loại</a>
+        <a href="map.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface">Bản đồ</a>
+        <a href="ask.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface">Hỏi đáp</a>
+      </nav>
+      <div class="flex items-center gap-sm shrink-0">
+        <button type="button" data-open-cmd class="hidden md:inline-flex items-center gap-sm px-md py-xs min-h-10 rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+          <span class="font-body text-label-sm">Tìm kiếm</span>
+          <kbd class="px-xs rounded bg-surface border border-outline font-mono text-mono-sm text-on-surface">Ctrl K</kbd>
+        </button>
+        <a href="login.html" class="inline-flex items-center justify-center px-md py-xs min-h-10 rounded font-body text-label-lg text-primary-strong hover:bg-surface-card">Đăng nhập</a>
+        <a href="register.html" class="inline-flex items-center justify-center px-lg py-xs min-h-10 rounded bg-primary text-on-primary font-body text-label-lg hover:bg-primary-strong">Đăng ký</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1" class="flex-1 pb-2xl">
+    <section class="border-b border-outline bg-surface-card/60">
+      <div class="max-w-[1360px] mx-auto px-4 sm:px-xl py-lg flex flex-col lg:flex-row lg:items-end justify-between gap-lg">
+        <div class="flex flex-col gap-xs min-w-0">
+          <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-xs font-body text-label-sm text-on-surface-muted">
+            <a href="../index.html" class="hover:text-primary-strong">Trang chủ</a>
+            <span aria-hidden="true">›</span>
+            <a href="genealogy.html" class="hover:text-primary-strong">Cây phát sinh</a>
+            <span aria-hidden="true">›</span>
+            <span class="text-on-surface font-medium">Đồ thị tri thức GloBI (P50)</span>
+          </nav>
+          <h1 class="font-headline text-headline-lg text-on-surface">Đồ thị Tri thức Tương tác Sinh học ĐBSCL</h1>
+          <p class="font-body text-body-md text-on-surface-muted max-w-[78ch]">
+            Truy vết mạng lưới cạnh chuẩn GloBI (<code class="font-mono text-mono-sm">PREYS_ON</code>, <code class="font-mono text-mono-sm">PARASITIZES</code>, <code class="font-mono text-mono-sm">POLLINATES</code>, <code class="font-mono text-mono-sm">HOST_OF</code>, <code class="font-mono text-mono-sm">VECTOR_OF</code>) mở rộng k-hop kèm độ tin cậy và trích dẫn DOI.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-sm shrink-0">
+          <span id="kg-stats" class="ds-badge ds-badge--mono tabular-nums">Đang tải đồ thị...</span>
+          <a href="species-ecology.html" class="ds-btn ds-btn-secondary">Hồ sơ sinh thái</a>
+        </div>
+      </div>
+    </section>
+
+    <div id="kg-app" class="max-w-[1360px] mx-auto px-4 sm:px-xl py-lg flex flex-col gap-lg">
+      <!-- Bộ điều khiển đồ thị -->
+      <section class="ds-card flex flex-col gap-md">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-md items-end">
+          <div class="flex flex-col gap-1 min-w-0">
+            <label for="kg-seed-select" class="font-body text-label-sm font-semibold text-on-surface">Thực thể trọng tâm</label>
+            <select id="kg-seed-select" class="ds-select"></select>
+          </div>
+          <div class="flex flex-col gap-1 min-w-0">
+            <span class="font-body text-label-sm font-semibold text-on-surface">Độ sâu mở rộng (k-hop)</span>
+            <div class="ds-segmented" role="group" aria-label="Chọn số bước nhảy k-hop">
+              <button type="button" data-kg-hops="1" class="ds-seg-btn" aria-pressed="true">1-hop (Trực tiếp)</button>
+              <button type="button" data-kg-hops="2" class="ds-seg-btn" aria-pressed="false">2-hop (Mở rộng)</button>
+            </div>
+          </div>
+          <div class="flex flex-col gap-1 min-w-0">
+            <label for="kg-conf-slider" class="font-body text-label-sm font-semibold text-on-surface tabular-nums">Ngưỡng tin cậy tối thiểu: <span id="kg-conf-label" class="font-mono text-primary-strong">0.75</span></label>
+            <input id="kg-conf-slider" type="range" min="0.70" max="0.98" step="0.02" value="0.75" class="w-full accent-primary cursor-pointer">
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 pt-2 border-t border-outline">
+          <span class="font-body text-label-sm font-semibold text-on-surface">Loại cạnh (kg.edge):</span>
+          <label class="inline-flex items-center gap-1.5 text-label-sm cursor-pointer"><input type="checkbox" data-kg-rel="PREYS_ON" checked class="rounded text-primary"> <span class="font-mono">PREYS_ON</span></label>
+          <label class="inline-flex items-center gap-1.5 text-label-sm cursor-pointer"><input type="checkbox" data-kg-rel="PARASITIZES" checked class="rounded text-primary"> <span class="font-mono">PARASITIZES</span></label>
+          <label class="inline-flex items-center gap-1.5 text-label-sm cursor-pointer"><input type="checkbox" data-kg-rel="POLLINATES" checked class="rounded text-primary"> <span class="font-mono">POLLINATES</span></label>
+          <label class="inline-flex items-center gap-1.5 text-label-sm cursor-pointer"><input type="checkbox" data-kg-rel="HOST_OF" checked class="rounded text-primary"> <span class="font-mono">HOST_OF</span></label>
+          <label class="inline-flex items-center gap-1.5 text-label-sm cursor-pointer"><input type="checkbox" data-kg-rel="VECTOR_OF" checked class="rounded text-primary"> <span class="font-mono">VECTOR_OF</span></label>
+          <label class="inline-flex items-center gap-1.5 text-label-sm cursor-pointer"><input type="checkbox" data-kg-rel="PATHOGEN_OF" checked class="rounded text-primary"> <span class="font-mono">PATHOGEN_OF</span></label>
+          <label class="inline-flex items-center gap-1.5 text-label-sm cursor-pointer"><input type="checkbox" data-kg-rel="THRIVES_IN" checked class="rounded text-primary"> <span class="font-mono">THRIVES_IN</span></label>
+          <label class="inline-flex items-center gap-1.5 text-label-sm cursor-pointer"><input type="checkbox" data-kg-rel="SYMBIOTIC_WITH" checked class="rounded text-primary"> <span class="font-mono">SYMBIOTIC_WITH</span></label>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-outline">
+          <span class="font-mono text-mono-sm text-on-surface-muted">Vệt khám phá (chống chu trình):</span>
+          <div id="kg-trail" class="flex flex-wrap items-center gap-1.5"></div>
+        </div>
+      </section>
+
+      <!-- Graph + Inspector -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-start">
+        <div class="lg:col-span-8 min-w-0">
+          <div id="kg-svg-stage" class="ds-graph-stage p-3 overflow-x-auto"></div>
+        </div>
+        <aside class="lg:col-span-4 min-w-0">
+          <div class="ds-card flex flex-col gap-3">
+            <span class="font-mono text-mono-sm text-primary-strong uppercase">Thanh tra thực thể &amp; bằng chứng DOI</span>
+            <div id="kg-inspector"></div>
+          </div>
+        </aside>
+      </section>
+    </div>
+  </main>
+
+  <footer class="bg-surface border-t border-outline">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-xl py-2xl">
+      <div class="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-xl items-start">
+        <div class="flex flex-col gap-md">
+          <div class="flex items-center gap-sm">
+            <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" width="44" height="44" class="h-11 w-11 object-contain shrink-0">
+            <div>
+              <p class="font-body text-title-md text-on-surface">Biosphere Wiki ĐBSCL</p>
+              <p class="font-body text-label-sm text-on-surface-muted">Atlas Sinh Học Cửu Long</p>
+            </div>
+          </div>
+          <p class="font-body text-body-md text-on-surface-muted max-w-[340px]">Kho tri thức tương tác sinh học GloBI &amp; GraphRAG chuẩn hóa vùng ĐBSCL.</p>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-lg">
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-body text-label-lg text-on-surface font-medium">Phân loại &amp; KG</h3>
+            <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
+              <li><a href="genealogy.html" class="hover:text-primary-strong">Cây phát sinh</a></li>
+              <li><a href="knowledge-graph.html" class="hover:text-primary-strong">Đồ thị tri thức</a></li>
+              <li><a href="taxonomic-backbone.html" class="hover:text-primary-strong">Backbone C17</a></li>
+            </ul>
+          </div>
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-body text-label-lg text-on-surface font-medium">Sinh thái</h3>
+            <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
+              <li><a href="species-ecology.html" class="hover:text-primary-strong">Sinh thái 4 trục</a></li>
+              <li><a href="species-lifestage.html" class="hover:text-primary-strong">Giai đoạn sống</a></li>
+              <li><a href="species.html" class="hover:text-primary-strong">Hồ sơ loài</a></li>
+            </ul>
+          </div>
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-body text-label-lg text-on-surface font-medium">Thực địa &amp; Media</h3>
+            <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
+              <li><a href="observations.html" class="hover:text-primary-strong">Quan sát SD-2</a></li>
+              <li><a href="media-gallery.html" class="hover:text-primary-strong">Media SD-4</a></li>
+              <li><a href="herbarium-detail.html" class="hover:text-primary-strong">Chi tiết tiêu bản</a></li>
+            </ul>
+          </div>
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-body text-label-lg text-on-surface font-medium">Dữ liệu</h3>
+            <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
+              <li><a href="dataset-builder.html" class="hover:text-primary-strong">Trình tạo Dataset</a></li>
+              <li><a href="data.html" class="hover:text-primary-strong">Darwin Core</a></li>
+              <li><a href="../index.html" class="hover:text-primary-strong">Trang chủ</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/roles.js"></script>
+  <script src="../js/manifest.js"></script>
+  <script src="../js/rbac-shell.js"></script>
+  <script src="../js/science-pages.js"></script>
+</body></html>

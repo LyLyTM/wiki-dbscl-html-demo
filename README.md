@@ -20,21 +20,34 @@ Góc dưới phải có **bộ chuyển role demo** (Khách → Viewer → Ngư�
 ## Cấu trúc
 
 ```
-index.html            Trang chủ
-pages/                14 page: explore, species, taxonomy, map, data, ask,
-                      identify, learn, contribute, login, portal,
-                      community, news, profile
-css/tokens.css        Palette 9 màu xanh lục kem + token
+index.html            Trang chủ Portfolio (Bento 3 phân hệ P49..P80 + Tiêu bản ĐBSCL)
+pages/                Hệ sinh thái 83+ trang HTML:
+                      - Tra cứu & Khoa học (P01..P13, P49..P58, P80)
+                      - AI, Edge Jetson & Dữ liệu (P14..P18, P57, P70..P73)
+                      - Đóng góp, Kiểm duyệt & Cộng đồng (P28..P40, P59..P69)
+                      - Quản trị, Bảo mật, SSO & Studio (P19..P27, P41..P48, P74..P79, S01..S03)
+css/tokens.css        Palette 9 màu xanh lục kem + Dark Mode + A11y Studio presets
 css/base.css          Nền, typography fluid, reduced-motion/forced-colors/print
-css/components.css    Header/footer, hero, card, chip chữ, tab, form, chart, map
-css/fluid.css         Auto-fit mọi màn hình: clamp/container queries/minmax
-css/pages.css         Tinh chỉnh riêng từng page (giữ mỏng)
-js/app.js             Partial header/footer, scroll reveal, tabs, lọc, biểu đồ
-js/roles.js           Bộ chuyển role demo (data-role-min)
-docs/PAGE-FUNCTION-ROLE-MAP.md  Đặc tả cụm page/chức năng/card/role
+css/components.css    Header/footer, bento, card, badge/chip, modal/drawer, toast
+css/fluid.css         Auto-fit & Bento 12 cột: clamp/container queries/minmax
+css/pages.css         Tinh chỉnh riêng cho từng cụm trang (graph, cert, quiz, chat)
+css/showcase.css      Khối showcase trang chủ & pillar links
+css/stitch-bridge.css Cầu nối 9 màu + .ds-* primitives + Mega Menu + Ctrl+K
+js/data.js            Dữ liệu miền đồng bộ repo A (window.WIKI_*)
+js/roles.js           Bộ chuyển 5 vai trò RBAC (guest/member/expert/admin/director)
+js/manifest.js        Lõi 5 bảng RBAC+ABAC đăng ký đủ 83 trang & 17 PageFunctions
+js/rbac-shell.js      Zero-Load guard, Mega Menu lọc nhanh, Ctrl+K, Role Dock, A11y
+js/illustrations.js   Bộ SVG vector khoa học (window.WIKI_ART)
+js/app.js             Partial header/footer, tabs, spotlight, window.WIKI_UI
+js/science-pages.js   Tương tác nhóm Khoa học & Dữ liệu (P49..P58)
+js/community-pages.js Tương tác nhóm Cộng đồng & Học tập (P59..P69)
+js/platform-pages.js  Tương tác nhóm AI, Jetson & Quản trị (P70..P80)
+docs/PAGE-FUNCTION-ROLE-MAP.md  Đặc tả đủ 83 trang, 5 vai trò & 17 PageFunctions
+docs/DESIGN-SYSTEM-CONTRACT.md  Hợp đồng CSS classes & window.WIKI_* API
+docs/KIEN-TRUC-THONG-TIN.md     Kiến trúc thông tin 7 cụm & 5 UI Skills
 docs/PORT-TO-NET10.md           Ánh xạ sang Razor .NET 10
 docs/PORT-TO-NET481.md          Ánh xạ sang Web Forms 4.8.1
-tools/check.py        Checker link nội bộ + palette + fluid
+tools/check.py        Checker link nội bộ + palette 9 màu + fluid + zero base64
 ```
 
 ## Nguyên tắc thiết kế
@@ -65,3 +78,17 @@ Nội dung loài/tin trong bản HTML là **fixture dựng hình**, ghi rõ trê
 - Khám phá: toolbar select dạng pill, view Lưới/Danh sách/Bản đồ thành segmented control, thêm sắp xếp **Nhiều ghi nhận nhất**.
 - Footer 4 cột điều hướng đầy đủ; Học tập thêm bảng thuật ngữ, Tin tức thêm bài + ghi chú kiểm duyệt, Nhận diện ảnh thêm mẹo chụp.
 - Dark mode tinh chỉnh bề mặt/viền/chip/ô tìm kiếm; kiểm chứng Playwright desktop 1440 + mobile 390: không tràn ngang, không lỗi console.
+
+## Mở rộng hệ sinh thái 83 trang (P01..P80 + S01..S03)
+
+- **Design System**: `css/tokens.css`, `css/base.css`, `css/fluid.css`, `css/components.css`, `css/pages.css`, `css/showcase.css`, `css/stitch-bridge.css` giữ nguyên palette 9 màu (`#0D6847 #188058 #52A882 #161B19 #5A635E #FAF6ED #FFFFFF #E5DFD2 #C94040`), bổ sung Bento 12 cột, vi tương tác spring `< 300ms`, spotlight hover, modal/drawer/table/badge/chip và A11y Studio (`kb-text-size`, `kb-lang`).
+- **Kho dữ liệu & Shell**: `js/data.js` (`window.WIKI_*`), `js/manifest.js` (83 trang P01..P80 + S01..S03, 17 `PageFunctions`), `js/rbac-shell.js` (Mega Menu lọc nhanh + Command Palette `Ctrl+K` + Role Switcher + A11y persistence), `js/app.js` (`window.WIKI_UI`), `js/illustrations.js` (`window.WIKI_ART`).
+- **Hợp đồng dùng chung**: Xem chi tiết tại `docs/DESIGN-SYSTEM-CONTRACT.md`.
+
+## Hoàn thiện 99 trang + bộ skill UI (v2.4)
+
+- **Bộ skill giao diện** đã có trên đĩa tại `~/.agents/skills` và được dùng làm chuẩn kiểm định: `taste-skill` (chống AI slop), `emil-design-eng` (vi tương tác < 300ms, nhấn `scale(0.97)`), `impeccable` (spacing/typography/tương phản), `web-design-guidelines` (a11y/responsive), `ui-skills`, `frontend-design`.
+- **16 page riêng** (manifest P81–P95 + S04) sinh bằng `tools/build_pages.py` từ khung `pages/404.html`: bệnh lý & IPM, cây trồng, mạng liên kết sinh thái, thư viện ảnh mẫu vật, phòng thống kê S-01–S-04, thuật ngữ (tìm tại chỗ), hướng dẫn, hàng đợi góp ý, kiểm tra ảnh 5 mục, quản trị người dùng, lịch sử phiên bản, đồng bộ GBIF/COL/WFO, thêm/sửa nút phân loại, lỗi 500, nhật ký cập nhật, tuyên bố trợ năng. Năm page chung (thành tựu, chứng nhận, tri ân, bộ sưu tập, sổ hiện trường) thuộc đợt P49–P80 — builder không sinh lại.
+- **Manifest hợp nhất 99 trang** (P01–P95 + S01–S04) trong `js/manifest.js`: không trùng mã/route, mọi file HTML đều có entry; Atlas và Mega Menu tự hiện theo vai trò. Tên tỉnh trên page mới theo 5 đơn vị BR-18 (NQ 202/2025) kèm tên cũ trong ngoặc.
+- **Polish**: vòng focus đổi từ `--accent` (2,88:1) sang `--primary-strong` (6,8:1); class `.ui-press` + `.filter-on` trong `css/stitch-bridge.css`; header mobile ẩn nút Đăng ký và chữ thương hiệu ở màn ≤ 540px để không cắt mép.
+- **Kiểm chứng**: `python tools/check.py` PASS (99 page); Playwright desktop 1440 + mobile 390 trên 14 page mẫu: không lỗi console, không tràn ngang; lọc bệnh theo nhóm, tìm thuật ngữ, lưu bộ sưu tập và đổi role (Khách → 403 ở trang quản trị, Viện trưởng mở được) đều chạy.

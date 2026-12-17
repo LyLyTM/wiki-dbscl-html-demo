@@ -1,4 +1,4 @@
-/* Fluid auto-fit: cột card tự tính theo container, không breakpoint cứng cho cột. */
+/* Fluid auto-fit & Bento Grid: cột card tự tính theo container, an toàn mọi màn hình 280px–7680px */
 .grid{display:grid;gap:clamp(12px,2vw,24px);
   grid-template-columns:repeat(auto-fit,minmax(min(clamp(13.5rem,22vw,19rem),100%),1fr))}
 .grid-wide{grid-template-columns:repeat(auto-fit,minmax(min(22rem,100%),1fr))}
@@ -7,10 +7,65 @@
 .row{display:flex;flex-wrap:wrap;gap:clamp(8px,1.4vw,16px);align-items:center}
 .media{aspect-ratio:16/10;border-radius:var(--radius);overflow:hidden;position:relative}
 .media.tall{aspect-ratio:4/5}.media.wide{aspect-ratio:21/9}
-.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
+.table-wrap,.ds-table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface)}
 table{border-collapse:collapse;width:100%;min-width:34rem}
 th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--border)}
 th{color:var(--primary-strong)}
-@container (max-width:34rem){.card{padding:14px}}
+
+/* Bento Grid System (ui-skills + taste-skill: 12-col Lead+Supporting & Auto-fit) */
+.bento-grid{
+  display:grid;
+  gap:clamp(12px,1.8vw,22px);
+  grid-template-columns:repeat(auto-fit,minmax(min(clamp(15rem,24vw,20rem),100%),1fr));
+  grid-auto-flow:dense;
+}
+.bento-12{
+  display:grid;
+  gap:clamp(12px,1.8vw,22px);
+  grid-template-columns:repeat(12,minmax(0,1fr));
+  grid-auto-flow:dense;
+}
+.bento-12 > *{min-width:0}
+.bento-lead{grid-column:span 7;grid-row:span 2;min-width:0}
+.bento-tile{grid-column:span 5;min-width:0;position:relative}
+.bento-span-3{grid-column:span 3;min-width:0}
+.bento-span-4{grid-column:span 4;min-width:0}
+.bento-span-5{grid-column:span 5;min-width:0}
+.bento-span-6{grid-column:span 6;min-width:0}
+.bento-span-7{grid-column:span 7;min-width:0}
+.bento-span-8{grid-column:span 8;min-width:0}
+.bento-span-12{grid-column:span 12;min-width:0}
+.bento-grid-4{
+  display:grid;
+  gap:clamp(12px,1.6vw,20px);
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-auto-flow:dense;
+}
+.bento-span-2{grid-column:span 2;min-width:0}
+.bento-row-2{grid-row:span 2}
+@media (max-width:64rem){
+  .bento-grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bento-lead,.bento-tile,.bento-span-7,.bento-span-8{grid-column:span 12;grid-row:auto}
+  .bento-span-3,.bento-span-4,.bento-span-5,.bento-span-6{grid-column:span 6}
+}
+@media (max-width:40rem){
+  .bento-grid-4,.bento-12{grid-template-columns:1fr}
+  .bento-lead,.bento-tile,.bento-span-2,.bento-span-3,.bento-span-4,.bento-span-5,.bento-span-6,.bento-span-7,.bento-span-8,.bento-span-12{grid-column:span 1;grid-row:auto}
+  .bento-row-2{grid-row:span 1}
+}
+
+.wiki-container,.wiki-shell-container{
+  width:100%;max-width:min(1440px,96vw);margin-inline:auto;padding-inline:clamp(16px,2.2vw,32px);
+}
+.wiki-grid-auto{
+  display:grid;gap:clamp(12px,1.8vw,24px);
+  grid-template-columns:repeat(auto-fit,minmax(min(clamp(15rem,22vw,20rem),100%),1fr));
+}
+.wiki-grid-dense{
+  display:grid;gap:clamp(10px,1.4vw,18px);
+  grid-template-columns:repeat(auto-fit,minmax(min(13rem,100%),1fr));
+}
+
+@container (max-width:34rem){.card,.ds-card,.bento-card{padding:14px}}
 .cards-zone{container-type:inline-size}
-@media (max-height:30rem) and (orientation:landscape){.hero{min-height:auto;padding-block:28px}}
+@media (max-height:30rem) and (orientation:landscape){.hero,.sc-hero{min-height:auto;padding-block:28px}}
