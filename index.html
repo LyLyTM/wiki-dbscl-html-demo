@@ -4,88 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Trang chủ Portfolio — Biosphere Wiki ĐBSCL</title>
-  <meta name="description" content="Nền tảng tra cứu côn trùng, thực vật, thiên địch và bệnh lý cây trồng vùng Đồng bằng sông Cửu Long — chuẩn khoa học Darwin Core và kiểm duyệt bốn mắt.">
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
-globalThis.tailwind = globalThis.tailwind || {};
-globalThis.tailwind.config = {
-  darkMode: 'class',
-  theme: {
-    extend: {
-      colors: {
-        'primary-strong': '#0D6847',
-        'on-primary-strong': '#FFFFFF',
-        'primary': '#188058',
-        'on-primary': '#FFFFFF',
-        'accent': '#52A882',
-        'on-accent': '#161B19',
-        'surface': '#FAF6ED',
-        'on-surface': '#161B19',
-        'surface-card': '#FFFFFF',
-        'on-surface-card': '#161B19',
-        'on-surface-muted': '#5A635E',
-        'outline': '#E5DFD2',
-        'error': '#C94040',
-        'on-error': '#FFFFFF',
-      },
-      borderRadius: {
-        'sm': '4px',
-        'DEFAULT': '8px',
-        'md': '12px',
-        'lg': '16px',
-        'xl': '20px',
-        'full': '9999px',
-      },
-      spacing: {
-        'xs': '4px',
-        'sm': '8px',
-        'md': '16px',
-        'lg': '24px',
-        'xl': '32px',
-        '2xl': '48px',
-        '3xl': '64px',
-        'shell-padding': '32px',
-      },
-      fontFamily: {
-        'display': ['"Newsreader"', 'sans-serif'],
-        'headline': ['"Newsreader"', 'sans-serif'],
-        'title': ['"Be Vietnam Pro"', 'sans-serif'],
-        'body': ['"Be Vietnam Pro"', 'sans-serif'],
-        'label': ['"Be Vietnam Pro"', 'sans-serif'],
-        'mono': ['"JetBrains Mono"', 'monospace'],
-      },
-      fontSize: {
-        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-0.02em', fontWeight: '600' }],
-        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.01em', fontWeight: '600' }],
-        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.015em', fontWeight: '600' }],
-        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.01em', fontWeight: '600' }],
-        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.01em', fontWeight: '600' }],
-        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '600' }],
-        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '600' }],
-        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '400' }],
-        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }],
-        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
-        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
-        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
-        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
-      },
-      transitionDuration: {
-        'state-change': '150ms',
-        'surface-enter': '240ms',
-      },
-      transitionDelay: {
-        'state-change': '0ms',
-        'surface-enter': '0ms',
-      },
-      transitionTimingFunction: {
-        'state-change': 'ease-out',
-        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
-      },
-    },
-  },
-};
-if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
-</script>
+  <meta name="description" content="Cổng giới thiệu kho tri thức sinh học ĐBSCL và tìm kiếm nhanh.">
+  <meta name="theme-color" content="#0D6847">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:title" content="Trang chủ Portfolio — Biosphere Wiki ĐBSCL">
+  <meta property="og:description" content="Cổng giới thiệu kho tri thức sinh học ĐBSCL và tìm kiếm nhanh.">
+  <meta property="og:image" content="assets/logo-full.png">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" type="image/png" sizes="144x144" href="assets/logo-mark.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="assets/icon-192.png">
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -118,14 +46,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
     }
   </style>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/tailwind.css">
 </head>
-<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col" data-page-code="P01">
+  <a class="wiki-skip-link" href="#top">Bỏ qua điều hướng, tới nội dung chính</a>
 
   <!-- 1. Header mảnh, dính trên cùng (rbac-shell.js tự dựng Navigation Manifest theo vai trò) -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
     <div class="max-w-[min(1440px,96vw)] mx-auto px-xl h-[68px] flex items-center justify-between gap-lg">
       <a href="index.html" class="flex items-center gap-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded">
-        <img src="assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
+        <img src="assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain" width="144" height="144" loading="eager" decoding="async">
         <span class="font-body text-title-md text-on-surface whitespace-nowrap">Biosphere Wiki ĐBSCL</span>
       </a>
 
@@ -153,7 +84,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
   </header>
 
-  <main id="top" class="flex-1">
+  <main id="top" class="flex-1" tabindex="-1">
     <!-- 2. Hero tạp chí: Tiêu đề lớn + Ô tìm kiếm + 2 nút + Ảnh Sếu đầu đỏ nửa phải -->
     <section class="herbarium-grid border-b border-outline">
       <div class="max-w-[min(1360px,96vw)] mx-auto px-xl py-2xl grid grid-cols-1 lg:grid-cols-12 gap-2xl items-center">
@@ -171,7 +102,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <form id="home-search-form" action="pages/explore.html" method="get" class="bg-surface-card rounded-2xl p-xs flex flex-col sm:flex-row items-stretch sm:items-center gap-xs border border-outline soft-card max-w-[560px]">
             <label for="home-search-input" class="relative flex-1 flex items-center">
               <span class="material-symbols-outlined absolute left-3 text-[20px] text-on-surface-muted pointer-events-none" aria-hidden="true">search</span>
-              <input id="home-search-input" name="q" type="search" placeholder="Tìm tên loài, tên Latin, hoặc tỉnh ĐBSCL..." class="w-full pl-10 pr-md py-sm min-h-[44px] rounded-xl bg-transparent border-0 text-on-surface placeholder:text-on-surface-muted font-body text-body-md focus:ring-0">
+              <input id="home-search-input" name="q" type="search" placeholder="Tìm tên loài, tên Latin, hoặc tỉnh ĐBSCL..." class="w-full pl-10 pr-md py-sm min-h-[44px] rounded-xl bg-transparent border-0 text-on-surface placeholder:text-on-surface-muted font-body text-body-md focus:ring-0" aria-label="Tìm tên loài, tên Latin, hoặc tỉnh ĐBSCL">
             </label>
             <button type="submit" class="inline-flex items-center justify-center px-xl py-sm min-h-[44px] rounded-xl bg-primary text-on-primary font-body text-label-lg hover:bg-primary-strong transition-colors duration-state-change shrink-0">
               Tìm kiếm
@@ -200,7 +131,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <!-- Cột phải (6 cols): Ảnh sếu đầu đỏ bo góc lớn + thẻ loài nổi góc dưới -->
         <div class="lg:col-span-6 min-w-0">
           <div class="relative rounded-3xl overflow-hidden border border-outline bg-surface-card soft-card">
-            <img src="assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_2.png" alt="Sếu đầu đỏ phương Đông tại Vườn quốc gia Tràm Chim" class="w-full h-[480px] object-cover">
+            <img src="assets/optimized/664c2e9a1aa3cff5.webp" alt="Sếu đầu đỏ phương Đông tại Vườn quốc gia Tràm Chim" class="w-full h-[480px] object-cover" width="1376" height="768" loading="lazy" decoding="async">
             <a href="pages/redlist.html" class="absolute left-5 right-5 bottom-5 glass-plaque border border-outline rounded-2xl p-md flex flex-col sm:flex-row sm:items-center justify-between gap-sm hover:border-primary transition-colors duration-state-change">
               <div class="flex flex-col gap-xs">
                 <div class="flex items-center gap-sm">
@@ -222,20 +153,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <section class="bg-primary-strong text-on-primary-strong">
       <div class="max-w-[min(1360px,96vw)] mx-auto px-xl py-xl grid grid-cols-2 lg:grid-cols-4 gap-lg">
         <div class="flex flex-col gap-xs">
-          <span class="font-mono text-headline-lg text-surface tabular-nums">1,248</span>
-          <span class="font-body text-body-md text-on-primary-strong/90">Tiêu bản đã duyệt</span>
+          <span class="font-mono text-headline-lg text-surface tabular-nums">4.157</span>
+          <span class="font-body text-body-md text-on-primary-strong/90">Taxon trong kiểm kê M0</span>
+        </div>
+        <div class="flex flex-col gap-xs">
+          <span class="font-mono text-headline-lg text-surface tabular-nums">1.310</span>
+          <span class="font-body text-body-md text-on-primary-strong/90">Loài trong kiểm kê M0</span>
+        </div>
+        <div class="flex flex-col gap-xs">
+          <span class="font-mono text-headline-lg text-surface tabular-nums">9.001</span>
+          <span class="font-body text-body-md text-on-primary-strong/90">Ghi nhận occurrence</span>
         </div>
         <div class="flex flex-col gap-xs">
           <span class="font-mono text-headline-lg text-surface tabular-nums">13</span>
-          <span class="font-body text-body-md text-on-primary-strong/90">Tỉnh thành lưu vực</span>
-        </div>
-        <div class="flex flex-col gap-xs">
-          <span class="font-mono text-headline-lg text-surface tabular-nums">42</span>
-          <span class="font-body text-body-md text-on-primary-strong/90">Trạm thực địa</span>
-        </div>
-        <div class="flex flex-col gap-xs">
-          <span class="font-mono text-headline-lg text-surface tabular-nums">98.4%</span>
-          <span class="font-body text-body-md text-on-primary-strong/90">Độ phủ Darwin Core</span>
+          <span class="font-body text-body-md text-on-primary-strong/90">Tỉnh Đồng bằng sông Cửu Long</span>
         </div>
       </div>
     </section>
@@ -256,7 +187,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <!-- Thẻ 1 (Kem) -->
         <article class="bg-surface-card border border-outline rounded-2xl p-lg soft-card flex flex-col justify-between gap-md">
           <div class="flex flex-col gap-md">
-            <img src="assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_3.png" alt="Tiêu bản thực vật Tràm cừ" class="w-full h-40 object-cover rounded-2xl border border-outline">
+            <img src="assets/optimized/b453b3fa459d52b6.webp" alt="Tiêu bản thực vật Tràm cừ" class="w-full h-40 object-cover rounded-2xl border border-outline" width="896" height="1200" loading="lazy" decoding="async">
             <div class="flex flex-col gap-xs">
               <h3 class="font-body text-title-lg text-on-surface">Hồ sơ tiêu bản</h3>
               <p class="font-body text-body-md text-on-surface-muted">
@@ -270,7 +201,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <!-- Thẻ 2 (Xanh nhấn) -->
         <article class="bg-primary-strong text-on-primary-strong border border-primary-strong rounded-2xl p-lg soft-card flex flex-col justify-between gap-md">
           <div class="flex flex-col gap-md">
-            <img src="assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_4.png" alt="Hệ sinh thái đất ngập nước ĐBSCL" class="w-full h-40 object-cover rounded-2xl">
+            <img src="assets/optimized/81a049bd9340a465.webp" alt="Hệ sinh thái đất ngập nước ĐBSCL" class="w-full h-40 object-cover rounded-2xl" width="896" height="1200" loading="lazy" decoding="async">
             <div class="flex flex-col gap-xs">
               <h3 class="font-body text-title-lg text-on-primary-strong">Cây phân loại và AI</h3>
               <p class="font-body text-body-md text-on-primary-strong/90">
@@ -284,7 +215,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <!-- Thẻ 3 (Kem) -->
         <article class="bg-surface-card border border-outline rounded-2xl p-lg soft-card flex flex-col justify-between gap-md">
           <div class="flex flex-col gap-md">
-            <img src="assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_5.png" alt="Bản đồ lưu vực Cửu Long" class="w-full h-40 object-cover rounded-2xl border border-outline">
+            <img src="assets/optimized/a0cd893f5e4979e0.webp" alt="Bản đồ lưu vực Cửu Long" class="w-full h-40 object-cover rounded-2xl border border-outline" width="1376" height="768" loading="lazy" decoding="async">
             <div class="flex flex-col gap-xs">
               <h3 class="font-body text-title-lg text-on-surface">Bản đồ lưu vực</h3>
               <p class="font-body text-body-md text-on-surface-muted">
@@ -298,7 +229,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <!-- Thẻ 4 (Kem) -->
         <article class="bg-surface-card border border-outline rounded-2xl p-lg soft-card flex flex-col justify-between gap-md">
           <div class="flex flex-col gap-md">
-            <img src="assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_6.png" alt="Tiêu bản Đước đôi ngập mặn" class="w-full h-40 object-cover rounded-2xl border border-outline">
+            <img src="assets/optimized/7fa36081bfdf9ffb.webp" alt="Tiêu bản Đước đôi ngập mặn" class="w-full h-40 object-cover rounded-2xl border border-outline" width="896" height="1200" loading="lazy" decoding="async">
             <div class="flex flex-col gap-xs">
               <h3 class="font-body text-title-lg text-on-surface">Kiểm duyệt Darwin Core</h3>
               <p class="font-body text-body-md text-on-surface-muted">
@@ -327,7 +258,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <a href="pages/redlist.html" class="group bg-surface-card border border-outline rounded-2xl p-md soft-card flex flex-col justify-between gap-md transition-all duration-300 hover:-translate-y-1 hover:border-primary">
             <div class="flex flex-col gap-sm">
               <div class="rounded-2xl overflow-hidden border border-outline bg-surface">
-                <img src="assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_2.png" alt="Sếu đầu đỏ" class="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105">
+                <img src="assets/optimized/664c2e9a1aa3cff5.webp" alt="Sếu đầu đỏ" class="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105" width="1376" height="768" loading="lazy" decoding="async">
               </div>
               <div class="flex items-start justify-between gap-sm pt-xs">
                 <div>
@@ -347,7 +278,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <a href="pages/species.html?id=tram" class="group bg-surface-card border border-outline rounded-2xl p-md soft-card flex flex-col justify-between gap-md transition-all duration-300 hover:-translate-y-1 hover:border-primary">
             <div class="flex flex-col gap-sm">
               <div class="rounded-2xl overflow-hidden border border-outline bg-surface">
-                <img src="assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_3.png" alt="Tràm cừ ĐBSCL" class="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105">
+                <img src="assets/optimized/b453b3fa459d52b6.webp" alt="Tràm cừ ĐBSCL" class="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105" width="896" height="1200" loading="lazy" decoding="async">
               </div>
               <div class="flex items-start justify-between gap-sm pt-xs">
                 <div>
@@ -367,7 +298,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <a href="pages/species.html?id=duoc-doi" class="group bg-surface-card border border-outline rounded-2xl p-md soft-card flex flex-col justify-between gap-md transition-all duration-300 hover:-translate-y-1 hover:border-primary">
             <div class="flex flex-col gap-sm">
               <div class="rounded-2xl overflow-hidden border border-outline bg-surface">
-                <img src="assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_6.png" alt="Đước đôi ngập mặn" class="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105">
+                <img src="assets/optimized/7fa36081bfdf9ffb.webp" alt="Đước đôi ngập mặn" class="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105" width="896" height="1200" loading="lazy" decoding="async">
               </div>
               <div class="flex items-start justify-between gap-sm pt-xs">
                 <div>
@@ -387,7 +318,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <a href="pages/redlist.html" class="group bg-surface-card border border-outline rounded-2xl p-md soft-card flex flex-col justify-between gap-md transition-all duration-300 hover:-translate-y-1 hover:border-primary">
             <div class="flex flex-col gap-sm">
               <div class="rounded-2xl overflow-hidden border border-outline bg-surface">
-                <img src="assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/inline_1.png" alt="Cá tra dầu sông Mê Kông" class="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105">
+                <img src="assets/optimized/a41174c2be00831f.webp" alt="Cá tra dầu sông Mê Kông" class="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105" width="896" height="1200" loading="lazy" decoding="async">
               </div>
               <div class="flex items-start justify-between gap-sm pt-xs">
                 <div>
@@ -411,7 +342,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <!-- Bản đồ bên trái (6 cols) -->
       <div class="lg:col-span-6 flex flex-col gap-md min-w-0">
         <a href="pages/map.html" class="block rounded-3xl overflow-hidden border border-outline bg-surface-card soft-card hover:border-primary transition-colors duration-state-change">
-          <img src="assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_5.png" alt="Bản đồ phân bố sinh học 13 tỉnh Đồng bằng sông Cửu Long" class="w-full h-[360px] object-cover">
+          <img src="assets/optimized/a0cd893f5e4979e0.webp" alt="Bản đồ phân bố sinh học 13 tỉnh Đồng bằng sông Cửu Long" class="w-full h-[360px] object-cover" width="1376" height="768" loading="lazy" decoding="async">
         </a>
         <div class="flex flex-wrap items-center justify-between gap-sm px-xs">
           <span class="font-body text-body-md text-on-surface-muted">Phủ sóng 13 tỉnh thành và 42 trạm thực địa ĐBSCL</span>
@@ -485,7 +416,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-xl items-start">
         <div class="flex flex-col gap-md">
           <a href="index.html" class="flex items-center gap-sm">
-            <img src="assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" width="44" height="44" class="h-11 w-11 object-contain shrink-0">
+            <img src="assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-11 w-11 object-contain shrink-0" width="144" height="144" loading="eager" decoding="async">
             <div>
               <p class="font-body text-title-md text-on-surface">Biosphere Wiki ĐBSCL</p>
               <p class="font-body text-label-sm text-on-surface-muted">Atlas Sinh Học Cửu Long</p>
@@ -498,7 +429,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-lg">
           <div class="flex flex-col gap-sm">
-            <h3 class="font-body text-label-lg text-on-surface font-medium">Tra cứu</h3>
+            <h2 class="font-body text-label-lg text-on-surface font-medium">Tra cứu</h2>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li><a href="index.html" class="hover:text-primary-strong transition-colors duration-state-change">Trang chủ Portfolio</a></li>
               <li><a href="pages/explore.html" class="hover:text-primary-strong transition-colors duration-state-change">Danh mục loài</a></li>
@@ -508,7 +439,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
 
           <div class="flex flex-col gap-sm">
-            <h3 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h3>
+            <h2 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h2>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li><a href="pages/identify.html" class="hover:text-primary-strong transition-colors duration-state-change">Nhận diện bằng ảnh</a></li>
               <li><a href="pages/ask.html" class="hover:text-primary-strong transition-colors duration-state-change">Hỏi đáp có nguồn</a></li>
@@ -518,7 +449,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
 
           <div class="flex flex-col gap-sm">
-            <h3 class="font-body text-label-lg text-on-surface font-medium">Cộng đồng</h3>
+            <h2 class="font-body text-label-lg text-on-surface font-medium">Cộng đồng</h2>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li><a href="pages/login.html" class="hover:text-primary-strong transition-colors duration-state-change">Đăng nhập</a></li>
               <li><a href="pages/register.html" class="hover:text-primary-strong transition-colors duration-state-change">Đăng ký thành viên</a></li>
@@ -528,7 +459,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
 
           <div class="flex flex-col gap-sm">
-            <h3 class="font-body text-label-lg text-on-surface font-medium">Chuẩn và quản trị</h3>
+            <h2 class="font-body text-label-lg text-on-surface font-medium">Chuẩn và quản trị</h2>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li><a href="pages/review.html" class="hover:text-primary-strong transition-colors duration-state-change">Quy trình bốn mắt</a></li>
               <li><a href="pages/redlist.html" class="hover:text-primary-strong transition-colors duration-state-change">Bảo mật tọa độ</a></li>
@@ -551,5 +482,5 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <script src="js/manifest.js"></script>
   <script src="js/rbac-shell.js"></script>
   <script src="js/auth.js"></script>
-</body>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script></body>
 </html>

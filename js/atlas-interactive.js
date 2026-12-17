@@ -8,32 +8,34 @@
 
   // Bản đồ ảnh đại diện local cho các loài trong WIKI_SPECIES (Zero Base64, Zero external URL)
   var SPECIES_IMAGE_MAP = {
-    'ray-nau': '../assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_2.png',
-    'bo-xit-hoi': '../assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_2.png',
-    'sau-cuon-la': '../assets/stitch/p07_h_s_lo_i_t_i_u_kho_ng_tr_ng_biosphere_wiki_bscl/image_5.png',
-    'sau-duc-than': '../assets/stitch/p_habitat_sinh_c_nh_c_tr_ng_bscl_sinh_canh_biosphere_wiki_bscl/image_2.png',
-    'chuon-chuon-kim': '../assets/stitch/p_habitat_sinh_c_nh_c_tr_ng_bscl_sinh_canh_biosphere_wiki_bscl/image_6.png',
-    'ong-ky-sinh': '../assets/stitch/p07_360_h_s_360_th_c_th_sinh_h_c_r_y_n_u_biosphere_wiki_bscl/image_3.png',
-    'bo-rua': '../assets/stitch/p07_h_s_lo_i_t_i_u_kho_ng_tr_ng_biosphere_wiki_bscl/image_3.png',
-    'nhen-soi': '../assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_3.png',
-    'sen-hong': '../assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_4.png',
-    'lua-mua-noi': '../assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_5.png',
-    'tram': '../assets/stitch/p_herbarium_th_vi_n_ti_u_b_n_herbarium_herbarium_biosphere_wiki_bscl/image_2.png',
-    'duoc-doi': '../assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_6.png',
-    'dua-nuoc': '../assets/stitch/p_habitat_sinh_c_nh_c_tr_ng_bscl_sinh_canh_biosphere_wiki_bscl/image_3.png',
-    'luc-binh': '../assets/stitch/p_habitat_sinh_c_nh_c_tr_ng_bscl_sinh_canh_biosphere_wiki_bscl/image_4.png',
-    'dao-on': '../assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_7.png',
-    'bac-la-vi-khuan': '../assets/stitch/p_herbarium_th_vi_n_ti_u_b_n_herbarium_herbarium_biosphere_wiki_bscl/image_4.png',
-    'kho-van': '../assets/stitch/p07_h_s_lo_i_t_i_u_kho_ng_tr_ng_biosphere_wiki_bscl/image_5.png',
-    'than-vang': '../assets/stitch/p07_360_h_s_360_th_c_th_sinh_h_c_r_y_n_u_biosphere_wiki_bscl/image_5.png'
+    'ray-nau': '../assets/optimized/b54356f3f3e56bfa.webp',
+    'bo-xit-hoi': '../assets/optimized/b54356f3f3e56bfa.webp',
+    'sau-cuon-la': '../assets/optimized/56f9caef43c986f7.webp',
+    'sau-duc-than': '../assets/optimized/4d9b016628defa62.webp',
+    'chuon-chuon-kim': '../assets/optimized/9c9b60decaab6f00.webp',
+    'ong-ky-sinh': '../assets/optimized/9c9b60decaab6f00.webp',
+    'bo-rua': '../assets/optimized/9c9b60decaab6f00.webp',
+    'nhen-soi': '../assets/optimized/9c9b60decaab6f00.webp',
+    'sen-hong': '../assets/optimized/1d30c02a1db11a57.webp',
+    'lua-mua-noi': '../assets/optimized/9ccf3140bdf61391.webp',
+    'tram': '../assets/optimized/b453b3fa459d52b6.webp',
+    'duoc-doi': '../assets/optimized/7fa36081bfdf9ffb.webp',
+    'dua-nuoc': '../assets/optimized/7fa36081bfdf9ffb.webp',
+    'luc-binh': '../assets/optimized/1d30c02a1db11a57.webp',
+    'dao-on': '../assets/optimized/56f9caef43c986f7.webp',
+    'bac-la-vi-khuan': '../assets/optimized/56f9caef43c986f7.webp',
+    'kho-van': '../assets/optimized/56f9caef43c986f7.webp',
+    'than-vang': '../assets/optimized/56f9caef43c986f7.webp',
+    'seu-dau-do': '../assets/optimized/664c2e9a1aa3cff5.webp'
   };
 
   function getSpeciesImage(sp) {
-    if (!sp) return '../assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_2.png';
+    if (!sp) return '../assets/optimized/b54356f3f3e56bfa.webp';
     if (SPECIES_IMAGE_MAP[sp.id]) return SPECIES_IMAGE_MAP[sp.id];
-    if (sp.group === 'plant') return '../assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_4.png';
-    if (sp.group === 'disease') return '../assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_7.png';
-    return '../assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_2.png';
+    if (sp.group === 'plant') return '../assets/optimized/1d30c02a1db11a57.webp';
+    if (sp.group === 'disease') return '../assets/optimized/56f9caef43c986f7.webp';
+    if (sp.group === 'bird') return '../assets/optimized/664c2e9a1aa3cff5.webp';
+    return '../assets/optimized/b54356f3f3e56bfa.webp';
   }
 
   function foldText(str) {
@@ -425,7 +427,7 @@
           if (state.view === 'list') {
             return '<article class="bg-surface-card border border-outline rounded-lg overflow-hidden flex flex-col sm:flex-row soft-card hover:border-primary transition-colors">' +
               '<a href="species.html?id=' + encodeURIComponent(sp.id) + '" class="sm:w-56 aspect-[4/3] sm:aspect-auto shrink-0 overflow-hidden bg-surface block">' +
-              '<img src="' + img + '" alt="' + escapeHtml(sp.name) + '" class="w-full h-full object-cover">' +
+              '<img src="' + img + '" alt="' + escapeHtml(sp.name) + '" width="1200" height="896" loading="lazy" decoding="async" class="w-full h-full object-cover">' +
               '</a>' +
               '<div class="p-md flex flex-col gap-sm flex-1 justify-between">' +
               '<div class="flex flex-col gap-xs">' +
@@ -455,7 +457,7 @@
 
           return '<article data-component-id="specimen-card" data-component-type="card" class="bg-surface-card border border-outline rounded-lg overflow-hidden flex flex-col h-full soft-card hover:border-primary transition-colors duration-state-change">' +
             '<a href="species.html?id=' + encodeURIComponent(sp.id) + '" class="relative block aspect-[4/3] overflow-hidden bg-surface">' +
-            '<img src="' + img + '" alt="' + escapeHtml(sp.name + ' ' + sp.latin) + '" class="w-full h-full object-cover">' +
+            '<img src="' + img + '" alt="' + escapeHtml(sp.name + ' ' + sp.latin) + '" width="1200" height="896" loading="lazy" decoding="async" class="w-full h-full object-cover">' +
             '<span class="absolute top-3 left-3 px-sm py-xs rounded bg-surface-card/95 border border-outline font-mono text-mono-sm text-on-surface">' + codeStr + '</span>' +
             '<span class="absolute top-3 right-3 px-sm py-xs rounded font-mono text-mono-sm ' + iucnTone + '">IUCN · ' + escapeHtml(iucnCode) + '</span>' +
             '</a>' +
@@ -1180,12 +1182,12 @@
         '<th class="p-lg w-[220px] font-body text-label-lg text-on-surface-muted align-bottom">Tiêu chí đối chiếu</th>' +
         '<th class="p-lg border-l border-outline">' +
         '<div class="flex items-center gap-sm">' +
-        '<img src="' + getSpeciesImage(a) + '" alt="' + escapeHtml(a.name) + '" class="w-14 h-14 rounded object-cover border border-primary shrink-0">' +
+        '<img src="' + getSpeciesImage(a) + '" alt="' + escapeHtml(a.name) + '" width="1200" height="896" loading="lazy" decoding="async" class="w-14 h-14 rounded object-cover border border-primary shrink-0">' +
         '<div><span class="font-headline text-title-lg text-on-surface block">' + escapeHtml(a.name) + '</span>' +
         '<span class="font-headline italic text-label-sm text-primary-strong">' + escapeHtml(a.latin) + '</span></div></div></th>' +
         '<th class="p-lg border-l border-outline">' +
         '<div class="flex items-center gap-sm">' +
-        '<img src="' + getSpeciesImage(b) + '" alt="' + escapeHtml(b.name) + '" class="w-14 h-14 rounded object-cover border border-outline shrink-0">' +
+        '<img src="' + getSpeciesImage(b) + '" alt="' + escapeHtml(b.name) + '" width="1200" height="896" loading="lazy" decoding="async" class="w-14 h-14 rounded object-cover border border-outline shrink-0">' +
         '<div><span class="font-headline text-title-lg text-on-surface block">' + escapeHtml(b.name) + '</span>' +
         '<span class="font-headline italic text-label-sm text-on-surface-muted">' + escapeHtml(b.latin) + '</span></div></div></th>' +
         '</tr>';
@@ -1566,7 +1568,7 @@
         expertCoords: '10.7142°N, 105.5619°E',
         count: '418 hồ sơ',
         station: 'VQG Tràm Chim · Đồng Tháp',
-        img: '../assets/stitch/p09_b_n_atlas_13_t_nh_l_i_quan_s_t_wgs84_ban_do_biosphere_wiki_bscl/image_3.png',
+        img: '../assets/optimized/664c2e9a1aa3cff5.webp',
         link: 'redlist.html'
       },
       longxuyen: {
@@ -1579,7 +1581,7 @@
         expertCoords: '10.4218°N, 105.1245°E',
         count: '3.420 hồ sơ',
         station: 'Tứ giác Long Xuyên · An Giang',
-        img: '../assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_2.png',
+        img: '../assets/optimized/b54356f3f3e56bfa.webp',
         link: 'species-360.html?id=ray-nau'
       },
       cantho: {
@@ -1592,7 +1594,7 @@
         expertCoords: '10.1204°N, 105.5812°E',
         count: '1.890 hồ sơ',
         station: 'Viện Lúa ĐBSCL · Cần Thơ',
-        img: '../assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_3.png',
+        img: '../assets/optimized/9c9b60decaab6f00.webp',
         link: 'species.html?id=nhen-soi'
       },
       songtien: {
@@ -1605,7 +1607,7 @@
         expertCoords: '10.2519°N, 105.9204°E',
         count: '124 hồ sơ',
         station: 'Sông Tiền · Vĩnh Long',
-        img: '../assets/stitch/p_redlist_s_ch_v_b_o_t_n_iucn_sach_do_biosphere_wiki_bscl/inline_1.png',
+        img: '../assets/optimized/1e6638faaa491743.webp',
         link: 'redlist.html'
       },
       uminh: {
@@ -1618,7 +1620,7 @@
         expertCoords: '9.5831°N, 105.0918°E',
         count: '2.150 hồ sơ',
         station: 'VQG U Minh Thượng · Kiên Giang',
-        img: '../assets/stitch/p_herbarium_th_vi_n_ti_u_b_n_herbarium_herbarium_biosphere_wiki_bscl/image_2.png',
+        img: '../assets/optimized/b453b3fa459d52b6.webp',
         link: 'species.html?id=tram'
       },
       datmui: {
@@ -1631,7 +1633,7 @@
         expertCoords: '8.6125°N, 104.7340°E',
         count: '1.740 hồ sơ',
         station: 'VQG Mũi Cà Mau · Cà Mau',
-        img: '../assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_6.png',
+        img: '../assets/optimized/7fa36081bfdf9ffb.webp',
         link: 'species.html?id=duoc-doi'
       }
     };

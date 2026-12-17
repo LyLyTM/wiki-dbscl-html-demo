@@ -121,10 +121,10 @@
     var root = document.getElementById('ai-qa');
     if (!root) return;
 
-    var imgDir = '../assets/stitch/p10_nh_n_di_n_nh_ai_h_i_p_c_ngu_n_hoi_dap_biosphere_wiki_bscl/';
+    var imgDir = '../assets/optimized/';
     var SAMPLES = {
       bph: {
-        img: imgDir + 'image_2.png',
+        img: imgDir + 'b54356f3f3e56bfa.webp',
         t1: 'Rầy nâu', s1: 'Nilaparvata lugens (Stål, 1854)', p1: '96,4%', w1: '96%',
         note: 'Đặc điểm nhận diện: Cánh trước màu nâu đồng nhất không có đốm đen ở đỉnh clavus; gai chày sau phát triển rõ, phân biệt với rầy lưng trắng (Sogatella furcifera).',
         id: 'TaxonID: DBSCL-TX-00142 · Hemiptera › Delphacidae',
@@ -133,7 +133,7 @@
         t3: 'Rầy lưng trắng', s3: 'Sogatella furcifera', p3: '0,8%', w3: '4%'
       },
       blast: {
-        img: imgDir + 'image_3.png',
+        img: imgDir + '56f9caef43c986f7.webp',
         t1: 'Đạo ôn hại lúa', s1: 'Pyricularia oryzae (Cavara, 1892)', p1: '94,8%', w1: '95%',
         note: 'Đặc điểm nhận diện: Vết bệnh trên lá hình thoi đặc trưng, hai đầu nhọn, tâm màu xám tro và viền nâu sẫm bao quanh bởi quầng vàng nhạt.',
         id: 'TaxonID: DBSCL-TX-00412 · Magnaporthales › Pyriculariaceae',
@@ -142,7 +142,7 @@
         t3: 'Khô vằn lúa', s3: 'Rhizoctonia solani', p3: '1,3%', w3: '5%'
       },
       spider: {
-        img: imgDir + 'image_4.png',
+        img: imgDir + '9c9b60decaab6f00.webp',
         t1: 'Nhện sói', s1: 'Pardosa pseudoannulata (Bösenberg & Strand, 1906)', p1: '97,2%', w1: '97%',
         note: 'Đặc điểm nhận diện: Thân màu nâu xám có sọc sáng hình chữ Y trên mai đầu ngực, 8 mắt xếp thành 3 hàng rõ rệt; thiên địch chủ lực diệt rầy nâu.',
         id: 'TaxonID: DBSCL-TX-00195 · Araneae › Lycosidae',
@@ -1166,11 +1166,11 @@
     });
 
     // Bộ câu hỏi trắc nghiệm Quiz chấm điểm trực tiếp
-    var imgDir = '../assets/stitch/p_learning_h_c_t_p_quiz_t_i_n_hoc_tap_biosphere_wiki_bscl/';
-    var p10Dir = '../assets/stitch/p10_nh_n_di_n_nh_ai_h_i_p_c_ngu_n_hoi_dap_biosphere_wiki_bscl/';
+    var imgDir = '../assets/optimized/';
+    var p10Dir = '../assets/optimized/';
     var QUESTIONS = [
       {
-        img: imgDir + 'image_2.png',
+        img: imgDir + 'b54356f3f3e56bfa.webp',
         caption: 'Ảnh tiêu bản CC BY-NC 4.0 · Vùng Tứ giác Long Xuyên',
         q: 'Đặc điểm hình thái nào giúp phân biệt nhanh trưởng thành Rầy nâu với Rầy lưng trắng ngoài ruộng?',
         options: [
@@ -1183,7 +1183,7 @@
         explain: 'Nilaparvata lugens có màu nâu đồng nhất, không có dải trắng dọc ngực như Sogatella furcifera và thường tập trung ở gốc thân lúa sát mặt nước.'
       },
       {
-        img: p10Dir + 'image_4.png',
+        img: p10Dir + '9c9b60decaab6f00.webp',
         caption: 'Ảnh thiên địch ruộng lúa · Cần Thơ',
         q: 'Nhện sói (Pardosa pseudoannulata) hỗ trợ phòng trừ dịch hại lúa theo cơ chế nào?',
         options: [
@@ -1196,7 +1196,7 @@
         explain: 'Nhện sói là thiên địch bắt mồi chủ lực trên mặt ruộng lúa ĐBSCL; bảo vệ bờ cỏ không phun thuốc sớm giúp duy trì mật số nhện sói.'
       },
       {
-        img: p10Dir + 'image_3.png',
+        img: p10Dir + '56f9caef43c986f7.webp',
         caption: 'Mẫu bệnh hại lúa · Vụ Đông Xuân',
         q: 'Triệu chứng điển hình của bệnh Đạo ôn lá (Pyricularia oryzae) trên ruộng lúa là gì?',
         options: [
@@ -1209,7 +1209,7 @@
         explain: 'Đạo ôn lá tạo vết hình thoi đặc trưng; bệnh lây lan nhanh khi thời tiết âm u, sương đêm dày và ruộng bón thừa phân đạm.'
       },
       {
-        img: imgDir + 'image_2.png',
+        img: imgDir + 'b54356f3f3e56bfa.webp',
         caption: 'Quy chế bảo tồn & Kiểm duyệt 4 mắt (BR-06)',
         q: 'Tọa độ GPS của loài thuộc danh mục Sách Đỏ (IUCN VU/EN/CR) được xử lý ra sao khi hiển thị cho tài khoản Khách?',
         options: [
@@ -1222,7 +1222,7 @@
         explain: 'Theo quy tắc ABAC bảo vệ tọa độ nhạy cảm, tài khoản Khách và Thành viên phổ thông chỉ xem vùng đệm 5×5 km; chuyên gia được phân vùng mới xem tọa độ gốc.'
       },
       {
-        img: p10Dir + 'image_2.png',
+        img: p10Dir + 'b54356f3f3e56bfa.webp',
         caption: 'Quy trình Kiểm soát Dịch hại Tổng hợp (IPM)',
         q: 'Yếu tố nào sau đây KHÔNG thuộc nguyên tắc quản lý rầy nâu bền vững tại ĐBSCL?',
         options: [

@@ -1,4 +1,4 @@
-/* Cầu nối CSS 9 màu & Fluid Desktop-first cho 51 trang Biosphere Wiki ĐBSCL
+/* Cầu nối CSS 9 màu & Fluid Desktop-first cho 98 trang Biosphere Wiki ĐBSCL
    Quy tắc bất biến: chỉ dùng 9 màu gốc và color-mix(in srgb, ...), tuyệt đối không dùng hex ngoài bảng. */
 
 :root {
@@ -712,6 +712,287 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
   .wiki-mega-panel,
   .wiki-toast-stack,
   .no-print {
+    display: none !important;
+  }
+}
+
+
+/* ===== Skip link, nhãn ẩn và điều hướng mobile/tablet ===== */
+.wiki-skip-link,
+.skip {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.wiki-skip-link:focus,
+.wiki-skip-link:focus-visible,
+.skip:focus,
+.skip:focus-visible {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  left: 12px;
+  z-index: 120;
+  width: auto;
+  height: auto;
+  padding: 10px 14px;
+  margin: 0;
+  overflow: visible;
+  clip: auto;
+  clip-path: none;
+  white-space: normal;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--primary-strong);
+  box-shadow: var(--shadow-lg);
+  font-weight: 700;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.wiki-mobile-actions {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.wiki-mobile-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  background: var(--surface);
+  color: var(--primary-strong);
+  cursor: pointer;
+}
+
+.wiki-mobile-icon-btn:hover,
+.wiki-mobile-icon-btn[aria-expanded="true"] {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.wiki-mobile-icon-btn svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wiki-mobile-panel {
+  display: none;
+}
+
+@media (max-width: 1023.98px) {
+  /* Nav ngang + mega menu chỉ dành cho desktop; mobile/tablet dùng hamburger. */
+  .wiki-nav-dynamic {
+    display: none !important;
+  }
+
+  .wiki-mobile-actions {
+    display: inline-flex;
+  }
+
+  header {
+    position: relative;
+  }
+
+  header.sticky,
+  header.topbar {
+    position: sticky;
+  }
+
+  .wiki-mobile-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 10px;
+    left: 10px;
+    z-index: 90;
+    max-height: min(78dvh, 720px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .wiki-mobile-panel:not([hidden]) {
+    display: block;
+  }
+
+  .wiki-mobile-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .wiki-mobile-group {
+    margin-top: 14px;
+  }
+
+  .wiki-mobile-group:first-of-type {
+    margin-top: 0;
+  }
+
+  .wiki-mobile-group-title {
+    margin: 0 0 7px;
+    color: var(--primary-strong);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+  }
+
+  .wiki-mobile-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .wiki-mobile-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 44px;
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-2);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 550;
+    line-height: 1.3;
+    text-decoration: none;
+  }
+
+  .wiki-mobile-link:hover,
+  .wiki-mobile-link[aria-current="page"] {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary-strong);
+  }
+
+  .wiki-mega-panel {
+    display: none !important;
+  }
+}
+
+@media (max-width: 767.98px) {
+  header a > span {
+    max-width: min(42vw, 190px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Giữ header một hàng: tìm kiếm + hamburger thay cho CTA dài;
+     Đăng nhập/Đăng ký vẫn có trong panel hamburger. */
+  header a[href$="register.html"] {
+    display: none !important;
+  }
+
+  .wiki-theme-btn {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+
+  .wiki-theme-label {
+    display: none !important;
+  }
+
+  .wiki-mobile-links {
+    grid-template-columns: 1fr;
+  }
+
+  .wiki-role-dock {
+    right: max(10px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    max-width: min(94vw, 340px);
+  }
+
+  /* 47 trang bổ sung có bottom nav cố định: dock phải nằm trên nó. */
+  body:has(.mobile-nav) .wiki-role-dock {
+    bottom: calc(78px + env(safe-area-inset-bottom));
+  }
+
+  body:has(.mobile-nav) .wiki-toast-stack {
+    bottom: calc(78px + env(safe-area-inset-bottom));
+  }
+
+  .wiki-cmd-backdrop {
+    padding-top: max(12px, env(safe-area-inset-top));
+  }
+}
+
+@media print {
+  .wiki-mobile-actions,
+  .wiki-mobile-panel,
+  .wiki-skip-link {
+    display: none !important;
+  }
+}
+
+@media (min-width: 640.02px) and (max-width: 767.98px) {
+  body:has(.mobile-nav) .wiki-role-dock,
+  body:has(.mobile-nav) .wiki-toast-stack {
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 767.98px) {
+  header > div {
+    gap: 8px !important;
+    padding-inline: 12px !important;
+  }
+
+  header a > span {
+    max-width: 34vw;
+  }
+
+  header a[href$="login.html"] {
+    display: none !important;
+  }
+}
+
+@media (max-width: 420px) {
+  /* Role dock vẫn có nút nền sáng/tối; ưu tiên brand + search + hamburger. */
+  header .wiki-theme-btn {
     display: none !important;
   }
 }

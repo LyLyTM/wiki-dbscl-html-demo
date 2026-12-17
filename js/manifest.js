@@ -13,7 +13,7 @@
     'Viện & Quản trị'
   ];
 
-  // BẢNG 1: Pages (~51 trang: P01..P48, S01..S03)
+  // BẢNG 1: Pages (98 trang: P01..P95 và S01..S03; một số mã lịch sử được giữ nguyên)
   var PAGES = [
     // --- Nhóm Tra cứu ---
     { code: 'P01', title: 'Trang chủ Portfolio', route: 'index.html', icon: 'home', order: 1, menuGroup: 'Tra cứu', showInNav: true, isSystemBypass: false, description: 'Cổng giới thiệu kho tri thức sinh học ĐBSCL và tìm kiếm nhanh.' },
@@ -77,6 +77,55 @@
     { code: 'P47', title: 'Xác minh danh tính · Bước 3', route: 'pages/verify-identity-step3.html', icon: 'assignment_turned_in', order: 47, menuGroup: 'publicAuth', showInNav: false, isSystemBypass: true, description: 'Ký cam kết đạo đức dữ liệu, bảo vệ tọa độ nhạy cảm và khai báo COI.' },
     { code: 'P48', title: 'Xác minh mã OTP', route: 'pages/verify-otp.html', icon: 'pin', order: 48, menuGroup: 'publicAuth', showInNav: false, isSystemBypass: true, description: 'Nhập mã xác thực 6 chữ số chung cho các luồng đăng ký và đổi mật khẩu.' },
 
+    // --- Trang mở rộng siêu cấp P49+ ---
+    { code: 'P49', title: "Tìm kiếm toàn cục", route: 'pages/search.html', icon: 'eco', order: 149, menuGroup: "Tra cứu", showInNav: true, isSystemBypass: false, minRole: 'guest', description: "Tìm loài, tên Latin, tỉnh, sinh cảnh, tài liệu và page được phép theo Navigation Manifest." },
+    { code: 'P50', title: "Sơ đồ trang", route: 'pages/sitemap.html', icon: 'eco', order: 150, menuGroup: "Tra cứu", showInNav: true, isSystemBypass: false, minRole: 'guest', description: "Toàn bộ page theo nhóm, role và trạng thái; page không quyền không xuất hiện trong menu của role đó." },
+    { code: 'P51', title: "Bộ sưu tập của tôi", route: 'pages/collections.html', icon: 'eco', order: 151, menuGroup: "Đóng góp", showInNav: true, isSystemBypass: false, minRole: 'member', description: "Lưu loài, quan sát, tài liệu và bộ lọc yêu thích để dùng lại trong học tập, thực địa và nghiên cứu." },
+    { code: 'P52', title: "Quan sát của tôi", route: 'pages/my-observations.html', icon: 'eco', order: 152, menuGroup: "Đóng góp", showInNav: true, isSystemBypass: false, minRole: 'member', description: "Theo dõi bản ghi đã gửi, trạng thái duyệt bốn mắt, yêu cầu bổ sung và lịch sử chỉnh sửa." },
+    { code: 'P53', title: "Sổ tay thực địa", route: 'pages/field-notebook.html', icon: 'eco', order: 153, menuGroup: "Đóng góp", showInNav: true, isSystemBypass: false, minRole: 'member', description: "Ghi nhanh quan sát, tuyến khảo sát, thời tiết, mực nước và đồng bộ khi có mạng." },
+    { code: 'P54', title: "Thành tựu và huy hiệu", route: 'pages/achievements.html', icon: 'eco', order: 154, menuGroup: "Cộng đồng", showInNav: true, isSystemBypass: false, minRole: 'member', description: "Ghi nhận đóng góp chất lượng, chuyên môn theo nhóm loài và hoạt động trạm vùng." },
+    { code: 'P55', title: "Chi tiết duyệt bốn mắt", route: 'pages/review-detail.html', icon: 'eco', order: 155, menuGroup: "Kiểm duyệt", showInNav: true, isSystemBypass: false, minRole: 'expert', description: "Hai reviewer độc lập, ẩn danh lẫn nhau, biên tập viên quyết định, cấm tự duyệt." },
+    { code: 'P56', title: "Model registry", route: 'pages/model-registry.html', icon: 'eco', order: 156, menuGroup: "AI & Dữ liệu", showInNav: true, isSystemBypass: false, minRole: 'guest', description: "Danh mục model YOLO, vision, embedding và LLM với model card, phiên bản, giới hạn và chi phí." },
+    { code: 'P57', title: "Dashboard siêu dữ liệu", route: 'pages/superdata-dashboard.html', icon: 'eco', order: 157, menuGroup: "Viện & Quản trị", showInNav: true, isSystemBypass: false, minRole: 'admin', description: "Giám sát USE và Monitor: người dùng, đóng góp, chất lượng, AI, quota, cảnh báo và audit." },
+    { code: 'P58', title: "KPI vận hành", route: 'pages/kpi.html', icon: 'eco', order: 158, menuGroup: "Viện & Quản trị", showInNav: true, isSystemBypass: false, minRole: 'admin', description: "Chỉ số hoàn thiện ĐBSCL, SLA duyệt, chất lượng dữ liệu, độ phủ tỉnh và hiệu quả AI." },
+    { code: 'P59', title: "Hội đồng khoa học", route: 'pages/council.html', icon: 'eco', order: 159, menuGroup: "Viện & Quản trị", showInNav: true, isSystemBypass: false, minRole: 'guest', description: "Cơ cấu hội đồng, phòng nghiên cứu, đạo đức dữ liệu, nhiệm kỳ và quyết định công khai." },
+    { code: 'P60', title: "Đối tác và hợp tác", route: 'pages/partners.html', icon: 'eco', order: 160, menuGroup: "Viện & Quản trị", showInNav: true, isSystemBypass: false, minRole: 'guest', description: "Lộ trình hợp tác viện, trường, cơ quan, GBIF, iNaturalist và tổ chức quốc tế sau giai đoạn 1." },
+    { code: 'P61', title: "Báo cáo và xuất bản", route: 'pages/reports.html', icon: 'eco', order: 161, menuGroup: "Viện & Quản trị", showInNav: true, isSystemBypass: false, minRole: 'admin', description: "Báo cáo tháng, quý, dataset DOI, chất lượng dữ liệu và hồ sơ chuyển giao Viện Nghiên cứu." },
+    { code: 'P62', title: "Danh mục PageFunctions", route: 'pages/page-functions.html', icon: 'eco', order: 162, menuGroup: "Viện & Quản trị", showInNav: true, isSystemBypass: false, minRole: 'admin', description: "Quyền từng nút nhạy cảm: duyệt, xóa, xuất dữ liệu, xem tọa độ thật và quản trị quota." },
+    { code: 'P63', title: "Ủy quyền ABAC", route: 'pages/abac-delegation.html', icon: 'eco', order: 163, menuGroup: "Viện & Quản trị", showInNav: true, isSystemBypass: false, minRole: 'director', description: "Gán role kèm vùng, nhóm loài, mức tọa độ và thời hạn; mọi thay đổi ghi audit log." },
+    { code: 'P64', title: "Thuật ngữ", route: 'pages/glossary.html', icon: 'eco', order: 164, menuGroup: "Tra cứu", showInNav: true, isSystemBypass: false, minRole: 'guest', description: "Từ điển song ngữ sinh học, dữ liệu, AI và quản trị Viện Nghiên cứu." },
+    { code: 'P65', title: "Chuẩn Darwin Core", route: 'pages/darwin-core.html', icon: 'eco', order: 165, menuGroup: "AI & Dữ liệu", showInNav: true, isSystemBypass: false, minRole: 'guest', description: "Ánh xạ trường dữ liệu loài, quan sát, mẫu vật, địa điểm, sự kiện và giấy phép theo Darwin Core." },
+    { code: 'P66', title: "Pháp lý và tuân thủ", route: 'pages/legal.html', icon: 'eco', order: 166, menuGroup: "Viện & Quản trị", showInNav: true, isSystemBypass: false, minRole: 'guest', description: "Khung pháp lý Việt Nam về dữ liệu cá nhân, an ninh mạng, sở hữu trí tuệ, đa dạng sinh học và trẻ em online." },
+    { code: 'P67', title: "Điều khoản sử dụng", route: 'pages/terms.html', icon: 'eco', order: 167, menuGroup: "Viện & Quản trị", showInNav: true, isSystemBypass: false, minRole: 'guest', description: "Điều khoản tài khoản, đóng góp, kiểm duyệt, AI, trách nhiệm và xử lý vi phạm." },
+    { code: 'P68', title: "Chính sách riêng tư", route: 'pages/privacy.html', icon: 'eco', order: 168, menuGroup: "Viện & Quản trị", showInNav: true, isSystemBypass: false, minRole: 'guest', description: "Dữ liệu thu thập, siêu dữ liệu, đồng ý, ẩn danh, lưu trữ, chia sẻ và quyền yêu cầu xóa." },
+    { code: 'P69', title: "Liên hệ", route: 'pages/contact.html', icon: 'eco', order: 169, menuGroup: "Cộng đồng", showInNav: true, isSystemBypass: false, minRole: 'guest', description: "Kênh liên hệ vận hành, khoa học, dữ liệu, bảo mật và đối tác." },
+    { code: 'P70', title: "Trợ giúp", route: 'pages/help.html', icon: 'eco', order: 170, menuGroup: "Cộng đồng", showInNav: true, isSystemBypass: false, minRole: 'guest', description: "Hướng dẫn tra cứu, đóng góp, nhận diện ảnh, duyệt, offline và quyền theo role." },
+    { code: 'P71', title: "Trạng thái hệ thống", route: 'pages/system-status.html', icon: 'eco', order: 171, menuGroup: "Viện & Quản trị", showInNav: true, isSystemBypass: false, minRole: 'guest', description: "Tình trạng web, API, AI router, Jetson, database, đồng bộ và sự cố đang xử lý." },
+    { code: 'P72', title: "Nhật ký thay đổi", route: 'pages/changelog.html', icon: 'eco', order: 172, menuGroup: "Viện & Quản trị", showInNav: true, isSystemBypass: false, minRole: 'guest', description: "Phiên bản giao diện, dữ liệu, model, API và chính sách theo thời gian." },
+    { code: 'P73', title: "Giấy phép dữ liệu", route: 'pages/data-license.html', icon: 'eco', order: 173, menuGroup: "AI & Dữ liệu", showInNav: true, isSystemBypass: false, minRole: 'guest', description: "Quyền hiển thị, xuất, huấn luyện và thương mại tách riêng theo từng bản ghi." },
+    { code: 'P74', title: "Khả năng tiếp cận", route: 'pages/accessibility.html', icon: 'eco', order: 174, menuGroup: "Cộng đồng", showInNav: true, isSystemBypass: false, minRole: 'guest', description: "WCAG AA, bàn phím, focus, giảm chuyển động, chữ lớn và nội dung thay thế cho ảnh/bản đồ." },
+    { code: 'P75', title: "13 tỉnh Đồng bằng sông Cửu Long", route: 'pages/provinces.html', icon: 'eco', order: 175, menuGroup: "Tra cứu", showInNav: true, isSystemBypass: false, minRole: 'guest', description: "Cổng nội dung theo tỉnh, sinh cảnh, trạm vùng, mùa vụ và loài đại diện đã duyệt." },
+    { code: 'P76', title: "Phòng nghiên cứu", route: 'pages/research-rooms.html', icon: 'eco', order: 176, menuGroup: "Viện & Quản trị", showInNav: true, isSystemBypass: false, minRole: 'guest', description: "Phòng côn trùng, thực vật, bệnh cây, thiên địch, dữ liệu và AI." },
+    { code: 'P77', title: "Đào tạo", route: 'pages/training.html', icon: 'eco', order: 177, menuGroup: "Cộng đồng", showInNav: true, isSystemBypass: false, minRole: 'guest', description: "Chương trình chuyên gia, trạm vùng, trường học và cộng tác viên thực địa." },
+    { code: 'P78', title: "Quy tắc cộng đồng", route: 'pages/community-rules.html', icon: 'eco', order: 178, menuGroup: "Cộng đồng", showInNav: true, isSystemBypass: false, minRole: 'guest', description: "Tôn trọng, nguồn, không lộ tọa độ nhạy cảm, không mạo danh và xử lý vi phạm." },
+    { code: 'P79', title: "Kiểm duyệt cộng đồng", route: 'pages/moderation.html', icon: 'eco', order: 179, menuGroup: "Kiểm duyệt", showInNav: true, isSystemBypass: false, minRole: 'expert', description: "Hàng đợi báo cáo, spam, mạo danh, nội dung sai và khiếu nại." },
+    { code: 'P80', title: "Chất lượng dữ liệu", route: 'pages/data-quality.html', icon: 'eco', order: 180, menuGroup: "AI & Dữ liệu", showInNav: true, isSystemBypass: false, minRole: 'admin', description: "Quy tắc thiếu nguồn, trùng lặp, tọa độ bất thường, giấy phép và độ đầy đủ Darwin Core." },
+    { code: 'P81', title: "AI router", route: 'pages/ai-router.html', icon: 'eco', order: 181, menuGroup: "AI & Dữ liệu", showInNav: true, isSystemBypass: false, minRole: 'admin', description: "Điều phối YOLO local, vision API và LLM theo độ tin cậy, chi phí, độ trễ và riêng tư." },
+    { code: 'P82', title: "Sao lưu và phục hồi", route: 'pages/backup-restore.html', icon: 'eco', order: 182, menuGroup: "Viện & Quản trị", showInNav: true, isSystemBypass: false, minRole: 'admin', description: "Backup database/media, kiểm tra khôi phục, RPO/RTO và diễn tập chuyển giao." },
+    { code: 'P83', title: "Cài đặt tài khoản", route: 'pages/settings.html', icon: 'eco', order: 183, menuGroup: "Đóng góp", showInNav: true, isSystemBypass: false, minRole: 'member', description: "Ngôn ngữ, giao diện, thông báo, riêng tư, phiên đăng nhập và xuất dữ liệu cá nhân." },
+    { code: 'P84', title: "Tìm kiếm đã lưu", route: 'pages/saved-searches.html', icon: 'eco', order: 184, menuGroup: "Đóng góp", showInNav: true, isSystemBypass: false, minRole: 'member', description: "Lưu bộ lọc loài, tỉnh, sinh cảnh, mùa vụ và nhận cảnh báo bản ghi mới đã duyệt." },
+    { code: 'P85', title: "Tải xuống của tôi", route: 'pages/downloads.html', icon: 'eco', order: 185, menuGroup: "Đóng góp", showInNav: true, isSystemBypass: false, minRole: 'member', description: "Lịch sử dataset, báo cáo, ảnh được phép và liên kết hết hạn." },
+    { code: 'P86', title: "Khóa API của tôi", route: 'pages/api-keys.html', icon: 'eco', order: 186, menuGroup: "AI & Dữ liệu", showInNav: true, isSystemBypass: false, minRole: 'member', description: "Tạo, thu hồi và giới hạn khóa API theo scope, quota và audit." },
+    { code: 'P87', title: "Tổ chức và trạm vùng", route: 'pages/organization.html', icon: 'eco', order: 187, menuGroup: "Cộng đồng", showInNav: true, isSystemBypass: false, minRole: 'member', description: "Quản lý trường, viện, trạm vùng, thành viên và phạm vi đóng góp." },
+    { code: 'P88', title: "Tình nguyện viên", route: 'pages/volunteer.html', icon: 'eco', order: 188, menuGroup: "Cộng đồng", showInNav: true, isSystemBypass: false, minRole: 'guest', description: "Đăng ký khảo sát, BioBlitz, số hóa tiêu bản và kiểm tra dữ liệu." },
+    { code: 'P89', title: "Giới thiệu Biosphere", route: 'pages/about.html', icon: 'eco', order: 189, menuGroup: "Tra cứu", showInNav: true, isSystemBypass: false, minRole: 'guest', description: "Tầm nhìn ĐBSCL, Việt Nam, quốc gia xung quanh và mô hình Viện Nghiên cứu." },
+    { code: 'P90', title: "Lộ trình phát triển", route: 'pages/roadmap.html', icon: 'eco', order: 190, menuGroup: "Viện & Quản trị", showInNav: true, isSystemBypass: false, minRole: 'guest', description: "M0 nền tảng tới M5 hoàn thiện ĐBSCL và diễn tập bàn giao Viện." },
+    { code: 'P91', title: "Câu hỏi thường gặp", route: 'pages/faq.html', icon: 'eco', order: 191, menuGroup: "Cộng đồng", showInNav: true, isSystemBypass: false, minRole: 'guest', description: "Giải đáp tra cứu, đóng góp, AI, tọa độ, giấy phép và role." },
+
+    { code: 'P92', title: "Hàng đợi duyệt", route: 'pages/review-queue.html', icon: 'eco', order: 192, menuGroup: "Kiểm duyệt", showInNav: true, isSystemBypass: false, minRole: 'expert', description: "Triage, nhận việc, gán reviewer, SLA và ưu tiên loài nhạy cảm trước chi tiết bốn mắt." },
+    { code: 'P93', title: "Dashboard metadata", route: 'pages/metadata-dashboard.html', icon: 'eco', order: 193, menuGroup: "Viện & Quản trị", showInNav: true, isSystemBypass: false, minRole: 'admin', description: "Độ đầy đủ EAV, Darwin Core, provenance, DOI và chất lượng tọa độ." },
+    { code: 'P94', title: "Uptime & lịch sử sự cố", route: 'pages/status.html', icon: 'eco', order: 194, menuGroup: "Viện & Quản trị", showInNav: true, isSystemBypass: false, minRole: 'guest', description: "Uptime web, API, database, AI router, Jetson và lịch sử sự cố." },
+    { code: 'P95', title: "Danh sách ủy quyền ABAC", route: 'pages/abac-delegations.html', icon: 'eco', order: 195, menuGroup: "Viện & Quản trị", showInNav: true, isSystemBypass: false, minRole: 'director', description: "Ủy quyền đang hiệu lực, sắp hết hạn, gia hạn, thu hồi và audit." },
     // --- Trang trạng thái hệ thống ---
     { code: 'S01', title: '403 · Không có quyền tải trang', route: 'pages/403.html', icon: 'gpp_bad', order: 49, menuGroup: 'publicAuth', showInNav: false, isSystemBypass: true, description: 'Từ chối tải trang theo mô hình Zero-Load Navigation khi Allowed = false.' },
     { code: 'S02', title: '404 · Không tìm thấy trang', route: 'pages/404.html', icon: 'search_off', order: 50, menuGroup: 'publicAuth', showInNav: false, isSystemBypass: true, description: 'Đường dẫn hoặc mã tiêu bản không tồn tại trong kho dữ liệu.' },
@@ -123,7 +172,7 @@
       name: 'Viện trưởng (Toàn quyền)',
       shortName: 'Viện trưởng',
       badge: 'SYSTEM · TOÀN QUYỀN',
-      description: 'Chủ thể vận hành tối cao: mở khóa toàn bộ 51 trang và trực tiếp bật/tắt ma trận RolePages + ABAC theo thời gian thực.'
+      description: 'Chủ thể vận hành tối cao: mở khóa toàn bộ 98 trang và trực tiếp bật/tắt ma trận RolePages + ABAC theo thời gian thực.'
     }
   ];
 
@@ -189,7 +238,7 @@
       title: 'Viện trưởng · Chủ thể vận hành GĐ1',
       station: 'Ban Lãnh đạo Viện Nghiên cứu ĐBSCL',
       regionScope: 'Toàn ĐBSCL & Đối tác Quốc tế (GBIF)',
-      taxonScope: 'Toàn bộ hệ thống (51 trang & RBAC)',
+      taxonScope: 'Toàn bộ hệ thống (98 trang & RBAC)',
       coordPolicy: 'Toàn quyền truy xuất & cấu hình ẩn tọa độ',
       delegationExpiry: 'Nhiệm kỳ Giai đoạn 1 (2026–2030)',
       coiDeclared: true
@@ -212,7 +261,8 @@
       var denied = DENIED_BY_ROLE[rid] || [];
       matrix[rid] = {};
       PAGES.forEach(function (p) {
-        var allowed = denied.indexOf(p.code) === -1;
+        var roleLevel = { guest: 0, member: 1, expert: 2, admin: 3, director: 4 };
+        var allowed = denied.indexOf(p.code) === -1 && (!p.minRole || roleLevel[rid] >= roleLevel[p.minRole]);
         var isContribPage = (p.code === 'P34' || p.code === 'P35');
         var isReviewPage = (p.code === 'P39' || p.code === 'P40');
         var isAdminPage = (p.code === 'P41' || p.code === 'P42' || p.code === 'P43' || p.code === 'P36');
@@ -313,7 +363,13 @@
       description: 'Phê duyệt nâng hạng chuyên gia theo vùng ĐBSCL, nhóm loài và hạn ủy quyền.',
       abacRule: 'Ghi nhận bắt buộc vào Audit Log bất biến',
       roles: { guest: false, member: false, expert: false, admin: false, director: true }
-    }
+    },
+    { code: 'F_MANAGE_API_KEY', pageCode: 'P83', title: 'Quản lý khóa API', description: 'Tạo/thu hồi khóa theo scope và quota.', abacRule: 'Chủ tài khoản', roles: { guest: false, member: true, expert: true, admin: true, director: true } },
+    { code: 'F_PUBLISH_DATASET', pageCode: 'P16', title: 'Phát hành dataset', description: 'Phát hành DwC-A có DOI và giấy phép.', abacRule: 'Data steward', roles: { guest: false, member: false, expert: false, admin: true, director: true } },
+    { code: 'F_ROLLBACK_MODEL', pageCode: 'P56', title: 'Rollback model', description: 'Quay lại phiên bản model an toàn.', abacRule: 'Admin AI', roles: { guest: false, member: false, expert: false, admin: true, director: true } },
+    { code: 'F_MODERATE_COMMUNITY', pageCode: 'P79', title: 'Kiểm duyệt cộng đồng', description: 'Xử lý báo cáo và khiếu nại.', abacRule: 'Expert trở lên', roles: { guest: false, member: false, expert: true, admin: true, director: true } },
+    { code: 'F_EXPORT_REPORT', pageCode: 'P61', title: 'Xuất báo cáo', description: 'Xuất PDF/CSV theo phạm vi.', abacRule: 'Admin trở lên', roles: { guest: false, member: false, expert: false, admin: true, director: true } },
+    { code: 'F_REVOKE_DELEGATION', pageCode: 'P95', title: 'Thu hồi ủy quyền', description: 'Thu hồi ABAC và ghi audit.', abacRule: 'Viện trưởng', roles: { guest: false, member: false, expert: false, admin: false, director: true } }
   ];
 
   // Khởi tạo dữ liệu sống (được đồng bộ với localStorage)
@@ -449,7 +505,7 @@
     var rid = normalizeRoleId(roleId);
     var page = getPage(routeOrCode);
     if (!page) {
-      return { allowed: true, view: true, create: false, edit: false, delete: false, approve: false, exportData: false };
+      return { allowed: false, view: false, create: false, edit: false, delete: false, approve: false, exportData: false };
     }
     var perm = RolePages[rid] && RolePages[rid][page.code];
     return perm ? Object.assign({}, perm) : { allowed: false, view: false, create: false, edit: false, delete: false, approve: false, exportData: false };
@@ -457,7 +513,7 @@
 
   function isPageAllowed(roleId, routeOrCode) {
     var page = getPage(routeOrCode);
-    if (!page) return true;
+    if (!page) return false;
     if (page.isSystemBypass) return true;
     var perm = getRolePagePermissions(roleId, page.code);
     return !!perm.allowed;

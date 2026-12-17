@@ -806,7 +806,7 @@
     var root = document.getElementById('review-workbench');
     if (!root) return;
 
-    var IMG_BASE = '../assets/stitch/p11_ki_m_duy_t_4_m_t_qu_n_tr_si_u_d_li_u_kiem_duyet_biosphere_wiki_bscl/';
+    var IMG_BASE = '../assets/optimized/';
     var SUBS = {
       sub1: {
         id: 'sub1',
@@ -818,7 +818,7 @@
         category: 'pending',
         sensitive: false,
         coi: false,
-        img: IMG_BASE + 'image_2.png',
+        img: IMG_BASE + 'b54356f3f3e56bfa.webp',
         fmeta: '10.4218°N, 105.1245°E · An Giang · ThS. Phạm Quốc Bảo',
         rmeta: 'TaxonID: DBSCL-TX-00142 · Bảo tàng ĐBSCL',
         eye1: 'Đã duyệt định loại · 14/03/2026 (TS. Nguyễn Văn An)',
@@ -836,7 +836,7 @@
         category: 'sensitive',
         sensitive: true,
         coi: false,
-        img: IMG_BASE + 'image_3.png',
+        img: IMG_BASE + '664c2e9a1aa3cff5.webp',
         fmeta: '10.7142°N, 105.5619°E · VQG Tràm Chim · TS. Nguyễn Văn An',
         rmeta: 'TaxonID: DBSCL-TX-00018 · Bảo tàng ĐBSCL',
         eye1: 'Đã duyệt định loại · 13/03/2026 (PGS. Trần Hữu Đức)',
@@ -854,7 +854,7 @@
         category: 'need_info',
         sensitive: false,
         coi: false,
-        img: IMG_BASE + 'image_4.png',
+        img: IMG_BASE + '56f9caef43c986f7.webp',
         fmeta: '10.1204°N, 105.5812°E · Viện Lúa ĐBSCL · KS. Lê Minh Trí',
         rmeta: 'TaxonID: DBSCL-TX-00412 · Bảo tàng ĐBSCL',
         eye1: 'Chưa có chuyên gia 1 duyệt',
@@ -872,7 +872,7 @@
         category: 'coi',
         sensitive: true,
         coi: true,
-        img: IMG_BASE + 'inline_1.png',
+        img: IMG_BASE + '88fab9ed858d6ea8.webp',
         fmeta: '10.2519°N, 105.9204°E · Sông Tiền, Vĩnh Long · TS. Lê Thị Minh',
         rmeta: 'TaxonID: DBSCL-TX-00215 · Bảo tàng ĐBSCL',
         eye1: 'Đã duyệt định loại · 11/03/2026 (Cần chuyên gia độc lập COI)',

@@ -1,0 +1,27 @@
+{
+  "name": "Biosphere Wiki ĐBSCL",
+  "short_name": "Biosphere ĐBSCL",
+  "description": "Kho tri thức sinh học Đồng bằng sông Cửu Long: tra cứu loài, bản đồ, nhận diện AI, kiểm duyệt bốn mắt và dữ liệu Darwin Core.",
+  "lang": "vi",
+  "id": "./index.html",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FAF6ED",
+  "theme_color": "#0D6847",
+  "categories": ["education", "science", "productivity"],
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

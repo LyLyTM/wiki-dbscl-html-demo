@@ -1,7 +1,7 @@
 # Biosphere Wiki ĐBSCL — Tài liệu tổng thể cho nhóm AI dev
 
 > Bao gồm toàn bộ Biosphere Wiki ĐBSCL đã thảo luận: tầm nhìn, lộ trình, hai nhánh USE và Giám Sát/Phân tích siêu dữ liệu, role Viện Nghiên cứu, kiến trúc/stack, AI ba nhánh, pháp lý Việt Nam, đối tác, checklist quốc tế hóa, vướng mắc, quyết định đã chốt, trạng thái triển khai, đặc tả GUI chi tiết và phân công nhóm AI dev phụ Ly Ly.
-> Ngày cập nhật: 17/12/2026 · Người lập: Ly Ly · Chủ thể vận hành giai đoạn 1: anh Trí · Trạng thái: tài liệu làm việc tổng hợp từ thảo luận và docs phân tích 01–24, chưa phải văn bản pháp lý hay chuẩn đã duyệt chính thức.
+> Ngày cập nhật: 17/12/2026 · Người lập: Ly Ly · Chủ thể vận hành giai đoạn 1: chủ thể vận hành được chỉ định · Trạng thái: tài liệu làm việc tổng hợp từ thảo luận và docs phân tích 01–24, chưa phải văn bản pháp lý hay chuẩn đã duyệt chính thức.
 
 ## Mục lục tổng thể
 
@@ -16,8 +16,8 @@
 ## I.1. Tầm nhìn, thương hiệu và nguyên tắc fork
 
 - **Tên thương hiệu chốt:** Biosphere Wiki ĐBSCL — wiki côn trùng và thực vật Đồng bằng sông Cửu Long, hướng tới nền tảng tri thức đa dạng sinh học có kiểm chứng, dữ liệu mở có điều kiện và AI hỗ trợ nhận diện, tra cứu, duyệt nội dung.
-- **Fork riêng, main mới:** fork `LyLyTM/Biosphere-Wiki-DBSCL` là hướng đi riêng của Ly Ly, phát triển trên main mới của fork, **không gộp PR vào main gốc** `MinhTriTM/wiki_insect_plant_SongCuuLong-A`. PR prototype #804 sang repo gốc đã đóng để chuyển hướng fork riêng.
-- **Chủ thể vận hành giai đoạn 1:** anh Trí. Ly Ly tự chọn phương án kỹ thuật tốt nhất cho phần còn lại theo ủy quyền ngày 17/12/2026.
+- **Fork riêng, main mới:** fork `LyLyTM/Biosphere-Wiki-DBSCL` là hướng đi riêng của Ly Ly, phát triển trên main mới của fork, **không gộp PR vào main gốc** `wiki_insect_plant_SongCuuLong-A` (repo gốc). PR prototype #804 sang repo gốc đã đóng để chuyển hướng fork riêng.
+- **Chủ thể vận hành giai đoạn 1:** chủ thể vận hành. Ly Ly tự chọn phương án kỹ thuật tốt nhất cho phần còn lại theo ủy quyền ngày 17/12/2026.
 - **Nghiên cứu trước, coding sau:** quy trình bắt buộc là fork về nghiên cứu toàn bộ trước — thay đổi gì, vì sao, giữ gì, bắt buộc tuân theo gì — lập quy tắc chuẩn phân tích thiết kế hệ thống, đến khi không còn gì có thể thêm mới bắt đầu coding toàn hệ thống. Các lát M0 đầu tiên chỉ làm khi cổng phân tích tương ứng đạt.
 - **Giữ nguyên từ hệ gốc:** chỉ xuất bản bản đã duyệt, duyệt bốn mắt, nguồn công khai bắt buộc, thuộc tính EAV, chuỗi cây trồng – sâu hại – thiên địch – bệnh, API cho Jetson, Darwin Core và định danh bền vững.
 - **Không đăng dữ liệu nhạy cảm:** tọa độ loài nhạy cảm, thông tin cá nhân, mã bí mật và khóa API không bao giờ lên GitHub hay API công khai.
@@ -121,7 +121,7 @@ Dự thảo điều khoản đã soạn, **cần luật sư rà soát trước v
 - **Chỉ liên hệ sau khi dự án giai đoạn 1 chạy thật:** hoàn thiện ĐBSCL vận hành thật, dữ liệu/duyệt có bằng chứng, siêu dữ liệu chứng minh người dùng thật, rồi mới gửi hồ sơ hợp tác. Có dự án rồi mới đạt được hợp tác.
 - Đối tượng: viện nghiên cứu, trường đại học, bộ/ngành, sở địa phương, tổ chức quốc tế như GBIF, iNaturalist, IUCN, WWF, FAO.
 - Gói đã chuẩn bị, **chưa gửi**: danh mục đối tác ba đợt ưu tiên, hồ sơ dự án một trang, mẫu email tiếng Việt/Anh, biến thể dữ liệu mở, checklist trước gửi, nhật ký liên hệ. Chỉ dùng kênh công khai cấp tổ chức, không bịa email cá nhân.
-- Điều kiện gửi: giai đoạn 1 chạy thật, mục bắt buộc đạt kèm bằng chứng, pháp lý được luật sư rà soát, hồ sơ dùng số thật, anh Trí duyệt danh sách người nhận.
+- Điều kiện gửi: giai đoạn 1 chạy thật, mục bắt buộc đạt kèm bằng chứng, pháp lý được luật sư rà soát, hồ sơ dùng số thật, chủ thể vận hành duyệt danh sách người nhận.
 
 ## I.9. Checklist quốc tế hóa chín bảng
 
@@ -142,7 +142,7 @@ Mỗi mục có chuẩn tham chiếu, trạng thái, bằng chứng nghiệm thu
 - **Vướng mắc lớn nhất:** chưa kiểm kê DB thật đầy đủ, giấy phép/provenance chưa đóng, cổ chai duyệt chuyên gia, một máy/một Postgres/một người giữ tri thức là điểm hỏng đơn, AI ba nhánh cần ngưỡng chất lượng/quota, hạ tầng YOLO local cần chốt vận hành.
 - **Điểm hỏng khi mở rộng:** ĐBSCL sang toàn quốc sang nước lân cận — dữ liệu, duyệt, pháp lý, ngôn ngữ, hạ tầng đều nhân theo vùng.
 - **Tách nhỏ M0 thành 10 mục** có đầu vào/đầu ra/nghiệm thu/phụ thuộc; đội duyệt tối thiểu 2 chuyên gia côn trùng + 2 thực vật + biên tập + steward/auditor, làn nhanh 3 ngày làm việc, làn sâu 7 ngày, khiếu nại tọa độ nhạy cảm 24 giờ.
-- **Quyết định đã chốt 17/12/2026:** Ly Ly tự chọn phương án tốt nhất, chủ thể anh Trí, Jetson Orin Nano 8GB, ngân sách API 1 triệu đồng/tháng, training Kaggle/Colab 200 CU/tháng, ADR mặc định thành chính thức, kiểm kê DB chỉ đọc không sửa DB gốc.
+- **Quyết định đã chốt 17/12/2026:** Ly Ly tự chọn phương án tốt nhất, chủ thể vận hành được chỉ định, Jetson Orin Nano 8GB, ngân sách API 1 triệu đồng/tháng, training Kaggle/Colab 200 CU/tháng, ADR mặc định thành chính thức, kiểm kê DB chỉ đọc không sửa DB gốc.
 - **Còn cần người chốt:** giấy phép mã fork đề xuất MIT, mở dataset GBIF/Hugging Face ở M5, luật sư rà soát điều khoản.
 
 ## I.11. Trạng thái triển khai tới 17/12/2026
@@ -164,7 +164,7 @@ Mỗi mục có chuẩn tham chiếu, trạng thái, bằng chứng nghiệm thu
 
 | Nguồn | Nội dung đã kiểm chứng |
 |---|---|
-| Repo gốc `MinhTriTM/wiki_insect_plant_SongCuuLong-A`, bản clone local `src/Kb.Web/` | 81 file `.cshtml` (Views), 50 file controller (kể cả partial), 45 file Models, `wwwroot/css` 39 file, `wwwroot/js` 34 file, `Program.cs` route mặc định `{controller=Home}/{action=Index}/{id?}` |
+| Repo gốc `wiki_insect_plant_SongCuuLong-A` (repo gốc), bản clone local `src/Kb.Web/` | 81 file `.cshtml` (Views), 50 file controller (kể cả partial), 45 file Models, `wwwroot/css` 39 file, `wwwroot/js` 34 file, `Program.cs` route mặc định `{controller=Home}/{action=Index}/{id?}` |
 | `src/Kb.Domain/Constants/AuthConstants.cs` | 9 role chính thức: Guest, Viewer, Student, Dev, Chuyên Gia (Expert), Giảng Viên (Lecturer), Admin + 2 role máy Jetson/ApiDevice, System |
 | Repo GUI HTML `WIKI-DBSCL_HTML` | `index.html` + 15 page trong `pages/`, `css/` 5 file, `js/` 3 file, `docs/PAGE-FUNCTION-ROLE-MAP.md`, `docs/KIEN-TRUC-THONG-TIN.md` |
 | Demo tĩnh `wiki-dbscl-html-demo` (GitHub Pages) | Cùng cấu trúc 16 page HTML, thương hiệu Biosphere Wiki ĐBSCL |
@@ -440,7 +440,7 @@ Header/nav 6 mục · Footer 4 cột · Card loài (ảnh, tên Việt, Latin, b
 | Accessibility AI | Focus, aria, tương phản, bàn phím, trình đọc màn hình | Checklist WCAG AA từng page |
 | Contract AI | Đối chiếu ViewModel/API/role với backend | Bảng contract page ↔ dữ liệu, test âm tọa độ nhạy cảm |
 
-Ly Ly điều phối, đối chiếu chéo và chốt trước khi giao anh Trí duyệt.
+Ly Ly điều phối, đối chiếu chéo và chốt trước khi giao chủ thể vận hành duyệt.
 
 ### 4.5. Quy trình bàn giao / PR
 
@@ -448,7 +448,7 @@ Ly Ly điều phối, đối chiếu chéo và chốt trước khi giao anh Trí
 2. Làm local trước, chụp desktop + mobile + dark mode.
 3. Tự chạy checklist mục 4.6, đính kèm kết quả vào PR.
 4. PR nhỏ theo page/component, mô tả: page nào, đổi gì, contract có đổi không, cách kiểm chứng.
-5. Không tự merge vào main của anh Trí; fork Biosphere theo hướng riêng, không gộp PR vào main gốc.
+5. Không tự merge vào main của repo gốc; fork Biosphere theo hướng riêng, không gộp PR vào main gốc.
 6. Không đưa dữ liệu cá nhân, mã bí mật, tọa độ nhạy cảm thô vào code/demo.
 
 ### 4.6. Checklist review GUI
@@ -468,7 +468,7 @@ Ly Ly điều phối, đối chiếu chéo và chốt trước khi giao anh Trí
 
 ### 4.7. Tiêu chí nghiệm thu từng page
 
-Một page đạt khi: đúng chức năng và role trong bảng mục 1; dữ liệu vào/ra khớp contract; qua đủ checklist 4.6; có ảnh chụp desktop/mobile/dark; QA Visual và Accessibility không còn lỗi chặn; Ly Ly đối chiếu và xác nhận trước khi báo anh Trí.
+Một page đạt khi: đúng chức năng và role trong bảng mục 1; dữ liệu vào/ra khớp contract; qua đủ checklist 4.6; có ảnh chụp desktop/mobile/dark; QA Visual và Accessibility không còn lỗi chặn; Ly Ly đối chiếu và xác nhận trước khi báo chủ thể vận hành.
 
 ---
 
@@ -506,7 +506,7 @@ Một page đạt khi: đúng chức năng và role trong bảng mục 1; dữ l
 1. Đọc tài liệu tổng thể này và doc phân tích liên quan trước khi code; chưa đủ phân tích thì không coding.
 2. Việc lớn tách nhỏ theo milestone M0–M5, mỗi lát có đầu vào, đầu ra, nghiệm thu, phụ thuộc.
 3. Làm toàn bộ trên máy local trước: clone, code, test, benchmark, kiểm chứng rồi mới push.
-4. Fork Biosphere là main riêng; không gộp PR vào main gốc, không tự merge PR của anh Trí.
+4. Fork Biosphere là main riêng; không gộp PR vào main gốc, không tự merge PR của repo gốc.
 5. Mỗi PR ghi vấn đề, cách sửa, cách kiểm chứng, ảnh hưởng dữ liệu/pháp lý/siêu dữ liệu.
 6. Không đăng thông tin cá nhân, mã bí mật, khóa API, tọa độ nhạy cảm; mã bí mật chỉ tham chiếu tên biến môi trường.
 7. AI chỉ đề xuất trong duyệt nội dung; người chịu trách nhiệm phê duyệt và ghi audit.
@@ -523,6 +523,6 @@ Một page đạt khi: đúng chức năng và role trong bảng mục 1; dữ l
 ## Nguồn chứng cứ tổng thể
 
 - Docs phân tích 01–24: `prototype/clean-architecture-nextjs/docs/phan-tich/` trong fork Biosphere Wiki ĐBSCL.
-- Thảo luận và quyết định anh Trí – Ly Ly ngày 17/12/2026, ghi trong bộ nhớ dự án.
+- Thảo luận và quyết định dự án ngày 17/12/2026, ghi trong bộ nhớ dự án.
 - HTML demo: https://lylytm.github.io/wiki-dbscl-html-demo/ và PR HTML #1.
 - Kiểm kê DB M0 chỉ đọc và sửa IsPrimary ở fork, doc 24.

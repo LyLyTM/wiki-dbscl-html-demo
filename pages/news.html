@@ -1,89 +1,18 @@
 <!DOCTYPE html><html lang="vi"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Tin tức mùa vụ &amp; Cảnh báo dịch hại · Biosphere Wiki ĐBSCL</title>
+  <title>Tin tức mùa vụ &amp; Dịch hại — Biosphere Wiki ĐBSCL</title>
+  <meta name="description" content="Bản tin sinh thái theo mùa nước nổi và khuyến cáo phòng trừ tổng hợp IPM.">
+  <meta name="theme-color" content="#0D6847">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:title" content="Tin tức mùa vụ &amp; Dịch hại — Biosphere Wiki ĐBSCL">
+  <meta property="og:description" content="Bản tin sinh thái theo mùa nước nổi và khuyến cáo phòng trừ tổng hợp IPM.">
+  <meta property="og:image" content="../assets/logo-full.png">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" type="image/png" sizes="144x144" href="../assets/logo-mark.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="../assets/icon-192.png">
   <link rel="stylesheet" href="../css/fluid.css">
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
-globalThis.tailwind = globalThis.tailwind || {};
-globalThis.tailwind.config = {
-  darkMode: 'class',
-  theme: {
-    extend: {
-      colors: {
-        'primary-strong': '#0D6847',
-        'on-primary-strong': '#FFFFFF',
-        'primary': '#188058',
-        'on-primary': '#FFFFFF',
-        'accent': '#52A882',
-        'on-accent': '#161B19',
-        'surface': '#FAF6ED',
-        'on-surface': '#161B19',
-        'surface-card': '#FFFFFF',
-        'on-surface-card': '#161B19',
-        'on-surface-muted': '#5A635E',
-        'outline': '#E5DFD2',
-        'error': '#C94040',
-        'on-error': '#FFFFFF',
-      },
-      borderRadius: {
-        'sm': '4px',
-        'DEFAULT': '8px',
-        'md': '12px',
-        'lg': '16px',
-        'xl': '20px',
-        'full': '9999px',
-      },
-      spacing: {
-        'xs': '4px',
-        'sm': '8px',
-        'md': '16px',
-        'lg': '24px',
-        'xl': '32px',
-        '2xl': '48px',
-        '3xl': '64px',
-        'shell-padding': '32px',
-      },
-      fontFamily: {
-        'display': ['"Newsreader"', 'sans-serif'],
-        'headline': ['"Newsreader"', 'sans-serif'],
-        'title': ['"Be Vietnam Pro"', 'sans-serif'],
-        'body': ['"Be Vietnam Pro"', 'sans-serif'],
-        'label': ['"Be Vietnam Pro"', 'sans-serif'],
-        'mono': ['"JetBrains Mono"', 'monospace'],
-      },
-      fontSize: {
-        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-0.02em', fontWeight: '600' }],
-        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.01em', fontWeight: '600' }],
-        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.015em', fontWeight: '600' }],
-        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.01em', fontWeight: '600' }],
-        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.01em', fontWeight: '600' }],
-        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '600' }],
-        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '600' }],
-        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '400' }],
-        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }],
-        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
-        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
-        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
-        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
-      },
-      transitionDuration: {
-        'state-change': '150ms',
-        'surface-enter': '240ms',
-      },
-      transitionDelay: {
-        'state-change': '0ms',
-        'surface-enter': '0ms',
-      },
-      transitionTimingFunction: {
-        'state-change': 'ease-out',
-        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
-      },
-    },
-  },
-};
-if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
-</script>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
@@ -106,14 +35,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
     }
   </style>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="stylesheet" href="../css/tailwind.css">
 </head>
-<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col" data-page-code="P32">
+  <a class="wiki-skip-link" href="#news-hub">Bỏ qua điều hướng, tới nội dung chính</a>
 
   <!-- Shell Header -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
     <div class="max-w-[1360px] mx-auto px-xl h-[68px] flex items-center justify-between gap-lg">
       <a href="../index.html" class="flex items-center gap-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded">
-        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
+        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain" width="144" height="144" loading="eager" decoding="async">
         <span class="font-body text-title-md text-on-surface" data-design-text-token="title-md">Biosphere Wiki ĐBSCL</span>
       </a>
 
@@ -141,7 +73,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
   </header>
 
-  <main id="news-hub" class="flex-1 pb-2xl">
+  <main id="news-hub" class="flex-1 pb-2xl" tabindex="-1">
     <!-- Page Header -->
     <section class="border-b border-outline bg-surface-card/60">
       <div class="max-w-[1360px] mx-auto px-xl py-lg flex flex-col lg:flex-row lg:items-end justify-between gap-lg">
@@ -187,14 +119,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <button type="button" data-tag="Sinh thái" class="news-filter-btn px-md py-xs rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary font-body text-label-sm">Sinh thái</button>
           <button type="button" data-tag="Ven biển" class="news-filter-btn px-md py-xs rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary font-body text-label-sm">Ven biển</button>
         </div>
-        <input id="news-search" type="search" placeholder="Tìm tin tức, tỉnh, loài..." class="px-md py-xs min-h-9 rounded-full border border-outline bg-surface-card text-on-surface font-body text-label-sm focus:border-primary focus:outline-none">
+        <input id="news-search" type="search" placeholder="Tìm tin tức, tỉnh, loài..." class="px-md py-xs min-h-9 rounded-full border border-outline bg-surface-card text-on-surface font-body text-label-sm focus:border-primary focus:outline-none" aria-label="Tìm tin tức, tỉnh, loài">
       </div>
 
       <!-- News Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-lg items-stretch">
 
         <article class="news-card bg-surface-card border border-outline rounded-lg overflow-hidden flex flex-col soft-card" data-tag="Nghiên cứu">
-          <img src="../assets/stitch/p_events_s_ki_n_bioblitz_th_c_a_su_kien_biosphere_wiki_bscl/image_3.png" alt="Provenance GBIF đạt 2.000 bản ghi" class="w-full h-44 object-cover">
+          <img src="../assets/optimized/b54356f3f3e56bfa.webp" alt="Provenance GBIF đạt 2.000 bản ghi" class="w-full h-44 object-cover" width="1200" height="896" loading="lazy" decoding="async">
           <div class="p-lg flex flex-col gap-sm flex-1 justify-between">
             <div class="flex flex-col gap-xs">
               <div class="flex items-center justify-between">
@@ -211,7 +143,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </article>
 
         <article class="news-card bg-surface-card border border-outline rounded-lg overflow-hidden flex flex-col soft-card" data-tag="Mùa vụ">
-          <img src="../assets/stitch/p10_nh_n_di_n_nh_ai_h_i_p_c_ngu_n_hoi_dap_biosphere_wiki_bscl/image_2.png" alt="Cảnh báo rầy nâu cuối vụ" class="w-full h-44 object-cover">
+          <img src="../assets/optimized/b54356f3f3e56bfa.webp" alt="Cảnh báo rầy nâu cuối vụ" class="w-full h-44 object-cover" width="1200" height="896" loading="lazy" decoding="async">
           <div class="p-lg flex flex-col gap-sm flex-1 justify-between">
             <div class="flex flex-col gap-xs">
               <div class="flex items-center justify-between">
@@ -228,7 +160,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </article>
 
         <article class="news-card bg-surface-card border border-outline rounded-lg overflow-hidden flex flex-col soft-card" data-tag="Sự kiện">
-          <img src="../assets/stitch/p_events_s_ki_n_bioblitz_th_c_a_su_kien_biosphere_wiki_bscl/image_2.png" alt="Ngày hội đa dạng sinh học ĐBSCL" class="w-full h-44 object-cover">
+          <img src="../assets/optimized/664c2e9a1aa3cff5.webp" alt="Ngày hội đa dạng sinh học ĐBSCL" class="w-full h-44 object-cover" width="1376" height="768" loading="lazy" decoding="async">
           <div class="p-lg flex flex-col gap-sm flex-1 justify-between">
             <div class="flex flex-col gap-xs">
               <div class="flex items-center justify-between">
@@ -245,7 +177,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </article>
 
         <article class="news-card bg-surface-card border border-outline rounded-lg overflow-hidden flex flex-col soft-card" data-tag="Sinh thái">
-          <img src="../assets/stitch/p_season_m_a_v_v_l_ch_sinh_h_c_mua_vu_biosphere_wiki_bscl/image_2.png" alt="Mùa sen Đồng Tháp Mười" class="w-full h-44 object-cover">
+          <img src="../assets/optimized/4d9b016628defa62.webp" alt="Mùa sen Đồng Tháp Mười" class="w-full h-44 object-cover" width="1200" height="896" loading="lazy" decoding="async">
           <div class="p-lg flex flex-col gap-sm flex-1 justify-between">
             <div class="flex flex-col gap-xs">
               <div class="flex items-center justify-between">
@@ -262,7 +194,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </article>
 
         <article class="news-card bg-surface-card border border-outline rounded-lg overflow-hidden flex flex-col soft-card" data-tag="Ven biển">
-          <img src="../assets/stitch/p_events_s_ki_n_bioblitz_th_c_a_su_kien_biosphere_wiki_bscl/image_4.png" alt="Trồng đước chắn sóng Cà Mau" class="w-full h-44 object-cover">
+          <img src="../assets/optimized/7fa36081bfdf9ffb.webp" alt="Trồng đước chắn sóng Cà Mau" class="w-full h-44 object-cover" width="896" height="1200" loading="lazy" decoding="async">
           <div class="p-lg flex flex-col gap-sm flex-1 justify-between">
             <div class="flex flex-col gap-xs">
               <div class="flex items-center justify-between">
@@ -279,7 +211,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </article>
 
         <article class="news-card bg-surface-card border border-outline rounded-lg overflow-hidden flex flex-col soft-card" data-tag="Mùa vụ">
-          <img src="../assets/stitch/p10_nh_n_di_n_nh_ai_h_i_p_c_ngu_n_hoi_dap_biosphere_wiki_bscl/image_3.png" alt="Khuyến cáo đạo ôn vụ Đông Xuân" class="w-full h-44 object-cover">
+          <img src="../assets/optimized/56f9caef43c986f7.webp" alt="Khuyến cáo đạo ôn vụ Đông Xuân" class="w-full h-44 object-cover" width="1200" height="896" loading="lazy" decoding="async">
           <div class="p-lg flex flex-col gap-sm flex-1 justify-between">
             <div class="flex flex-col gap-xs">
               <div class="flex items-center justify-between">
@@ -319,7 +251,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-xl items-start">
         <div class="flex flex-col gap-md">
           <div class="flex items-center gap-sm">
-            <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" width="44" height="44" class="h-11 w-11 object-contain shrink-0">
+            <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-11 w-11 object-contain shrink-0" width="144" height="144" loading="eager" decoding="async">
             <div>
               <p class="font-body text-title-md text-on-surface">Biosphere Wiki ĐBSCL</p>
               <p class="font-body text-label-sm text-on-surface-muted">Atlas Sinh Học Cửu Long</p>
@@ -332,7 +264,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-lg">
           <div class="flex flex-col gap-sm">
-            <h3 class="font-body text-label-lg text-on-surface font-medium">Tra cứu</h3>
+            <h2 class="font-body text-label-lg text-on-surface font-medium">Tra cứu</h2>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li><a href="../index.html" class="hover:text-primary-strong">Trang chủ Portfolio</a></li>
               <li><a href="explore.html" class="hover:text-primary-strong">Danh mục loài</a></li>
@@ -341,7 +273,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </ul>
           </div>
           <div class="flex flex-col gap-sm">
-            <h3 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h3>
+            <h2 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h2>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li><a href="identify.html" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
               <li><a href="ask.html" class="hover:text-primary-strong">Hỏi đáp có nguồn</a></li>
@@ -350,7 +282,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </ul>
           </div>
           <div class="flex flex-col gap-sm">
-            <h3 class="font-body text-label-lg text-on-surface font-medium">Cộng đồng</h3>
+            <h2 class="font-body text-label-lg text-on-surface font-medium">Cộng đồng</h2>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li><a href="community.html" class="hover:text-primary-strong">Cộng đồng &amp; Trạm vùng</a></li>
               <li><a href="events.html" class="hover:text-primary-strong">Sự kiện BioBlitz</a></li>
@@ -359,7 +291,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </ul>
           </div>
           <div class="flex flex-col gap-sm">
-            <h3 class="font-body text-label-lg text-on-surface font-medium">Chuẩn và quản trị</h3>
+            <h2 class="font-body text-label-lg text-on-surface font-medium">Chuẩn và quản trị</h2>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li><a href="stations.html" class="hover:text-primary-strong">Mạng lưới trạm thực địa</a></li>
               <li><a href="institute.html" class="hover:text-primary-strong">Cổng Viện Nghiên cứu</a></li>
@@ -382,4 +314,4 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>
   <script src="../js/ai-community.js"></script>
-</body></html>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('../sw.js').catch(function(){})})}</script></body></html>

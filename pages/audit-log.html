@@ -3,78 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Nhật ký Kiểm toán Bất biến — Biosphere Wiki ĐBSCL</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
-globalThis.tailwind = globalThis.tailwind || {};
-globalThis.tailwind.config = {
-  darkMode: 'class',
-  theme: {
-    extend: {
-      colors: {
-        'primary-strong': '#0D6847',
-        'on-primary-strong': '#FFFFFF',
-        'primary': '#188058',
-        'on-primary': '#FFFFFF',
-        'accent': '#52A882',
-        'on-accent': '#161B19',
-        'surface': '#FAF6ED',
-        'on-surface': '#161B19',
-        'surface-card': '#FFFFFF',
-        'on-surface-card': '#161B19',
-        'on-surface-muted': '#5A635E',
-        'outline': '#E5DFD2',
-        'error': '#C94040',
-        'on-error': '#FFFFFF'
-      },
-      borderRadius: {
-        'sm': '4px',
-        'DEFAULT': '8px',
-        'md': '12px',
-        'lg': '16px',
-        'xl': '20px',
-        'full': '9999px'
-      },
-      spacing: {
-        'xs': '4px',
-        'sm': '8px',
-        'md': '16px',
-        'lg': '24px',
-        'xl': '32px',
-        '2xl': '48px',
-        '3xl': '64px',
-        'shell-padding': '32px'
-      },
-      fontFamily: {
-        'display': ['"Newsreader"', 'sans-serif'],
-        'headline': ['"Newsreader"', 'sans-serif'],
-        'title': ['"Be Vietnam Pro"', 'sans-serif'],
-        'body': ['"Be Vietnam Pro"', 'sans-serif'],
-        'label': ['"Be Vietnam Pro"', 'sans-serif'],
-        'mono': ['"JetBrains Mono"', 'monospace']
-      },
-      fontSize: {
-        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-0.02em', fontWeight: '600' }],
-        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.01em', fontWeight: '600' }],
-        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.015em', fontWeight: '600' }],
-        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.01em', fontWeight: '600' }],
-        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.01em', fontWeight: '600' }],
-        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '600' }],
-        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '600' }],
-        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '400' }],
-        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }],
-        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
-        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
-        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
-        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }]
-      },
-      transitionDuration: {
-        'state-change': '150ms',
-        'surface-enter': '240ms'
-      }
-    }
-  }
-};</script>
+  <title>Nhật ký kiểm toán Audit Log — Biosphere Wiki ĐBSCL</title>
+  <meta name="description" content="Nhật ký bất biến toàn bộ thao tác phân quyền, phê duyệt và truy xuất nhạy cảm.">
+  <meta name="theme-color" content="#0D6847">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:title" content="Nhật ký kiểm toán Audit Log — Biosphere Wiki ĐBSCL">
+  <meta property="og:description" content="Nhật ký bất biến toàn bộ thao tác phân quyền, phê duyệt và truy xuất nhạy cảm.">
+  <meta property="og:image" content="../assets/logo-full.png">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" type="image/png" sizes="144x144" href="../assets/logo-mark.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="../assets/icon-192.png">
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
@@ -90,14 +29,17 @@ globalThis.tailwind.config = {
       *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
     }
   </style>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="stylesheet" href="../css/tailwind.css">
 </head>
-<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col" data-page-code="P43">
+  <a class="wiki-skip-link" href="#audit-log">Bỏ qua điều hướng, tới nội dung chính</a>
 
   <!-- Shell Header -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
     <div class="max-w-[min(1440px,96vw)] mx-auto px-xl h-[68px] flex items-center justify-between gap-lg">
       <a href="../index.html" class="flex items-center gap-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded">
-        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
+        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain" width="144" height="144" loading="eager" decoding="async">
         <span class="font-body text-title-md text-on-surface">Biosphere Wiki ĐBSCL</span>
       </a>
 
@@ -121,7 +63,7 @@ globalThis.tailwind.config = {
     </div>
   </header>
 
-  <main id="audit-log" class="flex-1 pb-2xl">
+  <main id="audit-log" class="flex-1 pb-2xl" tabindex="-1">
     <!-- Page Header -->
     <section class="border-b border-outline bg-surface-card/60">
       <div class="max-w-[min(1440px,96vw)] mx-auto px-xl py-lg flex flex-col lg:flex-row lg:items-end justify-between gap-lg">
@@ -191,7 +133,7 @@ globalThis.tailwind.config = {
       <!-- Thanh lọc Nhật ký theo Actor & Severity -->
       <section class="bg-surface-card border border-outline rounded-lg p-md flex flex-wrap items-center justify-between gap-md soft-card">
         <div class="flex flex-wrap items-center gap-sm flex-1">
-          <input id="audit-search" type="search" placeholder="Tìm đối tượng, mã hành động hoặc mã băm..." class="min-w-[220px] flex-1 rounded bg-surface border border-outline px-md py-xs font-body text-body-md text-on-surface">
+          <input id="audit-search" type="search" placeholder="Tìm đối tượng, mã hành động hoặc mã băm..." class="min-w-[220px] flex-1 rounded bg-surface border border-outline px-md py-xs font-body text-body-md text-on-surface" aria-label="Tìm đối tượng, mã hành động hoặc mã băm">
           <select id="audit-actor-filter" aria-label="Lọc theo tác nhân" class="rounded bg-surface border border-outline px-md py-xs font-body text-body-md text-on-surface">
             <option value="all">Tất cả tác nhân (Actor)</option>
             <option value="expert">Chuyên gia thẩm định</option>
@@ -243,7 +185,7 @@ globalThis.tailwind.config = {
       <div class="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-xl items-start">
         <div class="flex flex-col gap-md">
           <div class="flex items-center gap-sm">
-            <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" width="44" height="44" class="h-11 w-11 object-contain shrink-0">
+            <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-11 w-11 object-contain shrink-0" width="144" height="144" loading="eager" decoding="async">
             <div>
               <p class="font-body text-title-md text-on-surface">Biosphere Wiki ĐBSCL</p>
               <p class="font-body text-label-sm text-on-surface-muted">Atlas Sinh Học Cửu Long</p>
@@ -256,7 +198,7 @@ globalThis.tailwind.config = {
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-lg">
           <div class="flex flex-col gap-sm">
-            <h3 class="font-body text-label-lg text-on-surface font-medium">Tra cứu</h3>
+            <h2 class="font-body text-label-lg text-on-surface font-medium">Tra cứu</h2>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li><a href="../index.html" class="hover:text-primary-strong">Trang chủ Portfolio</a></li>
               <li><a href="explore.html" class="hover:text-primary-strong">Danh mục loài</a></li>
@@ -265,7 +207,7 @@ globalThis.tailwind.config = {
             </ul>
           </div>
           <div class="flex flex-col gap-sm">
-            <h3 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h3>
+            <h2 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h2>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li><a href="identify.html" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
               <li><a href="ask.html" class="hover:text-primary-strong">Hỏi đáp có nguồn</a></li>
@@ -274,7 +216,7 @@ globalThis.tailwind.config = {
             </ul>
           </div>
           <div class="flex flex-col gap-sm">
-            <h3 class="font-body text-label-lg text-on-surface font-medium">Cộng đồng</h3>
+            <h2 class="font-body text-label-lg text-on-surface font-medium">Cộng đồng</h2>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li><a href="login.html" class="hover:text-primary-strong">Đăng nhập</a></li>
               <li><a href="register.html" class="hover:text-primary-strong">Đăng ký thành viên</a></li>
@@ -283,7 +225,7 @@ globalThis.tailwind.config = {
             </ul>
           </div>
           <div class="flex flex-col gap-sm">
-            <h3 class="font-body text-label-lg text-on-surface font-medium">Chuẩn và quản trị</h3>
+            <h2 class="font-body text-label-lg text-on-surface font-medium">Chuẩn và quản trị</h2>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li data-rbac-page="P39"><a href="review.html" class="hover:text-primary-strong">Quy trình bốn mắt</a></li>
               <li><a href="portal.html" class="hover:text-primary-strong">Bảng điều khiển</a></li>
@@ -306,5 +248,5 @@ globalThis.tailwind.config = {
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>
   <script src="../js/admin-interactive.js"></script>
-</body>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('../sw.js').catch(function(){})})}</script></body>
 </html>
