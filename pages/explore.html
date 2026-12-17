@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Khám phá loài · Biosphere Wiki ĐBSCL</title><meta name="description" content="Khám phá loài ĐBSCL theo nhóm, sinh cảnh, mùa vụ — view lưới hoặc danh sách">
+<link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/components.css"><link rel="stylesheet" href="../css/fluid.css">
+<link rel="stylesheet" href="../css/pages.css"></head>
+<body><a class="skip" href="#main">Bỏ qua điều hướng</a>
+<header class="site" data-partial="header"></header>
+
+<main id="main" class="shell"><div class="page-hero reveal"><p class="eyebrow">Khám phá</p><h1>Danh mục loài</h1>
+<p class="lead">Chỉ loài đã duyệt (BR-02). Lọc theo nhóm, sinh cảnh, mùa — nhãn tiếng Việt, không mã thô.</p></div>
+<div class="toolbar card reveal">
+ <div class="row" data-filter role="group" aria-label="Lọc nhóm">
+  <button class="chip" data-filter-value="all" aria-pressed="true">Tất cả</button>
+  <button class="chip" data-filter-value="insect" aria-pressed="false">Côn trùng</button>
+  <button class="chip" data-filter-value="plant" aria-pressed="false">Thực vật</button>
+  <button class="chip" data-filter-value="disease" aria-pressed="false">Bệnh lý</button></div>
+ <div class="row">
+  <label class="small">Sinh cảnh <select id="f-habitat"><option value="">Tất cả</option></select></label>
+  <label class="small">Mùa vụ <select id="f-season"><option value="">Tất cả</option></select></label>
+  <label class="small">Sắp xếp <select id="f-sort"><option value="name">Tên A–Z</option><option value="group">Nhóm</option></select></label>
+  <span class="view-toggle" role="group" aria-label="Kiểu xem">
+   <button class="chip" id="view-grid" aria-pressed="true">▦ Lưới</button>
+   <button class="chip" id="view-list" aria-pressed="false">☰ Danh sách</button><button class="chip" id="view-map" aria-pressed="false">🗺️ Bản đồ</button></span>
+ </div>
+ <p class="small muted" id="result-count" role="status"></p>
+</div>
+<section><div class="map-view" id="map-wrap" hidden></div><div class="grid cards-zone" id="species-grid"></div>
+<p class="notice" id="empty-state" hidden>Không có loài khớp bộ lọc. <button class="link" id="clear-filter" type="button">Xóa bộ lọc</button></p>
+<p class="notice">Khách chỉ thấy nội dung đã duyệt (BR-02). Bản nháp chỉ hiện với role có quyền.</p></section></main>
+<footer class="site" data-partial="footer"></footer>
+<script src="../js/data.js"></script><script src="../js/roles.js"></script><script src="../js/app.js"></script>
+</body></html>

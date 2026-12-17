@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dữ liệu mở · Biosphere Wiki ĐBSCL</title><meta name="description" content="Dữ liệu mở · Biosphere Wiki ĐBSCL — Biosphere Wiki ĐBSCL — wiki côn trùng và thực vật Đồng bằng sông Cửu Long">
+<link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/components.css"><link rel="stylesheet" href="../css/fluid.css">
+<link rel="stylesheet" href="../css/pages.css"></head>
+<body><a class="skip" href="#main">Bỏ qua điều hướng</a>
+<header class="site" data-partial="header"></header>
+<main id="main" class="shell">
+<div class="page-hero reveal"><p class="eyebrow">Dữ liệu mở</p><h1>Dataset có provenance</h1>
+<p class="lead">Mọi gói dữ liệu đều truy được nguồn gốc: ai ghi nhận, ai kiểm duyệt, giấy phép nào, phiên bản nào. Chỉ ảnh và bản ghi đã duyệt mới vào gói tải (BR-17) — dữ liệu mở nhưng không mở bừa.</p>
+<p class="row"><span class="tag">Chuẩn Darwin Core</span><span class="tag soft">CSV · JSON · GeoJSON</span><span class="tag soft">Trích dẫn kèm phiên bản</span></p></div>
+
+<section><div class="grid cards-zone">
+<div class="card stat reveal"><b>2.000</b><span class="muted">bản ghi GBIF có provenance</span></div>
+<div class="card stat reveal"><b>700</b><span class="muted">tài liệu Crossref, 434 DOI</span></div>
+<div class="card stat reveal"><b>47</b><span class="muted">bảng dữ liệu trong lược đồ</span></div>
+<div class="card stat reveal"><b>100%</b><span class="muted">bản ghi tải xuống đều đã duyệt</span></div>
+</div></section>
+
+<section><h2>Các gói dữ liệu</h2><div class="grid cards-zone">
+<article class="card reveal"><span class="tag">Occurrence</span><h3>GBIF occurrences</h3><p class="muted">2.000 bản ghi xuất hiện loài có provenance: loài, tọa độ, thời gian, nguồn ghi nhận và trạng thái kiểm duyệt đi kèm từng dòng.</p><p class="small muted">Định dạng: Darwin Core Archive · CSV</p></article>
+<article class="card reveal"><span class="tag">Tài liệu</span><h3>Crossref documents</h3><p class="muted">700 tài liệu khoa học, 434 DOI — nền tri thức cho hỏi đáp RAG và phần tài liệu tham khảo của từng hồ sơ loài.</p><p class="small muted">Định dạng: JSON · BibTeX</p></article>
+<article class="card reveal"><span class="tag">Ảnh · AI</span><h3>Ảnh huấn luyện YOLO</h3><p class="muted">Chỉ ảnh đã duyệt kèm nhãn loài, khung bao và metadata giấy phép; ảnh chưa duyệt hoặc thiếu giấy phép không bao giờ vào gói.</p><p class="small muted">Định dạng: ảnh + nhãn YOLO · README giấy phép</p></article>
+<article class="card reveal"><span class="tag">Phân loại</span><h3>Checklist phân loại</h3><p class="muted">Cây phân loại ngành → loài kèm tên đồng nghĩa và tên Việt, xuất theo chuẩn Darwin Core Taxon để đối chiếu với GBIF.</p><p class="small muted">Định dạng: CSV · JSON</p></article>
+<article class="card reveal"><span class="tag">Cộng đồng</span><h3>Quan sát đã duyệt</h3><p class="muted">Ghi nhận thực địa của cộng đồng sau kiểm duyệt 4 mắt; tọa độ loài quý hiếm được làm mờ trước khi phát hành.</p><p class="small muted">Định dạng: CSV · GeoJSON</p></article>
+<article class="card reveal"><span class="tag">Không gian</span><h3>Lớp phân bố tỉnh/mùa</h3><p class="muted">Tổng hợp phân bố theo tỉnh và mùa vụ phục vụ bản đồ, so sánh Jaccard/Sørensen và báo cáo mùa vụ.</p><p class="small muted">Định dạng: GeoJSON · CSV</p></article>
+</div></section>
+
+<section><h2>Bảng tải xuống</h2>
+<div class="table-wrap reveal"><table><thead><tr><th>Gói dữ liệu</th><th>Nội dung</th><th>Định dạng</th><th>Giấy phép</th><th>Cập nhật</th><th></th></tr></thead><tbody>
+<tr><td><strong>GBIF occurrences</strong></td><td>2.000 bản ghi có provenance</td><td>DwC-A · CSV</td><td>Theo nguồn từng bản ghi</td><td>Theo đợt duyệt</td><td><a class="link" href="map.html">Xem trên bản đồ</a></td></tr>
+<tr><td><strong>Crossref documents</strong></td><td>700 tài liệu, 434 DOI</td><td>JSON · BibTeX</td><td>Theo nguồn xuất bản</td><td>Theo đợt thu thập</td><td><a class="link" href="ask.html">Hỏi đáp trên tài liệu</a></td></tr>
+<tr><td><strong>Ảnh huấn luyện YOLO</strong></td><td>Chỉ ảnh đã duyệt + metadata</td><td>Ảnh + nhãn YOLO</td><td>Ghi trong README gói</td><td>Theo đợt duyệt ảnh</td><td><a class="link" href="identify.html">Thử nhận diện</a></td></tr>
+<tr><td><strong>Checklist phân loại</strong></td><td>Ngành → loài, tên đồng nghĩa</td><td>CSV · JSON</td><td>CC BY (dự kiến khi port)</td><td>Theo phiên bản cây</td><td><a class="link" href="taxonomy.html">Xem cây phân loại</a></td></tr>
+<tr><td><strong>Quan sát cộng đồng</strong></td><td>Ghi nhận đã duyệt, mờ tọa độ nhạy cảm</td><td>CSV · GeoJSON</td><td>CC BY-NC (dự kiến khi port)</td><td>Hằng tháng</td><td><a class="link" href="contribute.html">Đóng góp ghi nhận</a></td></tr>
+<tr><td><strong>Lớp phân bố tỉnh/mùa</strong></td><td>Tổng hợp theo tỉnh, mùa, sinh cảnh</td><td>GeoJSON · CSV</td><td>CC BY (dự kiến khi port)</td><td>Theo mùa vụ</td><td><a class="link" href="map.html">Mở bản đồ</a></td></tr>
+</tbody></table></div>
+<p class="notice">Tải dataset thật cần role và nhật ký lượt tải khi port (P-23). Trang demo này không phát hành file fixture — các liên kết trên dẫn tới trang xem trước tương ứng.</p></section>
+
+<section class="split"><div class="reveal"><p class="eyebrow">Chuẩn dữ liệu</p><h2>Darwin Core: ngôn ngữ chung của đa dạng sinh học</h2>
+<p class="lead">Mỗi bản ghi xuất hiện loài dùng cùng một bộ trường chuẩn quốc tế, để dữ liệu ĐBSCL ghép được với GBIF và các kho dữ liệu toàn cầu mà không cần dịch lại.</p>
+<p class="muted">Trường bắt buộc phải đủ trước khi bản ghi vào gói tải; thiếu tọa độ hoặc thiếu nguồn thì bản ghi ở lại hàng chờ, không phát hành nửa vời.</p></div>
+<div class="table-wrap reveal"><table><thead><tr><th>Trường Darwin Core</th><th>Ý nghĩa</th><th>Ví dụ</th></tr></thead><tbody>
+<tr><td><code>occurrenceID</code></td><td>Mã định danh duy nhất, không đổi theo phiên bản</td><td>wiki-dbscl:occ:000123</td></tr>
+<tr><td><code>scientificName</code></td><td>Tên khoa học hiện hành</td><td><em>Nilaparvata lugens</em></td></tr>
+<tr><td><code>vernacularName</code></td><td>Tên Việt / tên thường gọi</td><td>Rầy nâu</td></tr>
+<tr><td><code>eventDate</code></td><td>Ngày ghi nhận (ISO 8601)</td><td>2026-08-15</td></tr>
+<tr><td><code>decimalLatitude / Longitude</code></td><td>Tọa độ thập phân WGS84</td><td>10.35 · 105.42 (minh họa)</td></tr>
+<tr><td><code>coordinateUncertaintyInMeters</code></td><td>Bán kính sai số tọa độ</td><td>500</td></tr>
+<tr><td><code>basisOfRecord</code></td><td>Cơ sở ghi nhận</td><td>HumanObservation</td></tr>
+<tr><td><code>identificationQualifier</code></td><td>Mức chắc chắn định danh</td><td>cf. khi còn nghi ngờ</td></tr>
+<tr><td><code>license</code></td><td>Giấy phép của bản ghi/ảnh</td><td>CC BY 4.0</td></tr>
+<tr><td><code>datasetName · version</code></td><td>Gói và phiên bản phát hành</td><td>Quan sát cộng đồng · v2026.12</td></tr>
+</tbody></table></div></section>
+
+<section><h2>Provenance và chất lượng</h2><div class="grid cards-zone">
+<div class="card reveal"><h3>Truy vết nguồn gốc</h3><p class="muted">Mỗi bản ghi giữ chuỗi: nguồn gốc (GBIF, tài liệu, cộng đồng) → người gửi → người duyệt → phiên bản phát hành. Sai ở đâu, sửa và truy được ở đó.</p></div>
+<div class="card reveal"><h3>Phiên bản và checksum</h3><p class="muted">Mỗi đợt phát hành có số phiên bản, ngày chốt dữ liệu và mã kiểm tra toàn vẹn; trích dẫn đúng phiên bản để kết quả nghiên cứu tái lập được.</p></div>
+<div class="card reveal"><h3>API khi port</h3><p class="muted">Truy vấn theo loài, tỉnh, mùa và sinh cảnh qua API có khóa theo role; giới hạn tần suất và nhật ký truy cập đi kèm (P-21/P-23).</p><p class="small"><code>GET /api/occurrences?province=DongThap&amp;season=nuoc-noi</code></p></div>
+</div>
+<div class="card bars reveal" style="margin-top:20px">
+<div class="bar"><span>Đủ tọa độ</span><i data-w="94"></i><b>94%</b></div>
+<div class="bar"><span>Đủ ngày ghi nhận</span><i data-w="97"></i><b>97%</b></div>
+<div class="bar"><span>Có ảnh minh chứng</span><i data-w="78"></i><b>78%</b></div>
+<div class="bar"><span>Có giấy phép rõ ràng</span><i data-w="100"></i><b>100%</b></div>
+</div><p class="small muted">Chỉ số đầy đủ trường dữ liệu — minh họa cho bản demo, tính tự động trên dữ liệu thật khi port.</p></section>
+
+<section><div class="card reveal"><h2>Cách trích dẫn dataset</h2>
+<p class="muted">Khi dùng dữ liệu trong báo cáo, khóa luận hay bài báo, hãy trích dẫn gói dữ liệu kèm phiên bản và ngày truy cập — đó là cách ghi công cho người ghi nhận và người kiểm duyệt.</p>
+<p><code>Biosphere Wiki ĐBSCL (2026). Quan sát đa dạng sinh học Đồng bằng sông Cửu Long đã kiểm duyệt, phiên bản v2026.12. Dataset Darwin Core.</code></p>
+<p class="row"><a class="btn" href="contribute.html">Đóng góp dữ liệu</a><a class="link" href="community.html">Xem cộng đồng đóng góp</a><a class="link" href="atlas.html">Sơ đồ toàn bộ trang</a></p></div></section>
+</main>
+<footer class="site" data-partial="footer"></footer>
+<script src="../js/roles.js"></script><script src="../js/app.js"></script>
+</body></html>

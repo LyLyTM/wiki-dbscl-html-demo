@@ -1,0 +1,16 @@
+/* Fluid auto-fit: cột card tự tính theo container, không breakpoint cứng cho cột. */
+.grid{display:grid;gap:clamp(12px,2vw,24px);
+  grid-template-columns:repeat(auto-fit,minmax(min(clamp(13.5rem,22vw,19rem),100%),1fr))}
+.grid-wide{grid-template-columns:repeat(auto-fit,minmax(min(22rem,100%),1fr))}
+.split{display:grid;gap:var(--space);grid-template-columns:repeat(auto-fit,minmax(min(24rem,100%),1fr));align-items:center}
+.stack{display:grid;gap:clamp(10px,1.6vw,18px)}
+.row{display:flex;flex-wrap:wrap;gap:clamp(8px,1.4vw,16px);align-items:center}
+.media{aspect-ratio:16/10;border-radius:var(--radius);overflow:hidden;position:relative}
+.media.tall{aspect-ratio:4/5}.media.wide{aspect-ratio:21/9}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:34rem}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--border)}
+th{color:var(--primary-strong)}
+@container (max-width:34rem){.card{padding:14px}}
+.cards-zone{container-type:inline-size}
+@media (max-height:30rem) and (orientation:landscape){.hero{min-height:auto;padding-block:28px}}

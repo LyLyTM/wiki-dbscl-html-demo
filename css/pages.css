@@ -1,0 +1,8 @@
+/* Tinh chỉnh riêng từng page — giữ mỏng, ưu tiên components dùng chung. */
+.page-hero{padding-block:clamp(30px,6vw,70px) clamp(10px,3vw,30px)}
+.species-head{display:grid;gap:var(--space);grid-template-columns:repeat(auto-fit,minmax(min(26rem,100%),1fr));align-items:start}
+.login-wrap{max-width:30rem;margin-inline:auto}
+.portal-grid{grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr))}
+.profile-head{display:flex;flex-wrap:wrap;gap:20px;align-items:center}
+.avatar{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-size:36px;font-weight:800;
+  color:var(--bg);background:linear-gradient(140deg,var(--primary-strong),var(--accent))}

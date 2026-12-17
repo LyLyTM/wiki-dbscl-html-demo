@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bản đồ phân bố · Biosphere Wiki ĐBSCL</title><meta name="description" content="Bản đồ phân bố · Biosphere Wiki ĐBSCL — Biosphere Wiki ĐBSCL — wiki côn trùng và thực vật Đồng bằng sông Cửu Long">
+<link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/components.css"><link rel="stylesheet" href="../css/fluid.css">
+<link rel="stylesheet" href="../css/pages.css"></head>
+<body><a class="skip" href="#main">Bỏ qua điều hướng</a>
+<header class="site" data-partial="header"></header>
+<main id="main" class="shell">
+<div class="page-hero reveal"><p class="eyebrow">Bản đồ · P-26</p><h1>Phân bố theo con nước</h1>
+<p class="lead">Điểm ghi nhận, lớp tỉnh và mùa vụ trên cùng một mặt bản đồ: nơi nào rầy nâu bùng phát, nơi nào rừng tràm giữ chim nước, nơi nào sen nở theo lũ. Bản HTML là minh họa vị trí tương đối; khi port nối PostGIS/Leaflet dữ liệu thật.</p>
+<p class="row"><span class="tag">13 tỉnh/thành ĐBSCL</span><span class="tag soft">Lớp mùa: khô · mưa · nước nổi</span><span class="tag soft">Chỉ điểm đã duyệt</span></p></div>
+
+<section><div class="map reveal" role="img" aria-label="Bản đồ minh họa ĐBSCL với điểm ghi nhận tại 13 tỉnh thành: An Giang, Kiên Giang, Đồng Tháp, Long An, Tiền Giang, Cần Thơ, Vĩnh Long, Bến Tre, Trà Vinh, Hậu Giang, Sóc Trăng, Bạc Liêu, Cà Mau">
+<span class="pin" style="left:16%;top:20%" title="An Giang — rừng tràm Trà Sư, lúa mùa nổi"><span class="small" style="white-space:nowrap;margin-left:20px;font-weight:700">An Giang</span></span>
+<span class="pin" style="left:8%;top:46%" title="Kiên Giang — U Minh Thượng, ven biển Rạch Giá"><span class="small" style="white-space:nowrap;margin-left:20px;font-weight:700">Kiên Giang</span></span>
+<span class="pin" style="left:36%;top:22%" title="Đồng Tháp — Tràm Chim, sen Tháp Mười"><span class="small" style="white-space:nowrap;margin-left:20px;font-weight:700">Đồng Tháp</span></span>
+<span class="pin" style="left:60%;top:14%" title="Long An — Láng Sen, đồng lũ đầu nguồn"><span class="small" style="white-space:nowrap;margin-left:20px;font-weight:700">Long An</span></span>
+<span class="pin" style="left:64%;top:32%" title="Tiền Giang — vườn cây ăn trái ven sông Tiền"><span class="small" style="white-space:nowrap;margin-left:20px;font-weight:700">Tiền Giang</span></span>
+<span class="pin" style="left:40%;top:50%" title="Cần Thơ — ruộng lúa, kênh rạch đô thị"><span class="small" style="white-space:nowrap;margin-left:20px;font-weight:700">Cần Thơ</span></span>
+<span class="pin" style="left:56%;top:44%" title="Vĩnh Long — cù lao vườn cây, bọ xít hôi"><span class="small" style="white-space:nowrap;margin-left:20px;font-weight:700">Vĩnh Long</span></span>
+<span class="pin" style="left:74%;top:42%" title="Bến Tre — dừa, vườn cây ven biển"><span class="small" style="white-space:nowrap;margin-left:20px;font-weight:700">Bến Tre</span></span>
+<span class="pin" style="left:72%;top:58%" title="Trà Vinh — giồng cát, rừng ngập mặn ven biển"><span class="small" style="white-space:nowrap;margin-left:20px;font-weight:700">Trà Vinh</span></span>
+<span class="pin" style="left:36%;top:64%" title="Hậu Giang — lung Ngọc Hoàng, khóm Cầu Đúc"><span class="small" style="white-space:nowrap;margin-left:20px;font-weight:700">Hậu Giang</span></span>
+<span class="pin" style="left:58%;top:70%" title="Sóc Trăng — lúa tôm, rừng bần ven biển"><span class="small" style="white-space:nowrap;margin-left:20px;font-weight:700">Sóc Trăng</span></span>
+<span class="pin" style="left:42%;top:82%" title="Bạc Liêu — sân chim, đồng muối, lúa tôm"><span class="small" style="white-space:nowrap;margin-left:20px;font-weight:700">Bạc Liêu</span></span>
+<span class="pin" style="left:18%;top:84%" title="Cà Mau — U Minh Hạ, rừng ngập mặn Mũi Cà Mau"><span class="small" style="white-space:nowrap;margin-left:20px;font-weight:700">Cà Mau</span></span>
+</div>
+<p class="small muted">Chú thích: mỗi chấm xanh là một cụm điểm ghi nhận đã duyệt của tỉnh/thành tương ứng (vị trí tương đối, không phải tọa độ GIS). Di chuột lên chấm để xem sinh cảnh tiêu biểu. Khi port: bật/tắt lớp theo nhóm loài, mùa vụ, sinh cảnh; phóng to tới cấp huyện/xã; tọa độ loài quý hiếm được làm mờ theo quy tắc bảo vệ.</p>
+
+<div class="grid cards-zone" style="margin-top:20px">
+<div class="card reveal"><h3>Theo tỉnh</h3><p class="muted">So sánh thành phần loài giữa tỉnh/vùng bằng chỉ số tương đồng Jaccard và Sørensen: hai tỉnh càng giống nhau về loài, chỉ số càng gần 1 — gợi ý hành lang sinh thái và vùng dịch hại liên tỉnh.</p></div>
+<div class="card reveal"><h3>Theo mùa</h3><p class="muted">Ba lớp mùa khô, mùa mưa và nước nổi chồng lên nhau cho thấy loài nào “di cư” theo con nước: cá đồng, chim nước theo lũ; rầy nâu theo lịch xuống giống.</p></div>
+<div class="card reveal"><h3>Theo sinh cảnh</h3><p class="muted">Ruộng lúa, rừng tràm, rừng ngập mặn, vườn cây, kênh rạch, giồng cát — lọc điểm theo sinh cảnh để đọc đúng câu chuyện của từng vùng đất.</p></div>
+<div class="card reveal"><h3>Xuất ảnh và dữ liệu</h3><p class="muted">Xuất bản đồ cho báo cáo, bài giảng khi port; dữ liệu điểm đi kèm chuẩn Darwin Core ở trang <a href="data.html">Dữ liệu mở</a>.</p></div>
+</div></section>
+
+<section><h2>Điểm nóng đa dạng sinh học</h2>
+<p class="lead">Những nơi ghi nhận dày và sinh cảnh đặc trưng — điểm bắt đầu tốt nhất cho một chuyến thực địa hoặc một câu hỏi nghiên cứu.</p>
+<div class="grid cards-zone">
+<article class="card reveal"><div class="art g2" role="img" aria-label="Ảnh minh họa rừng tràm Trà Sư"></div><span class="tag">An Giang · Rừng tràm</span><h3>Rừng tràm Trà Sư</h3><p class="muted">Thảm bèo xanh, cò diệc làm tổ trên tràm; mùa nước nổi là lúc chim nước và cá đồng tập trung đông nhất.</p><p><a class="link" href="species.html?id=tram">Hồ sơ tràm</a></p></article>
+<article class="card reveal"><div class="art g1" role="img" aria-label="Ảnh minh họa Vườn quốc gia Tràm Chim"></div><span class="tag">Đồng Tháp · Đồng lũ</span><h3>Vườn quốc gia Tràm Chim</h3><p class="muted">Đồng cỏ ngập nước theo mùa, sen và lúa ma; nơi sếu đầu đỏ từng về ăn củ năng mùa khô.</p><p><a class="link" href="community.html">Câu chuyện mùa sen</a></p></article>
+<article class="card reveal"><div class="art g3" role="img" aria-label="Ảnh minh họa rừng U Minh"></div><span class="tag">Kiên Giang – Cà Mau · Rừng than bùn</span><h3>U Minh Thượng &amp; U Minh Hạ</h3><p class="muted">Rừng tràm trên đất than bùn, ong mật và chim rừng; hệ sinh thái nhạy cảm với lửa mùa khô và mực nước.</p><p><a class="link" href="taxonomy.html">Cây phân loại rừng tràm</a></p></article>
+<article class="card reveal"><div class="art g4" role="img" aria-label="Ảnh minh họa rừng ngập mặn Mũi Cà Mau"></div><span class="tag">Cà Mau · Rừng ngập mặn</span><h3>Mũi Cà Mau</h3><p class="muted">Đước, mắm, bần chắn sóng giữ đất; bãi bồi là vườn ươm của giáp xác, cá con và chim di cư ven biển.</p><p><a class="link" href="explore.html">Khám phá loài ven biển</a></p></article>
+<article class="card reveal"><div class="art g2" role="img" aria-label="Ảnh minh họa Khu bảo tồn Láng Sen"></div><span class="tag">Long An · Đất ngập nước</span><h3>Khu bảo tồn Láng Sen</h3><p class="muted">Mảnh đồng lũ đầu nguồn còn giữ sen, lúa mùa nổi và chim nước giữa vùng thâm canh lúa ba vụ.</p><p><a class="link" href="species.html?id=lua-mua-noi">Hồ sơ lúa mùa nổi</a></p></article>
+<article class="card reveal"><div class="art g1" role="img" aria-label="Ảnh minh họa lung Ngọc Hoàng"></div><span class="tag">Hậu Giang · Rừng tràm</span><h3>Lung Ngọc Hoàng</h3><p class="muted">“Lá phổi xanh” giữa đồng bằng thâm canh: rừng tràm, dây leo và hệ chim nước phong phú quanh năm.</p><p><a class="link" href="contribute.html">Góp ghi nhận thực địa</a></p></article>
+</div></section>
+
+<section class="split"><div class="reveal"><p class="eyebrow">Nhịp ghi nhận</p><h2>Mùa nào, điểm nào dày nhất?</h2>
+<p class="lead">Biểu đồ minh họa mật độ ghi nhận đã duyệt theo mùa. Nước nổi kéo theo cá, chim và thực vật thủy sinh; cuối vụ lúa là lúc sâu hại và thiên địch cùng lộ diện.</p>
+<p class="small muted">Tỷ lệ minh họa cho bản demo — khi port thay bằng truy vấn PostGIS theo thời gian thật.</p></div>
+<div class="card bars reveal">
+<div class="bar"><span>Mùa khô</span><i data-w="46"></i><b>46%</b></div>
+<div class="bar"><span>Đầu mùa mưa</span><i data-w="68"></i><b>68%</b></div>
+<div class="bar"><span>Nước nổi</span><i data-w="92"></i><b>92%</b></div>
+<div class="bar"><span>Cuối lũ</span><i data-w="74"></i><b>74%</b></div>
+<div class="bar"><span>Cuối vụ lúa</span><i data-w="81"></i><b>81%</b></div>
+</div></section>
+
+<section><h2>Đọc bản đồ theo tỉnh</h2>
+<div class="table-wrap reveal"><table><thead><tr><th>Tỉnh/thành</th><th>Sinh cảnh tiêu biểu</th><th>Loài/chủ đề chỉ thị</th><th>Mùa đáng xem</th></tr></thead><tbody>
+<tr><td>An Giang</td><td>Rừng tràm, đồng lũ sâu, núi đá</td><td>Tràm, lúa mùa nổi, chim nước</td><td>Nước nổi</td></tr>
+<tr><td>Đồng Tháp</td><td>Đồng lũ, sen, ruộng lúa</td><td>Sen hồng, rầy nâu, đạo ôn</td><td>Nước nổi · Đông Xuân</td></tr>
+<tr><td>Long An</td><td>Đồng lũ đầu nguồn, phèn</td><td>Lúa mùa nổi, sen Láng Sen</td><td>Cuối lũ</td></tr>
+<tr><td>Cần Thơ</td><td>Ruộng lúa, kênh rạch, cù lao</td><td>Nhện sói, bọ xít hôi</td><td>Hè Thu</td></tr>
+<tr><td>Vĩnh Long – Tiền Giang – Bến Tre</td><td>Vườn cây ăn trái, dừa</td><td>Ruồi đục trái, ong thụ phấn, kiến vàng</td><td>Quanh năm</td></tr>
+<tr><td>Trà Vinh – Sóc Trăng – Bạc Liêu</td><td>Giồng cát, lúa tôm, rừng bần</td><td>Chim ven biển, cây chịu mặn</td><td>Mùa khô</td></tr>
+<tr><td>Kiên Giang – Cà Mau – Hậu Giang</td><td>Rừng tràm than bùn, ngập mặn</td><td>Tràm, đước, ong mật U Minh</td><td>Đầu mùa mưa</td></tr>
+</tbody></table></div>
+<p class="notice">Thấy một loài ngoài vùng phân bố quen thuộc? Đó có thể là ghi nhận mở rộng vùng — hoặc một loài giống hệt bị nhầm. <a href="contribute.html">Gửi ghi nhận kèm ảnh và vị trí</a> để kiểm duyệt xác minh trước khi điểm mới lên bản đồ.</p></section>
+</main>
+<footer class="site" data-partial="footer"></footer>
+<script src="../js/roles.js"></script><script src="../js/app.js"></script>
+</body></html>

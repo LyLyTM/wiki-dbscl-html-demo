@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Đóng góp · Biosphere Wiki ĐBSCL</title><meta name="description" content="Đóng góp · Biosphere Wiki ĐBSCL — Biosphere Wiki ĐBSCL — wiki côn trùng và thực vật Đồng bằng sông Cửu Long">
+<link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/components.css"><link rel="stylesheet" href="../css/fluid.css">
+<link rel="stylesheet" href="../css/pages.css"></head>
+<body><a class="skip" href="#main">Bỏ qua điều hướng</a>
+<header class="site" data-partial="header"></header>
+<main id="main" class="shell">
+<div class="page-hero reveal"><p class="eyebrow">Đóng góp</p><h1>Góp một ghi nhận cho đồng bằng</h1>
+<p class="lead">Một tấm ảnh rõ nét kèm vị trí và thời gian của bạn có thể trở thành điểm phân bố, ảnh huấn luyện AI và tư liệu học tập cho cả vùng. Mọi nội dung đi qua duyệt 4 mắt: Nháp → Chờ duyệt → Đã duyệt/Từ chối kèm lý do.</p>
+<p class="row"><span class="tag">Ảnh + vị trí + thời gian</span><span class="tag soft">Kiểm duyệt 4 mắt</span><span class="tag soft">Ghi công người đóng góp</span></p></div>
+
+<section><h2>Quy trình đóng góp</h2><div class="grid cards-zone">
+<div class="card reveal"><span class="tag">Bước 1</span><h3>Quan sát và chụp</h3><p class="muted">Chụp cá thể chính rõ nét, thêm một ảnh toàn cảnh sinh cảnh. Ghi lại nơi gặp, ngày giờ và điều kiện xung quanh ngay khi còn nhớ.</p></div>
+<div class="card reveal"><span class="tag">Bước 2</span><h3>Điền ghi nhận</h3><p class="muted">Tên loài nếu biết, hoặc mô tả đặc điểm nếu chưa chắc. Chưa biết tên vẫn gửi được — định danh là việc của kiểm duyệt.</p></div>
+<div class="card reveal"><span class="tag">Bước 3</span><h3>Kiểm duyệt 4 mắt</h3><p class="muted">Người kiểm duyệt đối chiếu ảnh, vị trí, mùa vụ và tài liệu. Người gửi không tự duyệt bài của mình (BR-06).</p></div>
+<div class="card reveal"><span class="tag">Bước 4</span><h3>Công bố và ghi công</h3><p class="muted">Ghi nhận đã duyệt lên hồ sơ loài, bản đồ phân bố và gói dữ liệu mở — kèm tên hiển thị của người đóng góp.</p></div>
+</div></section>
+
+<section class="split"><form class="card reveal"><h2>Gửi ghi nhận</h2>
+<div class="field"><label for="c-name">Tên loài / cây (nếu biết)</label><input id="c-name" placeholder="Ví dụ: Rầy nâu, sen hồng, chưa rõ loài…" required></div>
+<div class="field"><label for="c-group">Nhóm sinh vật</label><select id="c-group"><option>Côn trùng</option><option>Nhện và chân khớp khác</option><option>Thực vật</option><option>Nấm / bệnh lý cây</option><option>Chưa rõ</option></select></div>
+<div class="field"><label for="c-place">Địa điểm quan sát</label><input id="c-place" placeholder="Ấp/xã, huyện, tỉnh — hoặc mô tả kênh, ruộng, vườn" required></div>
+<div class="field"><label for="c-province">Tỉnh/thành</label><select id="c-province"><option>An Giang</option><option>Bạc Liêu</option><option>Bến Tre</option><option>Cà Mau</option><option>Cần Thơ</option><option>Đồng Tháp</option><option>Hậu Giang</option><option>Kiên Giang</option><option>Long An</option><option>Sóc Trăng</option><option>Tiền Giang</option><option>Trà Vinh</option><option>Vĩnh Long</option></select></div>
+<div class="field"><label for="c-date">Ngày quan sát</label><input id="c-date" type="date"></div>
+<div class="field"><label for="c-habitat">Sinh cảnh</label><select id="c-habitat"><option>Ruộng lúa</option><option>Vườn cây ăn trái</option><option>Kênh rạch / ven sông</option><option>Rừng tràm</option><option>Rừng ngập mặn</option><option>Đồng lũ / đất ngập nước</option><option>Khác</option></select></div>
+<div class="field"><label for="c-note">Mô tả đặc điểm và hành vi</label><textarea id="c-note" rows="4" placeholder="Màu sắc, kích thước ước lượng, đang ăn gì, số lượng, giai đoạn cây trồng…"></textarea></div>
+<div class="drop"><h3>Thả ảnh quan sát vào đây</h3><p class="muted">JPG/PNG, một cá thể chính rõ nét; thêm ảnh sinh cảnh nếu có. Ảnh giữ nguyên metadata vị trí/thời gian càng tốt cho kiểm duyệt.</p>
+<p><label class="btn">Chọn ảnh<input type="file" accept="image/*" multiple hidden></label></p></div>
+<div class="field"><label><input type="checkbox" required> Tôi xác nhận ảnh do tôi chụp hoặc có quyền chia sẻ, và đồng ý phát hành ghi nhận đã duyệt theo giấy phép ghi trong gói dữ liệu.</label></div>
+<button class="btn" type="submit">Gửi chờ duyệt</button>
+<p class="small muted">Form fixture — khi port nối auth + AuditLog, chống tự duyệt (BR-06). Không gửi thông tin cá nhân của người khác trong mô tả.</p></form>
+
+<div class="stack">
+<div class="card reveal"><h3>Ảnh đạt chuẩn kiểm duyệt</h3>
+<p class="muted">✓ Cá thể chính chiếm khung hình, lấy nét vào đặc điểm nhận dạng (cánh, lưng, hoa, lá).<br>✓ Ánh sáng tự nhiên, không lọc màu làm sai màu thật.<br>✓ Một ảnh cận cảnh + một ảnh toàn cảnh sinh cảnh.<br>✓ Không chụp màn hình, không ảnh tải từ mạng.</p></div>
+<div class="card reveal"><h3>Quy trình duyệt và trạng thái</h3>
+<p class="muted"><span class="tag">Nháp</span> bạn còn sửa được · <span class="tag soft">Chờ duyệt</span> đã vào hàng đợi · <span class="tag soft">Đã duyệt</span> công bố công khai · <span class="tag soft">Từ chối</span> kèm lý do cụ thể để gửi lại tốt hơn. Người gửi không tự duyệt bài của mình.</p></div>
+<div class="card reveal"><h3>Bảo vệ loài nhạy cảm</h3>
+<p class="muted">Với loài quý hiếm hoặc dễ bị săn bắt, tọa độ chính xác chỉ lưu nội bộ; bản đồ và dataset công khai hiển thị vị trí đã làm mờ. Đừng ghi vị trí tổ/nơi trú chính xác trong mô tả công khai.</p></div>
+<div class="card reveal" data-role-min="reviewer"><h3>Hàng đợi duyệt</h3><p class="muted">Chỉ role kiểm duyệt trở lên thấy khối này trong demo (P-16/P-19). Checklist: định danh, ảnh, vị trí, mùa vụ, giấy phép, trùng lặp.</p>
+<p><a class="link" href="portal.html">Mở hàng đợi</a></p></div>
+</div></section>
+
+<section><h2>Ghi nhận mẫu và hành trình của nó</h2>
+<div class="table-wrap reveal"><table><thead><tr><th>Ghi nhận (minh họa)</th><th>Nơi quan sát</th><th>Trạng thái</th><th>Kết quả sau duyệt</th></tr></thead><tbody>
+<tr><td>Rầy nâu mật độ cao gốc lúa</td><td>Ruộng lúa, Đồng Tháp</td><td><span class="tag">Đã duyệt</span></td><td>Điểm phân bố + cảnh báo mùa vụ</td></tr>
+<tr><td>Sen hồng nở rộ đồng lũ</td><td>Tháp Mười, Đồng Tháp</td><td><span class="tag">Đã duyệt</span></td><td>Ảnh hồ sơ loài + câu chuyện cộng đồng</td></tr>
+<tr><td>Nhện săn mồi chưa rõ loài</td><td>Bờ kênh, Cần Thơ</td><td><span class="tag soft">Chờ duyệt</span></td><td>Chờ định danh họ Lycosidae</td></tr>
+<tr><td>Ảnh mờ, thiếu vị trí</td><td>Chưa ghi</td><td><span class="tag soft">Từ chối kèm lý do</span></td><td>Hướng dẫn chụp lại và bổ sung địa điểm</td></tr>
+</tbody></table></div>
+<p class="notice">Mỗi ghi nhận đã duyệt cộng điểm và huy hiệu cho người đóng góp. Xem <a href="community.html">bảng xếp hạng và huy hiệu cộng đồng</a>, hoặc đọc <a href="learn.html">bài học ghi nhật ký quan sát</a> trước chuyến thực địa đầu tiên.</p></section>
+</main>
+<footer class="site" data-partial="footer"></footer>
+<script src="../js/roles.js"></script><script src="../js/app.js"></script>
+</body></html>
