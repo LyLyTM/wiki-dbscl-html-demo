@@ -292,25 +292,37 @@
           (isCur ? ' aria-current="page"' : '') + '>' + escapeHtml(item.label) + '</a>';
       });
 
-      // Dựng Mega Menu chỉ chứa các trang theo 6 nhóm
+      // Dựng Mega Menu theo 2 siêu nhóm Người dùng / Hệ thống, mỗi siêu nhóm gồm nhiều nhóm con.
+      // Chỉ chứa trang role được phép (Zero-Load): nhóm rỗng sau lọc quyền không hiển thị.
       var groupsHtml = '';
-      window.WIKI_MANIFEST.MENU_GROUPS.forEach(function (groupName) {
-        var list = (manifest.groupedNav[groupName] || []).filter(function (p) {
-          return p.showInNav;
+      (window.WIKI_MANIFEST.GROUP_TREE || []).forEach(function (node) {
+        var superCount = 0;
+        var inner = '';
+        node.groups.forEach(function (groupName) {
+          var list = ((manifest.groupedBySuper[node.superGroup] || {})[groupName] || []).filter(function (p) {
+            return p.showInNav;
+          });
+          if (!list.length) return;
+          superCount += list.length;
+          inner +=
+            '<div class="wiki-mega-group">' +
+            '<div class="wiki-mega-group-title">' + escapeHtml(groupName) + ' (' + list.length + ')</div>' +
+            list.map(function (p) {
+              var isCur = currentPage && currentPage.code === p.code;
+              return '<a href="' + href(p.route) + '" class="wiki-mega-item" data-page-code="' + p.code + '"' +
+                (isCur ? ' aria-current="page"' : '') + '>' +
+                '<span>' + escapeHtml(p.title) + '</span>' +
+                '<span class="wiki-mega-code">' + p.code + '</span>' +
+                '</a>';
+            }).join('') +
+            '</div>';
         });
-        if (!list.length) return;
+        if (!superCount) return;
         groupsHtml +=
-          '<div class="wiki-mega-group">' +
-          '<div class="wiki-mega-group-title">' + escapeHtml(groupName) + ' (' + list.length + ')</div>' +
-          list.map(function (p) {
-            var isCur = currentPage && currentPage.code === p.code;
-            return '<a href="' + href(p.route) + '" class="wiki-mega-item" data-page-code="' + p.code + '"' +
-              (isCur ? ' aria-current="page"' : '') + '>' +
-              '<span>' + escapeHtml(p.title) + '</span>' +
-              '<span class="wiki-mega-code">' + p.code + '</span>' +
-              '</a>';
-          }).join('') +
-          '</div>';
+          '<section class="wiki-mega-super" aria-label="' + escapeHtml(node.superGroup) + '">' +
+          '<h3 class="wiki-mega-super-title">' + escapeHtml(node.superGroup) + ' · ' + superCount + ' trang</h3>' +
+          '<div class="wiki-mega-grid">' + inner + '</div>' +
+          '</section>';
       });
 
       var megaHtml =
@@ -336,7 +348,7 @@
         '</div>' +
         '</div>' +
         '<div id="wiki-mega-empty" role="status" hidden>Không tìm thấy trang phù hợp.</div>' +
-        '<div class="wiki-mega-grid" id="wiki-mega-grid">' + groupsHtml + '</div>' +
+        '<div id="wiki-mega-grid">' + groupsHtml + '</div>' +
         '</div>' +
         '</div>';
 
@@ -367,6 +379,9 @@
               if (ok) visibleInGrp++;
             });
             grp.hidden = visibleInGrp === 0;
+          });
+          panel.querySelectorAll('.wiki-mega-super').forEach(function (sec) {
+            sec.hidden = !sec.querySelector('.wiki-mega-group:not([hidden])');
           });
           document.getElementById('wiki-mega-empty').hidden = !!panel.querySelector('.wiki-mega-group:not([hidden])');
         });

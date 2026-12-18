@@ -217,6 +217,222 @@
     { code: 'P165', title: 'Tải dataset theo loài', route: 'pages/dataset-download.html', icon: 'download', order: 169, menuGroup: 'AI & Dữ liệu', showInNav: true, isSystemBypass: false, description: 'Chọn nhiều loài và tải gói ZIP hồ sơ công khai, quan sát và ảnh mẫu đã duyệt.' }
   ];
 
+
+  // Phân nhóm điều hướng 2 siêu nhóm: Người dùng (16 nhóm) / Hệ thống (11 nhóm), docs/PHAN-NHOM-TRANG.md
+  var GROUP_TREE = [
+    {
+      "superGroup": "Người dùng",
+      "groups": [
+        "Xác thực đăng nhập",
+        "Đăng ký & xác minh danh tính",
+        "Hồ sơ & cài đặt cá nhân",
+        "Khám phá & tìm kiếm",
+        "Hồ sơ loài & phân loại",
+        "Bản đồ & địa lý",
+        "Sinh cảnh, mùa vụ & sách đỏ",
+        "Thư viện & tài liệu tra cứu",
+        "Chat & hỏi đáp AI",
+        "Nhận diện & AI thị giác",
+        "Dataset & tải dữ liệu",
+        "Đóng góp quan sát & thực địa",
+        "Cộng đồng & học tập",
+        "Sự kiện & thành tựu",
+        "Thông báo & bộ sưu tập",
+        "Hỗ trợ, pháp lý & liên hệ"
+      ]
+    },
+    {
+      "superGroup": "Hệ thống",
+      "groups": [
+        "Dashboard & Portal điều hành",
+        "Viện nghiên cứu & đối tác",
+        "Thống kê & giám sát user và hệ thống",
+        "Siêu dữ liệu, KPI & báo cáo",
+        "Audit & nhật ký",
+        "Kiểm duyệt nội dung",
+        "Chất lượng dữ liệu",
+        "API & tích hợp",
+        "Model & AI vận hành",
+        "Khai phá & kỹ thuật dữ liệu",
+        "Phân quyền RBAC/ABAC & cấu hình"
+      ]
+    }
+  ];
+  var PAGE_GROUP_OVERRIDES = {
+    "P01": "Khám phá & tìm kiếm",
+    "P02": "Khám phá & tìm kiếm",
+    "P03": "Hồ sơ loài & phân loại",
+    "P05": "Hồ sơ loài & phân loại",
+    "P06": "Hồ sơ loài & phân loại",
+    "P07": "Bản đồ & địa lý",
+    "P08": "Sinh cảnh, mùa vụ & sách đỏ",
+    "P09": "Sinh cảnh, mùa vụ & sách đỏ",
+    "P10": "Sinh cảnh, mùa vụ & sách đỏ",
+    "P11": "Thư viện & tài liệu tra cứu",
+    "P12": "Thư viện & tài liệu tra cứu",
+    "P13": "Khám phá & tìm kiếm",
+    "P14": "Chat & hỏi đáp AI",
+    "P15": "Nhận diện & AI thị giác",
+    "P16": "Dataset & tải dữ liệu",
+    "P17": "Khai phá & kỹ thuật dữ liệu",
+    "P18": "Dataset & tải dữ liệu",
+    "P34": "Đóng góp quan sát & thực địa",
+    "P35": "Đóng góp quan sát & thực địa",
+    "P37": "Hồ sơ & cài đặt cá nhân",
+    "P38": "Thông báo & bộ sưu tập",
+    "P39": "Kiểm duyệt nội dung",
+    "P40": "Kiểm duyệt nội dung",
+    "P28": "Cộng đồng & học tập",
+    "P29": "Sự kiện & thành tựu",
+    "P30": "Cộng đồng & học tập",
+    "P31": "Đóng góp quan sát & thực địa",
+    "P32": "Cộng đồng & học tập",
+    "P33": "Viện nghiên cứu & đối tác",
+    "P41": "Dashboard & Portal điều hành",
+    "P42": "Thống kê & giám sát user và hệ thống",
+    "P43": "Audit & nhật ký",
+    "P36": "Phân quyền RBAC/ABAC & cấu hình",
+    "P19": "Xác thực đăng nhập",
+    "P20": "Xác thực đăng nhập",
+    "P21": "Xác thực đăng nhập",
+    "P22": "Đăng ký & xác minh danh tính",
+    "P23": "Đăng ký & xác minh danh tính",
+    "P24": "Đăng ký & xác minh danh tính",
+    "P25": "Xác thực đăng nhập",
+    "P26": "Xác thực đăng nhập",
+    "P27": "Xác thực đăng nhập",
+    "P44": "Xác thực đăng nhập",
+    "P45": "Đăng ký & xác minh danh tính",
+    "P46": "Đăng ký & xác minh danh tính",
+    "P47": "Đăng ký & xác minh danh tính",
+    "P48": "Xác thực đăng nhập",
+    "P96": "Khám phá & tìm kiếm",
+    "P97": "Khám phá & tìm kiếm",
+    "P98": "Hồ sơ loài & phân loại",
+    "P99": "Đóng góp quan sát & thực địa",
+    "P100": "Hồ sơ loài & phân loại",
+    "P101": "Đóng góp quan sát & thực địa",
+    "P102": "Hồ sơ loài & phân loại",
+    "P103": "Cộng đồng & học tập",
+    "P104": "Đóng góp quan sát & thực địa",
+    "P105": "Đóng góp quan sát & thực địa",
+    "P106": "Đóng góp quan sát & thực địa",
+    "P107": "Cộng đồng & học tập",
+    "P108": "Cộng đồng & học tập",
+    "P109": "Cộng đồng & học tập",
+    "P110": "Thông báo & bộ sưu tập",
+    "P111": "Thông báo & bộ sưu tập",
+    "P112": "Sự kiện & thành tựu",
+    "P113": "Cộng đồng & học tập",
+    "P114": "Dataset & tải dữ liệu",
+    "P115": "Dataset & tải dữ liệu",
+    "P116": "Dataset & tải dữ liệu",
+    "P117": "Audit & nhật ký",
+    "P118": "Siêu dữ liệu, KPI & báo cáo",
+    "P119": "Siêu dữ liệu, KPI & báo cáo",
+    "P120": "Sinh cảnh, mùa vụ & sách đỏ",
+    "P121": "Sinh cảnh, mùa vụ & sách đỏ",
+    "P122": "Bản đồ & địa lý",
+    "P123": "Thư viện & tài liệu tra cứu",
+    "P124": "Thư viện & tài liệu tra cứu",
+    "P125": "Hồ sơ loài & phân loại",
+    "P126": "Model & AI vận hành",
+    "P127": "Thư viện & tài liệu tra cứu",
+    "P128": "Cộng đồng & học tập",
+    "P129": "Cộng đồng & học tập",
+    "P130": "Cộng đồng & học tập",
+    "P131": "Kiểm duyệt nội dung",
+    "P132": "Siêu dữ liệu, KPI & báo cáo",
+    "P133": "Phân quyền RBAC/ABAC & cấu hình",
+    "P134": "Hỗ trợ, pháp lý & liên hệ",
+    "P135": "Hỗ trợ, pháp lý & liên hệ",
+    "P81": "Hồ sơ loài & phân loại",
+    "P82": "Hồ sơ loài & phân loại",
+    "P83": "Hồ sơ loài & phân loại",
+    "P84": "Thư viện & tài liệu tra cứu",
+    "P85": "Thư viện & tài liệu tra cứu",
+    "P86": "Cộng đồng & học tập",
+    "P87": "Hỗ trợ, pháp lý & liên hệ",
+    "P88": "Kiểm duyệt nội dung",
+    "P89": "Kiểm duyệt nội dung",
+    "P90": "Phân quyền RBAC/ABAC & cấu hình",
+    "P91": "Audit & nhật ký",
+    "P92": "Chất lượng dữ liệu",
+    "P93": "Đóng góp quan sát & thực địa",
+    "P94": "Hỗ trợ, pháp lý & liên hệ",
+    "P95": "Hỗ trợ, pháp lý & liên hệ",
+    "S01": "Hỗ trợ, pháp lý & liên hệ",
+    "S02": "Hỗ trợ, pháp lý & liên hệ",
+    "S03": "Hỗ trợ, pháp lý & liên hệ",
+    "S04": "Hỗ trợ, pháp lý & liên hệ",
+    "P49": "Hồ sơ loài & phân loại",
+    "P50": "Thư viện & tài liệu tra cứu",
+    "P51": "Hồ sơ loài & phân loại",
+    "P52": "Hồ sơ loài & phân loại",
+    "P53": "Chất lượng dữ liệu",
+    "P54": "Thư viện & tài liệu tra cứu",
+    "P55": "Thư viện & tài liệu tra cứu",
+    "P56": "Thư viện & tài liệu tra cứu",
+    "P57": "Dataset & tải dữ liệu",
+    "P58": "Thư viện & tài liệu tra cứu",
+    "P59": "Sự kiện & thành tựu",
+    "P60": "Sự kiện & thành tựu",
+    "P61": "Sự kiện & thành tựu",
+    "P62": "Sự kiện & thành tựu",
+    "P63": "Thông báo & bộ sưu tập",
+    "P64": "Thông báo & bộ sưu tập",
+    "P65": "Đóng góp quan sát & thực địa",
+    "P66": "Nhận diện & AI thị giác",
+    "P67": "Cộng đồng & học tập",
+    "P68": "Dashboard & Portal điều hành",
+    "P69": "Viện nghiên cứu & đối tác",
+    "P70": "Chat & hỏi đáp AI",
+    "P71": "Model & AI vận hành",
+    "P72": "API & tích hợp",
+    "P73": "Thư viện & tài liệu tra cứu",
+    "P74": "Xác thực đăng nhập",
+    "P75": "Hồ sơ & cài đặt cá nhân",
+    "P76": "Kiểm duyệt nội dung",
+    "P77": "Hồ sơ & cài đặt cá nhân",
+    "P78": "Phân quyền RBAC/ABAC & cấu hình",
+    "P79": "Thống kê & giám sát user và hệ thống",
+    "P80": "Hỗ trợ, pháp lý & liên hệ",
+    "P136": "Chat & hỏi đáp AI",
+    "P137": "Sinh cảnh, mùa vụ & sách đỏ",
+    "P138": "Hồ sơ loài & phân loại",
+    "P139": "Bản đồ & địa lý",
+    "P140": "Hồ sơ loài & phân loại",
+    "P141": "Bản đồ & địa lý",
+    "P142": "Sinh cảnh, mùa vụ & sách đỏ",
+    "P143": "Nhận diện & AI thị giác",
+    "P144": "Thư viện & tài liệu tra cứu",
+    "P145": "Sự kiện & thành tựu",
+    "P146": "Đóng góp quan sát & thực địa",
+    "P147": "Cộng đồng & học tập",
+    "P148": "Cộng đồng & học tập",
+    "P149": "Cộng đồng & học tập",
+    "P150": "Cộng đồng & học tập",
+    "P151": "Sự kiện & thành tựu",
+    "P152": "Cộng đồng & học tập",
+    "P153": "Cộng đồng & học tập",
+    "P154": "Viện nghiên cứu & đối tác",
+    "P155": "Khai phá & kỹ thuật dữ liệu",
+    "P156": "Khai phá & kỹ thuật dữ liệu",
+    "P157": "Model & AI vận hành",
+    "P158": "Model & AI vận hành",
+    "P159": "API & tích hợp",
+    "P160": "API & tích hợp",
+    "P161": "Chất lượng dữ liệu",
+    "P162": "Thống kê & giám sát user và hệ thống",
+    "P163": "API & tích hợp",
+    "P164": "Dashboard & Portal điều hành",
+    "P165": "Dataset & tải dữ liệu"
+  };
+  PAGES.forEach(function (p) {
+    p.group = PAGE_GROUP_OVERRIDES[p.code] || 'Khám phá & tìm kiếm';
+    p.superGroup = GROUP_TREE[1].groups.indexOf(p.group) !== -1 ? 'Hệ thống' : 'Người dùng';
+  });
+
   // BẢNG 2: Roles (5 vai trò chuẩn)
   var ROLES = [
     {
@@ -679,10 +895,18 @@
     var groupedNav = {};
     MENU_GROUPS.forEach(function (g) { groupedNav[g] = []; });
     groupedNav.publicAuth = [];
+    var groupedBySuper = {};
+    GROUP_TREE.forEach(function (node) {
+      groupedBySuper[node.superGroup] = {};
+      node.groups.forEach(function (g) { groupedBySuper[node.superGroup][g] = []; });
+    });
 
     allowedPages.forEach(function (p) {
       if (!groupedNav[p.menuGroup]) groupedNav[p.menuGroup] = [];
       groupedNav[p.menuGroup].push(p);
+      if (groupedBySuper[p.superGroup] && groupedBySuper[p.superGroup][p.group]) {
+        groupedBySuper[p.superGroup][p.group].push(p);
+      }
     });
 
     var allowedFunctions = PageFunctions.filter(function (fn) {
@@ -696,6 +920,7 @@
       userProfile: getUserProfile(rid),
       allowedPages: allowedPages,
       groupedNav: groupedNav,
+      groupedBySuper: groupedBySuper,
       allowedFunctions: allowedFunctions,
       stats: {
         allowedCount: allowedPages.length,
@@ -776,6 +1001,7 @@
   window.WIKI_MANIFEST = {
     STORAGE_KEY: OVERRIDES_KEY,
     MENU_GROUPS: MENU_GROUPS,
+    GROUP_TREE: GROUP_TREE,
     Pages: PAGES,
     Roles: ROLES,
     RolePages: RolePages,
