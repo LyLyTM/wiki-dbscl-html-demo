@@ -1,10 +1,12 @@
 """Chromium smoke suite. Run with Python Playwright and Chromium installed."""
 import asyncio
+import re
 from pathlib import Path
 from playwright.async_api import async_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 WIDTHS = (320, 390, 768, 1024, 1440, 1920)
+REDIRECT_RE = re.compile(r"location\.replace\('([^']+)'")
 
 
 async def smoke():
@@ -38,9 +40,12 @@ async def smoke():
 
 
 async def check(page, file, errors):
+    text = file.read_text(encoding='utf-8')
+    redirect_match = REDIRECT_RE.search(text)
     await page.goto(file.as_uri(), wait_until='domcontentloaded', timeout=6000)
-    if file.name == 'species-360.html':
-        await page.wait_for_url('**/species.html', wait_until='domcontentloaded', timeout=5000)
+    if redirect_match:
+        target = redirect_match.group(1)
+        await page.wait_for_url(f'**/{target}*', wait_until='domcontentloaded', timeout=5000)
     await page.evaluate('document.fonts.ready')
     if not await page.evaluate('!!window.WIKI_MANIFEST && !!document.querySelector("main")'):
         errors.append((file.name, 'missing shell or main'))

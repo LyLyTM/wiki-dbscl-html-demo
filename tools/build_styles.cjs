@@ -8,8 +8,8 @@ process.chdir(path.resolve(__dirname,'..'));
 const files = ['index.html', ...fs.readdirSync('pages').filter(f=>f.endsWith('.html')).map(f=>'pages/'+f)];
 const batches = new Map();
 for (const file of files) {
-  if (file === 'pages/species-360.html') continue; // Legacy redirect, no layout.
   const source = fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
+  if (!source.includes('id="tailwind-config"') && source.includes('location.replace(')) continue; // Trang redirect tương thích, không có layout Tailwind.
   const cfg = source.match(/<script id="tailwind-config">([\s\S]*?)<\/script>/)[1];
   const output = source.match(/assets\/styles\/[\w-]+\.css/)[0];
   if (!batches.has(output)) batches.set(output, {cfg, files:[]});

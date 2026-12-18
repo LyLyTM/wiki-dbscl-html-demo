@@ -53,12 +53,12 @@ Các mẫu trong `tools/*_pages.py` của bộ dựng `build_next.py` chỉ ghi 
 
 ```
 index.html            Trang chủ atlas, tìm kiếm và bản đồ
-pages/                Hệ sinh thái 168 trang HTML con + index.html (169 tệp, gồm 168 trang và một chuyển hướng):
-                      - Tra cứu & Khoa học (P01..P13, P49..P58, P80, P136..P144)
-                      - AI, Edge Jetson & Dữ liệu (P14..P18, P57, P70..P73, P155..P160, P164..P165)
-                      - Đóng góp, Kiểm duyệt & Cộng đồng (P28..P40, P59..P69, P145..P154)
-                      - Quản trị, Bảo mật, SSO & Studio (P19..P27, P41..P48, P74..P79, P161..P163, S01..S04)
-                      - Khám phá, hồ sơ, thực địa, học tập và báo cáo (P96..P119)
+pages/                Hệ sinh thái 149 trang chính thức + 20 trang chuyển hướng tương thích (169 tệp gồm index.html):
+                      - Menu chính tinh gọn chỉ hiển thị 34 mục trụ cột (Khách thấy 20 mục); trang chuyên sâu mở qua ô lọc, Ctrl+K hoặc Sơ đồ Atlas
+                      - Tra cứu & Khoa học (P01..P13, P49..P58, P81..P85, P120..P144; đã gộp các trang trùng vào trang chuẩn)
+                      - AI, Edge Jetson & Dữ liệu (P14..P18, P71, P114..P116, P126, P155..P159, P164..P165)
+                      - Đóng góp, Kiểm duyệt & Cộng đồng (P28..P40, P59..P69, P87..P89, P103..P113, P128..P130, P145..P154)
+                      - Quản trị, Bảo mật, SSO & Studio (P19..P27, P41..P48, P72..P79, P90..P95, P117..P119, P132..P135, P163, S01..S04)
                       - Mở rộng khoa học, cộng đồng và vận hành (P81..P95, P120..P135)
 css/tokens.css        Palette 9 màu xanh lục kem + Dark Mode + A11y Studio presets
 css/base.css          Nền, typography fluid, reduced-motion/forced-colors/print
@@ -70,7 +70,7 @@ css/stitch-bridge.css Cầu nối 9 màu + .ds-* primitives + Mega Menu + Ctrl+K
 js/data.js            Dữ liệu miền đồng bộ repo A (window.WIKI_*)
 js/wiki-store.js      Lõi State liên trang WIKI_STORE (BR-02, BR-06, 5×5 km, +10đ, AuditLog)
 js/roles.js           Bộ chuyển 5 vai trò RBAC (guest/member/expert/admin/director)
-js/manifest.js        Lõi 5 bảng RBAC+ABAC đăng ký 168 trang & 17 PageFunctions
+js/manifest.js        Lõi 5 bảng RBAC+ABAC đăng ký 149 trang chính thức, 20 redirect tương thích & 17 PageFunctions
 js/rbac-shell.js      Zero-Load guard, Mega Menu lọc nhanh, Ctrl+K, Role Dock, A11y
 js/illustrations.js   Bộ icon WIKI_ICONS (ZERO emoji) & SVG vector khoa học (WIKI_ART)
 js/app.js             Partial header/footer, tabs, spotlight, window.WIKI_UI
@@ -80,7 +80,7 @@ js/community-pages.js Tương tác nhóm Cộng đồng & Học tập (P59..P69)
 js/community-extra.js Tương tác cộng đồng & nông dân ĐBSCL (P145..P154)
 js/platform-pages.js  Tương tác nhóm AI, Jetson & Quản trị (P70..P80)
 js/platform-extra.js  Tương tác 48 bảng PG16, 30 BR, Benchmark & IN4211 (P155..P164)
-docs/PAGE-FUNCTION-ROLE-MAP.md  Đặc tả 168 trang, 5 vai trò & 17 PageFunctions
+docs/PAGE-FUNCTION-ROLE-MAP.md  Đặc tả 149 trang chính thức, 5 vai trò & 17 PageFunctions
 docs/DESIGN-SYSTEM-CONTRACT.md  Hợp đồng CSS classes & window.WIKI_* API
 docs/KIEN-TRUC-THONG-TIN.md     Kiến trúc thông tin 7 cụm & 5 UI Skills
 docs/PORT-TO-NET10.md           Ánh xạ sang Razor .NET 10

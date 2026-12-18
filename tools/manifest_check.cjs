@@ -10,10 +10,14 @@ const pages = wiki.Pages;
 const routes = new Set(['index.html', ...fs.readdirSync('pages').filter(f=>f.endsWith('.html')).map(f=>'pages/'+f)]);
 assert.equal(new Set(pages.map(p=>p.code)).size, pages.length, 'duplicate code');
 assert.equal(new Set(pages.map(p=>p.route)).size, pages.length, 'duplicate route');
-// The former profile is now a redirect, not a second menu or permission entry.
-assert.ok(routes.delete('pages/species-360.html'));
-assert.equal(wiki.getPage('P04').code,'P03');
-assert.equal(wiki.getPage('pages/species-360.html').code,'P03');
+// Các trang trùng đã gộp thành redirect tương thích (không tạo mục menu hay quyền trùng lặp).
+const redirects = wiki.Redirects || [];
+assert.ok(redirects.length >= 1, 'missing redirects registry');
+for (const rd of redirects) {
+  assert.ok(routes.delete(rd.route), 'redirect file missing on disk: ' + rd.route);
+  assert.equal(wiki.getPage(rd.code).code, rd.targetCode, 'redirect code alias: ' + rd.code);
+  assert.equal(wiki.getPage(rd.route).code, rd.targetCode, 'redirect route alias: ' + rd.route);
+}
 assert.deepEqual(new Set(pages.map(p=>p.route)), routes);
 const roles = ['guest','member','expert','admin','director'];
 const stats = wiki.getStatsByRole();

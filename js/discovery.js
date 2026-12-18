@@ -21,18 +21,29 @@
     const groups = $('directory-groups');
     const all = 'Tất cả';
     let selected = all;
+    let showExtra = false;
     for (const group of [all,...WIKI_MANIFEST.MENU_GROUPS]) {
       const button = node('button',group,'ds-chip');
+      button.dataset.group = group;
       button.onclick = () => { selected = group; render(); };
       groups.append(button);
     }
+    const extraToggle = node('button','Hiện trang chuyên sâu','ds-chip');
+    extraToggle.dataset.extraToggle = '1';
+    extraToggle.onclick = () => { showExtra = !showExtra; render(); };
+    groups.append(extraToggle);
     function render() {
       const role = WIKI_SHELL.getCurrentRole();
+      const hasQuery = fold(query.value).length > 0;
       const pages = WIKI_MANIFEST.getManifestForRole(role).allowedPages.filter(p =>
-        p.showInNav && WIKI_MANIFEST.MENU_GROUPS.includes(p.menuGroup) && p.code !== 'P96' && (selected === all || selected === p.menuGroup)
+        (showExtra || hasQuery || p.showInNav) && WIKI_MANIFEST.MENU_GROUPS.includes(p.menuGroup) && p.code !== 'P96' && (selected === all || selected === p.menuGroup)
         && match([p.title,p.description,p.menuGroup,p.code].join(' '),query.value));
-      for (const button of groups.children) button.setAttribute('aria-pressed',button.textContent === selected);
-      $('result-count').textContent = pages.length + ' mục · ' + WIKI_ROLES.getLabel(role);
+      for (const button of groups.children) {
+        if (button.dataset.extraToggle) button.setAttribute('aria-pressed', String(showExtra));
+        else button.setAttribute('aria-pressed', String(button.dataset.group === selected));
+      }
+      extraToggle.textContent = showExtra ? 'Chỉ hiện mục chính' : 'Hiện trang chuyên sâu';
+      $('result-count').textContent = pages.length + (showExtra || hasQuery ? ' trang · ' : ' mục chính · ') + WIKI_ROLES.getLabel(role);
       results.replaceChildren();
       for (const p of pages) {
         const link = node('a');
@@ -44,7 +55,7 @@
         link.append(icon,label,node('small',p.code));
         results.append(link);
       }
-      if (!pages.length) empty(() => { query.value = ''; selected = all; render(); });
+      if (!pages.length) empty(() => { query.value = ''; selected = all; showExtra = false; render(); });
     }
     query.addEventListener('input',render);
     window.addEventListener('wiki:role-change',render);

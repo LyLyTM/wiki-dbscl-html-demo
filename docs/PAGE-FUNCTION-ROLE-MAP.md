@@ -1,4 +1,4 @@
-# Đặc tả Page – Chức năng – Phân quyền RBAC/ABAC · Biosphere Wiki ĐBSCL (168 Trang)
+# Đặc tả Page – Chức năng – Phân quyền RBAC/ABAC · Biosphere Wiki ĐBSCL (149 Trang)
 
 > Nguồn chân lý cấu hình runtime: `js/roles.js` + `js/manifest.js` + `js/rbac-shell.js`.
 > Chuẩn giao diện: Palette 9 màu (`#0D6847 #188058 #52A882 #161B19 #5A635E #FAF6ED #FFFFFF #E5DFD2 #C94040`) và 5 UI Skills (`taste-skill`, `emil-design-eng`, `impeccable`, `web-design-guidelines`, `ui-skills`).
@@ -7,19 +7,19 @@
 
 | Vai trò (`id`) | Cấp (`level`) | Phạm vi truy cập mặc định (`RolePages`) | Quy định ABAC & Bảo vệ tọa độ |
 |---|---:|---|---|
-| `guest` | 0 | 132/168 trang công khai & `publicAuth` | Chỉ xem dữ liệu `ĐãDuyệt` (BR-02); làm mờ tọa độ 5×5 km với loài IUCN VU/EN/CR |
-| `member` | 1 | 145/168 trang (mở Đóng góp, Chứng nhận, Sổ tay, RAG, Cài đặt/Phiên) | Gửi quan sát nháp, xuất DwC-A cơ bản, chưa duyệt bài người khác |
-| `expert` | 2 | 155/168 trang (mở Kiểm duyệt 4 mắt BR-06, COI, Backbone C17) | Xem WGS84 chính xác trong vùng/nhóm loài ABAC được giao; chống tự duyệt |
-| `admin` | 3 | 167/168 trang (mở Portal, AI Quota, Audit Log, API Keys, Điều tiết) | Quản trị vận hành toàn ĐBSCL; chỉ `P36` (Ma trận RBAC) khóa mặc định |
-| `director` | 4 | **168/168 trang** (Toàn quyền) | Bật/tắt trực tiếp `RolePages` & `PageFunctions` theo thời gian thực |
+| `guest` | 0 | 116/149 trang công khai & `publicAuth` | Chỉ xem dữ liệu `ĐãDuyệt` (BR-02); làm mờ tọa độ 5×5 km với loài IUCN VU/EN/CR |
+| `member` | 1 | 128/149 trang (mở Đóng góp, Chứng nhận, Sổ tay, RAG, Cài đặt/Phiên) | Gửi quan sát nháp, xuất DwC-A cơ bản, chưa duyệt bài người khác |
+| `expert` | 2 | 137/149 trang (mở Kiểm duyệt 4 mắt BR-06, COI, Backbone C17) | Xem WGS84 chính xác trong vùng/nhóm loài ABAC được giao; chống tự duyệt |
+| `admin` | 3 | 148/149 trang (mở Portal, AI Quota, Audit Log, API Keys, Điều tiết) | Quản trị vận hành toàn ĐBSCL; chỉ `P36` (Ma trận RBAC) khóa mặc định |
+| `director` | 4 | **149/149 trang** (Toàn quyền) | Bật/tắt trực tiếp `RolePages` & `PageFunctions` theo thời gian thực |
 
 ---
 
-## 2. Danh mục 168 trang
+## 2. Danh mục 149 trang
 
 Danh sách dưới đây lấy từ cấu hình mặc định. Khi thử đổi quyền trong trình duyệt, hãy xem sơ đồ trang để biết quyền hiện tại.
 
-### Tra cứu · 49 trang
+### Tra cứu · 43 trang
 
 | Mã | Route | Tiêu đề | Vai trò tối thiểu |
 |---|---|---|---|
@@ -37,13 +37,9 @@ Danh sách dưới đây lấy từ cấu hình mặc định. Khi thử đổi 
 | `P13` | `pages/atlas.html` | Sơ đồ Atlas hệ thống | `guest` |
 | `P49` | `pages/genealogy.html` | Cây phát sinh loài (Genealogy) | `guest` |
 | `P50` | `pages/knowledge-graph.html` | Đồ thị tri thức sinh học | `guest` |
-| `P51` | `pages/species-ecology.html` | Sinh thái & Tương tác loài | `guest` |
-| `P52` | `pages/species-lifestage.html` | Vòng đời & Giai đoạn sống | `guest` |
 | `P54` | `pages/observations.html` | Nhật ký quan sát thực địa (SD-2) | `guest` |
 | `P55` | `pages/observation-detail.html` | Chi tiết quan sát & Lưới 5×5 km | `guest` |
-| `P56` | `pages/media-gallery.html` | Thư viện Media sinh học (SD-4) | `guest` |
 | `P58` | `pages/herbarium-detail.html` | Chi tiết Tiêu bản Herbarium | `guest` |
-| `P80` | `pages/about-sitemap.html` | Giới thiệu & sơ đồ trang | `guest` |
 | `P81` | `pages/diseases.html` | Bệnh lý & biện pháp phòng trừ | `guest` |
 | `P82` | `pages/plants.html` | Cây trồng & thực vật | `guest` |
 | `P83` | `pages/ecology-web.html` | Mạng liên kết sinh thái | `guest` |
@@ -64,16 +60,14 @@ Danh sách dưới đây lấy từ cấu hình mặc định. Khi thử đổi 
 | `P125` | `pages/synonyms.html` | Chỉ mục tên đồng nghĩa | `guest` |
 | `P127` | `pages/specimen-qr.html` | Xác minh mẫu vật bằng mã | `guest` |
 | `P136` | `pages/ipm-advisor.html` | Cố vấn Phòng trừ Tổng hợp IPM | `guest` |
-| `P137` | `pages/rice-calendar.html` | Lịch mùa vụ 3 vụ lúa ĐBSCL | `guest` |
 | `P138` | `pages/natural-enemies.html` | Danh lục Thiên địch ruộng lúa | `guest` |
 | `P139` | `pages/salinity-climate.html` | Xâm nhập mặn, pH & Biến đổi khí hậu | `guest` |
 | `P140` | `pages/dichotomous-key.html` | Khóa lưỡng phân Tương tác | `guest` |
 | `P141` | `pages/province-atlas.html` | Atlas loài ĐBSCL 2026 | `guest` |
-| `P142` | `pages/pest-outbreak-radar.html` | Radar Cảnh báo Dịch hại & Gió mùa | `guest` |
 | `P143` | `pages/specimen-scanner.html` | Kính hiển vi & Thước đo Tiêu bản | `guest` |
 | `P144` | `pages/biodiversity-metrics.html` | Chỉ số Đa dạng Sinh học (Shannon/Simpson) | `guest` |
 
-### AI & Dữ liệu · 21 trang
+### AI & Dữ liệu · 17 trang
 
 | Mã | Route | Tiêu đề | Vai trò tối thiểu |
 |---|---|---|---|
@@ -82,10 +76,7 @@ Danh sách dưới đây lấy từ cấu hình mặc định. Khi thử đổi 
 | `P16` | `pages/data.html` | Bộ dữ liệu Darwin Core | `guest` |
 | `P17` | `pages/mining.html` | Khai phá dữ liệu sinh học | `guest` |
 | `P18` | `pages/api-portal.html` | Cổng API & Tài liệu SDK | `guest` |
-| `P57` | `pages/dataset-builder.html` | Trình tạo Dataset Darwin Core | `guest` |
-| `P70` | `pages/chatbot-rag.html` | Chatbot hỏi đáp RAG có nguồn | `member` |
 | `P71` | `pages/jetson-edge.html` | Bảng điều khiển Jetson Edge E1–E10 | `guest` |
-| `P73` | `pages/documents.html` | Thư viện văn bản & Quy chuẩn DOI | `guest` |
 | `P114` | `pages/import-data.html` | Nhập dữ liệu | `expert` |
 | `P115` | `pages/import-history.html` | Lịch sử nhập liệu | `expert` |
 | `P116` | `pages/dataset-detail.html` | Chi tiết bộ dữ liệu | `guest` |
@@ -95,7 +86,6 @@ Danh sách dưới đây lấy từ cấu hình mặc định. Khi thử đổi 
 | `P157` | `pages/ai-benchmark.html` | Benchmark YOLOv12-Insect20 (EXP-002/003) | `guest` |
 | `P158` | `pages/rag-eval-security.html` | Kiểm thử An toàn & Đánh giá RAG | `guest` |
 | `P159` | `pages/etl-pipeline.html` | Đường ống ETL Dữ liệu Mở | `guest` |
-| `P160` | `pages/api-sandbox.html` | Sandbox Thử nghiệm API E1–E10 | `guest` |
 | `P164` | `pages/thesis-showcase.html` | Trình diễn Khóa luận & Bảo vệ IN4211 | `guest` |
 | `P165` | `pages/dataset-download.html` | Tải dataset theo loài | `guest` |
 
@@ -115,18 +105,16 @@ Danh sách dưới đây lấy từ cấu hình mặc định. Khi thử đổi 
 | `P99` | `pages/plant-edit.html` | Biên tập cây trồng | `member` |
 | `P101` | `pages/disease-edit.html` | Biên tập hồ sơ bệnh | `member` |
 
-### Kiểm duyệt · 6 trang
+### Kiểm duyệt · 4 trang
 
 | Mã | Route | Tiêu đề | Vai trò tối thiểu |
 |---|---|---|---|
 | `P39` | `pages/review.html` | Kiểm duyệt 4 mắt (BR-06) | `expert` |
 | `P40` | `pages/conflict.html` | Xung đột lợi ích & Khiếu nại 24h | `expert` |
-| `P53` | `pages/taxonomic-backbone.html` | Đối chiếu Taxonomic Backbone | `guest` |
 | `P88` | `pages/feedback-queue.html` | Hàng đợi góp ý & báo lỗi | `expert` |
 | `P89` | `pages/image-review.html` | Kiểm tra ảnh dataset | `expert` |
-| `P131` | `pages/multi-approve.html` | Duyệt nhiều cấp & hạn xử lý | `expert` |
 
-### Cộng đồng · 43 trang
+### Cộng đồng · 38 trang
 
 | Mã | Route | Tiêu đề | Vai trò tối thiểu |
 |---|---|---|---|
@@ -144,7 +132,6 @@ Danh sách dưới đây lấy từ cấu hình mặc định. Khi thử đổi 
 | `P67` | `pages/quiz-1000.html` | Ngân hàng 1000 câu hỏi Quiz | `guest` |
 | `P68` | `pages/editorial.html` | Tòa soạn Tạp chí Mekong | `guest` |
 | `P69` | `pages/directory.html` | Danh bạ chuyên gia & 13 tỉnh | `guest` |
-| `P86` | `pages/glossary.html` | Thuật ngữ sinh học | `guest` |
 | `P87` | `pages/guide.html` | Hướng dẫn sử dụng | `guest` |
 | `P94` | `pages/changelog.html` | Nhật ký cập nhật | `guest` |
 | `P95` | `pages/accessibility.html` | Tuyên bố trợ năng | `guest` |
@@ -164,17 +151,13 @@ Danh sách dưới đây lấy từ cấu hình mặc định. Khi thử đổi 
 | `P134` | `pages/privacy.html` | Chính sách quyền riêng tư | `guest` |
 | `P135` | `pages/terms.html` | Điều khoản sử dụng | `guest` |
 | `P145` | `pages/citizen-missions.html` | Nhiệm vụ Khoa học Công dân | `guest` |
-| `P146` | `pages/field-expeditions.html` | Đoàn Khảo sát Thực địa ĐBSCL | `guest` |
 | `P147` | `pages/peer-discussion.html` | Diễn đàn Định danh Đồng thuận | `guest` |
 | `P148` | `pages/research-grants.html` | Quỹ Tài trợ & Học bổng Sinh quyển | `guest` |
-| `P149` | `pages/farmer-portal.html` | Góc Nhà nông ĐBSCL | `guest` |
 | `P150` | `pages/school-curriculum.html` | Giáo án Sinh học STEM ĐBSCL | `guest` |
-| `P151` | `pages/leaderboard-seasons.html` | Bảng xếp hạng Mùa giải Đóng góp | `guest` |
 | `P152` | `pages/specimen-exchange.html` | Sàn Trao đổi Tiêu bản Viện/Trường | `guest` |
-| `P153` | `pages/mentor-network.html` | Mạng lưới Cố vấn Chuyên gia | `guest` |
 | `P154` | `pages/impact-report.html` | Báo cáo Tác động Thường niên | `guest` |
 
-### Viện & Quản trị · 19 trang
+### Viện & Quản trị · 17 trang
 
 | Mã | Route | Tiêu đề | Vai trò tối thiểu |
 |---|---|---|---|
@@ -194,8 +177,6 @@ Danh sách dưới đây lấy từ cấu hình mặc định. Khi thử đổi 
 | `P119` | `pages/report-detail.html` | Chi tiết báo cáo | `admin` |
 | `P132` | `pages/data-quality.html` | Chất lượng dữ liệu trong kho | `expert` |
 | `P133` | `pages/backup.html` | Sao lưu & khôi phục | `admin` |
-| `P161` | `pages/data-quality-audit.html` | Kiểm kê Chất lượng & Darwin Core | `guest` |
-| `P162` | `pages/storage-cdn.html` | Kho Media SeaweedFS & Sao lưu 10 năm | `admin` |
 | `P163` | `pages/webhooks-integrations.html` | Webhook & Tích hợp GBIF / Zalo / Telegram | `admin` |
 
 ### Xác thực và trạng thái hệ thống · 19 trang
