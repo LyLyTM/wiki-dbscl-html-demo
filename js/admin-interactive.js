@@ -502,10 +502,40 @@
       renderAuditFeed();
     }
 
+    document.querySelectorAll('[data-role-group-filter]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var want = btn.dataset.roleGroupFilter;
+        document.querySelectorAll('[data-role-group-filter]').forEach(function (b) {
+          var on = b === btn;
+          b.className = on
+            ? 'px-md py-xs rounded-full bg-primary text-on-primary font-body text-label-sm'
+            : 'px-md py-xs rounded-full bg-surface border border-outline text-on-surface-muted font-body text-label-sm';
+        });
+        document.querySelectorAll('#rbac-35-roles-architecture [data-role-group]').forEach(function (sec) {
+          sec.hidden = want !== 'all' && sec.dataset.roleGroup !== want;
+        });
+      });
+    });
+
     document.querySelectorAll('[data-rbac-tab]').forEach(function (tabBtn) {
       tabBtn.addEventListener('click', function () {
         state.activeTab = tabBtn.dataset.rbacTab;
-        document.querySelectorAll('[data-rbac-tab]').forEach(function (b) {
+        document.querySelectorAll('[data-role-group-filter]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var want = btn.dataset.roleGroupFilter;
+        document.querySelectorAll('[data-role-group-filter]').forEach(function (b) {
+          var on = b === btn;
+          b.className = on
+            ? 'px-md py-xs rounded-full bg-primary text-on-primary font-body text-label-sm'
+            : 'px-md py-xs rounded-full bg-surface border border-outline text-on-surface-muted font-body text-label-sm';
+        });
+        document.querySelectorAll('#rbac-35-roles-architecture [data-role-group]').forEach(function (sec) {
+          sec.hidden = want !== 'all' && sec.dataset.roleGroup !== want;
+        });
+      });
+    });
+
+    document.querySelectorAll('[data-rbac-tab]').forEach(function (b) {
           var on = b === tabBtn;
           b.setAttribute('aria-selected', String(on));
           b.className = on

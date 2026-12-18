@@ -222,8 +222,17 @@ globalThis.tailwind.config = {
 
         <!-- Kiến trúc 35 Vai trò Viện Nghiên cứu (6 Nhóm gốc Stitch) -->
         <div id="rbac-35-roles-architecture" hidden class="flex flex-col gap-lg">
+          <div class="bg-surface-card border border-outline rounded-xl p-lg soft-card flex flex-col gap-sm">
+            <h2 class="font-body text-title-md text-on-surface">Nhóm role: USER (con người, 30 role) · SYSTEM (máy/hệ thống, 12 role)</h2>
+            <p class="font-body text-body-md text-on-surface-muted">Bảng đầy đủ 42 role, mã role, quyền chính, nhóm trang được thấy và ghi chú ABAC/four-eyes ở <code class="font-mono">docs/BANG-NHOM-ROLE.md</code> trong repo. Role máy chỉ đề xuất, không tự duyệt; mọi hành động máy ghi audit log kèm người chịu trách nhiệm.</p>
+            <div class="flex flex-wrap gap-xs" role="group" aria-label="Lọc theo nhóm role">
+              <button type="button" data-role-group-filter="all" class="px-md py-xs rounded-full bg-primary text-on-primary font-body text-label-sm">Tất cả</button>
+              <button type="button" data-role-group-filter="USER" class="px-md py-xs rounded-full bg-surface border border-outline text-on-surface-muted font-body text-label-sm">USER · con người</button>
+              <button type="button" data-role-group-filter="SYSTEM" class="px-md py-xs rounded-full bg-surface border border-outline text-on-surface-muted font-body text-label-sm">SYSTEM · máy</button>
+            </div>
+          </div>
           <!-- Nhóm 1: Lãnh đạo và hội đồng -->
-          <section class="bg-surface-card border border-outline rounded-xl overflow-hidden soft-card">
+          <section data-role-group="USER" class="bg-surface-card border border-outline rounded-xl overflow-hidden soft-card">
             <header class="px-lg py-md bg-primary-strong text-on-primary-strong flex items-center justify-between gap-md">
               <div class="flex items-center gap-sm">
                 <span class="material-symbols-outlined text-[20px] text-surface" aria-hidden="true">account_balance</span>
@@ -271,7 +280,7 @@ globalThis.tailwind.config = {
           </section>
 
           <!-- Nhóm 2: Cộng đồng và người dùng nhánh USE -->
-          <section class="bg-surface-card border border-outline rounded-xl overflow-hidden soft-card">
+          <section data-role-group="USER" class="bg-surface-card border border-outline rounded-xl overflow-hidden soft-card">
             <header class="px-lg py-md tint-wash border-b border-outline flex items-center justify-between gap-md">
               <div class="flex items-center gap-sm">
                 <span class="material-symbols-outlined text-[20px] text-primary-strong" aria-hidden="true">groups</span>
@@ -326,7 +335,7 @@ globalThis.tailwind.config = {
           </section>
 
           <!-- Nhóm 3: Khoa học và duyệt nội dung -->
-          <section class="bg-surface-card border border-outline rounded-xl overflow-hidden soft-card">
+          <section data-role-group="USER" class="bg-surface-card border border-outline rounded-xl overflow-hidden soft-card">
             <header class="px-lg py-md tint-wash border-b border-outline flex items-center justify-between gap-md">
               <div class="flex items-center gap-sm">
                 <span class="material-symbols-outlined text-[20px] text-primary-strong" aria-hidden="true">biotech</span>
@@ -396,7 +405,7 @@ globalThis.tailwind.config = {
 
           <!-- Nhóm 4, 5, 6 -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-lg">
-            <section class="bg-surface-card border border-outline rounded-xl overflow-hidden soft-card">
+            <section data-role-group="USER" class="bg-surface-card border border-outline rounded-xl overflow-hidden soft-card">
               <header class="px-lg py-md tint-wash border-b border-outline flex items-center justify-between gap-sm">
                 <h2 class="font-body text-title-md text-on-surface">4. Dữ liệu &amp; Hệ thống (7)</h2>
                 <span class="font-mono text-mono-sm text-primary-strong shrink-0">SYSTEM CẤP</span>
@@ -413,7 +422,7 @@ globalThis.tailwind.config = {
             </section>
 
             <div class="flex flex-col gap-lg">
-              <section class="bg-surface-card border border-outline rounded-xl overflow-hidden soft-card">
+              <section data-role-group="USER" class="bg-surface-card border border-outline rounded-xl overflow-hidden soft-card">
                 <header class="px-lg py-md tint-wash border-b border-outline flex items-center justify-between gap-sm">
                   <h2 class="font-body text-title-md text-on-surface">5. Đối tác (4)</h2>
                   <span class="font-mono text-mono-sm text-primary-strong shrink-0">XÁC MINH / CẤP</span>
@@ -426,7 +435,7 @@ globalThis.tailwind.config = {
                 </ul>
               </section>
 
-              <section class="bg-surface-card border border-outline rounded-xl overflow-hidden soft-card">
+              <section data-role-group="SYSTEM" class="bg-surface-card border border-outline rounded-xl overflow-hidden soft-card">
                 <header class="px-lg py-md tint-wash border-b border-outline flex items-center justify-between gap-sm">
                   <h2 class="font-body text-title-md text-on-surface">6. Role máy · AI (5)</h2>
                   <span class="font-mono text-mono-sm text-error shrink-0">KHÔNG TỰ DUYỆT</span>
@@ -448,7 +457,7 @@ globalThis.tailwind.config = {
       <!-- Cột Inspector bên phải (4 cols) -->
       <aside class="xl:col-span-4 flex flex-col gap-lg xl:sticky xl:top-[92px]">
 
-        <section class="bg-surface-card border border-outline rounded-xl p-lg soft-card flex flex-col gap-md">
+        <section data-role-group="USER" class="bg-surface-card border border-outline rounded-xl p-lg soft-card flex flex-col gap-md">
           <div class="flex items-center justify-between border-b border-outline pb-sm gap-sm">
             <span class="font-mono text-mono-sm text-primary-strong">INSPECTOR · ROLE ĐANG CHỌN</span>
             <select id="rbac-inspector-role" aria-label="Chọn role xem thử trong Inspector" class="rounded bg-surface border border-outline pl-sm pr-8 py-xs font-mono text-mono-sm text-on-surface">

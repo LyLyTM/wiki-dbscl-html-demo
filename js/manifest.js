@@ -438,6 +438,9 @@
     {
       id: 'guest',
       level: 0,
+      roleGroup: 'USER',
+      roleSubGroup: 'Người dùng công cộng',
+      actorType: 'người',
       name: 'Khách (Công chúng)',
       shortName: 'Khách',
       badge: 'PUBLIC · BR-02',
@@ -446,6 +449,9 @@
     {
       id: 'member',
       level: 1,
+      roleGroup: 'USER',
+      roleSubGroup: 'Cộng đồng & giáo dục',
+      actorType: 'người',
       name: 'Thành viên & CTV thực địa',
       shortName: 'Thành viên',
       badge: 'USE · ĐÓNG GÓP',
@@ -454,6 +460,9 @@
     {
       id: 'expert',
       level: 2,
+      roleGroup: 'USER',
+      roleSubGroup: 'Chuyên gia & biên tập',
+      actorType: 'người',
       name: 'Chuyên gia kiểm duyệt',
       shortName: 'Chuyên gia',
       badge: '4-EYES · ABAC',
@@ -462,6 +471,9 @@
     {
       id: 'admin',
       level: 3,
+      roleGroup: 'USER',
+      roleSubGroup: 'Dữ liệu, siêu dữ liệu & an toàn',
+      actorType: 'người',
       name: 'Quản trị viên hệ thống',
       shortName: 'Quản trị',
       badge: 'OPS · AUDIT',
@@ -470,6 +482,9 @@
     {
       id: 'director',
       level: 4,
+      roleGroup: 'USER',
+      roleSubGroup: 'Điều hành viện nghiên cứu',
+      actorType: 'người',
       name: 'Viện trưởng (Toàn quyền)',
       shortName: 'Viện trưởng',
       badge: 'SYSTEM · TOÀN QUYỀN',
@@ -1002,6 +1017,10 @@
     STORAGE_KEY: OVERRIDES_KEY,
     MENU_GROUPS: MENU_GROUPS,
     GROUP_TREE: GROUP_TREE,
+    ROLE_GROUPS: [
+      { roleGroup: 'USER', label: 'Nhóm role USER (con người)', subGroups: ['Người dùng công cộng', 'Cộng đồng & giáo dục', 'Chuyên gia & biên tập', 'Điều hành viện nghiên cứu', 'Dữ liệu, siêu dữ liệu & an toàn', 'Đối tác'] },
+      { roleGroup: 'SYSTEM', label: 'Nhóm role SYSTEM (máy/hệ thống)', subGroups: ['AI xử lý', 'Tự động hóa vận hành', 'Giám sát & bảo vệ'] }
+    ],
     Pages: PAGES,
     Roles: ROLES,
     RolePages: RolePages,
