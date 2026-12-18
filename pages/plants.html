@@ -255,19 +255,104 @@ globalThis.tailwind.config = {
 
 <script>
 (function () {
+  var fold = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'); };
+  var main = document.getElementById('main-plants');
+  var filterGroup = main && main.querySelector('[role="group"][aria-label="Lọc theo nhóm"]');
+  var grid = main && main.querySelector('.grid-auto-fit');
+  var activeFilter = 'all';
+
+  // Bổ sung cây Cam sành Vĩnh Long vào lưới nếu chưa có
+  if (grid && fold(grid.textContent).indexOf('cam sanh') === -1) {
+    var camCard = document.createElement('article');
+    camCard.className = 'species-card taxon-card group bg-surface-card border border-outline rounded-xl overflow-hidden flex flex-col';
+    camCard.setAttribute('data-group', 'cantrai');
+    camCard.innerHTML =
+      '<a href="species.html?id=cam-sanh" class="block" aria-label="Xem Cam sành Vĩnh Long">' +
+      '<div class="art g2 relative flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1.15em;vertical-align:-0.2em">nutrition</span><span class="fg-tag">Cù lao</span></div></a>' +
+      '<div class="p-lg flex flex-col gap-xs flex-1">' +
+      '<h3 class="font-title text-title-lg text-on-surface"><a href="species.html?id=cam-sanh" class="hover:text-primary-strong">Cam sành Vĩnh Long</a></h3>' +
+      '<p class="font-body text-body-md italic text-on-surface-muted">Citrus reticulata</p>' +
+      '<p class="font-body text-body-md text-on-surface-muted">Cây có múi trọng điểm · Vĩnh Long, Cần Thơ (Hậu Giang cũ) · Nuôi kiến vàng phòng Greening</p>' +
+      '<a href="species.html?id=cam-sanh" class="mt-auto pt-sm font-body text-label-lg text-primary-strong hover:underline">Xem hồ sơ loài →</a></div>';
+    grid.appendChild(camCard);
+  }
+
+  // Bổ sung đầy đủ 10 phác đồ cây → sâu hại → thiên địch từ WIKI_IPM_PROTOCOLS
+  var tbody = main && main.querySelector('table tbody');
+  if (tbody && Array.isArray(window.WIKI_IPM_PROTOCOLS)) {
+    var existingRows = fold(tbody.textContent);
+    window.WIKI_IPM_PROTOCOLS.forEach(function (p) {
+      var shortCrop = p.crop.split('(')[0].trim();
+      if (existingRows.indexOf(fold(shortCrop)) !== -1 && existingRows.indexOf(fold(p.targetPest.split('(')[0].trim())) !== -1) return;
+      var tr = document.createElement('tr');
+      tr.className = 'border-b border-outline';
+      tr.innerHTML =
+        '<td class="py-md pr-md font-body text-label-lg text-on-surface">' + p.crop + '</td>' +
+        '<td class="py-md pr-md font-body text-body-md text-on-surface-muted">' + p.targetPest + ' (' + p.threshold + ')</td>' +
+        '<td class="py-md pr-md font-body text-body-md text-on-surface-muted">' + p.biological + '</td>' +
+        '<td class="py-md"><a class="text-primary-strong underline" href="ipm-advisor.html">Xem IPM</a></td>';
+      tbody.appendChild(tr);
+    });
+  }
+
+  // Thêm ô tìm kiếm nhanh, bộ đếm & nút xuất CSV ngay thanh lọc
+  var searchEl = null;
+  var countEl = null;
+  if (filterGroup) {
+    searchEl = document.createElement('input');
+    searchEl.type = 'search';
+    searchEl.id = 'plants-search';
+    searchEl.placeholder = 'Tìm cây trồng, tên khoa học, địa bàn...';
+    searchEl.className = 'px-md py-xs min-h-11 rounded-full border border-outline bg-surface-card font-body text-body-md text-on-surface';
+    countEl = document.createElement('span');
+    countEl.id = 'plants-count';
+    countEl.className = 'font-mono text-mono-sm text-on-surface-muted';
+    var csvBtn = document.createElement('button');
+    csvBtn.type = 'button';
+    csvBtn.className = 'ui-press px-md py-xs min-h-11 rounded-full border border-outline bg-surface-card font-body text-label-lg text-primary-strong hover:border-primary transition-colors';
+    csvBtn.textContent = 'Xuất CSV';
+    csvBtn.addEventListener('click', function () {
+      var rows = [['TenCay', 'TenKhoaHoc', 'MoTa', 'Nhom']];
+      document.querySelectorAll('[data-group]:not([hidden])').forEach(function (c) {
+        var h3 = c.querySelector('h3');
+        var ps = c.querySelectorAll('p');
+        rows.push([h3 ? h3.textContent.trim() : '', ps[0] ? ps[0].textContent.trim() : '', ps[1] ? ps[1].textContent.trim() : '', c.getAttribute('data-group') || '']);
+      });
+      var csv = '\uFEFF' + rows.map(function (r) { return r.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      a.download = 'dbscl-cay-trong-thuc-vat.csv';
+      a.click();
+    });
+    filterGroup.appendChild(searchEl);
+    filterGroup.appendChild(countEl);
+    filterGroup.appendChild(csvBtn);
+  }
+
   var btns = document.querySelectorAll('[data-filter]');
   var cards = document.querySelectorAll('[data-group]');
+  function applyFilter() {
+    var q = fold(searchEl ? searchEl.value : '');
+    var visible = 0;
+    cards.forEach(function (c) {
+      var okGrp = activeFilter === 'all' || (' ' + c.getAttribute('data-group') + ' ').indexOf(' ' + activeFilter + ' ') > -1;
+      var okQ = !q || fold(c.textContent).indexOf(q) !== -1;
+      c.hidden = !(okGrp && okQ);
+      if (!c.hidden) visible++;
+    });
+    if (countEl) countEl.textContent = visible + '/' + cards.length + ' loài';
+  }
   btns.forEach(function (b) {
     b.addEventListener('click', function () {
       btns.forEach(function (x) { x.setAttribute('aria-pressed', 'false'); x.classList.remove('filter-on'); });
       b.setAttribute('aria-pressed', 'true'); b.classList.add('filter-on');
-      var f = b.getAttribute('data-filter');
-      cards.forEach(function (c) {
-        var show = f === 'all' || (' ' + c.getAttribute('data-group') + ' ').indexOf(' ' + f + ' ') > -1;
-        c.hidden = !show;
-      });
+      activeFilter = b.getAttribute('data-filter') || 'all';
+      applyFilter();
     });
   });
+  if (searchEl) searchEl.addEventListener('input', applyFilter);
+  applyFilter();
+
   document.querySelectorAll('[data-tab]').forEach(function (t) {
     t.addEventListener('click', function () {
       document.querySelectorAll('[data-tab]').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); x.classList.remove('filter-on'); });

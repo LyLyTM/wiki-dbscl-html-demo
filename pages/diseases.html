@@ -220,19 +220,91 @@ globalThis.tailwind.config = {
 
 <script>
 (function () {
+  var fold = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'); };
+  var main = document.getElementById('main-diseases');
+  var filterGroup = main && main.querySelector('[role="group"][aria-label="Lọc theo nhóm"]');
+  var grid = main && main.querySelector('.grid-auto-fit');
+  var activeFilter = 'all';
+
+  // Bổ sung 3 bệnh quan trọng ĐBSCL (Vàng lá Greening, Vàng lùn – Lùn xoắn lá, Xì mủ Phytophthora Sầu riêng)
+  if (grid && fold(grid.textContent).indexOf('greening') === -1) {
+    [
+      { grp: 'cantrai', href: 'species.html?id=greening', icon: 'coronavirus', tag: 'Cam & quýt', name: 'Vàng lá Greening (HLB)', sci: 'Candidatus Liberibacter asiaticus', desc: 'Vi khuẩn mạch libe · Véc-tơ: Rầy chổng cánh · Phòng bằng giống sạch & kiến vàng' },
+      { grp: 'lua', href: 'species.html?id=ray-nau', icon: 'bug_report', tag: 'Virus lúa', name: 'Vàng lùn – Lùn xoắn lá', sci: 'RGSV / RRSV (truyền bởi Rầy nâu)', desc: 'Virus · Lúa lùn bụi, xoắn lá, lép trắng · Quản lý chặt mật số rầy nâu đầu vụ' },
+      { grp: 'cantrai', href: 'ipm-advisor.html', icon: 'forest', tag: 'Gốc sầu riêng', name: 'Xì mủ thối gốc sầu riêng', sci: 'Phytophthora palmivora', desc: 'Nấm đất · Chảy nhựa nâu thân gốc mùa mưa · Xử lý bằng Trichoderma & thoát nước' }
+    ].forEach(function (d, idx) {
+      var art = document.createElement('article');
+      art.className = 'species-card taxon-card group bg-surface-card border border-outline rounded-xl overflow-hidden flex flex-col';
+      art.setAttribute('data-group', d.grp);
+      art.innerHTML =
+        '<a href="' + d.href + '" class="block" aria-label="Xem ' + d.name + '">' +
+        '<div class="art g' + ((idx % 4) + 1) + ' relative flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1.15em;vertical-align:-0.2em">' + d.icon + '</span><span class="fg-tag">' + d.tag + '</span></div></a>' +
+        '<div class="p-lg flex flex-col gap-xs flex-1">' +
+        '<h3 class="font-title text-title-lg text-on-surface"><a href="' + d.href + '" class="hover:text-primary-strong">' + d.name + '</a></h3>' +
+        '<p class="font-body text-body-md italic text-on-surface-muted">' + d.sci + '</p>' +
+        '<p class="font-body text-body-md text-on-surface-muted">' + d.desc + '</p>' +
+        '<a href="' + d.href + '" class="mt-auto pt-sm font-body text-label-lg text-primary-strong hover:underline">Xem chi tiết &amp; IPM →</a></div>';
+      grid.appendChild(art);
+    });
+  }
+
+  var searchEl = null;
+  var countEl = null;
+  if (filterGroup) {
+    searchEl = document.createElement('input');
+    searchEl.type = 'search';
+    searchEl.id = 'diseases-search';
+    searchEl.placeholder = 'Tìm bệnh hại, tác nhân, cây ký chủ...';
+    searchEl.className = 'px-md py-xs min-h-11 rounded-full border border-outline bg-surface-card font-body text-body-md text-on-surface';
+    countEl = document.createElement('span');
+    countEl.id = 'diseases-count';
+    countEl.className = 'font-mono text-mono-sm text-on-surface-muted';
+    var csvBtn = document.createElement('button');
+    csvBtn.type = 'button';
+    csvBtn.className = 'ui-press px-md py-xs min-h-11 rounded-full border border-outline bg-surface-card font-body text-label-lg text-primary-strong hover:border-primary transition-colors';
+    csvBtn.textContent = 'Xuất CSV';
+    csvBtn.addEventListener('click', function () {
+      var rows = [['TenBenh', 'TacNhan', 'TrieuChungVaPhongTru', 'Nhom']];
+      document.querySelectorAll('[data-group]:not([hidden])').forEach(function (c) {
+        var h3 = c.querySelector('h3');
+        var ps = c.querySelectorAll('p');
+        rows.push([h3 ? h3.textContent.trim() : '', ps[0] ? ps[0].textContent.trim() : '', ps[1] ? ps[1].textContent.trim() : '', c.getAttribute('data-group') || '']);
+      });
+      var csv = '\uFEFF' + rows.map(function (r) { return r.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      a.download = 'dbscl-benh-hai-cay-trong.csv';
+      a.click();
+    });
+    filterGroup.appendChild(searchEl);
+    filterGroup.appendChild(countEl);
+    filterGroup.appendChild(csvBtn);
+  }
+
   var btns = document.querySelectorAll('[data-filter]');
   var cards = document.querySelectorAll('[data-group]');
+  function applyFilter() {
+    var q = fold(searchEl ? searchEl.value : '');
+    var visible = 0;
+    cards.forEach(function (c) {
+      var okGrp = activeFilter === 'all' || (' ' + c.getAttribute('data-group') + ' ').indexOf(' ' + activeFilter + ' ') > -1;
+      var okQ = !q || fold(c.textContent).indexOf(q) !== -1;
+      c.hidden = !(okGrp && okQ);
+      if (!c.hidden) visible++;
+    });
+    if (countEl) countEl.textContent = visible + '/' + cards.length + ' bệnh lý';
+  }
   btns.forEach(function (b) {
     b.addEventListener('click', function () {
       btns.forEach(function (x) { x.setAttribute('aria-pressed', 'false'); x.classList.remove('filter-on'); });
       b.setAttribute('aria-pressed', 'true'); b.classList.add('filter-on');
-      var f = b.getAttribute('data-filter');
-      cards.forEach(function (c) {
-        var show = f === 'all' || (' ' + c.getAttribute('data-group') + ' ').indexOf(' ' + f + ' ') > -1;
-        c.hidden = !show;
-      });
+      activeFilter = b.getAttribute('data-filter') || 'all';
+      applyFilter();
     });
   });
+  if (searchEl) searchEl.addEventListener('input', applyFilter);
+  applyFilter();
+
   document.querySelectorAll('[data-tab]').forEach(function (t) {
     t.addEventListener('click', function () {
       document.querySelectorAll('[data-tab]').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); x.classList.remove('filter-on'); });

@@ -39,10 +39,10 @@
   const scenes = {
     rice: {'nhen-soi':[116,84],'ong-ky-sinh':[116,221],'chuon-chuon-kim':[116,359],'bo-rua':[116,496],
       'ray-nau':[410,150],'sau-cuon-la':[410,434],'dao-on':[698,82],'lua-mua-noi':[698,290],'ruong-lua':[698,496]},
-    garden: {tamarixia:[112,105],diaphorina:[390,105],greening:[672,105],'cam-sanh':[530,275],
-      xoai:[675,460],quyt:[120,460],'ong-mat':[394,460]},
-    wetland: {tram:[130,144],'ong-mat':[402,110],'sen-hong':[653,294],buom:[414,457]},
-    mangrove: {cua:[199,270],'duoc-doi':[611,270]}
+    garden: {tamarixia:[112,86],'kien-vang':[112,240],diaphorina:[390,96],greening:[672,96],'cam-sanh':[465,260],
+      'sau-rieng':[140,420],'xoai-cat':[675,380],'than-thu':[680,505],'ong-mat':[394,475]},
+    wetland: {tram:[130,130],'seu-dau-do':[130,335],'ong-mat':[410,105],'sen-hong':[660,210],buom:[410,335],'ca-tra-dau':[655,445]},
+    mangrove: {'mam-trang':[145,170],cua:[145,390],'duoc-doi':[435,270],'dua-nuoc':[705,270]}
   };
   const request = new URLSearchParams(location.search).get('id');
   const initial = nodes.has(request) ? request : 'ray-nau';

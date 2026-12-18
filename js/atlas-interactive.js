@@ -211,6 +211,43 @@
     var pageBtnsEl = document.getElementById('explore-page-buttons');
     var exportBtn = document.getElementById('explore-export-btn');
 
+    // Bổ sung tùy chọn lọc nhóm "Động vật & Sách Đỏ" và đồng bộ số đếm động cho toàn bộ 36 loài
+    if (groupRadios.length) {
+      var lastRadio = groupRadios[groupRadios.length - 1];
+      var lastLbl = lastRadio && lastRadio.closest('label');
+      if (lastLbl && lastLbl.parentNode && !document.querySelector('input[name="taxon-group"][value="Động vật"]')) {
+        var animalLbl = lastLbl.cloneNode(true);
+        var animalInput = animalLbl.querySelector('input[name="taxon-group"]');
+        if (animalInput) {
+          animalInput.value = 'Động vật';
+          animalInput.checked = false;
+        }
+        var innerLabel = animalLbl.querySelector('span > span');
+        var countSpan = animalLbl.lastElementChild;
+        if (innerLabel) innerLabel.textContent = 'Động vật & Sách Đỏ';
+        if (countSpan && countSpan.tagName === 'SPAN') {
+          countSpan.textContent = String(allSpecies.filter(function (s) { return s.group === 'animal'; }).length);
+        }
+        lastLbl.parentNode.appendChild(animalLbl);
+        groupRadios = document.querySelectorAll('input[name="taxon-group"]');
+      }
+      var countByGroup = {
+        all: allSpecies.length,
+        'Côn trùng': allSpecies.filter(function (s) { return s.tag === 'Côn trùng' || s.tag === 'Thụ phấn'; }).length,
+        'Thiên địch': allSpecies.filter(function (s) { return s.tag === 'Thiên địch'; }).length,
+        'Thực vật': allSpecies.filter(function (s) { return s.tag === 'Thực vật'; }).length,
+        'Bệnh lý': allSpecies.filter(function (s) { return s.tag === 'Bệnh lý'; }).length,
+        'Động vật': allSpecies.filter(function (s) { return s.group === 'animal'; }).length
+      };
+      groupRadios.forEach(function (r) {
+        var lbl = r.closest('label');
+        var cnt = lbl && lbl.lastElementChild;
+        if (cnt && cnt.tagName === 'SPAN' && typeof countByGroup[r.value] === 'number') {
+          cnt.textContent = String(countByGroup[r.value]);
+        }
+      });
+    }
+
     var state = {
       query: getQueryParam('q') || '',
       group: getQueryParam('group') || 'all',
@@ -223,7 +260,7 @@
       sort: 'popular',
       view: 'grid',
       page: 1,
-      pageSize: 9
+      pageSize: 12
     };
 
     var qHab = getQueryParam('habitat');
@@ -276,10 +313,11 @@
       var qFold = foldText(state.query);
       var filtered = allSpecies.filter(function (sp) {
         if (state.group !== 'all') {
-          if (state.group === 'Côn trùng' && sp.tag !== 'Côn trùng') return false;
+          if (state.group === 'Côn trùng' && sp.tag !== 'Côn trùng' && sp.tag !== 'Thụ phấn') return false;
           if (state.group === 'Thiên địch' && sp.tag !== 'Thiên địch') return false;
           if (state.group === 'Thực vật' && sp.tag !== 'Thực vật') return false;
           if (state.group === 'Bệnh lý' && sp.tag !== 'Bệnh lý') return false;
+          if (state.group === 'Động vật' && sp.group !== 'animal') return false;
         }
         if (qFold) {
           var hay = foldText(sp.name + ' ' + sp.latin + ' ' + sp.tag + ' ' + sp.habitat + ' ' + sp.role + ' ' + sp.provinces.join(' '));
@@ -2057,6 +2095,77 @@
     var activeIucn = 'ALL';
     var searchInput = document.getElementById('redlist-search');
     var countEl = document.getElementById('redlist-count');
+    var gridEl = document.getElementById('redlist-grid');
+
+    // Đồng bộ bổ sung các loài Sách Đỏ (CR/EN/VU) từ WIKI_SPECIES chưa có trên lưới tĩnh
+    if (gridEl && Array.isArray(window.WIKI_SPECIES)) {
+      var existingText = foldText(gridEl.textContent || '');
+      var extraRed = window.WIKI_SPECIES.filter(function (sp) {
+        return ['CR', 'EN', 'VU'].indexOf(sp.iucn) !== -1 && existingText.indexOf(foldText(sp.latin)) === -1;
+      });
+      var obsList = Array.isArray(window.WIKI_OBSERVATIONS) ? window.WIKI_OBSERVATIONS : [];
+      extraRed.forEach(function (sp) {
+        var obs = obsList.find(function (o) { return o.speciesId === sp.id; });
+        var prov = (sp.provinces && sp.provinces.join(', ')) || 'ĐBSCL';
+        var guestCoord = obs ? (obs.lat.toFixed(1) + '°N, ' + obs.lng.toFixed(1) + '°E (±5 km · Lưới bảo tồn)') : (prov + ' (±5 km)');
+        var expertCoord = obs ? (obs.lat.toFixed(4) + '°N, ' + obs.lng.toFixed(4) + '°E · ' + obs.district + ', ' + obs.province) : (prov + ' (WGS84)');
+        var art = document.createElement('article');
+        art.className = 'redlist-card bg-surface-card border border-outline rounded-lg overflow-hidden flex flex-col soft-card';
+        art.dataset.iucn = sp.iucn;
+        art.dataset.search = sp.name + ' ' + sp.latin + ' ' + sp.habitat + ' ' + prov + ' ' + sp.iucn;
+        art.innerHTML =
+          '<div class="aspect-[16/10] bg-surface relative overflow-hidden">' +
+          '<img src="../' + escapeHtml(sp.image) + '" alt="' + escapeHtml(sp.name) + '" loading="lazy" class="w-full h-full object-cover">' +
+          '<span class="absolute top-3 left-3 px-sm py-0.5 rounded bg-error text-on-error font-mono text-mono-sm font-medium">' + escapeHtml(sp.iucn) + '</span>' +
+          '</div>' +
+          '<div class="p-md flex flex-col gap-xs flex-1">' +
+          '<h3 class="font-headline text-title-lg text-on-surface">' + escapeHtml(sp.name) + '</h3>' +
+          '<p class="font-headline italic text-body-md text-on-surface-muted">' + escapeHtml(sp.latin) + '</p>' +
+          '<p class="font-body text-body-md text-on-surface-muted">' + escapeHtml(sp.desc) + '</p>' +
+          '<div class="mt-auto pt-sm border-t border-outline flex flex-col gap-xs">' +
+          '<span class="font-mono text-mono-sm text-error redlist-coord" data-guest="' + escapeHtml(guestCoord) + '" data-expert="' + escapeHtml(expertCoord) + '">' + escapeHtml(guestCoord) + '</span>' +
+          '<div class="flex items-center justify-between gap-xs">' +
+          '<span class="font-body text-label-sm text-on-surface-muted">' + escapeHtml(prov) + '</span>' +
+          '<a href="species.html?id=' + encodeURIComponent(sp.id) + '" class="font-body text-label-sm text-primary-strong hover:underline">Mở hồ sơ →</a>' +
+          '</div></div></div>';
+        gridEl.appendChild(art);
+      });
+    }
+
+    // Thêm nút xuất CSV danh mục Sách Đỏ (ẩn tọa độ gốc nếu chưa đủ quyền ABAC)
+    if (searchInput && searchInput.parentNode && !document.getElementById('redlist-export-csv')) {
+      var expBtn = document.createElement('button');
+      expBtn.type = 'button';
+      expBtn.id = 'redlist-export-csv';
+      expBtn.className = 'px-md py-xs min-h-10 rounded border border-outline bg-surface-card hover:border-primary font-body text-label-sm text-on-surface';
+      expBtn.textContent = 'Xuất Sách Đỏ CSV';
+      expBtn.addEventListener('click', function () {
+        var exact = canViewExactGps();
+        var rows = [['TenLoai', 'TenKhoaHoc', 'PhanHangIUCN', 'ToaDoTheoQuyen']];
+        document.querySelectorAll('.redlist-card:not([hidden])').forEach(function (card) {
+          var h3 = card.querySelector('h3');
+          var em = card.querySelector('p.italic, em');
+          var coord = card.querySelector('.redlist-coord');
+          rows.push([
+            h3 ? h3.textContent.trim() : '',
+            em ? em.textContent.trim() : '',
+            card.dataset.iucn || '',
+            coord ? (exact ? coord.getAttribute('data-expert') : coord.getAttribute('data-guest')) : ''
+          ]);
+        });
+        var csv = '\uFEFF' + rows.map(function (r) {
+          return r.map(function (c) { return '"' + String(c || '').replace(/"/g, '""') + '"'; }).join(',');
+        }).join('\r\n');
+        var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'dbscl-sach-do-iucn.csv';
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 500);
+        notify('Đã xuất danh mục Sách Đỏ CSV', (rows.length - 1) + ' loài (' + (exact ? 'kèm WGS84 chuyên gia' : 'đã làm mờ 5×5 km') + ').');
+      });
+      searchInput.parentNode.appendChild(expBtn);
+    }
 
     function filterRedlist() {
       var q = foldText(searchInput ? searchInput.value : '');
@@ -2135,6 +2244,74 @@
 
     var activeGroup = 'all';
     var searchInput = document.getElementById('herbarium-search');
+    var gridEl = document.getElementById('herbarium-grid');
+    var filterBar = document.getElementById('herbarium-filter-bar');
+
+    // Tự động đồng bộ đầy đủ 10 tiêu bản từ WIKI_HERBARIUM vào lưới (không trùng mã lưu trữ)
+    if (gridEl && Array.isArray(window.WIKI_HERBARIUM)) {
+      var existingCatalogs = foldText(gridEl.textContent || '');
+      window.WIKI_HERBARIUM.forEach(function (hb) {
+        if (existingCatalogs.indexOf(foldText(hb.catalogNumber)) !== -1) return;
+        var grp = hb.catalogNumber.indexOf('-ENT-') !== -1 ? 'insect'
+          : hb.catalogNumber.indexOf('-MYC-') !== -1 ? 'disease' : 'plant';
+        var grpLabel = grp === 'insect' ? 'Côn trùng' : grp === 'disease' ? 'Nấm bệnh' : 'Thực vật';
+        var art = document.createElement('article');
+        art.className = 'hb-card bg-surface-card border border-outline rounded-lg overflow-hidden flex flex-col soft-card';
+        art.dataset.hbGroup = grp;
+        art.dataset.search = [hb.catalogNumber, hb.speciesName, hb.latin, hb.province, hb.institution || '', hb.habitat].join(' ');
+        art.innerHTML =
+          '<div class="aspect-[16/10] bg-surface relative overflow-hidden">' +
+          '<img src="../' + escapeHtml(hb.previewUrl) + '" alt="' + escapeHtml(hb.speciesName) + '" loading="lazy" class="w-full h-full object-cover">' +
+          '<span class="absolute top-3 left-3 px-sm py-0.5 rounded bg-surface-card/90 border border-outline font-mono text-mono-sm text-primary-strong">' + escapeHtml(hb.catalogNumber) + '</span>' +
+          '</div>' +
+          '<div class="p-md flex flex-col gap-xs flex-1">' +
+          '<div class="flex items-center justify-between gap-xs">' +
+          '<span class="px-xs py-0.5 rounded bg-primary/10 text-primary-strong font-body text-label-sm">' + grpLabel + '</span>' +
+          '<span class="font-mono text-mono-sm text-on-surface-muted">' + escapeHtml(hb.collectedAt || 'Đang cập nhật') + '</span>' +
+          '</div>' +
+          '<h3 class="font-headline text-title-lg text-on-surface">' + escapeHtml(hb.speciesName) + '</h3>' +
+          '<p class="font-headline italic text-body-md text-on-surface-muted">' + escapeHtml(hb.latin) + '</p>' +
+          '<p class="font-body text-body-md text-on-surface-muted">' + escapeHtml(hb.notes) + '</p>' +
+          '<div class="text-label-sm font-body text-on-surface-muted pt-xs border-t border-outline mt-auto flex flex-col gap-1">' +
+          '<span><strong>Nơi lưu:</strong> ' + escapeHtml(hb.institution || 'Chưa có dữ liệu trong hệ thống') + '</span>' +
+          '<span><strong>Địa bàn:</strong> ' + escapeHtml(hb.province) + ' · ' + escapeHtml(hb.storageCondition || 'Đang số hóa') + '</span>' +
+          '<div class="flex items-center justify-between gap-xs pt-xs">' +
+          '<a href="herbarium-detail.html?id=' + encodeURIComponent(hb.id) + '" class="text-primary-strong hover:underline font-medium">Chi tiết tiêu bản →</a>' +
+          '<button type="button" class="hb-copy-label px-xs py-0.5 rounded border border-outline bg-surface hover:border-primary font-mono text-mono-sm text-on-surface" data-label="' + escapeHtml(hb.catalogNumber + ' | ' + hb.speciesName + ' (' + hb.latin + ') | ' + hb.province + ' | ' + (hb.institution || 'Đang cập nhật')) + '">Chép nhãn</button>' +
+          '</div></div></div>';
+        gridEl.appendChild(art);
+      });
+      gridEl.querySelectorAll('.hb-copy-label').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          copyText(btn.dataset.label, 'nhãn tiêu bản');
+        });
+      });
+    }
+
+    if (filterBar && !document.getElementById('hb-export-csv')) {
+      var hbCsvBtn = document.createElement('button');
+      hbCsvBtn.type = 'button';
+      hbCsvBtn.id = 'hb-export-csv';
+      hbCsvBtn.className = 'px-md py-xs rounded-full bg-surface-card border border-outline hover:border-primary font-body text-label-sm text-on-surface';
+      hbCsvBtn.textContent = 'Xuất danh mục CSV';
+      hbCsvBtn.addEventListener('click', function () {
+        var rows = [['MaTieuBan', 'TenLoai', 'TenKhoaHoc', 'DonViLuuGiu', 'DiaBan', 'NgayThu', 'DieuKienBaoQuan']];
+        (window.WIKI_HERBARIUM || []).forEach(function (h) {
+          rows.push([h.catalogNumber, h.speciesName, h.latin, h.institution || '', h.province, h.collectedAt || '', h.storageCondition || '']);
+        });
+        var csv = '\uFEFF' + rows.map(function (r) {
+          return r.map(function (c) { return '"' + String(c || '').replace(/"/g, '""') + '"'; }).join(',');
+        }).join('\r\n');
+        var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'dbscl-herbarium-catalog.csv';
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 500);
+        notify('Đã xuất danh mục Herbarium CSV', (rows.length - 1) + ' tiêu bản lưu trữ.');
+      });
+      filterBar.appendChild(hbCsvBtn);
+    }
 
     function filterHerbarium() {
       var q = foldText(searchInput ? searchInput.value : '');
@@ -2178,14 +2355,105 @@
     if (!root) return;
 
     var searchInput = document.getElementById('ref-search');
-    if (searchInput) {
-      searchInput.addEventListener('input', function () {
-        var q = foldText(searchInput.value);
-        document.querySelectorAll('.ref-doc-item, .dichotomous-step').forEach(function (el) {
-          var hay = foldText((el.dataset.search || '') + ' ' + el.textContent);
-          el.hidden = q !== '' && hay.indexOf(q) === -1;
-        });
+    var docsListEl = document.getElementById('ref-docs-list');
+    var activeRefFilter = 'all';
+
+    // Tự động nạp đầy đủ 14 tài liệu khoa học DOI từ WIKI_DOCUMENTS (chống trùng theo DOI)
+    if (docsListEl && Array.isArray(window.WIKI_DOCUMENTS)) {
+      var existingDois = foldText(docsListEl.textContent || '');
+      window.WIKI_DOCUMENTS.forEach(function (doc) {
+        if (doc.doi && existingDois.indexOf(foldText(doc.doi)) !== -1) return;
+        var key = 'dbscl' + doc.year + doc.id.toLowerCase().replace(/[^a-z0-9]/g, '');
+        var bib = '@article{' + key + ', title={' + doc.title + '}, author={' + doc.authors + '}, year={' + doc.year + '}, doi={' + (doc.doi || '') + '}}';
+        var apa = doc.authors + '. (' + doc.year + '). ' + doc.title + '. https://doi.org/' + (doc.doi || '');
+        var row = document.createElement('div');
+        row.className = 'ref-doc-item p-md flex flex-col gap-xs';
+        row.dataset.lang = (doc.language || 'VI').toUpperCase();
+        row.dataset.oa = doc.openAccess ? 'oa' : 'closed';
+        row.dataset.search = [doc.title, doc.authors, doc.year, doc.doi || '', doc.relation || '', doc.language || ''].join(' ');
+        row.innerHTML =
+          '<div class="flex flex-wrap items-center gap-xs">' +
+          '<span class="px-xs py-0.5 rounded bg-primary/10 text-primary-strong font-mono text-mono-sm">' + escapeHtml(doc.relation || 'Tài liệu') + '</span>' +
+          '<span class="px-xs py-0.5 rounded bg-surface border border-outline font-mono text-mono-sm text-on-surface-muted">' + escapeHtml(doc.language || 'VI') + ' · ' + (doc.openAccess ? 'Open Access' : 'Bản quyền DOI') + '</span>' +
+          '</div>' +
+          '<p class="font-body text-title-md text-on-surface">' + escapeHtml(doc.title) + '</p>' +
+          '<span class="font-body text-label-sm text-on-surface-muted">' + escapeHtml(doc.authors) + ' · ' + escapeHtml(doc.year) + '</span>' +
+          '<div class="flex flex-wrap items-center justify-between gap-xs pt-xs">' +
+          '<span class="font-mono text-mono-sm text-primary-strong">DOI: ' + escapeHtml(doc.doi || 'Đang gán') + '</span>' +
+          '<div class="flex items-center gap-xs">' +
+          '<button type="button" data-bibtex="' + escapeHtml(bib) + '" class="copy-bibtex-btn inline-flex items-center gap-1 px-sm py-1 rounded border border-outline bg-surface hover:border-primary font-mono text-mono-sm text-on-surface">' +
+          '<span class="material-symbols-outlined text-[14px]" aria-hidden="true">content_copy</span><span>BibTeX</span></button>' +
+          '<button type="button" data-apa="' + escapeHtml(apa) + '" class="copy-apa-btn inline-flex items-center gap-1 px-sm py-1 rounded border border-outline bg-surface hover:border-primary font-mono text-mono-sm text-on-surface-muted"><span>APA</span></button>' +
+          '</div></div>';
+        docsListEl.appendChild(row);
       });
+
+      // Chèn thanh lọc nhanh (Tất cả / VI / EN / Open Access) & nút tải trọn bộ tệp .bib
+      if (docsListEl.parentNode && !document.getElementById('ref-filter-toolbar')) {
+        var bar = document.createElement('div');
+        bar.id = 'ref-filter-toolbar';
+        bar.className = 'flex flex-wrap items-center justify-between gap-xs';
+        bar.innerHTML =
+          '<div class="flex flex-wrap items-center gap-xs">' +
+          '<button type="button" data-ref-filter="all" class="ref-flt-btn px-sm py-1 rounded-full bg-primary text-on-primary font-body text-label-sm">Tất cả</button>' +
+          '<button type="button" data-ref-filter="VI" class="ref-flt-btn px-sm py-1 rounded-full bg-surface border border-outline text-on-surface-muted font-body text-label-sm">Tiếng Việt</button>' +
+          '<button type="button" data-ref-filter="EN" class="ref-flt-btn px-sm py-1 rounded-full bg-surface border border-outline text-on-surface-muted font-body text-label-sm">Tiếng Anh</button>' +
+          '<button type="button" data-ref-filter="oa" class="ref-flt-btn px-sm py-1 rounded-full bg-surface border border-outline text-on-surface-muted font-body text-label-sm">Open Access</button>' +
+          '</div>' +
+          '<button type="button" id="ref-export-bib" class="px-sm py-1 rounded border border-outline bg-surface hover:border-primary font-mono text-mono-sm text-primary-strong">Tải tệp .bib</button>';
+        docsListEl.parentNode.insertBefore(bar, docsListEl);
+
+        bar.querySelectorAll('.ref-flt-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            activeRefFilter = btn.dataset.refFilter || 'all';
+            bar.querySelectorAll('.ref-flt-btn').forEach(function (b) {
+              var on = b === btn;
+              b.className = on
+                ? 'ref-flt-btn px-sm py-1 rounded-full bg-primary text-on-primary font-body text-label-sm'
+                : 'ref-flt-btn px-sm py-1 rounded-full bg-surface border border-outline text-on-surface-muted font-body text-label-sm';
+            });
+            applyRefFilters();
+          });
+        });
+
+        var bibBtn = document.getElementById('ref-export-bib');
+        if (bibBtn) {
+          bibBtn.addEventListener('click', function () {
+            var entries = [];
+            docsListEl.querySelectorAll('.ref-doc-item:not([hidden]) .copy-bibtex-btn').forEach(function (b) {
+              if (b.dataset.bibtex) entries.push(b.dataset.bibtex);
+            });
+            var blob = new Blob([entries.join('\n\n') + '\n'], { type: 'application/x-bibtex;charset=utf-8' });
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'dbscl-references.bib';
+            a.click();
+            setTimeout(function () { URL.revokeObjectURL(a.href); }, 500);
+            notify('Đã tải thư mục trích dẫn BibTeX', entries.length + ' tài liệu học thuật chuẩn DOI.');
+          });
+        }
+      }
+    }
+
+    function applyRefFilters() {
+      var q = foldText(searchInput ? searchInput.value : '');
+      document.querySelectorAll('.dichotomous-step').forEach(function (el) {
+        var hay = foldText((el.dataset.search || '') + ' ' + el.textContent);
+        el.hidden = q !== '' && hay.indexOf(q) === -1;
+      });
+      document.querySelectorAll('.ref-doc-item').forEach(function (el) {
+        var hay = foldText((el.dataset.search || '') + ' ' + el.textContent);
+        var okQ = !q || hay.indexOf(q) !== -1;
+        var okF = activeRefFilter === 'all'
+          || (activeRefFilter === 'oa' && el.dataset.oa !== 'closed')
+          || (activeRefFilter === 'VI' && (el.dataset.lang || 'VI') === 'VI')
+          || (activeRefFilter === 'EN' && el.dataset.lang === 'EN');
+        el.hidden = !(okQ && okF);
+      });
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener('input', applyRefFilters);
     }
 
     document.querySelectorAll('[data-step-target]').forEach(function (btn) {

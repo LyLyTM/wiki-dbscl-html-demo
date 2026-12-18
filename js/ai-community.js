@@ -149,8 +149,54 @@
         slug: 'nhen-soi',
         t2: 'Nhện lùn', s2: 'Atypena formosana', p2: '1,9%', w2: '6%',
         t3: 'Nhện linh miêu', s3: 'Oxyopes javanus', p3: '0,9%', w3: '4%'
+      },
+      leaffolder: {
+        img: '../assets/stitch/p07_h_s_lo_i_t_i_u_kho_ng_tr_ng_biosphere_wiki_bscl/image_5.png',
+        t1: 'Sâu cuốn lá nhỏ', s1: 'Cnaphalocrocis medinalis (Guenée, 1854)', p1: '95,1%', w1: '95%',
+        note: 'Đặc điểm nhận diện: Ấu trùng xanh nhạt dài ~15 mm nhả tơ cuốn dọc lá thành ống, chừa lại biểu bì trắng; ngài cánh vàng nâu có 3 vằn đen.',
+        id: 'TaxonID: DBSCL-TX-00211 · Lepidoptera › Crambidae',
+        slug: 'sau-cuon-la',
+        t2: 'Sâu đục thân hai chấm', s2: 'Scirpophaga incertulas', p2: '3,4%', w2: '9%',
+        t3: 'Sâu năn hại lúa', s3: 'Orseolia oryzae', p3: '1,5%', w3: '5%'
+      },
+      ladybug: {
+        img: '../assets/stitch/p07_h_s_lo_i_t_i_u_kho_ng_tr_ng_biosphere_wiki_bscl/image_3.png',
+        t1: 'Bọ rùa đỏ', s1: 'Micraspis discolor (Fabricius, 1798)', p1: '96,8%', w1: '97%',
+        note: 'Đặc điểm nhận diện: Thân bán cầu 4–5 mm, cánh cứng đỏ cam bóng có đường viền đen mảnh dọc sống lưng; thiên địch ăn rầy non và rệp.',
+        id: 'TaxonID: DBSCL-TX-00238 · Coleoptera › Coccinellidae',
+        slug: 'bo-rua',
+        t2: 'Bọ rùa sáu đốm', s2: 'Cheilomenes sexmaculata', p2: '2,3%', w2: '7%',
+        t3: 'Bọ cánh cứng chạy', s3: 'Ophionea nigrofasciata', p3: '0,9%', w3: '4%'
+      },
+      lotus: {
+        img: '../assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_4.png',
+        t1: 'Sen hồng', s1: 'Nelumbo nucifera Gaertn.', p1: '98,6%', w1: '99%',
+        note: 'Đặc điểm nhận diện: Lá tròn lớn phủ lớp sáp kỵ nước, cánh hoa hồng xếp lớp, gương sen chứa hạt đặc trưng đầm ngập nước Đồng Tháp Mười.',
+        id: 'TaxonID: DBSCL-TX-00501 · Proteales › Nelumbonaceae',
+        slug: 'sen-hong',
+        t2: 'Súng trắng đồng lũ', s2: 'Nymphaea pubescens', p2: '1,0%', w2: '5%',
+        t3: 'Lục bình', s3: 'Eichhornia crassipes', p3: '0,4%', w3: '3%'
       }
     };
+
+    // Bổ sung thêm 3 nút mẫu đối chiếu AI thực địa mới (tổng 6 mẫu thử)
+    var firstSampleBtn = root.querySelector('.sample-btn');
+    if (firstSampleBtn && firstSampleBtn.parentNode && !root.querySelector('[data-sample="leaffolder"]')) {
+      [
+        { key: 'leaffolder', title: 'Sâu cuốn lá nhỏ', sub: 'C. medinalis' },
+        { key: 'ladybug', title: 'Bọ rùa đỏ', sub: 'M. discolor' },
+        { key: 'lotus', title: 'Sen hồng', sub: 'N. nucifera' }
+      ].forEach(function (item) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('data-sample', item.key);
+        b.className = 'sample-btn p-xs rounded border border-outline bg-surface hover:border-primary text-left transition-colors';
+        b.innerHTML =
+          '<span class="block font-body text-label-sm font-medium text-on-surface">' + escapeHtml(item.title) + '</span>' +
+          '<span class="block font-headline italic text-mono-sm text-on-surface-muted">' + escapeHtml(item.sub) + '</span>';
+        firstSampleBtn.parentNode.appendChild(b);
+      });
+    }
 
     // Chuyển đổi chế độ tab: 'identify' | 'ask' | 'both'
     var modeButtons = Array.prototype.slice.call(root.querySelectorAll('.ai-mode-tab'));
@@ -250,6 +296,23 @@
 
     function buildRagResponse(questionText, topicText) {
       var qFold = foldText(questionText);
+
+      // 1. Ưu tiên đối chiếu 14 khối tri thức RAG có trích dẫn chuẩn (WIKI_RAG_KB)
+      var kbList = Array.isArray(window.WIKI_RAG_KB) ? window.WIKI_RAG_KB : [];
+      var bestKb = null;
+      var bestScore = 0;
+      kbList.forEach(function (entry) {
+        var score = 0;
+        (entry.keywords || []).forEach(function (kw) {
+          if (qFold.indexOf(foldText(kw)) !== -1) score += kw.length >= 6 ? 2 : 1;
+        });
+        if (score > bestScore) {
+          bestScore = score;
+          bestKb = entry;
+        }
+      });
+
+      // 2. Tra cứu trực tiếp trên toàn bộ 36 loài (WIKI_SPECIES)
       var species = getSpeciesList();
       var found = null;
       for (var i = 0; i < species.length; i++) {
@@ -259,30 +322,105 @@
         }
       }
 
-      if (qFold.indexOf('seu') !== -1 || qFold.indexOf('toa do') !== -1 || qFold.indexOf('5 km') !== -1) {
+      if (found && (!bestKb || bestScore < 2)) {
+        var ipmMatch = (window.WIKI_IPM_PROTOCOLS || []).find(function (p) {
+          return foldText(p.targetPest + ' ' + p.crop).indexOf(foldText(found.name)) !== -1;
+        });
+        var ipmExtra = ipmMatch
+          ? ' <strong>Khuyến cáo IPM:</strong> Ngưỡng xử lý ' + escapeHtml(ipmMatch.threshold) + '; ưu tiên sinh học: ' + escapeHtml(ipmMatch.biological)
+          : '';
         return {
-          badge: 'Bảo tồn IUCN VU',
-          isAlert: true,
-          answerHtml: 'Với loài thuộc nhóm Sắp nguy cấp/Nguy cấp (IUCN VU/EN/CR) như Sếu đầu đỏ tại VQG Tràm Chim, hệ thống áp dụng chính sách ABAC tự động làm mờ tọa độ thành lưới 5×5 km cho tài khoản Khách và Thành viên phổ thông <a href="map.html" class="font-mono text-mono-sm text-primary-strong underline">[1]</a>. Chỉ Chuyên gia được phân vùng mới mở khóa tọa độ WGS84 gốc để phục vụ tuần tra bảo tồn <a href="references.html" class="font-mono text-mono-sm text-primary-strong underline">[2]</a>.',
-          citeText: '[1] Quy chế bảo vệ tọa độ ĐBSCL · [2] Tài liệu hướng dẫn IUCN'
+          badge: found.tag + ' · ' + (found.iucn || 'Đã duyệt'),
+          isAlert: found.group === 'disease' || ['CR', 'EN', 'VU'].indexOf(found.iucn) !== -1,
+          answerHtml: 'Theo hồ sơ đã kiểm duyệt 4 mắt (BR-02), <strong>' + escapeHtml(found.name) + '</strong> (<em class="font-headline">' + escapeHtml(found.latin) + '</em>) thuộc ' + escapeHtml(found.order) + ', phân bố tại ' + escapeHtml((found.provinces || []).join(', ')) + '. ' + escapeHtml(found.desc) + ' Hình thái: ' + escapeHtml(found.morphology) + ' <a href="species.html?id=' + encodeURIComponent(found.id) + '" class="font-mono text-mono-sm text-primary-strong underline">[1]</a>. Sinh thái: ' + escapeHtml(found.ecology) + ipmExtra + ' <a href="references.html" class="font-mono text-mono-sm text-primary-strong underline">[2]</a>.',
+          citeText: '[1] Hồ sơ ' + found.name + ' (species.html?id=' + found.id + ') · [2] Kho tài liệu DOI ĐBSCL'
         };
       }
 
-      if (found) {
+      if (bestKb) {
+        var cites = bestKb.citations || [];
+        var inlineLinks = cites.map(function (c, idx) {
+          return ' <a href="' + escapeHtml(c.url) + '" class="font-mono text-mono-sm text-primary-strong underline">[' + (idx + 1) + ']</a>';
+        }).join('');
+        var citeSummary = cites.map(function (c, idx) {
+          return '[' + (idx + 1) + '] ' + c.title;
+        }).join(' · ');
         return {
-          badge: found.tag + ' · ' + topicText,
-          isAlert: found.group === 'disease',
-          answerHtml: 'Theo hồ sơ đã kiểm duyệt 4 mắt (BR-02), <strong>' + escapeHtml(found.name) + '</strong> (<em class="font-headline">' + escapeHtml(found.latin) + '</em>) thuộc bộ ' + escapeHtml(found.order) + ', phân bố chủ yếu ở ' + escapeHtml((found.provinces || []).join(', ')) + '. ' + escapeHtml(found.desc) + ' Về đặc điểm hình thái: ' + escapeHtml(found.morphology) + ' <a href="species.html?id=' + encodeURIComponent(found.id) + '" class="font-mono text-mono-sm text-primary-strong underline">[1]</a>. Khuyến cáo sinh thái quản lý: ' + escapeHtml(found.ecology) + ' <a href="references.html" class="font-mono text-mono-sm text-primary-strong underline">[2]</a>.',
-          citeText: '[1] Hồ sơ ' + found.name + ' (species.html?id=' + found.id + ') · [2] Kho tài liệu DOI ĐBSCL'
+          badge: (cites[0] && cites[0].kind) ? cites[0].kind : (topicText || 'Tri thức ĐBSCL'),
+          isAlert: bestKb.id === 'rag-5x5km' || bestKb.id === 'rag-seu' || bestKb.id === 'rag-greening' || bestKb.id === 'rag-dao-on',
+          answerHtml: escapeHtml(bestKb.answer) + inlineLinks,
+          citeText: citeSummary || '[1] Kho tri thức Biosphere Wiki ĐBSCL'
+        };
+      }
+
+      // 3. Tra cứu 7 VQG / Khu bảo tồn (WIKI_PROTECTED_AREAS)
+      var area = (window.WIKI_PROTECTED_AREAS || []).find(function (pa) {
+        return qFold.indexOf(foldText(pa.name.replace('VQG ', '').replace('KBT Đất ngập nước ', ''))) !== -1;
+      });
+      if (area) {
+        return {
+          badge: 'Khu bảo tồn · ' + area.ramsar,
+          isAlert: false,
+          answerHtml: '<strong>' + escapeHtml(area.name) + '</strong> (' + escapeHtml(area.province) + ' · nay thuộc ' + escapeHtml(area.unit2025) + ', diện tích ' + area.areaHa.toLocaleString('vi-VN') + ' ha) là sinh cảnh ' + escapeHtml(area.habitat) + '. ' + escapeHtml(area.desc) + ' Loài tiêu biểu: ' + escapeHtml((area.flagship || []).join(', ')) + ' <a href="protected-areas.html" class="font-mono text-mono-sm text-primary-strong underline">[1]</a> <a href="map.html" class="font-mono text-mono-sm text-primary-strong underline">[2]</a>.',
+          citeText: '[1] ' + area.name + ' (protected-areas.html) · [2] Bản đồ ĐBSCL 2026'
         };
       }
 
       return {
         badge: topicText || 'Côn trùng học & IPM',
         isAlert: false,
-        answerHtml: 'Hệ thống RAG đã đối chiếu kho tri thức ĐBSCL về nội dung thuộc nhóm <strong>' + escapeHtml(topicText) + '</strong>: khuyến cáo ưu tiên điều tra đồng ruộng theo ô chuẩn 5 điểm chéo, ghi nhận sự hiện diện của thiên địch (<a href="species.html?id=nhen-soi" class="underline text-primary-strong">Nhện sói</a>, <a href="species.html?id=ong-ky-sinh" class="underline text-primary-strong">Ong ký sinh</a>) trước khi áp dụng biện pháp can thiệp <a href="species.html?id=ray-nau" class="font-mono text-mono-sm text-primary-strong underline">[1]</a>. Bạn có thể xem khóa định loại chi tiết và quy trình IPM cập nhật tại kho tài liệu chuẩn hóa <a href="references.html" class="font-mono text-mono-sm text-primary-strong underline">[2]</a>.',
-        citeText: '[1] Hồ sơ loài ĐBSCL · [2] Kho trích dẫn khoa học DOI'
+        answerHtml: 'Hệ thống RAG đã đối chiếu kho 36 loài và 14 chuyên đề ĐBSCL cho nhóm <strong>' + escapeHtml(topicText) + '</strong>: khuyến cáo ưu tiên điều tra đồng ruộng theo ô chuẩn 5 điểm chéo, ghi nhận thiên địch (<a href="species.html?id=nhen-soi" class="underline text-primary-strong">Nhện sói</a>, <a href="species.html?id=ong-ky-sinh" class="underline text-primary-strong">Ong ký sinh</a>, <a href="species.html?id=kien-vang" class="underline text-primary-strong">Kiến vàng</a>) trước khi can thiệp <a href="ipm-advisor.html" class="font-mono text-mono-sm text-primary-strong underline">[1]</a>. Xem thêm tài liệu DOI chuẩn hóa tại <a href="references.html" class="font-mono text-mono-sm text-primary-strong underline">[2]</a>.',
+        citeText: '[1] Phác đồ IPM 10 cây (ipm-advisor.html) · [2] Kho 14 tài liệu DOI'
       };
+    }
+
+    // Bổ sung 6 câu hỏi gợi ý nhanh & nút xuất lịch sử hội thoại (.md)
+    var firstPromptChip = root.querySelector('.qa-quick-prompt');
+    if (firstPromptChip && firstPromptChip.parentNode && !root.querySelector('[data-extra-prompt="1"]')) {
+      [
+        'Cách trị bệnh Vàng lá Greening bằng Kiến vàng?',
+        'Sầu riêng Ri6 chịu độ mặn tối đa bao nhiêu?',
+        'Đối chiếu địa giới ĐBSCL 2026 (NQ 202) như thế nào?',
+        'Vì sao tọa độ Sếu đầu đỏ và Cá tra dầu bị làm mờ 5×5 km?',
+        'Kiểm duyệt 4 mắt BR-06 hoạt động ra sao?',
+        'Cách tải gói dataset ZIP không lộ tọa độ nhạy cảm?'
+      ].forEach(function (promptText) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.prompt = promptText;
+        btn.dataset.extraPrompt = '1';
+        btn.className = 'qa-quick-prompt px-sm py-1 rounded-full border border-outline bg-surface hover:border-primary font-body text-label-sm text-on-surface transition-colors';
+        btn.textContent = promptText;
+        firstPromptChip.parentNode.appendChild(btn);
+        qaPromptChips.push(btn);
+      });
+    }
+
+    if (qaFeed && qaFeed.parentNode && !document.getElementById('qa-export-md')) {
+      var qaTools = document.createElement('div');
+      qaTools.className = 'flex flex-wrap items-center justify-end gap-xs mb-sm';
+      qaTools.innerHTML =
+        '<button type="button" id="qa-export-md" class="px-sm py-1 rounded border border-outline bg-surface-card hover:border-primary font-mono text-mono-sm text-primary-strong">Xuất hội thoại (.md)</button>' +
+        '<button type="button" id="qa-clear-history" class="px-sm py-1 rounded border border-outline bg-surface-card hover:border-error font-mono text-mono-sm text-on-surface-muted">Xóa câu hỏi đã lưu</button>';
+      qaFeed.parentNode.insertBefore(qaTools, qaFeed);
+
+      document.getElementById('qa-export-md').addEventListener('click', function () {
+        var lines = ['# Nhật ký Hỏi đáp RAG · Biosphere Wiki ĐBSCL', ''];
+        qaFeed.querySelectorAll('.qa-card').forEach(function (c, i) {
+          var qEl = c.querySelector('h3');
+          var pEl = c.querySelector('p');
+          lines.push('## ' + (i + 1) + '. ' + (qEl ? qEl.textContent.trim() : ''));
+          lines.push(pEl ? pEl.textContent.trim() : '');
+          lines.push('');
+        });
+        downloadTextFile('dbscl-hoi-dap-rag.md', lines.join('\n'), 'text/markdown;charset=utf-8');
+        notify('Đã xuất nhật ký hỏi đáp (.md)', 'Sẵn sàng lưu trữ hoặc đính kèm báo cáo.');
+      });
+
+      document.getElementById('qa-clear-history').addEventListener('click', function () {
+        writeJsonStorage(STORAGE_QA_CUSTOM, []);
+        notify('Đã xóa lịch sử câu hỏi lưu cục bộ', 'Tải lại trang để chỉ giữ các câu mẫu gốc.');
+      });
     }
 
     function createQaArticle(item) {
@@ -416,15 +554,17 @@
     if (statusSelect) statusSelect.addEventListener('change', filterReleases);
 
     function buildDwcSamplePayload(ver, fmt) {
-      var list = getSpeciesList().slice(0, 5).map(function (sp, idx) {
+      var list = getSpeciesList().map(function (sp, idx) {
         return {
-          occurrenceID: 'urn:dbscl:occ:' + ver + ':00' + (idx + 1),
+          occurrenceID: 'urn:dbscl:occ:' + ver + ':' + String(idx + 1).padStart(3, '0'),
           scientificName: sp.latin,
           vernacularName: sp.name,
           taxonRank: 'species',
-          stateProvince: (sp.provinces && sp.provinces[0]) || 'An Giang',
+          kingdomGroup: sp.group,
+          iucnStatus: sp.iucn || 'NE',
+          stateProvince: (sp.provinces && sp.provinces.join(' | ')) || 'An Giang',
           habitat: sp.habitat,
-          coordinateUncertaintyInMeters: sp.iucn === 'VU' ? 5000 : 100,
+          coordinateUncertaintyInMeters: ['CR', 'EN', 'VU'].indexOf(sp.iucn) !== -1 ? 5000 : 100,
           license: 'http://creativecommons.org/licenses/by-nc/4.0/',
           verificationStatus: 'BR-02_4Eyes_Approved'
         };
@@ -437,6 +577,29 @@
         recordCountSample: list.length,
         records: list
       };
+    }
+
+    // Thêm nút tải nhanh toàn bộ quan sát ĐãDuyệt (CSV chuẩn bỏ tọa độ nhạy cảm)
+    var pkgBtnWrap = document.getElementById('dwc-package-btn');
+    if (pkgBtnWrap && pkgBtnWrap.parentNode && !document.getElementById('dwc-export-obs-csv')) {
+      var obsCsvBtn = document.createElement('button');
+      obsCsvBtn.type = 'button';
+      obsCsvBtn.id = 'dwc-export-obs-csv';
+      obsCsvBtn.className = 'inline-flex items-center justify-center px-md py-xs min-h-10 rounded border border-outline bg-surface-card hover:border-primary font-body text-label-lg text-on-surface transition-colors';
+      obsCsvBtn.textContent = 'Xuất CSV quan sát ĐãDuyệt';
+      obsCsvBtn.addEventListener('click', function () {
+        var obs = (window.WIKI_OBSERVATIONS || []).filter(function (o) { return o.status === 'ĐãDuyệt'; });
+        var rows = [['ID', 'MaSD2', 'TenLoai', 'TenKhoaHoc', 'IUCN', 'TinhCu', 'MuaVu', 'SoLuong', 'NguoiQuanSat', 'Ngay', 'GiayPhep']];
+        obs.forEach(function (o) {
+          rows.push([o.id, o.code, o.speciesName, o.latin, o.iucn, o.province, o.season, o.individualCount, o.observer, o.observedAt, o.license]);
+        });
+        var csv = '\uFEFF' + rows.map(function (r) {
+          return r.map(function (c) { return '"' + String(c || '').replace(/"/g, '""') + '"'; }).join(',');
+        }).join('\r\n');
+        downloadTextFile('dbscl-observations-approved.csv', csv, 'text/csv;charset=utf-8');
+        notify('Đã xuất CSV quan sát công khai (BR-02)', obs.length + ' bản ghi ĐãDuyệt (đã loại cột tọa độ nhạy cảm).');
+      });
+      pkgBtnWrap.parentNode.appendChild(obsCsvBtn);
     }
 
     root.querySelectorAll('.dwc-export-btn').forEach(function (btn) {
@@ -1033,6 +1196,53 @@
     var cards = Array.prototype.slice.call(root.querySelectorAll('.event-card'));
     var regState = readJsonStorage(STORAGE_EVENT_REG, {});
 
+    // Bổ sung 4 sự kiện BioBlitz thực địa mới phủ khắp ĐBSCL + tải lịch .ics
+    var firstEventCard = cards[0];
+    if (firstEventCard && firstEventCard.parentNode && !root.querySelector('[data-event-id="bb-vinhlong-2027"]')) {
+      var extraEvents = [
+        { id: 'bb-angiang-2027', region: 'an-giang', date: '10/01/2027', dtStart: '20270110T063000', title: 'BioBlitz Thiên địch & Bờ hoa Tứ giác Long Xuyên', place: 'Thoại Sơn, An Giang', desc: 'Khảo sát mật độ Nhện sói, Bọ xít mù xanh và Ong ký sinh trứng rầy vụ Đông Xuân cùng Viện Lúa ĐBSCL.' },
+        { id: 'bb-vinhlong-2027', region: 'vinh-long', date: '24/01/2027', dtStart: '20270124T073000', title: 'Khảo sát Kiến vàng & Côn trùng Vườn Cam Cù lao', place: 'Tam Bình, Vĩnh Long', desc: 'Đánh giá mô hình nuôi Kiến vàng Oecophylla cắt đứt véc-tơ Rầy chổng cánh truyền bệnh Greening.' },
+        { id: 'bb-camau-2027', region: 'ca-mau', date: '08/02/2027', dtStart: '20270208T070000', title: 'Số hóa Đước đôi & Mắm trắng Bãi bồi Đất Mũi', place: 'VQG Mũi Cà Mau', desc: 'Đo sinh trưởng đai rừng ngập mặn tiên phong, ghi nhận mẫu Herbarium và tín hiệu âm thanh ong mật.' },
+        { id: 'bb-langsen-2027', region: 'dong-thap', date: '21/02/2027', dtStart: '20270221T060000', title: 'Quan trắc Sếu đầu đỏ & Đồng cỏ năng kim Láng Sen', place: 'KBT Láng Sen · Tây Ninh (Long An cũ)', desc: 'Đếm đàn chim nước di cư mùa khô dưới hướng dẫn kiểm lâm; áp dụng quy chuẩn bảo mật tọa độ 5×5 km.' }
+      ];
+      extraEvents.forEach(function (ev) {
+        var card = document.createElement('article');
+        card.className = 'event-card bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-sm soft-card';
+        card.dataset.region = ev.region;
+        card.innerHTML =
+          '<div class="flex items-center justify-between gap-xs">' +
+          '<span class="px-xs py-0.5 rounded bg-primary/10 text-primary-strong font-mono text-mono-sm">BioBlitz 2027</span>' +
+          '<span class="font-mono text-mono-sm text-on-surface-muted">' + escapeHtml(ev.date) + '</span>' +
+          '</div>' +
+          '<h3 class="font-headline text-title-lg text-on-surface">' + escapeHtml(ev.title) + '</h3>' +
+          '<p class="font-body text-label-sm text-primary-strong">' + escapeHtml(ev.place) + '</p>' +
+          '<p class="font-body text-body-md text-on-surface-muted">' + escapeHtml(ev.desc) + '</p>' +
+          '<div class="mt-auto pt-sm border-t border-outline flex flex-wrap items-center justify-between gap-xs">' +
+          '<button type="button" class="event-reg-btn px-md py-xs rounded bg-primary text-on-primary font-body text-label-sm" data-event-id="' + ev.id + '" data-event-title="' + escapeHtml(ev.title) + '">Đăng ký tham gia</button>' +
+          '<button type="button" class="event-ics-btn px-sm py-xs rounded border border-outline bg-surface hover:border-primary font-mono text-mono-sm text-on-surface-muted" data-dt="' + ev.dtStart + '" data-title="' + escapeHtml(ev.title) + '" data-place="' + escapeHtml(ev.place) + '">Lưu lịch .ics</button>' +
+          '</div>';
+        firstEventCard.parentNode.appendChild(card);
+        cards.push(card);
+      });
+      root.querySelectorAll('.event-ics-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var ics = [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'PRODID:-//Biosphere Wiki DBSCL//BioBlitz//VI',
+            'BEGIN:VEVENT',
+            'DTSTART:' + btn.dataset.dt,
+            'SUMMARY:' + btn.dataset.title,
+            'LOCATION:' + btn.dataset.place,
+            'END:VEVENT',
+            'END:VCALENDAR'
+          ].join('\r\n');
+          downloadTextFile('bioblitz-' + btn.dataset.dt + '.ics', ics, 'text/calendar;charset=utf-8');
+          notify('Đã tạo tệp lịch BioBlitz (.ics)', btn.dataset.title);
+        });
+      });
+    }
+
     filterBtns.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var region = btn.dataset.region || 'all';
@@ -1100,79 +1310,33 @@
       });
     });
 
-    // Bộ câu hỏi trắc nghiệm Quiz chấm điểm trực tiếp
+    // Bộ câu hỏi trắc nghiệm Quiz chấm điểm trực tiếp: nạp đầy đủ 30 câu từ WIKI_QUIZ_BANK + lọc chuyên đề/độ khó + đề thi nhanh 10 câu + Streak
     var imgDir = '../assets/stitch/p_learning_h_c_t_p_quiz_t_i_n_hoc_tap_biosphere_wiki_bscl/';
-    var p10Dir = '../assets/stitch/p10_nh_n_di_n_nh_ai_h_i_p_c_ngu_n_hoi_dap_biosphere_wiki_bscl/';
-    var QUESTIONS = [
-      {
-        img: imgDir + 'image_2.png',
-        caption: 'Ảnh tiêu bản CC BY-NC 4.0 · Vùng Tứ giác Long Xuyên',
-        q: 'Đặc điểm hình thái nào giúp phân biệt nhanh trưởng thành Rầy nâu với Rầy lưng trắng ngoài ruộng?',
-        options: [
-          'Không có sọc trắng dọc giữa lưng ngực trước',
-          'Toàn thân có màu xanh lục sáng bóng',
-          'Chóp cánh trước có đốm đen hình bán nguyệt',
-          'Chỉ chích hút ở phần ngọn lá đòng'
-        ],
-        answer: 0,
-        explain: 'Nilaparvata lugens có màu nâu đồng nhất, không có dải trắng dọc ngực như Sogatella furcifera và thường tập trung ở gốc thân lúa sát mặt nước.'
-      },
-      {
-        img: p10Dir + 'image_4.png',
-        caption: 'Ảnh thiên địch ruộng lúa · Cần Thơ',
-        q: 'Nhện sói (Pardosa pseudoannulata) hỗ trợ phòng trừ dịch hại lúa theo cơ chế nào?',
-        options: [
-          'Ký sinh vào bên trong trứng sâu đục thân',
-          'Bắt mồi trực tiếp rầy nâu và sâu cuốn lá tuổi nhỏ mà không giăng lưới',
-          'Tiết chất xua đuổi khiến nấm đạo ôn không nảy mầm',
-          'Chỉ ăn phấn hoa dại ở bờ ruộng'
-        ],
-        answer: 1,
-        explain: 'Nhện sói là thiên địch bắt mồi chủ lực trên mặt ruộng lúa ĐBSCL; bảo vệ bờ cỏ không phun thuốc sớm giúp duy trì mật số nhện sói.'
-      },
-      {
-        img: p10Dir + 'image_3.png',
-        caption: 'Mẫu bệnh hại lúa · Vụ Đông Xuân',
-        q: 'Triệu chứng điển hình của bệnh Đạo ôn lá (Pyricularia oryzae) trên ruộng lúa là gì?',
-        options: [
-          'Lá cháy bạc dọc hai mép từ ngọn xuống kèm giọt dịch đục',
-          'Vết bệnh hình thoi hai đầu nhọn, tâm xám trắng, viền nâu sẫm',
-          'Hạt lúa biến thành khối bào tử màu vàng cam',
-          'Bẹ lá xuất hiện vằn da hổ và hạch nấm nâu'
-        ],
-        answer: 1,
-        explain: 'Đạo ôn lá tạo vết hình thoi đặc trưng; bệnh lây lan nhanh khi thời tiết âm u, sương đêm dày và ruộng bón thừa phân đạm.'
-      },
-      {
-        img: imgDir + 'image_2.png',
-        caption: 'Quy chế bảo tồn & Kiểm duyệt 4 mắt (BR-06)',
-        q: 'Tọa độ GPS của loài thuộc danh mục Sách Đỏ (IUCN VU/EN/CR) được xử lý ra sao khi hiển thị cho tài khoản Khách?',
-        options: [
-          'Công khai chính xác tới 6 chữ số thập phân để dễ tìm',
-          'Xóa toàn bộ bài viết khỏi kho lưu trữ',
-          'Tự động làm mờ thành lưới 5×5 km nhằm chống săn bắt trái phép',
-          'Chỉ ẩn tên tiếng Việt và giữ nguyên tọa độ'
-        ],
-        answer: 2,
-        explain: 'Theo quy tắc ABAC bảo vệ tọa độ nhạy cảm, tài khoản Khách và Thành viên phổ thông chỉ xem vùng đệm 5×5 km; chuyên gia được phân vùng mới xem tọa độ gốc.'
-      },
-      {
-        img: p10Dir + 'image_2.png',
-        caption: 'Quy trình Kiểm soát Dịch hại Tổng hợp (IPM)',
-        q: 'Yếu tố nào sau đây KHÔNG thuộc nguyên tắc quản lý rầy nâu bền vững tại ĐBSCL?',
-        options: [
-          'Gieo sạ đồng loạt né rầy và sử dụng giống kháng',
-          'Duy trì ruộng bờ hoa bảo tồn ong ký sinh và nhện sói',
-          'Phun thuốc phổ rộng định kỳ ngay từ đầu vụ để phòng ngừa',
-          'Theo dõi số liệu bẫy đèn kết hợp kiểm tra mật số gốc lúa'
-        ],
-        answer: 2,
-        explain: 'Phun thuốc phổ rộng sớm đầu vụ tiêu diệt thiên địch như nhện sói và bọ rùa, dẫn đến nguy cơ bùng phát rầy nâu cuối vụ.'
-      }
-    ];
+    var speciesMap = {};
+    getSpeciesList().forEach(function (sp) { speciesMap[sp.id] = sp; });
+    var ALL_QUESTIONS = (Array.isArray(window.WIKI_QUIZ_BANK) && window.WIKI_QUIZ_BANK.length)
+      ? window.WIKI_QUIZ_BANK.map(function (item) {
+          var sp = speciesMap[item.speciesId];
+          return {
+            id: item.id,
+            group: item.group,
+            groupLabel: item.groupLabel,
+            difficulty: item.difficulty || 'Trung bình',
+            img: sp && sp.image ? ('../' + sp.image) : (imgDir + 'image_2.png'),
+            caption: (item.groupLabel || 'Kiến thức ĐBSCL') + ' · Mức: ' + (item.difficulty || 'Trung bình') + ' · Nguồn: ' + (item.ref || 'BR-02'),
+            q: item.question,
+            options: item.options,
+            answer: item.answerIndex,
+            explain: item.explanation
+          };
+        })
+      : [];
 
+    var QUESTIONS = ALL_QUESTIONS.slice();
     var qIndex = 0;
     var score = 0;
+    var streak = 0;
+    var bestScore = Number(localStorage.getItem('wiki_quiz_best_v1') || 0);
     var answered = false;
 
     var qImg = document.getElementById('quiz-img');
@@ -1188,8 +1352,62 @@
     var qResetBtn = document.getElementById('quiz-reset-btn');
     var quizTabBtn = root.querySelector('.learn-tab[data-tab="quiz"]');
 
+    // Chèn thanh lọc chuyên đề, độ khó & đề thi nhanh 10 câu ngay trên tab Quiz
+    var tabQuizEl = document.getElementById('tab-quiz');
+    if (tabQuizEl && ALL_QUESTIONS.length && !document.getElementById('quiz-filter-bar')) {
+      var groupMap = {};
+      ALL_QUESTIONS.forEach(function (q) { groupMap[q.group] = q.groupLabel; });
+      var filterBar = document.createElement('div');
+      filterBar.id = 'quiz-filter-bar';
+      filterBar.className = 'mb-md p-md rounded-lg bg-surface-card border border-outline flex flex-wrap items-center justify-between gap-sm';
+      filterBar.innerHTML =
+        '<div class="flex flex-wrap items-center gap-xs">' +
+        '<select id="quiz-group-select" aria-label="Lọc chuyên đề Quiz" class="px-sm py-xs rounded border border-outline bg-surface font-body text-label-sm text-on-surface">' +
+        '<option value="all">Tất cả chuyên đề (' + ALL_QUESTIONS.length + ' câu)</option>' +
+        Object.keys(groupMap).sort().map(function (k) {
+          return '<option value="' + escapeHtml(k) + '">' + escapeHtml(groupMap[k]) + '</option>';
+        }).join('') +
+        '</select>' +
+        '<select id="quiz-diff-select" aria-label="Lọc độ khó Quiz" class="px-sm py-xs rounded border border-outline bg-surface font-body text-label-sm text-on-surface">' +
+        '<option value="all">Mọi độ khó</option><option value="Cơ bản">Cơ bản</option><option value="Trung bình">Trung bình</option><option value="Nâng cao">Nâng cao</option>' +
+        '</select>' +
+        '<button type="button" id="quiz-shuffle-10" class="px-sm py-xs rounded bg-primary text-on-primary font-body text-label-sm">Đề thi nhanh 10 câu</button>' +
+        '</div>' +
+        '<span id="quiz-streak-badge" class="font-mono text-mono-sm text-primary-strong">Chuỗi đúng: 0 · Kỷ lục: ' + bestScore + 'đ</span>';
+      tabQuizEl.insertBefore(filterBar, tabQuizEl.firstChild);
+
+      function applyQuizFilter(limitTen) {
+        var grp = document.getElementById('quiz-group-select').value;
+        var diff = document.getElementById('quiz-diff-select').value;
+        var pool = ALL_QUESTIONS.filter(function (item) {
+          return (grp === 'all' || item.group === grp) && (diff === 'all' || item.difficulty === diff);
+        });
+        if (!pool.length) pool = ALL_QUESTIONS.slice();
+        if (limitTen) {
+          pool = pool.slice();
+          for (var i = pool.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+          }
+          pool = pool.slice(0, Math.min(10, pool.length));
+        }
+        QUESTIONS = pool;
+        qIndex = 0;
+        score = 0;
+        streak = 0;
+        renderQuestion();
+      }
+
+      document.getElementById('quiz-group-select').addEventListener('change', function () { applyQuizFilter(false); });
+      document.getElementById('quiz-diff-select').addEventListener('change', function () { applyQuizFilter(false); });
+      document.getElementById('quiz-shuffle-10').addEventListener('click', function () {
+        applyQuizFilter(true);
+        notify('Đã tạo đề thi nhanh 10 câu ngẫu nhiên', 'Trả lời liên tiếp để tăng chuỗi Streak!');
+      });
+    }
+
     function renderQuestion() {
-      if (!qTitle || !qOptionsBox) return;
+      if (!qTitle || !qOptionsBox || !QUESTIONS.length) return;
       var item = QUESTIONS[qIndex];
       answered = false;
       if (qImg) qImg.src = item.img;
@@ -1198,6 +1416,8 @@
       if (qScoreEl) qScoreEl.textContent = 'Điểm hiện tại: ' + score + '/' + (QUESTIONS.length * 20);
       if (qProgress) qProgress.style.width = Math.round(((qIndex + 1) / QUESTIONS.length) * 100) + '%';
       if (quizTabBtn) quizTabBtn.textContent = 'Quiz tương tác (' + (qIndex + 1) + '/' + QUESTIONS.length + ')';
+      var streakEl = document.getElementById('quiz-streak-badge');
+      if (streakEl) streakEl.textContent = 'Chuỗi đúng: ' + streak + ' · Kỷ lục: ' + bestScore + 'đ';
       qTitle.textContent = item.q;
       if (qExplainBox) qExplainBox.hidden = true;
       if (qNextBtn) qNextBtn.textContent = (qIndex === QUESTIONS.length - 1) ? 'Xem tổng kết' : 'Câu tiếp theo →';
@@ -1228,12 +1448,20 @@
 
           if (chosen === correct) {
             score += 20;
-            notify('Chính xác (+20 điểm)', 'Tổng điểm: ' + score + '/' + (QUESTIONS.length * 20));
+            streak += 1;
+            if (score > bestScore) {
+              bestScore = score;
+              try { localStorage.setItem('wiki_quiz_best_v1', String(bestScore)); } catch (_) {}
+            }
+            notify('Chính xác (+20 điểm · Chuỗi ' + streak + ')', 'Tổng điểm: ' + score + '/' + (QUESTIONS.length * 20));
           } else {
+            streak = 0;
             notify('Chưa chính xác', 'Hãy xem phần giải thích khoa học bên dưới.', true);
           }
 
           if (qScoreEl) qScoreEl.textContent = 'Điểm hiện tại: ' + score + '/' + (QUESTIONS.length * 20);
+          var stBadge = document.getElementById('quiz-streak-badge');
+          if (stBadge) stBadge.textContent = 'Chuỗi đúng: ' + streak + ' · Kỷ lục: ' + bestScore + 'đ';
           if (qExplainText) qExplainText.textContent = item.explain;
           if (qExplainBox) qExplainBox.hidden = false;
         });
@@ -1248,7 +1476,7 @@
         } else {
           notify('Hoàn thành bài Quiz!', 'Bạn đạt ' + score + '/' + (QUESTIONS.length * 20) + ' điểm.');
           if (qExplainBox && qExplainText) {
-            qExplainText.textContent = 'Bạn đã hoàn thành toàn bộ ' + QUESTIONS.length + ' câu hỏi với tổng điểm ' + score + '/' + (QUESTIONS.length * 20) + '. Nhấn "Làm lại từ đầu" để ôn tập lại.';
+            qExplainText.textContent = 'Bạn đã hoàn thành toàn bộ ' + QUESTIONS.length + ' câu hỏi với tổng điểm ' + score + '/' + (QUESTIONS.length * 20) + '. Nhấn "Làm lại từ đầu" hoặc "Đề thi nhanh 10 câu" để ôn tập tiếp.';
             qExplainBox.hidden = false;
           }
         }
@@ -1259,6 +1487,7 @@
       qResetBtn.addEventListener('click', function () {
         qIndex = 0;
         score = 0;
+        streak = 0;
         renderQuestion();
         notify('Đã khởi động lại bài Quiz', 'Chúc bạn đạt điểm tối đa!');
       });
@@ -1266,15 +1495,64 @@
 
     renderQuestion();
 
-    // Tìm kiếm trong Từ điển Việt - Anh
+    // Mở rộng Từ điển Thuật ngữ Việt - Anh thêm 20 thuật ngữ chuẩn ĐBSCL & hệ thống
+    var glossaryBody = root.querySelector('#tab-glossary tbody');
+    if (glossaryBody && !glossaryBody.dataset.expandedGlossary) {
+      glossaryBody.dataset.expandedGlossary = '1';
+      var extraTerms = [
+        ['Rầy cánh dài / cánh ngắn', 'Macropterous / Brachypterous', 'Hai hình thái cánh của rầy nâu: cánh dài bay di cư xa theo gió, cánh ngắn đẻ trứng nhiều tại chỗ.'],
+        ['Rễ thở ngập mặn', 'Pneumatophore', 'Hệ rễ mọc ngược lên khỏi lớp bùn yếm khí của cây Mắm trắng giúp trao đổi oxy khi triều rút.'],
+        ['Rễ chống chân nôm', 'Stilt / Prop root', 'Hệ rễ chống nổi trên mặt bùn của Đước đôi giúp bám giữ bãi bồi và tiêu tán sóng biển.'],
+        ['Cỏ năng kim', 'Eleocharis dulcis', 'Loài cỏ củ thủy sinh là nguồn thức ăn sống còn của Sếu đầu đỏ mùa khô tại VQG Tràm Chim.'],
+        ['Ngưỡng phòng trừ kinh tế', 'Economic Injury Level (EIL)', 'Mật độ dịch hại tối thiểu bắt đầu gây thiệt hại vượt chi phí phòng trừ; cơ sở kích hoạt IPM.'],
+        ['Ruộng lúa bờ hoa', 'Ecological Engineering', 'Trồng hoa ven bờ ruộng nuôi ong ký sinh, nhện sói và bọ rùa giúp giảm 30–40% thuốc trừ sâu.'],
+        ['Bệnh Vàng lá Greening', 'Huanglongbing (HLB)', 'Bệnh vi khuẩn mạch libe nguy hiểm trên cam quýt do Rầy chổng cánh truyền bệnh.'],
+        ['Thiên địch ký sinh trứng', 'Egg Parasitoid', 'Ong siêu nhỏ như Anagrus hoặc Trichogramma đẻ trứng vào trong trứng sâu hại để diệt từ phôi.'],
+        ['Đất phèn hoạt động', 'Active Acid Sulfate Soil', 'Đất vùng Đồng Tháp Mười & Tứ giác Long Xuyên có pH thấp (3.5–5.0), đặc trưng rừng Tràm cừ.'],
+        ['Xâm nhập mặn (‰)', 'Salinity Intrusion', 'Độ muối hòa tan tính bằng gam muối/lít nước; > 1‰ đã gây nguy hiểm cho vườn Sầu riêng Ri6.'],
+        ['Chỉ số đa dạng Shannon H\'', 'Shannon Diversity Index', 'Thước đo mức độ phong phú và cân bằng quần xã sinh vật tại một sinh cảnh khảo sát.'],
+        ['Đồ thị tương tác GloBI', 'Global Biotic Interactions', 'Kho chuẩn hóa quan hệ sinh học (PREYS_ON, PARASITIZES, POLLINATES, VECTOR_OF) kèm DOI.'],
+        ['Mô hình thuộc tính EAV', 'Entity–Attribute–Value', 'Thiết kế TaxonFeature + FeatureValue lưu đặc trưng hình thái linh hoạt không cần sửa bảng SQL.'],
+        ['Cổng công khai BR-02', 'Public Approval Gate', 'Bất biến đảm bảo khách và API chỉ truy xuất hồ sơ, ảnh và quan sát đã ở trạng thái ĐãDuyệt.'],
+        ['Kiểm duyệt 4 mắt BR-06', 'Four-Eyes Review', 'Chặn tác giả tự duyệt đóng góp của mình; bắt buộc chuyên gia độc lập thẩm định 2 bước.'],
+        ['Lưới làm mờ 5×5 km', '5×5 km Geoprivacy Grid', 'Cơ chế ẩn tọa độ GPS gốc của loài Sách Đỏ (CR/EN/VU) đối với tài khoản phổ thông.'],
+        ['Đối chiếu địa giới BR-18', 'ProvinceAlias NQ 202/2025', 'Ánh xạ hai chiều giữa 5 đơn vị vùng lõi + Tây Ninh (2026) và 13 tỉnh, thành ĐBSCL cũ.'],
+        ['Suy luận biên TensorRT FP16', 'Edge Inference on Jetson', 'Tối ưu YOLOv12 trên Jetson Orin Nano đạt 192 FPS, độ trễ 5.2 ms ngoài đồng ruộng không cần mạng.'],
+        ['Cờ độ tin cậy thấp', 'LowConfidenceFlag (< 0.5)', 'Cảnh báo tự động khi mô hình AI nhận diện dưới ngưỡng 50% để chuyển chuyên gia kiểm chứng.'],
+        ['Gói dữ liệu Darwin Core', 'Darwin Core Archive (DwC-A)', 'Chuẩn quốc tế của GBIF trao đổi hồ sơ loài, quan sát SD-2 và tài nguyên media kèm giấy phép CC.']
+      ];
+      extraTerms.forEach(function (t) {
+        var tr = document.createElement('tr');
+        tr.className = 'border-t border-outline';
+        tr.innerHTML =
+          '<td class="py-sm px-md font-body text-label-lg text-on-surface font-medium">' + escapeHtml(t[0]) + '</td>' +
+          '<td class="py-sm px-md font-mono text-mono-sm text-primary-strong">' + escapeHtml(t[1]) + '</td>' +
+          '<td class="py-sm px-md font-body text-body-md text-on-surface-muted">' + escapeHtml(t[2]) + '</td>';
+        glossaryBody.appendChild(tr);
+      });
+    }
+
+    // Tìm kiếm trong Từ điển Việt - Anh (kèm bộ đếm kết quả)
     var glossarySearch = document.getElementById('glossary-search');
     if (glossarySearch) {
       var rows = Array.prototype.slice.call(root.querySelectorAll('#tab-glossary tbody tr'));
+      var gCount = document.getElementById('glossary-count');
+      if (!gCount && glossarySearch.parentNode) {
+        gCount = document.createElement('span');
+        gCount.id = 'glossary-count';
+        gCount.className = 'font-mono text-mono-sm text-on-surface-muted';
+        gCount.textContent = rows.length + ' thuật ngữ';
+        glossarySearch.parentNode.appendChild(gCount);
+      }
       glossarySearch.addEventListener('input', function () {
         var q = foldText(glossarySearch.value);
+        var visible = 0;
         rows.forEach(function (r) {
-          r.hidden = q && foldText(r.textContent).indexOf(q) === -1;
+          var hide = Boolean(q && foldText(r.textContent).indexOf(q) === -1);
+          r.hidden = hide;
+          if (!hide) visible++;
         });
+        if (gCount) gCount.textContent = visible + '/' + rows.length + ' thuật ngữ';
       });
     }
   }
@@ -1328,6 +1606,31 @@
     var cards = Array.prototype.slice.call(root.querySelectorAll('.news-card'));
     var searchInput = document.getElementById('news-search');
     var activeTag = 'all';
+
+    // Tự động đồng bộ thêm các bài nghiên cứu ĐãDuyệt từ WIKI_EDITORIAL vào lưới Tin tức
+    var firstNewsCard = cards[0];
+    if (firstNewsCard && firstNewsCard.parentNode && Array.isArray(window.WIKI_EDITORIAL)) {
+      var existingNews = foldText(firstNewsCard.parentNode.textContent || '');
+      window.WIKI_EDITORIAL.forEach(function (ed) {
+        if (existingNews.indexOf(foldText(ed.title.slice(0, 28))) !== -1) return;
+        var card = document.createElement('article');
+        card.className = 'news-card bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-sm soft-card';
+        card.dataset.tag = ed.openAccess ? 'nghien-cuu' : 'ipm';
+        card.innerHTML =
+          '<div class="flex flex-wrap items-center justify-between gap-xs">' +
+          '<span class="px-xs py-0.5 rounded bg-primary/10 text-primary-strong font-mono text-mono-sm">Tạp chí Mekong · ' + escapeHtml(ed.language) + '</span>' +
+          '<span class="font-mono text-mono-sm text-on-surface-muted">' + escapeHtml(ed.publishedAt) + ' · ' + ed.readMinutes + ' phút đọc</span>' +
+          '</div>' +
+          '<h3 class="font-headline text-title-lg text-on-surface">' + escapeHtml(ed.title) + '</h3>' +
+          '<p class="font-body text-body-md text-on-surface-muted">' + escapeHtml(ed.summary) + '</p>' +
+          '<div class="mt-auto pt-sm border-t border-outline flex flex-wrap items-center justify-between gap-xs">' +
+          '<span class="font-body text-label-sm text-on-surface-muted">' + escapeHtml(ed.authors) + '</span>' +
+          '<a href="article-detail.html?id=' + encodeURIComponent(ed.id) + '" class="font-body text-label-sm text-primary-strong hover:underline">Đọc chi tiết →</a>' +
+          '</div>';
+        firstNewsCard.parentNode.appendChild(card);
+        cards.push(card);
+      });
+    }
 
     function applyFilter() {
       var q = foldText(searchInput ? searchInput.value : '');

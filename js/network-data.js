@@ -14,7 +14,19 @@ window.WIKI_KG = window.WIKI_KG || {
       { id: 'tamarixia', name: 'Ong ký sinh rầy chổng cánh', latin: 'Tamarixia radiata', kind: 'Thiên địch', iucn: 'NE', group: 'insect', docCount: 22 },
       { id: 'tram', name: 'Tràm cừ ĐBSCL', latin: 'Melaleuca cajuputi', kind: 'Thực vật ngập nước', iucn: 'LC', group: 'plant', docCount: 34 },
       { id: 'sen-hong', name: 'Sen hồng Đồng Tháp', latin: 'Nelumbo nucifera', kind: 'Thực vật thủy sinh', iucn: 'LC', group: 'plant', docCount: 29 },
-      { id: 'ong-mat', name: 'Ong mật phương Đông', latin: 'Apis cerana', kind: 'Thụ phấn', iucn: 'LC', group: 'insect', docCount: 21 }
+      { id: 'ong-mat', name: 'Ong mật phương Đông', latin: 'Apis cerana', kind: 'Thụ phấn', iucn: 'LC', group: 'insect', docCount: 21 },
+      { id: 'bo-xit-mu-xanh', name: 'Bọ xít mù xanh', latin: 'Cyrtorhinus lividipennis', kind: 'Thiên địch', iucn: 'LC', group: 'insect', docCount: 18 },
+      { id: 'kien-vang', name: 'Kiến vàng', latin: 'Oecophylla smaragdina', kind: 'Thiên địch vườn cây', iucn: 'LC', group: 'insect', docCount: 26 },
+      { id: 'sau-rieng', name: 'Sầu riêng Ri6', latin: 'Durio zibethinus', kind: 'Cây ăn trái', iucn: 'LC', group: 'plant', docCount: 23 },
+      { id: 'xoai-cat', name: 'Xoài cát Hòa Lộc', latin: 'Mangifera indica', kind: 'Cây ăn trái', iucn: 'LC', group: 'plant', docCount: 22 },
+      { id: 'than-thu', name: 'Bệnh Thán thư xoài', latin: 'Colletotrichum gloeosporioides', kind: 'Bệnh cây trồng', iucn: '—', group: 'disease', docCount: 19 },
+      { id: 'duoc-doi', name: 'Đước đôi', latin: 'Rhizophora apiculata', kind: 'Thực vật ngập mặn', iucn: 'LC', group: 'plant', docCount: 32 },
+      { id: 'mam-trang', name: 'Mắm trắng', latin: 'Avicennia alba', kind: 'Thực vật tiên phong', iucn: 'LC', group: 'plant', docCount: 24 },
+      { id: 'dua-nuoc', name: 'Dừa nước', latin: 'Nypa fruticans', kind: 'Thực vật nước lợ', iucn: 'LC', group: 'plant', docCount: 20 },
+      { id: 'seu-dau-do', name: 'Sếu đầu đỏ', latin: 'Grus antigone sharpii', kind: 'Sách Đỏ IUCN VU', iucn: 'VU', group: 'animal', docCount: 35 },
+      { id: 'ca-tra-dau', name: 'Cá tra dầu', latin: 'Pangasianodon gigas', kind: 'Sách Đỏ IUCN CR', iucn: 'CR', group: 'animal', docCount: 28 },
+      { id: 'co-nhan', name: 'Cò nhạn', latin: 'Anastomus oscitans', kind: 'Chim ăn ốc tự nhiên', iucn: 'LC', group: 'animal', docCount: 17 },
+      { id: 'oc-buou-vang', name: 'Ốc bươu vàng', latin: 'Pomacea canaliculata', kind: 'Sinh vật xâm lấn', iucn: 'LC', group: 'animal', docCount: 25 }
     ],
     edges: [
       { id: 'e1', source: 'nhen-soi', target: 'ray-nau', relation: 'PREYS_ON', label: 'Săn mồi', confidence: 0.96, doi: '10.1016/j.biocontrol.2022.104912', quote: 'Pardosa pseudoannulata khống chế rầy nâu tuổi 2-5 tại ruộng lúa ĐBSCL.' },
@@ -32,6 +44,18 @@ window.WIKI_KG = window.WIKI_KG || {
       { id: 'e13', source: 'diaphorina', target: 'cam-sanh', relation: 'HOST_OF', label: 'Chích hút đọt non', confidence: 0.92, doi: '10.1093/jee/toab112', quote: 'Rầy chổng cánh đẻ trứng và chích hút trên đọt non cam quýt.' },
       { id: 'e14', source: 'ong-mat', target: 'tram', relation: 'POLLINATES', label: 'Thụ phấn & mật', confidence: 0.91, doi: '10.1080/00218839.2021.1932011', quote: 'Ong mật Apis cerana thụ phấn hoa tràm rừng U Minh và Trà Sư.' },
       { id: 'e15', source: 'ong-mat', target: 'sen-hong', relation: 'POLLINATES', label: 'Thụ phấn hoa sen', confidence: 0.88, doi: '10.1016/j.apidae.2020.04.009', quote: 'Thụ phấn tự nhiên cho đầm sen hồng Đồng Tháp Mười.' },
-      { id: 'e16', source: 'nhen-soi', target: 'bo-rua', relation: 'SYMBIOTIC_WITH', label: 'Đồng hỗ trợ IPM', confidence: 0.78, doi: '10.1016/j.biocontrol.2022.104912', quote: 'Tổ hợp thiên địch đa tầng giúp giữ mật số rầy dưới ngưỡng kinh tế.' }
+      { id: 'e16', source: 'nhen-soi', target: 'bo-rua', relation: 'SYMBIOTIC_WITH', label: 'Đồng hỗ trợ IPM', confidence: 0.78, doi: '10.1016/j.biocontrol.2022.104912', quote: 'Tổ hợp thiên địch đa tầng giúp giữ mật số rầy dưới ngưỡng kinh tế.' },
+      { id: 'e17', source: 'bo-xit-mu-xanh', target: 'ray-nau', relation: 'PREYS_ON', label: 'Hút trứng rầy', confidence: 0.94, doi: '10.1016/j.biocontrol.2022.104912', quote: 'Cyrtorhinus lividipennis tiêu thụ 4–8 trứng rầy nâu mỗi ngày.' },
+      { id: 'e18', source: 'kien-vang', target: 'diaphorina', relation: 'PREYS_ON', label: 'Săn rầy trên tán', confidence: 0.93, doi: '10.5281/zenodo.1128401', quote: 'Kiến vàng Oecophylla smaragdina giảm 86% mật số rầy chổng cánh trên vườn cam.' },
+      { id: 'e19', source: 'kien-vang', target: 'cam-sanh', relation: 'SYMBIOTIC_WITH', label: 'Làm tổ bảo vệ tán', confidence: 0.92, doi: '10.5281/zenodo.1128401', quote: 'Kiến vàng bảo vệ chồi non cam sành khỏi sâu ăn lá và rầy chổng cánh.' },
+      { id: 'e20', source: 'kien-vang', target: 'sau-rieng', relation: 'SYMBIOTIC_WITH', label: 'Bảo vệ đọt non', confidence: 0.87, doi: '10.5281/zenodo.1128401', quote: 'Kiến vàng tuần tra tán lá giúp hạn chế rầy nhảy sầu riêng.' },
+      { id: 'e21', source: 'than-thu', target: 'xoai-cat', relation: 'PATHOGEN_OF', label: 'Gây thán thư hoa/trái', confidence: 0.95, doi: '10.1016/j.cropro.2023.106218', quote: 'Colletotrichum gloeosporioides gây khô bông và đốm đen vỏ trái xoài mùa mưa.' },
+      { id: 'e22', source: 'ong-mat', target: 'xoai-cat', relation: 'POLLINATES', label: 'Thụ phấn chùm hoa', confidence: 0.89, doi: '10.1080/00218839.2021.1932011', quote: 'Ong mật phương Đông tăng tỷ lệ đậu trái trên vườn xoài cát Hòa Lộc.' },
+      { id: 'e23', source: 'mam-trang', target: 'duoc-doi', relation: 'SYMBIOTIC_WITH', label: 'Tiên phong cố định bãi', confidence: 0.96, doi: '10.5281/zenodo.1098412', quote: 'Mắm trắng giữ phù sa bãi bùn non tạo nền vững cho Đước đôi phát triển.' },
+      { id: 'e24', source: 'duoc-doi', target: 'dua-nuoc', relation: 'SYMBIOTIC_WITH', label: 'Phân đai mặn – lợ', confidence: 0.88, doi: '10.5281/zenodo.1098412', quote: 'Chuyển tiếp sinh thái từ đai Đước đôi ven biển vào đai Dừa nước ven kênh lợ.' },
+      { id: 'e25', source: 'seu-dau-do', target: 'tram', relation: 'THRIVES_IN', label: 'Trú ngủ đất ngập nước', confidence: 0.95, doi: '10.5281/zenodo.1112940', quote: 'Sếu đầu đỏ kiếm ăn củ năng kim và trú ẩn tại vùng lõi Tràm Chim.' },
+      { id: 'e26', source: 'co-nhan', target: 'oc-buou-vang', relation: 'PREYS_ON', label: 'Ăn ốc xâm lấn', confidence: 0.94, doi: '10.5281/zenodo.1169044', quote: 'Cò nhạn kiểm soát tự nhiên quần thể ốc bươu vàng tại Đồng Tháp Mười.' },
+      { id: 'e27', source: 'oc-buou-vang', target: 'lua-mua-noi', relation: 'HOST_OF', label: 'Cắn phá mạ non', confidence: 0.95, doi: '10.5281/zenodo.1169044', quote: 'Ốc bươu vàng gây hại mạnh lúa giai đoạn dưới 20 ngày sau sạ.' },
+      { id: 'e28', source: 'ca-tra-dau', target: 'sen-hong', relation: 'SYMBIOTIC_WITH', label: 'Hệ thủy vực mùa lũ', confidence: 0.81, doi: '10.5281/zenodo.1145028', quote: 'Vùng ngập lũ và thảm thực vật thủy sinh đóng vai trò bãi dưỡng mùa nước nổi.' }
     ]
   };
