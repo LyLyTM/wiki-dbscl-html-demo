@@ -1,0 +1,60 @@
+.fg-nav { color: var(--muted); margin-bottom: clamp(20px,3vw,44px); font-size: .9rem; }
+.fg-nav a, .fg-links a, #fg-more a { color: var(--primary-strong); font-weight: 600; text-underline-offset: .25em; }
+.fg-nav a:hover, .fg-links a:hover, #fg-more a:hover { text-decoration: underline; }
+.fg-split { display:grid; gap:clamp(24px,5vw,72px); grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; }
+.fg-line { align-items:start; margin-top:clamp(32px,4vw,56px); border-top:1px solid var(--border); padding-top:clamp(24px,4vw,48px); }
+.fg-flow { display:flex; flex-direction:column; gap:18px; min-width:0; overflow-wrap:anywhere; }
+.fg-flow label, .fg-pair label { display:grid; gap:8px; font-size:.9rem; font-weight:500; min-width:0; }
+.fg-flow :is(input,select,textarea), .fg-pair select { font: inherit; font-weight:400; min-width:0; width:100%; }
+.fg-switch { max-width:22rem; }
+.fg-latin { font: italic clamp(1.4rem,2.3vw,2.1rem)/1.2 var(--font-serif); color:var(--primary-strong); }
+.fg-figure { position:relative; overflow:hidden; border-radius:var(--radius-md); margin:0; background:var(--primary-soft); }
+.fg-figure img { object-fit:cover; width:100%; aspect-ratio:3/2; height:auto; }
+.fg-figure figcaption { position:absolute; bottom:14px; left:14px; right:14px; width:fit-content; max-width:calc(100% - 28px); background:var(--surface); color:var(--ink); font-size:.82rem; padding:.6rem .8rem; border-radius:9px; }
+.fg-facts > div { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:16px; border-bottom:1px solid var(--border); padding-block:14px; }
+.fg-facts dt, #fg-count { color:var(--muted); }
+.fg-links a { display:flex; align-items:center; justify-content:space-between; gap:8px; padding-block:14px; border-top:1px solid var(--border); }
+.fg-links a::after { content:'↗'; }
+.fg-preview { position:sticky; top:100px; }
+.fg-pair { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:end; gap:16px; margin:32px 0 20px; }
+#fg-comparison { margin-block:20px; }
+#fg-comparison > div { display:grid; grid-template-columns:minmax(0,1fr) repeat(2,minmax(0,1.7fr)); gap:18px; padding:18px 0; overflow-wrap:anywhere; }
+#fg-comparison > div + div { border-top:1px solid var(--border); }
+#fg-comparison dt { color:var(--muted); font-size:.9rem; }
+#fg-comparison > div:first-child dd { color:var(--primary-strong); font-weight:600; }
+#fg-story { max-width:1080px; margin-inline:auto; }
+.wiki-next #fg-story h1 { font-size:clamp(2rem,4.1vw,3.75rem); line-height:1.1; text-wrap:balance; }
+#fg-story img { aspect-ratio: 3/1; }
+.fg-story-body { width:min(100%,76ch); margin:1.5rem auto; }
+#fg-reference { padding:16px; border-left:3px solid var(--accent); background:var(--primary-soft); }
+#fg-status { color:var(--primary-strong); }
+@media(max-width:760px) {
+  .fg-split { grid-template-columns:minmax(0,1fr); }
+  .fg-preview { position:static; }
+  #fg-story img { aspect-ratio: 3/2; }
+  .fg-pair { grid-template-columns:minmax(0,1fr); }
+  .fg-pair button { grid-row:3; }
+  #fg-comparison > div { grid-template-columns:repeat(2,minmax(0,1fr)); font-size:.92rem; gap:10px; }
+  #fg-comparison dt { grid-column:1/-1; }
+}
+@media print {
+  .fg-nav, #fg-story button, #fg-status, #fg-links, #fg-story h2:last-of-type { display:none; }
+}
+:is(#main-plants,#main-diseases) .taxon-card .art {
+  display:flex;
+  justify-content:space-between;
+  aspect-ratio:auto;
+  height:auto;
+  min-height:88px;
+  padding:18px 22px;
+  background:var(--primary-soft);
+  color:var(--primary-strong);
+}
+:is(#main-plants,#main-diseases) .taxon-card .fg-tag {
+  font:500 .76rem var(--font-mono);
+  text-transform:uppercase;
+  letter-spacing:.045em;
+}
+:is(#main-plants,#main-diseases) .taxon-card .art .material-symbols-outlined {
+  font-size:32px !important;
+}

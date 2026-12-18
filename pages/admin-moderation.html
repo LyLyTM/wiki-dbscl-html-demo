@@ -1,0 +1,189 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Trung tâm Điều tiết Ban &amp; Khiếu nại · Biosphere Wiki ĐBSCL</title>
+  <script>
+    (function () {
+      try {
+        var r = document.documentElement;
+        var sz = localStorage.getItem('kb-text-size');
+        if (sz === '100' || sz === '112' || sz === '125') r.dataset.kbTextSize = sz;
+        var lg = localStorage.getItem('kb-lang');
+        if (lg === 'vi' || lg === 'en') r.setAttribute('lang', lg);
+        var pr = localStorage.getItem('wiki_theme_preset');
+        if (pr) r.dataset.themePreset = pr;
+        var ct = localStorage.getItem('wiki_a11y_contrast');
+        if (ct) r.dataset.a11yContrast = ct;
+        var mt = localStorage.getItem('wiki_a11y_motion');
+        if (mt) r.dataset.a11yMotion = mt;
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../css/fluid.css">
+  <link rel="stylesheet" href="../assets/styles/5dcc1a66.css">
+  <link rel="stylesheet" href="../assets/fonts/fonts.css">
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-strong': '#0D6847',
+        'on-primary-strong': '#FFFFFF',
+        'primary': '#188058',
+        'on-primary': '#FFFFFF',
+        'accent': '#52A882',
+        'on-accent': '#161B19',
+        'surface': '#FAF6ED',
+        'on-surface': '#161B19',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#161B19',
+        'on-surface-muted': '#5A635E',
+        'outline': '#E5DFD2',
+        'error': '#C94040',
+        'on-error': '#FFFFFF'
+      },
+      borderRadius: { 'sm': '4px', 'DEFAULT': '8px', 'md': '12px', 'lg': '16px', 'xl': '20px', 'full': '9999px' },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace']
+      }
+    }
+  }
+};</script>
+  <link rel="stylesheet" href="../css/stitch-bridge.css">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .glass-nav { background-color: color-mix(in srgb, #FAF6ED 92%, transparent); backdrop-filter: blur(12px); }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+  <a href="#main-content" class="skip">Bỏ qua đến nội dung chính</a>
+
+  <header class="sticky top-0 z-30 glass-nav border-b border-outline">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 h-[68px] flex items-center justify-between gap-4">
+      <a href="../index.html" class="flex items-center gap-2 shrink-0 rounded">
+        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
+        <span class="font-body font-semibold text-sm sm:text-base text-on-surface">Biosphere Wiki ĐBSCL</span>
+      </a>
+      <nav aria-label="Điều hướng chính" class="hidden lg:flex items-center gap-6">
+        <a href="portal.html" class="text-sm text-on-surface-muted hover:text-on-surface">Quản trị</a>
+        <a href="admin-moderation.html" class="text-sm text-primary-strong font-semibold" aria-current="page">Điều tiết Ban</a>
+        <a href="jetson-api-keys.html" class="text-sm text-on-surface-muted hover:text-on-surface">API Keys</a>
+        <a href="audit-log.html" class="text-sm text-on-surface-muted hover:text-on-surface">Audit Log</a>
+        <a href="system-status.html" class="text-sm text-on-surface-muted hover:text-on-surface">Hạ tầng</a>
+      </nav>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" data-open-cmd class="hidden md:inline-flex items-center gap-2 px-3 min-h-[40px] rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+          <span class="text-xs">Tìm kiếm</span>
+          <kbd class="ds-kbd">Ctrl K</kbd>
+        </button>
+        <a href="audit-log.html" class="inline-flex items-center justify-center px-3 min-h-[40px] rounded text-sm text-primary-strong hover:bg-surface-card">Audit Log</a>
+        <a href="portal.html" class="inline-flex items-center justify-center px-4 min-h-[40px] rounded bg-primary text-on-primary text-sm hover:bg-primary-strong">Portal</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1" class="flex-1 pb-12">
+    <div id="page-admin-moderation">
+      <section class="border-b border-outline bg-surface-card/60">
+        <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 py-6 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div class="flex flex-col gap-1 min-w-0">
+            <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-on-surface-muted">
+              <a href="portal.html" class="hover:text-primary-strong">Quản trị</a>
+              <span aria-hidden="true">›</span>
+              <span class="text-on-surface font-medium">P76 · Điều tiết RequestBan &amp; Khiếu nại</span>
+            </nav>
+            <h1 class="font-headline text-2xl sm:text-3xl font-semibold text-on-surface">Trung tâm Điều tiết Rate-Limit Ban &amp; Khiếu nại</h1>
+            <p class="text-sm text-on-surface-muted max-w-[76ch]">
+              Chính sách KB-SEC: Tối đa 100 req/phút hoặc 200 req/5 phút → tự động ban 7 ngày trên bảng <code class="font-mono">RequestBan</code>. Không ban theo MAC qua Internet; chỉ Admin mới xem và gỡ ban (<code class="font-mono">POST /Admin/RequestBan/{id}/Revoke</code>).
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <span class="ds-badge ds-badge--mono">100 req/phút · 200 req/5p</span>
+            <a href="audit-log.html" class="ds-btn ds-btn-secondary ds-btn-sm">Xem Audit Log đầy đủ</a>
+          </div>
+        </div>
+      </section>
+
+      <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 py-6 flex flex-col gap-6">
+        <!-- Bảng RequestBan đang hiệu lực -->
+        <section class="ds-card flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-headline text-xl font-semibold text-on-surface">Lệnh Ban Đang Hiệu Lực (7 Ngày)</h2>
+              <p class="text-xs text-on-surface-muted">Khóa phạm vi hóa (<code class="font-mono">ip:</code>, <code class="font-mono">device:</code>, <code class="font-mono">apikey:</code>) chống RL-1 ban hộ nạn nhân.</p>
+            </div>
+            <select id="mod-ban-filter" aria-label="Lọc theo loại khóa ban" class="ds-select w-auto text-xs min-h-[38px] py-1">
+              <option value="all">Tất cả loại khóa</option>
+              <option value="ip">Khóa IP (ip:)</option>
+              <option value="apikey">API Key Jetson (apikey:)</option>
+              <option value="device">Device phiên (device:)</option>
+            </select>
+          </div>
+          <div class="ds-table-wrap">
+            <table class="ds-table">
+              <thead>
+                <tr>
+                  <th>BanKey</th>
+                  <th>Địa chỉ IP</th>
+                  <th>Lý do hệ thống</th>
+                  <th>Tần suất</th>
+                  <th>Hết hạn (UTC+7)</th>
+                  <th>Hành động</th>
+                </tr>
+              </thead>
+              <tbody id="mod-bans-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Bento 12: Khiếu nại 24h & Timeline Audit -->
+        <section class="bento-12 items-start">
+          <div class="bento-span-7 ds-card flex flex-col gap-3 min-w-0">
+            <h2 class="font-headline text-xl font-semibold text-on-surface">Hàng đợi Khiếu nại &amp; Báo lỗi Tọa độ 24h</h2>
+            <div id="mod-appeals-list" class="flex flex-col gap-3"></div>
+          </div>
+
+          <aside class="bento-span-5 ds-card flex flex-col gap-3 min-w-0">
+            <h2 class="font-headline text-lg font-semibold text-on-surface">Nhật ký Phiên xử lý (AuditLog)</h2>
+            <ul id="mod-audit-list" class="ds-timeline" aria-live="polite"></ul>
+          </aside>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-surface border-t border-outline">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" width="36" height="36" class="h-9 w-9 object-contain">
+        <div>
+          <p class="text-sm font-semibold text-on-surface">Biosphere Wiki ĐBSCL</p>
+          <p class="text-xs text-on-surface-muted">KB-SEC Rate-Limit &amp; Ban 7 ngày · Antiforgery + AuditLog</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-4 text-xs text-on-surface-muted">
+        <a href="audit-log.html" class="hover:text-primary-strong">Audit Log</a>
+        <a href="conflict.html" class="hover:text-primary-strong">Xung đột 24h</a>
+        <a href="about-sitemap.html" class="hover:text-primary-strong">Sitemap hệ thống</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="platform-live-region" class="sr-only" aria-live="polite"></div>
+  <script src="../js/data.js"></script>
+  <script src="../js/roles.js"></script>
+  <script src="../js/manifest.js"></script>
+  <script src="../js/wiki-store.js"></script>
+  <script src="../js/rbac-shell.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/illustrations.js"></script>
+  <script src="../js/platform-pages.js"></script>
+</body></html>

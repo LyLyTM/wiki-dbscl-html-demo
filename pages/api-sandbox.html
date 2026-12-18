@@ -1,0 +1,182 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Sandbox Thử nghiệm API E1–E10 · Biosphere Wiki ĐBSCL</title>
+  <script>
+    (function () {
+      try {
+        var r = document.documentElement;
+        var sz = localStorage.getItem('kb-text-size');
+        if (sz === '100' || sz === '112' || sz === '125') r.dataset.kbTextSize = sz;
+        var lg = localStorage.getItem('kb-lang');
+        if (lg === 'vi' || lg === 'en') r.setAttribute('lang', lg);
+        var pr = localStorage.getItem('wiki_theme_preset');
+        if (pr) r.dataset.themePreset = pr;
+        var ct = localStorage.getItem('wiki_a11y_contrast');
+        if (ct) r.dataset.a11yContrast = ct;
+        var mt = localStorage.getItem('wiki_a11y_motion');
+        if (mt) r.dataset.a11yMotion = mt;
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../css/fluid.css">
+  <link rel="stylesheet" href="../assets/styles/5dcc1a66.css">
+  <link rel="stylesheet" href="../assets/fonts/fonts.css">
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-strong': '#0D6847',
+        'on-primary-strong': '#FFFFFF',
+        'primary': '#188058',
+        'on-primary': '#FFFFFF',
+        'accent': '#52A882',
+        'on-accent': '#161B19',
+        'surface': '#FAF6ED',
+        'on-surface': '#161B19',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#161B19',
+        'on-surface-muted': '#5A635E',
+        'outline': '#E5DFD2',
+        'error': '#C94040',
+        'on-error': '#FFFFFF'
+      },
+      borderRadius: { 'sm': '4px', 'DEFAULT': '8px', 'md': '12px', 'lg': '16px', 'xl': '20px', 'full': '9999px' },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace']
+      }
+    }
+  }
+};</script>
+  <link rel="stylesheet" href="../css/stitch-bridge.css">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .glass-nav { background-color: color-mix(in srgb, #FAF6ED 92%, transparent); backdrop-filter: blur(12px); }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+  <a href="#main-content" class="skip">Bỏ qua đến nội dung chính</a>
+
+  <header class="sticky top-0 z-30 glass-nav border-b border-outline">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 h-[68px] flex items-center justify-between gap-4">
+      <a href="../index.html" class="flex items-center gap-2 shrink-0 rounded">
+        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
+        <span class="font-body font-semibold text-sm sm:text-base text-on-surface">Biosphere Wiki ĐBSCL</span>
+      </a>
+      <nav aria-label="Điều hướng chính" class="hidden lg:flex items-center gap-6">
+        <a href="api-portal.html" class="text-sm text-on-surface-muted hover:text-on-surface">Cổng API</a>
+        <a href="api-sandbox.html" class="text-sm text-primary-strong font-semibold" aria-current="page">API Sandbox</a>
+        <a href="jetson-edge.html" class="text-sm text-on-surface-muted hover:text-on-surface">Jetson Edge</a>
+        <a href="jetson-api-keys.html" class="text-sm text-on-surface-muted hover:text-on-surface">API Keys</a>
+        <a href="thesis-showcase.html" class="text-sm text-on-surface-muted hover:text-on-surface">Bảo vệ IN4211</a>
+      </nav>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" data-open-cmd class="hidden md:inline-flex items-center gap-2 px-3 min-h-[40px] rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+          <span class="text-xs">Tìm kiếm</span>
+          <kbd class="ds-kbd">Ctrl K</kbd>
+        </button>
+        <a href="login.html" class="inline-flex items-center justify-center px-3 min-h-[40px] rounded text-sm text-primary-strong hover:bg-surface-card">Đăng nhập</a>
+        <a href="register.html" class="inline-flex items-center justify-center px-4 min-h-[40px] rounded bg-primary text-on-primary text-sm hover:bg-primary-strong">Đăng ký</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1" class="flex-1 pb-12">
+    <div id="page-api-sandbox">
+      <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 pt-6 flex flex-col gap-6">
+        <section class="ds-card flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div class="flex flex-col gap-2 max-w-[780px]">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="ds-badge ds-badge--primary font-mono">P160 · LIVE API SANDBOX</span>
+              <span class="ds-badge font-mono">OPENAPI 3.1 · E1–E10</span>
+            </div>
+            <h1 class="font-headline text-3xl sm:text-4xl font-semibold text-on-surface">Sandbox Thử nghiệm API E1–E10 &amp; Mã nguồn SDK</h1>
+            <p class="text-sm sm:text-base text-on-surface-muted">Chọn endpoint E1–E10, gắn khóa <code class="font-mono">X-Api-Key</code> trực tiếp từ <code class="font-mono">WIKI_STORE</code> (hoặc thử key bị thu hồi / <code class="font-mono">label_999</code> để kiểm chứng BR-05, BR-12, BR-17), xem JSON thật và lấy code mẫu cURL / Python / C# .NET 10.</p>
+          </div>
+          <img src="../assets/stitch/p10_nh_n_di_n_nh_ai_h_i_p_c_ngu_n_hoi_dap_biosphere_wiki_bscl/image_4.png" alt="Minh họa cổng API OpenAPI và SDK" class="w-full md:w-[240px] h-[140px] object-cover rounded-xl border border-outline shrink-0">
+        </section>
+
+        <section class="bento-12 items-start">
+          <div class="bento-span-5 ds-card flex flex-col gap-4 min-w-0">
+            <h2 class="font-headline text-xl font-semibold text-on-surface">Cấu hình Request</h2>
+            <div class="ds-field mb-0">
+              <label for="sandbox-endpoint-select">Chọn Endpoint (E1–E10)</label>
+              <select id="sandbox-endpoint-select" class="ds-select font-mono text-xs"></select>
+            </div>
+            <p id="sandbox-endpoint-desc" class="text-xs text-on-surface-muted p-2.5 rounded-lg bg-surface border border-outline"></p>
+            <div class="ds-field mb-0">
+              <label for="sandbox-key-select">Khóa X-Api-Key (đồng bộ từ WIKI_STORE)</label>
+              <select id="sandbox-key-select" class="ds-select font-mono text-xs"></select>
+            </div>
+            <div class="ds-field mb-0">
+              <label for="sandbox-params-input">Tham số Query hoặc Body JSON</label>
+              <textarea id="sandbox-params-input" rows="3" class="ds-textarea font-mono text-xs"></textarea>
+            </div>
+            <button id="sandbox-send-btn" type="button" class="ds-btn w-full">Gửi Request Thử nghiệm</button>
+            <div class="text-xs text-on-surface-muted">
+              Mẹo kiểm thử nhanh: chọn <strong class="text-on-surface">E5 /labels</strong> gõ <code class="font-mono">label=label_999</code> để nhận <code class="font-mono">404 label_not_mapped</code> (BR-12).
+            </div>
+          </div>
+
+          <div class="bento-span-7 flex flex-col gap-4 min-w-0">
+            <div class="ds-card flex flex-col gap-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="font-headline text-xl font-semibold text-on-surface">Phản hồi JSON từ Gateway</h2>
+                <div class="flex items-center gap-2">
+                  <span id="sandbox-status-badge" class="ds-badge ds-badge--primary font-mono">HTTP 200</span>
+                  <span id="sandbox-latency" class="font-mono text-xs text-on-surface-muted">3.2 ms</span>
+                </div>
+              </div>
+              <pre id="sandbox-json-output" class="p-3.5 rounded-xl bg-surface border border-outline font-mono text-xs overflow-x-auto max-h-[300px] text-on-surface"></pre>
+            </div>
+
+            <div class="ds-card flex flex-col gap-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="font-headline text-lg font-semibold text-on-surface">Sinh mã nguồn tích hợp</h2>
+                <div id="sandbox-snippet-tabs" class="ds-segmented"></div>
+              </div>
+              <pre id="sandbox-snippet-code" class="p-3.5 rounded-xl bg-surface border border-outline font-mono text-xs overflow-x-auto text-on-surface"></pre>
+              <button id="sandbox-copy-snippet" type="button" class="ds-btn ds-btn--secondary ds-btn--sm w-fit">Sao chép đoạn mã</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-surface border-t border-outline">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" width="36" height="36" class="h-9 w-9 object-contain">
+        <div>
+          <p class="text-sm font-semibold text-on-surface">Biosphere Wiki ĐBSCL</p>
+          <p class="text-xs text-on-surface-muted">API Sandbox E1–E10 · cURL / Python / C# .NET 10</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-4 text-xs text-on-surface-muted">
+        <a href="jetson-api-keys.html" class="hover:text-primary-strong">Quản lý API Keys</a>
+        <a href="ai-benchmark.html" class="hover:text-primary-strong">Benchmark YOLOv12</a>
+        <a href="about-sitemap.html" class="hover:text-primary-strong">Sitemap hệ thống</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="platform-live-region" class="sr-only" aria-live="polite"></div>
+  <script src="../js/data.js"></script>
+  <script src="../js/roles.js"></script>
+  <script src="../js/manifest.js"></script>
+  <script src="../js/wiki-store.js"></script>
+  <script src="../js/rbac-shell.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/illustrations.js"></script>
+  <script src="../js/platform-extra.js"></script>
+</body></html>

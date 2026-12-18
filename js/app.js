@@ -74,7 +74,7 @@
             '<li><a href="'+href('pages/explore.html')+'">Danh mục loài</a></li>' +
             '<li><a href="'+href('pages/species.html')+'">Hồ sơ loài mẫu</a></li>' +
             '<li><a href="'+href('pages/taxonomy.html')+'">Cây phân loại học</a></li>' +
-            '<li><a href="'+href('pages/map.html')+'">Bản đồ phân bố 13 tỉnh</a></li>' +
+            '<li><a href="'+href('pages/map.html')+'">Bản đồ phân bố 2026</a></li>' +
           '</ul></div>' +
           '<div><h3>AI, Dữ liệu &amp; Học tập</h3><ul>' +
             '<li><a href="'+href('pages/identify.html')+'">Nhận diện bằng ảnh</a></li>' +
@@ -126,7 +126,7 @@
           '<div class="footer-box">' +
             '<h3 class="footer-box-title">Thông tin vận hành &amp; Kết nối dữ liệu</h3>' +
             '<ul class="footer-contact-list">' +
-              '<li><span class="footer-contact-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 1 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg></span><span><strong>Phạm vi:</strong> 13 tỉnh thành Đồng bằng sông Cửu Long (4 mùa nước khô, đầu mưa, nước nổi, cuối lũ).</span></li>' +
+              '<li><span class="footer-contact-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 1 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg></span><span><strong>Phạm vi:</strong> 5 đơn vị vùng lõi ĐBSCL và Tây Ninh liên kết (đối chiếu 13 tỉnh, thành cũ).</span></li>' +
               '<li><span class="footer-contact-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span><strong>SLA kiểm duyệt tham chiếu:</strong> Làn nhanh 3 ngày · Làn sâu 7 ngày · Cảnh báo nhạy cảm 24 giờ.</span></li>' +
               '<li><span class="footer-contact-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 17l6-6-6-6M12 19h8"/></svg></span><span><strong>Kiến trúc đồng bộ:</strong> Nguồn UI HTML/CSS/JS thuần cho ASP.NET Core .NET 10 &amp; Web Forms 4.8.1.</span></li>' +
               '<li><span class="footer-contact-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span><span><strong>Đóng góp &amp; phản hồi sai nguồn:</strong> Gửi trực tiếp qua <a href="'+href('pages/contribute.html')+'">cổng Đóng góp thực địa</a>.</span></li>' +
@@ -179,6 +179,10 @@
       else if(k === 'eco-web') el.innerHTML = WIKI_ART.ecoWebSVG();
       else if(k === 'ai-vision') el.innerHTML = WIKI_ART.aiVisionSVG();
       else if(k === 'darwin-core') el.innerHTML = WIKI_ART.darwinCoreSVG();
+      else if(k === 'knowledge-graph' && WIKI_ART.knowledgeGraphSVG) el.innerHTML = WIKI_ART.knowledgeGraphSVG();
+      else if(k === 'phylogeny-tree' && WIKI_ART.phylogenyTreeSVG) el.innerHTML = WIKI_ART.phylogenyTreeSVG();
+      else if(k === 'jetson-edge' && WIKI_ART.jetsonEdgeSVG) el.innerHTML = WIKI_ART.jetsonEdgeSVG();
+      else if(k === 'certificate-seal' && WIKI_ART.certificateSealSVG) el.innerHTML = WIKI_ART.certificateSealSVG();
     });
     document.querySelectorAll('[data-svg-habitat]').forEach(function(el){
       el.innerHTML = WIKI_ART.habitatSVG(el.dataset.svgHabitat);
@@ -202,9 +206,9 @@
       },
       map: {
         kicker: 'Phân hệ 02 · Địa sinh học',
-        title: 'Bản Đồ 13 Tỉnh & Mùa Nước',
+        title: 'Địa giới 2026 & Mùa nước',
         desc: 'Theo dõi điểm ghi nhận theo mùa khô, đầu mưa, nước nổi và cuối lũ; so sánh tương đồng Jaccard giữa các tỉnh và tự động làm mờ tọa độ loài quý hiếm.',
-        tags: ['13 tỉnh ĐBSCL', '4 mùa nước', 'Che tọa độ nhạy cảm'],
+        tags: ['5 đơn vị + Tây Ninh', '4 mùa nước', 'Che tọa độ nhạy cảm'],
         href: href('pages/map.html'),
         cta: 'Xem bản đồ phân bố →'
       },
@@ -418,4 +422,147 @@
     vm.setAttribute('aria-pressed',String(on));
     if(on) renderMap();
   });
+})();
+
+// Tiện ích Design System dùng chung (window.WIKI_UI): DOM an toàn, Modal/Drawer, Copy, Spotlight Hover
+(function(){
+  function foldText(str){
+    return String(str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').trim();
+  }
+
+  function el(tag, attrs, children){
+    var node = document.createElement(tag);
+    if(attrs){
+      Object.keys(attrs).forEach(function(k){
+        var v = attrs[k];
+        if(v === null || v === undefined || v === false) return;
+        if(k === 'className') node.className = v;
+        else if(k === 'text') node.textContent = String(v);
+        else if(k === 'dataset' && typeof v === 'object'){
+          Object.keys(v).forEach(function(dk){ node.dataset[dk] = String(v[dk]); });
+        } else if(k.indexOf('on') === 0 && typeof v === 'function'){
+          node.addEventListener(k.slice(2).toLowerCase(), v);
+        } else {
+          node.setAttribute(k, v === true ? '' : String(v));
+        }
+      });
+    }
+    if(children !== undefined && children !== null){
+      (Array.isArray(children) ? children : [children]).forEach(function(ch){
+        if(ch === null || ch === undefined || ch === false) return;
+        node.appendChild(typeof ch === 'string' || typeof ch === 'number' ? document.createTextNode(String(ch)) : ch);
+      });
+    }
+    return node;
+  }
+
+  function toast(title, msg, isError){
+    if(window.WIKI_SHELL && typeof window.WIKI_SHELL.showToast === 'function'){
+      window.WIKI_SHELL.showToast(title, msg, !!isError);
+    }
+  }
+
+  function copy(text, label){
+    var val = String(text || '');
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(val).then(function(){
+        toast('Đã sao chép ' + (label || 'nội dung'), val.slice(0, 80) + (val.length > 80 ? '…' : ''));
+      }).catch(function(){
+        toast('Không thể tự sao chép', 'Vui lòng bôi đen và nhấn Ctrl+C.', true);
+      });
+    }
+  }
+
+  function openModal(id){
+    var node = typeof id === 'string' ? document.getElementById(id) : id;
+    if(!node) return;
+    node.hidden = false;
+    var focusTarget = node.querySelector('input,button,select,textarea,[tabindex]');
+    if(focusTarget) setTimeout(function(){ focusTarget.focus(); }, 20);
+  }
+
+  function closeModal(id){
+    var node = typeof id === 'string' ? document.getElementById(id) : id;
+    if(node) node.hidden = true;
+  }
+
+  document.addEventListener('click', function(e){
+    var openBtn = e.target.closest('[data-modal-open],[data-drawer-open]');
+    if(openBtn){
+      var targetId = openBtn.dataset.modalOpen || openBtn.dataset.drawerOpen;
+      openModal(targetId);
+      return;
+    }
+    var closeBtn = e.target.closest('[data-modal-close],[data-drawer-close]');
+    if(closeBtn){
+      var backdrop = closeBtn.closest('.ds-modal-backdrop,.ds-drawer-backdrop');
+      if(backdrop) backdrop.hidden = true;
+      return;
+    }
+    if(e.target.classList && (e.target.classList.contains('ds-modal-backdrop') || e.target.classList.contains('ds-drawer-backdrop'))){
+      e.target.hidden = true;
+      return;
+    }
+    var copyBtn = e.target.closest('[data-copy-text]');
+    if(copyBtn){
+      copy(copyBtn.dataset.copyText, copyBtn.dataset.copyLabel || 'mã');
+    }
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){
+      document.querySelectorAll('.ds-modal-backdrop:not([hidden]),.ds-drawer-backdrop:not([hidden])').forEach(function(b){
+        b.hidden = true;
+      });
+    }
+  });
+
+  // Subtle spotlight hover cho Bento cards (chỉ thiết bị có chuột & không giảm chuyển động)
+  if(window.matchMedia && window.matchMedia('(hover: hover)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    var rafPending = false;
+    document.addEventListener('pointermove', function(e){
+      var card = e.target.closest('.bento-card,.bento-tile');
+      if(!card || rafPending) return;
+      rafPending = true;
+      requestAnimationFrame(function(){
+        var rect = card.getBoundingClientRect();
+        card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+        card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+        rafPending = false;
+      });
+    }, { passive: true });
+  }
+
+  function animateCounters(root){
+    var scope = root || document;
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    scope.querySelectorAll('[data-counter-target]').forEach(function(el){
+      var target = Number(el.dataset.counterTarget);
+      if(!isFinite(target)) return;
+      var suffix = el.dataset.counterSuffix || '';
+      if(reduced){
+        el.textContent = target.toLocaleString('vi-VN') + suffix;
+        return;
+      }
+      var start = performance.now();
+      var dur = 320;
+      function step(ts){
+        var p = Math.min(1, (ts - start) / dur);
+        var eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(target * eased).toLocaleString('vi-VN') + suffix;
+        if(p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  }
+
+  window.WIKI_UI = {
+    el: el,
+    foldText: foldText,
+    toast: toast,
+    copy: copy,
+    openModal: openModal,
+    closeModal: closeModal,
+    animateCounters: animateCounters
+  };
 })();

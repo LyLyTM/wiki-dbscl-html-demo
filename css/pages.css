@@ -1,8 +1,87 @@
-/* Tinh chỉnh riêng từng page — giữ mỏng, ưu tiên components dùng chung. */
-.page-hero{padding-block:clamp(30px,6vw,70px) clamp(10px,3vw,30px)}
+/* Tinh chỉnh bố cục chuyên biệt theo nhóm trang P49..P80 & trang hiện có */
+.page-hero,.ds-page-hero{
+  padding-block:clamp(24px,4vw,48px) clamp(16px,2.6vw,32px);
+  border-bottom:1px solid var(--border);
+  background:color-mix(in srgb,var(--surface) 60%,var(--bg));
+}
+.ds-breadcrumb{
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px;
+  font-size:.82rem;color:var(--muted);margin-bottom:10px;
+}
+.ds-breadcrumb a{color:var(--muted);text-decoration:none}
+.ds-breadcrumb a:hover{color:var(--primary-strong);text-decoration:underline;text-underline-offset:4px}
+
 .species-head{display:grid;gap:var(--space);grid-template-columns:repeat(auto-fit,minmax(min(26rem,100%),1fr));align-items:start}
 .login-wrap{max-width:30rem;margin-inline:auto}
 .portal-grid{grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr))}
 .profile-head{display:flex;flex-wrap:wrap;gap:20px;align-items:center}
-.avatar{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-size:36px;font-weight:800;
-  color:var(--bg);background:linear-gradient(140deg,var(--primary-strong),var(--accent))}
+.avatar{
+  width:88px;height:88px;border-radius:50%;display:grid;place-items:center;
+  font-size:32px;font-weight:800;color:var(--bg);
+  background:linear-gradient(140deg,var(--primary-strong),var(--accent));
+}
+
+/* Split layout có filter rail 280px sticky cho trang tra cứu/catalog/dataset */
+.ds-split-sidebar{
+  display:grid;gap:clamp(16px,2.4vw,32px);
+  grid-template-columns:minmax(min(260px,100%),290px) minmax(0,1fr);
+  align-items:start;
+}
+@media (max-width:60rem){
+  .ds-split-sidebar{grid-template-columns:1fr}
+}
+
+/* Khung đồ thị SVG / Cây phát sinh / Bản đồ tương tác */
+.ds-graph-stage{
+  position:relative;overflow:hidden;border-radius:var(--radius);
+  border:1px solid var(--border);background:var(--surface);
+  min-height:clamp(320px,42vh,520px);
+  background-image:
+    linear-gradient(to right,color-mix(in srgb,var(--border) 42%,transparent) 1px,transparent 1px),
+    linear-gradient(to bottom,color-mix(in srgb,var(--border) 42%,transparent) 1px,transparent 1px);
+  background-size:32px 32px;
+}
+
+/* Khung chứng nhận in ấn (P60, P61) */
+.ds-certificate-frame{
+  position:relative;border-radius:var(--radius-lg);
+  background:var(--surface);color:var(--ink);
+  border:2px solid var(--primary-strong);
+  box-shadow:0 0 0 6px var(--surface),0 0 0 7px color-mix(in srgb,var(--primary) 35%,transparent),var(--shadow-lg);
+  padding:clamp(24px,4vw,52px);
+}
+.ds-certificate-seal{
+  width:72px;height:72px;border-radius:50%;display:grid;place-items:center;
+  border:2px dashed var(--primary-strong);background:var(--primary-soft);color:var(--primary-strong);
+  font-family:var(--font-mono);font-weight:700;font-size:.78rem;
+}
+
+/* Quiz / Mini-game option (P66, P67) */
+.ds-quiz-option{
+  width:100%;text-align:left;display:flex;align-items:flex-start;gap:12px;
+  padding:14px 16px;border-radius:14px;border:1.5px solid var(--border);
+  background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;
+  transition:transform var(--dur-fast) var(--ease-spring),border-color var(--dur-fast) var(--ease-out),background-color var(--dur-fast) var(--ease-out);
+}
+.ds-quiz-option:hover:not(:disabled){border-color:var(--primary);background:var(--primary-soft);transform:translateY(-1px)}
+.ds-quiz-option.is-correct{border-color:var(--primary-strong);background:var(--primary-soft);color:var(--primary-strong);font-weight:600}
+.ds-quiz-option.is-wrong{border-color:var(--danger);background:var(--danger-soft);color:var(--danger)}
+
+/* Chatbot RAG shell (P70) */
+.ds-chat-shell{
+  display:grid;grid-template-rows:1fr auto;min-height:clamp(420px,56vh,620px);
+  border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);overflow:hidden;
+}
+.ds-chat-feed{padding:clamp(16px,2vw,24px);overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+.ds-chat-msg{max-width:min(82%,680px);padding:14px 18px;border-radius:18px;border:1px solid var(--border);background:var(--surface-2)}
+.ds-chat-msg.is-user{align-self:flex-end;background:var(--primary-soft);border-color:color-mix(in srgb,var(--primary) 30%,transparent)}
+.ds-chat-msg.is-refused{border-color:var(--danger-border);background:var(--danger-soft)}
+
+/* Timeline nhật ký / kiểm toán */
+.ds-timeline{list-style:none;margin:0;padding:0 0 0 22px;border-left:2px solid var(--border);display:grid;gap:18px}
+.ds-timeline-item{position:relative}
+.ds-timeline-item::before{
+  content:"";position:absolute;left:-28px;top:6px;width:10px;height:10px;border-radius:50%;
+  background:var(--primary);border:2px solid var(--surface);box-shadow:0 0 0 2px var(--primary-soft);
+}
+

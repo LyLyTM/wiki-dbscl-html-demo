@@ -121,10 +121,10 @@
     var root = document.getElementById('ai-qa');
     if (!root) return;
 
-    var imgDir = '../assets/optimized/';
+    var imgDir = '../assets/stitch/p10_nh_n_di_n_nh_ai_h_i_p_c_ngu_n_hoi_dap_biosphere_wiki_bscl/';
     var SAMPLES = {
       bph: {
-        img: imgDir + 'b54356f3f3e56bfa.webp',
+        img: imgDir + 'image_2.png',
         t1: 'Rầy nâu', s1: 'Nilaparvata lugens (Stål, 1854)', p1: '96,4%', w1: '96%',
         note: 'Đặc điểm nhận diện: Cánh trước màu nâu đồng nhất không có đốm đen ở đỉnh clavus; gai chày sau phát triển rõ, phân biệt với rầy lưng trắng (Sogatella furcifera).',
         id: 'TaxonID: DBSCL-TX-00142 · Hemiptera › Delphacidae',
@@ -133,7 +133,7 @@
         t3: 'Rầy lưng trắng', s3: 'Sogatella furcifera', p3: '0,8%', w3: '4%'
       },
       blast: {
-        img: imgDir + '56f9caef43c986f7.webp',
+        img: imgDir + 'image_3.png',
         t1: 'Đạo ôn hại lúa', s1: 'Pyricularia oryzae (Cavara, 1892)', p1: '94,8%', w1: '95%',
         note: 'Đặc điểm nhận diện: Vết bệnh trên lá hình thoi đặc trưng, hai đầu nhọn, tâm màu xám tro và viền nâu sẫm bao quanh bởi quầng vàng nhạt.',
         id: 'TaxonID: DBSCL-TX-00412 · Magnaporthales › Pyriculariaceae',
@@ -142,7 +142,7 @@
         t3: 'Khô vằn lúa', s3: 'Rhizoctonia solani', p3: '1,3%', w3: '5%'
       },
       spider: {
-        img: imgDir + '9c9b60decaab6f00.webp',
+        img: imgDir + 'image_4.png',
         t1: 'Nhện sói', s1: 'Pardosa pseudoannulata (Bösenberg & Strand, 1906)', p1: '97,2%', w1: '97%',
         note: 'Đặc điểm nhận diện: Thân màu nâu xám có sọc sáng hình chữ Y trên mai đầu ngực, 8 mắt xếp thành 3 hàng rõ rệt; thiên địch chủ lực diệt rầy nâu.',
         id: 'TaxonID: DBSCL-TX-00195 · Araneae › Lycosidae',
@@ -217,9 +217,7 @@
       if (bar2) bar2.style.width = d.w2 || '8%';
       if (bar3) bar3.style.width = d.w3 || '4%';
 
-      var link360 = document.getElementById('ai-top1-link');
       var linkDetail = document.getElementById('ai-top1-species-link');
-      if (link360) link360.href = 'species-360.html?id=' + encodeURIComponent(d.slug || 'ray-nau');
       if (linkDetail) linkDetail.href = 'species.html?id=' + encodeURIComponent(d.slug || 'ray-nau');
     }
 
@@ -240,72 +238,6 @@
         notify('Đã cập nhật mẫu đối chiếu AI', 'Top-1: ' + d.t1 + ' (' + d.p1 + ')');
       });
     });
-
-    // Tải ảnh từ thiết bị bằng FileReader (xem trước phía client, không lưu tĩnh)
-    var fileInput = document.getElementById('ai-upload-input');
-    var fileNameLabel = document.getElementById('ai-upload-filename');
-    if (fileInput) {
-      fileInput.addEventListener('change', function () {
-        var file = fileInput.files && fileInput.files[0];
-        if (!file) return;
-        if (fileNameLabel) fileNameLabel.textContent = 'Ảnh đã chọn: ' + file.name;
-
-        var reader = new FileReader();
-        reader.onload = function (evt) {
-          var dataUrl = evt.target && evt.target.result;
-          var folded = foldText(file.name);
-          var list = getSpeciesList();
-          var matched = null;
-
-          for (var i = 0; i < list.length; i++) {
-            var sp = list[i];
-            if (folded.indexOf(foldText(sp.name)) !== -1 || folded.indexOf(sp.id.replace(/-/g, ' ')) !== -1 || folded.indexOf(sp.id) !== -1) {
-              matched = sp;
-              break;
-            }
-          }
-
-          if (!matched) {
-            if (folded.indexOf('dao') !== -1 || folded.indexOf('blast') !== -1 || folded.indexOf('benh') !== -1) {
-              renderPrediction(Object.assign({}, SAMPLES.blast, { img: dataUrl }));
-              notify('Phân tích AI hoàn tất', 'Nhận diện mẫu ảnh: ' + SAMPLES.blast.t1 + ' (' + SAMPLES.blast.p1 + ')');
-              return;
-            }
-            if (folded.indexOf('nhen') !== -1 || folded.indexOf('spider') !== -1) {
-              renderPrediction(Object.assign({}, SAMPLES.spider, { img: dataUrl }));
-              notify('Phân tích AI hoàn tất', 'Nhận diện mẫu ảnh: ' + SAMPLES.spider.t1 + ' (' + SAMPLES.spider.p1 + ')');
-              return;
-            }
-            // Mặc định suy luận từ WIKI_SPECIES theo hash tên tệp để kiểm thử phong phú
-            if (list.length >= 3) {
-              var idx = file.name.length % list.length;
-              matched = list[idx];
-            }
-          }
-
-          if (matched) {
-            var c1 = list[(list.indexOf(matched) + 1) % list.length] || { name: 'Rầy nâu nhỏ', latin: 'Nilaparvata bakeri' };
-            var c2 = list[(list.indexOf(matched) + 2) % list.length] || { name: 'Bọ xít hôi', latin: 'Leptocorisa acuta' };
-            renderPrediction({
-              img: dataUrl,
-              t1: matched.name,
-              s1: matched.latin,
-              p1: '92,6%',
-              w1: '93%',
-              note: 'Phân tích từ ảnh tải lên (' + file.name + '): ' + (matched.morphology || matched.desc),
-              id: 'TaxonID: DBSCL-' + matched.id.toUpperCase() + ' · ' + (matched.order || matched.tag),
-              slug: matched.id,
-              t2: c1.name, s2: c1.latin, p2: '5,1%', w2: '14%',
-              t3: c2.name, s3: c2.latin, p3: '2,3%', w3: '7%'
-            });
-            notify('Phân tích AI Vision hoàn tất', 'Top-1: ' + matched.name + ' (92,6%) từ ảnh ' + file.name);
-          } else {
-            renderPrediction(Object.assign({}, SAMPLES.bph, { img: dataUrl }));
-          }
-        };
-        reader.readAsDataURL(file);
-      });
-    }
 
     // Hỏi đáp RAG có trích dẫn nguồn [1] [2]
     var qaFeed = document.getElementById('qa-feed-list');
@@ -976,6 +908,9 @@
           morph: sp.morphology || sp.desc,
           eco: sp.ecology || ''
         };
+        root.querySelectorAll('a[href^="species.html"]').forEach(function (a) {
+          a.href = 'species.html?id=' + encodeURIComponent(sp.id);
+        });
         if (vnInput) vnInput.value = baseline.vn;
         if (sciInput) sciInput.value = baseline.sci;
         if (morphInput) morphInput.value = baseline.morph;
@@ -1166,11 +1101,11 @@
     });
 
     // Bộ câu hỏi trắc nghiệm Quiz chấm điểm trực tiếp
-    var imgDir = '../assets/optimized/';
-    var p10Dir = '../assets/optimized/';
+    var imgDir = '../assets/stitch/p_learning_h_c_t_p_quiz_t_i_n_hoc_tap_biosphere_wiki_bscl/';
+    var p10Dir = '../assets/stitch/p10_nh_n_di_n_nh_ai_h_i_p_c_ngu_n_hoi_dap_biosphere_wiki_bscl/';
     var QUESTIONS = [
       {
-        img: imgDir + 'b54356f3f3e56bfa.webp',
+        img: imgDir + 'image_2.png',
         caption: 'Ảnh tiêu bản CC BY-NC 4.0 · Vùng Tứ giác Long Xuyên',
         q: 'Đặc điểm hình thái nào giúp phân biệt nhanh trưởng thành Rầy nâu với Rầy lưng trắng ngoài ruộng?',
         options: [
@@ -1183,7 +1118,7 @@
         explain: 'Nilaparvata lugens có màu nâu đồng nhất, không có dải trắng dọc ngực như Sogatella furcifera và thường tập trung ở gốc thân lúa sát mặt nước.'
       },
       {
-        img: p10Dir + '9c9b60decaab6f00.webp',
+        img: p10Dir + 'image_4.png',
         caption: 'Ảnh thiên địch ruộng lúa · Cần Thơ',
         q: 'Nhện sói (Pardosa pseudoannulata) hỗ trợ phòng trừ dịch hại lúa theo cơ chế nào?',
         options: [
@@ -1196,7 +1131,7 @@
         explain: 'Nhện sói là thiên địch bắt mồi chủ lực trên mặt ruộng lúa ĐBSCL; bảo vệ bờ cỏ không phun thuốc sớm giúp duy trì mật số nhện sói.'
       },
       {
-        img: p10Dir + '56f9caef43c986f7.webp',
+        img: p10Dir + 'image_3.png',
         caption: 'Mẫu bệnh hại lúa · Vụ Đông Xuân',
         q: 'Triệu chứng điển hình của bệnh Đạo ôn lá (Pyricularia oryzae) trên ruộng lúa là gì?',
         options: [
@@ -1209,7 +1144,7 @@
         explain: 'Đạo ôn lá tạo vết hình thoi đặc trưng; bệnh lây lan nhanh khi thời tiết âm u, sương đêm dày và ruộng bón thừa phân đạm.'
       },
       {
-        img: imgDir + 'b54356f3f3e56bfa.webp',
+        img: imgDir + 'image_2.png',
         caption: 'Quy chế bảo tồn & Kiểm duyệt 4 mắt (BR-06)',
         q: 'Tọa độ GPS của loài thuộc danh mục Sách Đỏ (IUCN VU/EN/CR) được xử lý ra sao khi hiển thị cho tài khoản Khách?',
         options: [
@@ -1222,7 +1157,7 @@
         explain: 'Theo quy tắc ABAC bảo vệ tọa độ nhạy cảm, tài khoản Khách và Thành viên phổ thông chỉ xem vùng đệm 5×5 km; chuyên gia được phân vùng mới xem tọa độ gốc.'
       },
       {
-        img: p10Dir + 'b54356f3f3e56bfa.webp',
+        img: p10Dir + 'image_2.png',
         caption: 'Quy trình Kiểm soát Dịch hại Tổng hợp (IPM)',
         q: 'Yếu tố nào sau đây KHÔNG thuộc nguyên tắc quản lý rầy nâu bền vững tại ĐBSCL?',
         options: [

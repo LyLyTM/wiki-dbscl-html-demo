@@ -1,0 +1,240 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>P54 — Quan sát thực địa WGS84 (Occurrence SD-2) — Biosphere Wiki ĐBSCL</title>
+  <link rel="stylesheet" href="../assets/styles/1480b1d9.css">
+  <link rel="stylesheet" href="../assets/fonts/fonts.css">
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-strong': '#0D6847',
+        'on-primary-strong': '#FFFFFF',
+        'primary': '#188058',
+        'on-primary': '#FFFFFF',
+        'accent': '#52A882',
+        'on-accent': '#161B19',
+        'surface': '#FAF6ED',
+        'on-surface': '#161B19',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#161B19',
+        'on-surface-muted': '#5A635E',
+        'outline': '#E5DFD2',
+        'error': '#C94040',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: { 'sm': '4px', 'DEFAULT': '8px', 'md': '12px', 'lg': '16px', 'xl': '20px', 'full': '9999px' },
+      spacing: { 'xs': '4px', 'sm': '8px', 'md': '16px', 'lg': '24px', 'xl': '32px', '2xl': '48px', '3xl': '64px', 'shell-padding': '32px' },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      }
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .glass-nav { background-color: color-mix(in srgb, #FAF6ED 92%, transparent); backdrop-filter: blur(12px); }
+  </style>
+  <link rel="stylesheet" href="../css/fluid.css">
+  <link rel="stylesheet" href="../css/stitch-bridge.css">
+</head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+  <a href="#main-content" class="skip sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 ds-btn ds-btn-sm">Bỏ qua đến nội dung chính</a>
+
+  <header class="sticky top-0 z-30 glass-nav border-b border-outline">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-xl h-[68px] flex items-center justify-between gap-4">
+      <a href="../index.html" class="flex items-center gap-sm shrink-0 rounded">
+        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
+        <span class="font-body text-title-md text-on-surface whitespace-nowrap">Biosphere Wiki ĐBSCL</span>
+      </a>
+      <nav aria-label="Điều hướng chính" class="hidden lg:flex items-center gap-xl">
+        <a href="explore.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface">Tra cứu</a>
+        <a href="taxonomy.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface">Phân loại</a>
+        <a href="map.html" class="font-body text-label-lg text-primary-strong font-medium" aria-current="page">Bản đồ</a>
+        <a href="ask.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface">Hỏi đáp</a>
+      </nav>
+      <div class="flex items-center gap-sm shrink-0">
+        <button type="button" data-open-cmd class="hidden md:inline-flex items-center gap-sm px-md py-xs min-h-10 rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+          <span class="font-body text-label-sm">Tìm kiếm</span>
+          <kbd class="px-xs rounded bg-surface border border-outline font-mono text-mono-sm text-on-surface">Ctrl K</kbd>
+        </button>
+        <a href="login.html" class="inline-flex items-center justify-center px-md py-xs min-h-10 rounded font-body text-label-lg text-primary-strong hover:bg-surface-card">Đăng nhập</a>
+        <a href="register.html" class="inline-flex items-center justify-center px-lg py-xs min-h-10 rounded bg-primary text-on-primary font-body text-label-lg hover:bg-primary-strong">Đăng ký</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1" class="flex-1 pb-2xl">
+    <section class="border-b border-outline bg-surface-card/60">
+      <div class="max-w-[1360px] mx-auto px-4 sm:px-xl py-lg flex flex-col lg:flex-row lg:items-end justify-between gap-lg">
+        <div class="flex flex-col gap-xs min-w-0">
+          <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-xs font-body text-label-sm text-on-surface-muted">
+            <a href="../index.html" class="hover:text-primary-strong">Trang chủ</a>
+            <span aria-hidden="true">›</span>
+            <a href="map.html" class="hover:text-primary-strong">Bản đồ 2026</a>
+            <span aria-hidden="true">›</span>
+            <span class="text-on-surface font-medium">Quan sát thực địa SD-2 (P54)</span>
+          </nav>
+          <h1 class="font-headline text-headline-lg text-on-surface">Danh sách &amp; Lọc Quan sát Thực địa (SD-2)</h1>
+          <p class="font-body text-body-md text-on-surface-muted max-w-[78ch]">
+            Bản ghi xuất hiện WGS84 chuẩn Darwin Core: lọc theo tỉnh ĐBSCL, mùa Việt Nam, cơ sở ghi nhận và trạng thái kiểm duyệt bốn mắt.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <a href="observation-detail.html?id=OBS-2026-002" class="ds-btn ds-btn-secondary">Xem mẫu làm mờ 5×5 km</a>
+          <a href="dataset-builder.html" class="ds-btn">Xuất gói dữ liệu</a>
+        </div>
+      </div>
+    </section>
+
+    <div id="observations-app" class="max-w-[1360px] mx-auto px-4 sm:px-xl py-lg flex flex-col gap-lg">
+      <!-- Thông báo BR-02 -->
+      <div id="obs-br02-notice" class="p-4 rounded-xl border border-primary/30 bg-primary/10 font-body text-body-md text-on-surface" aria-live="polite"></div>
+
+      <!-- Bộ lọc đa chiều -->
+      <section class="ds-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+        <label class="flex flex-col gap-1">
+          <span class="font-body text-label-sm font-medium">Tìm loài / mã OBS</span>
+          <input id="obs-search-input" type="search" class="ds-input" placeholder="Rầy nâu, Tràm Chim...">
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-body text-label-sm font-medium">Tỉnh ĐBSCL</span>
+          <select id="obs-province-filter" class="ds-select">
+            <option value="all">Tất cả tỉnh</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-body text-label-sm font-medium">Mùa Việt Nam</span>
+          <select id="obs-season-filter" class="ds-select">
+            <option value="all">Tất cả mùa</option>
+            <option value="mua_kho">Mùa khô (Đông Xuân)</option>
+            <option value="mua_mua">Mùa mưa (Hè Thu)</option>
+            <option value="chuyen_mua">Chuyển mùa</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-body text-label-sm font-medium">Cơ sở ghi nhận (DwC)</span>
+          <select id="obs-basis-filter" class="ds-select">
+            <option value="all">Tất cả</option>
+            <option value="HumanObservation">HumanObservation</option>
+            <option value="PreservedSpecimen">PreservedSpecimen</option>
+            <option value="MachineObservation">MachineObservation</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-body text-label-sm font-medium">Trạng thái duyệt</span>
+          <select id="obs-status-filter" class="ds-select">
+            <option value="all">Tất cả trạng thái cho phép</option>
+            <option value="ĐãDuyệt">ĐãDuyệt</option>
+            <option value="ChờDuyệt">ChờDuyệt</option>
+            <option value="Nháp">Nháp</option>
+          </select>
+        </label>
+      </section>
+
+      <div class="flex items-center justify-between gap-4">
+        <p id="obs-count-label" class="font-mono text-mono-sm text-primary-strong tabular-nums" aria-live="polite"></p>
+      </div>
+
+      <!-- Grid các quan sát -->
+      <section id="obs-grid" class="wiki-grid-auto"></section>
+
+      <!-- Tạo quan sát nháp SD-2 -->
+      <section class="ds-card">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 class="font-headline text-title-lg text-on-surface">Gửi bản ghi quan sát thực địa mới (Lưu Nháp SD-2)</h2>
+          <span class="ds-badge ds-badge--mono">Validate Lat/Lon != (0,0) · BR-02</span>
+        </div>
+        <form id="obs-create-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-md items-end">
+          <label class="flex flex-col gap-1">
+            <span class="font-body text-label-sm">Tên loài ghi nhận</span>
+            <input id="obs-in-species" type="text" class="ds-input" placeholder="Vd: Bọ rùa đỏ" required>
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-body text-label-sm">Tỉnh ĐBSCL</span>
+            <select id="obs-in-province" class="ds-select">
+              <option value="An Giang">An Giang</option>
+              <option value="Đồng Tháp">Đồng Tháp</option>
+              <option value="Cần Thơ">Cần Thơ</option>
+              <option value="Cà Mau">Cà Mau</option>
+              <option value="Kiên Giang">Kiên Giang</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-body text-label-sm">Vĩ độ (WGS84)</span>
+            <input id="obs-in-lat" type="number" step="0.0001" value="10.0452" class="ds-input tabular-nums" required>
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-body text-label-sm">Kinh độ (WGS84)</span>
+            <input id="obs-in-lon" type="number" step="0.0001" value="105.7469" class="ds-input tabular-nums" required>
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-body text-label-sm">Ngày ghi nhận</span>
+            <input id="obs-in-date" type="date" value="2026-12-18" class="ds-input">
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-body text-label-sm">Mùa Việt Nam</span>
+            <select id="obs-in-season" class="ds-select">
+              <option value="mua_kho">Mùa khô</option>
+              <option value="mua_mua">Mùa mưa</option>
+              <option value="chuyen_mua">Chuyển mùa</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-1 sm:col-span-2">
+            <span class="font-body text-label-sm">Ghi chú hiện trường</span>
+            <input id="obs-in-note" type="text" class="ds-input" placeholder="Sinh cảnh, số lượng cá thể...">
+          </label>
+          <label class="inline-flex items-center gap-2 text-label-sm sm:col-span-2 cursor-pointer">
+            <input id="obs-in-sensitive" type="checkbox" class="rounded text-primary">
+            <span>Đánh dấu vị trí nhạy cảm (tự động làm mờ ô lưới 5×5 km cho công chúng)</span>
+          </label>
+          <button type="submit" data-rbac-func="F_SUBMIT_OBSERVATION" class="ds-btn sm:col-span-2">Tạo bản ghi Nháp</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <footer class="bg-surface border-t border-outline">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-xl py-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-sm">
+      <span class="font-mono text-mono-sm text-on-surface-muted">2026 · MEKONG BIOSPHERE · ĐBSCL</span>
+      <div class="flex flex-wrap gap-4 font-body text-label-sm text-on-surface-muted">
+        <a href="observation-detail.html" class="hover:text-primary-strong">Chi tiết quan sát</a>
+        <a href="map.html" class="hover:text-primary-strong">Bản đồ Atlas</a>
+        <a href="media-gallery.html" class="hover:text-primary-strong">Media SD-4</a>
+        <a href="dataset-builder.html" class="hover:text-primary-strong">Trình tạo Dataset</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/illustrations.js"></script>
+  <script src="../js/roles.js"></script>
+  <script src="../js/wiki-store.js"></script>
+  <script src="../js/manifest.js"></script>
+  <script src="../js/rbac-shell.js"></script>
+  <script src="../js/science-pages.js"></script>
+</body></html>

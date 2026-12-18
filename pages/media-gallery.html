@@ -1,0 +1,198 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>P56 — Thư viện Đa phương tiện SD-4 (Ảnh, Âm thanh, 3D) — Biosphere Wiki ĐBSCL</title>
+  <link rel="stylesheet" href="../assets/styles/1480b1d9.css">
+  <link rel="stylesheet" href="../assets/fonts/fonts.css">
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-strong': '#0D6847',
+        'on-primary-strong': '#FFFFFF',
+        'primary': '#188058',
+        'on-primary': '#FFFFFF',
+        'accent': '#52A882',
+        'on-accent': '#161B19',
+        'surface': '#FAF6ED',
+        'on-surface': '#161B19',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#161B19',
+        'on-surface-muted': '#5A635E',
+        'outline': '#E5DFD2',
+        'error': '#C94040',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: { 'sm': '4px', 'DEFAULT': '8px', 'md': '12px', 'lg': '16px', 'xl': '20px', 'full': '9999px' },
+      spacing: { 'xs': '4px', 'sm': '8px', 'md': '16px', 'lg': '24px', 'xl': '32px', '2xl': '48px', '3xl': '64px', 'shell-padding': '32px' },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      }
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .glass-nav { background-color: color-mix(in srgb, #FAF6ED 92%, transparent); backdrop-filter: blur(12px); }
+  </style>
+  <link rel="stylesheet" href="../css/fluid.css">
+  <link rel="stylesheet" href="../css/stitch-bridge.css">
+</head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+  <a href="#main-content" class="skip sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 ds-btn ds-btn-sm">Bỏ qua đến nội dung chính</a>
+
+  <header class="sticky top-0 z-30 glass-nav border-b border-outline">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-xl h-[68px] flex items-center justify-between gap-4">
+      <a href="../index.html" class="flex items-center gap-sm shrink-0 rounded">
+        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
+        <span class="font-body text-title-md text-on-surface whitespace-nowrap">Biosphere Wiki ĐBSCL</span>
+      </a>
+      <nav aria-label="Điều hướng chính" class="hidden lg:flex items-center gap-xl">
+        <a href="explore.html" class="font-body text-label-lg text-primary-strong font-medium" aria-current="page">Tra cứu</a>
+        <a href="taxonomy.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface">Phân loại</a>
+        <a href="map.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface">Bản đồ</a>
+        <a href="ask.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface">Hỏi đáp</a>
+      </nav>
+      <div class="flex items-center gap-sm shrink-0">
+        <button type="button" data-open-cmd class="hidden md:inline-flex items-center gap-sm px-md py-xs min-h-10 rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+          <span class="font-body text-label-sm">Tìm kiếm</span>
+          <kbd class="px-xs rounded bg-surface border border-outline font-mono text-mono-sm text-on-surface">Ctrl K</kbd>
+        </button>
+        <a href="login.html" class="inline-flex items-center justify-center px-md py-xs min-h-10 rounded font-body text-label-lg text-primary-strong hover:bg-surface-card">Đăng nhập</a>
+        <a href="register.html" class="inline-flex items-center justify-center px-lg py-xs min-h-10 rounded bg-primary text-on-primary font-body text-label-lg hover:bg-primary-strong">Đăng ký</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1" class="flex-1 pb-2xl">
+    <section class="border-b border-outline bg-surface-card/60">
+      <div class="max-w-[1360px] mx-auto px-4 sm:px-xl py-lg flex flex-col lg:flex-row lg:items-end justify-between gap-lg">
+        <div class="flex flex-col gap-xs min-w-0">
+          <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-xs font-body text-label-sm text-on-surface-muted">
+            <a href="../index.html" class="hover:text-primary-strong">Trang chủ</a>
+            <span aria-hidden="true">›</span>
+            <a href="herbarium.html" class="hover:text-primary-strong">Tiêu bản</a>
+            <span aria-hidden="true">›</span>
+            <span class="text-on-surface font-medium">Thư viện Media SD-4 (P56)</span>
+          </nav>
+          <h1 class="font-headline text-headline-lg text-on-surface">Thư viện Đa phương tiện Sinh học (SD-4)</h1>
+          <p class="font-body text-body-md text-on-surface-muted max-w-[78ch]">
+            <strong>Phân biệt vai trò:</strong> Trang P56 tập trung vào tài nguyên đa phương tiện chuẩn SD-4 (ảnh góc giải phẫu Dorsal/Lateral/Genitalia, file âm thanh sinh học, mô hình 3D gắn <code class="font-mono text-mono-sm">HAS_MEDIA</code> và giấy phép CC0 / CC BY / CC BY-SA). Nếu muốn duyệt nhanh bộ ảnh thực địa theo 4 nhóm cây/côn trùng, xem <a href="media-library.html" class="text-primary-strong underline">Thư viện ảnh mẫu vật</a>.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <a href="media-library.html" class="ds-btn ds-btn-outline">Thư viện ảnh theo nhóm</a>
+          <a href="herbarium.html" class="ds-btn ds-btn-secondary">Kho Herbarium</a>
+          <a href="identify.html" class="ds-btn">Nhận diện AI</a>
+        </div>
+      </div>
+    </section>
+
+    <div id="media-app" class="max-w-[1360px] mx-auto px-4 sm:px-xl py-lg flex flex-col gap-lg">
+      <!-- KPI từ ENRICH-SD4-MEDIA -->
+      <section class="bento-grid-4">
+        <div class="ds-kpi">
+          <span class="ds-kpi-label">Loài phủ ảnh chuẩn SD-4</span>
+          <span class="ds-kpi-val">1.426</span>
+          <span class="font-body text-label-sm text-primary-strong">1.414 Commons · 12 GBIF</span>
+        </div>
+        <div class="ds-kpi">
+          <span class="ds-kpi-label">Giấy phép mở Whitelist</span>
+          <span class="ds-kpi-val">100%</span>
+          <span class="font-body text-label-sm text-on-surface-muted">CC0 (62) · CC BY (431) · CC BY-SA (933)</span>
+        </div>
+        <div class="ds-kpi">
+          <span class="ds-kpi-label">Góc chụp hình thái</span>
+          <span class="ds-kpi-val">6 góc</span>
+          <span class="font-body text-label-sm text-on-surface-muted">dorsal · lateral · ventral · front · closeup · whole</span>
+        </div>
+        <div class="ds-kpi">
+          <span class="ds-kpi-label">Vector Embedding</span>
+          <span class="ds-kpi-val">768-d</span>
+          <span class="font-body text-label-sm text-primary-strong">Chỉ công khai số chiều (SD-4)</span>
+        </div>
+      </section>
+
+      <!-- Filter bar -->
+      <section class="ds-card flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Lọc loại media">
+          <button type="button" data-med-type="all" aria-pressed="true" class="ds-chip">Tất cả</button>
+          <button type="button" data-med-type="image" aria-pressed="false" class="ds-chip">Ảnh chụp (image)</button>
+          <button type="button" data-med-type="audio" aria-pressed="false" class="ds-chip">Âm thanh (audio)</button>
+          <button type="button" data-med-type="model3d" aria-pressed="false" class="ds-chip">Mô hình 3D (glb)</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <select id="med-angle-filter" class="ds-select w-auto min-w-[180px]" aria-label="Lọc góc chụp">
+            <option value="all">Mọi góc chụp</option>
+            <option value="dorsal">Mặt lưng (dorsal)</option>
+            <option value="lateral">Mặt bên (lateral)</option>
+            <option value="ventral">Mặt bụng (ventral)</option>
+            <option value="front">Chính diện (front)</option>
+            <option value="closeup">Cận cảnh (closeup)</option>
+            <option value="whole">Toàn thể (whole)</option>
+          </select>
+          <select id="med-license-filter" class="ds-select w-auto min-w-[160px]" aria-label="Lọc giấy phép">
+            <option value="all">Tất cả giấy phép</option>
+            <option value="CC0">CC0</option>
+            <option value="CC BY 4.0">CC BY 4.0</option>
+            <option value="CC BY-SA">CC BY-SA</option>
+          </select>
+        </div>
+      </section>
+
+      <p id="med-count-label" class="font-mono text-mono-sm text-primary-strong tabular-nums" aria-live="polite"></p>
+      <section id="med-grid" class="wiki-grid-auto"></section>
+    </div>
+
+    <!-- Lightbox Modal -->
+    <div id="med-modal" class="ds-modal-backdrop" role="dialog" aria-modal="true" aria-label="Chi tiết tài nguyên media" hidden>
+      <div class="ds-modal">
+        <div class="flex justify-end mb-2">
+          <button type="button" id="med-modal-close" class="ds-btn ds-btn-secondary ds-btn-sm" aria-label="Đóng hộp thoại">Đóng ×</button>
+        </div>
+        <div id="med-modal-body"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-surface border-t border-outline">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-xl py-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-sm">
+      <span class="font-mono text-mono-sm text-on-surface-muted">2026 · MEKONG BIOSPHERE · ĐBSCL</span>
+      <div class="flex flex-wrap gap-4 font-body text-label-sm text-on-surface-muted">
+        <a href="herbarium.html" class="hover:text-primary-strong">Kho Herbarium</a>
+        <a href="herbarium-detail.html" class="hover:text-primary-strong">Chi tiết tiêu bản</a>
+        <a href="observations.html" class="hover:text-primary-strong">Quan sát SD-2</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/roles.js"></script>
+  <script src="../js/manifest.js"></script>
+  <script src="../js/rbac-shell.js"></script>
+  <script src="../js/science-pages.js"></script>
+</body></html>

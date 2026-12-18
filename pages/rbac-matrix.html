@@ -3,21 +3,79 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Ma trận phân quyền RBAC + ABAC — Biosphere Wiki ĐBSCL</title>
-  <meta name="description" content="Cấu hình bảng RolePages, ABAC vùng/loài và quyền chức năng theo Viện trưởng.">
-  <meta name="theme-color" content="#0D6847">
-  <meta property="og:type" content="website">
-  <meta property="og:locale" content="vi_VN">
-  <meta property="og:title" content="Ma trận phân quyền RBAC + ABAC — Biosphere Wiki ĐBSCL">
-  <meta property="og:description" content="Cấu hình bảng RolePages, ABAC vùng/loài và quyền chức năng theo Viện trưởng.">
-  <meta property="og:image" content="../assets/logo-full.png">
-  <meta name="twitter:card" content="summary">
-  <link rel="icon" type="image/png" sizes="144x144" href="../assets/logo-mark.png">
-  <link rel="apple-touch-icon" sizes="192x192" href="../assets/icon-192.png">
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <title>Ma trận Phân quyền RBAC/ABAC &amp; Role — Biosphere Wiki ĐBSCL</title>
+  <link rel="stylesheet" href="../assets/styles/0dfa9d9c.css">
+  <link rel="stylesheet" href="../assets/fonts/fonts.css">
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-strong': '#0D6847',
+        'on-primary-strong': '#FFFFFF',
+        'primary': '#188058',
+        'on-primary': '#FFFFFF',
+        'accent': '#52A882',
+        'on-accent': '#161B19',
+        'surface': '#FAF6ED',
+        'on-surface': '#161B19',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#161B19',
+        'on-surface-muted': '#5A635E',
+        'outline': '#E5DFD2',
+        'error': '#C94040',
+        'on-error': '#FFFFFF'
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px'
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        '3xl': '64px',
+        'shell-padding': '32px'
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace']
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }]
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms'
+      }
+    }
+  }
+};</script>
   <link rel="stylesheet" href="../css/fluid.css">
   <link rel="stylesheet" href="../css/stitch-bridge.css">
   <style>
@@ -30,17 +88,14 @@
       *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
     }
   </style>
-  <link rel="manifest" href="../manifest.webmanifest">
-  <link rel="stylesheet" href="../css/tailwind.css">
 </head>
-<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col" data-page-code="P36">
-  <a class="wiki-skip-link" href="#rbac-matrix-workbench">Bỏ qua điều hướng, tới nội dung chính</a>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
 
   <!-- Top Navigation Bar -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
-    <div class="max-w-[min(1440px,96vw)] mx-auto px-xl h-[68px] flex items-center justify-between gap-lg">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl h-[68px] flex items-center justify-between gap-lg">
       <a href="../index.html" class="flex items-center gap-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded">
-        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain" width="144" height="144" loading="eager" decoding="async">
+        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
         <span class="font-body text-title-md text-on-surface">Biosphere Wiki ĐBSCL</span>
       </a>
 
@@ -66,7 +121,7 @@
     </div>
   </header>
 
-  <main id="rbac-matrix-workbench" class="flex-1 max-w-[min(1440px,96vw)] w-full mx-auto px-xl py-xl flex flex-col gap-xl" tabindex="-1">
+  <main id="rbac-matrix-workbench" class="flex-1 max-w-[min(1440px,96vw)] w-full mx-auto px-4 sm:px-xl py-xl flex flex-col gap-xl" tabindex="-1">
 
     <!-- Tiêu đề Workbench & Tóm tắt cơ chế quản trị -->
     <section class="flex flex-col lg:flex-row lg:items-end justify-between gap-lg pb-lg border-b border-outline">
@@ -129,7 +184,7 @@
         <!-- Thanh Tab & Bộ lọc -->
         <section class="bg-surface-card border border-outline rounded-xl p-lg flex flex-col gap-md soft-card">
           <div class="flex flex-wrap items-center gap-xs border-b border-outline pb-md" role="tablist" aria-label="Chế độ xem phân quyền">
-            <button type="button" role="tab" aria-selected="true" data-rbac-tab="rolepages" class="px-md py-xs rounded-full bg-primary text-on-primary font-body text-label-sm transition-colors">1. Ma trận RolePages (98 trang)</button>
+            <button type="button" role="tab" aria-selected="true" data-rbac-tab="rolepages" class="px-md py-xs rounded-full bg-primary text-on-primary font-body text-label-sm transition-colors">1. Ma trận RolePages (51 trang)</button>
             <button type="button" role="tab" aria-selected="false" data-rbac-tab="functions" class="px-md py-xs rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary font-body text-label-sm transition-colors">2. Quyền nút PageFunctions</button>
             <button type="button" role="tab" aria-selected="false" data-rbac-tab="userroles" class="px-md py-xs rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary font-body text-label-sm transition-colors">3. Hồ sơ UserRoles &amp; ABAC</button>
             <button type="button" role="tab" aria-selected="false" data-rbac-tab="roles35" class="px-md py-xs rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary font-body text-label-sm transition-colors">4. Kiến trúc 35 Vai trò Viện</button>
@@ -138,7 +193,7 @@
           <div id="rbac-filter-bar" class="flex flex-wrap items-center justify-between gap-sm">
             <div class="flex-1 min-w-[220px]">
               <label for="rbac-search" class="sr-only">Tìm mã trang hoặc tên trang</label>
-              <input id="rbac-search" type="search" placeholder="Tìm mã (P28, P36...), tên trang hoặc tên hàm..." class="w-full rounded bg-surface border border-outline px-md py-xs font-body text-body-md text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label="Tìm mã (P28, P36), tên trang hoặc tên hàm">
+              <input id="rbac-search" type="search" placeholder="Tìm mã (P28, P36...), tên trang hoặc tên hàm..." class="w-full rounded bg-surface border border-outline px-md py-xs font-body text-body-md text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             </div>
             <div class="shrink-0">
               <label for="rbac-group-filter" class="sr-only">Lọc theo nhóm menu</label>
@@ -178,7 +233,7 @@
             <div class="divide-y divide-outline">
               <div class="px-lg py-md flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
                 <div>
-                  <p class="font-body text-title-md text-on-surface">Chủ thể vận hành giai đoạn 1</p>
+                  <p class="font-body text-title-md text-on-surface">Chủ thể vận hành (Anh Trí — Giai đoạn 1)</p>
                   <p class="font-body text-body-md text-on-surface-muted">Chịu trách nhiệm pháp lý và quyết định cuối cùng.</p>
                 </div>
                 <span class="font-mono text-mono-sm px-sm py-xs rounded bg-surface border border-outline text-primary-strong shrink-0">System cấp · Duyệt 4 mắt</span>
@@ -431,6 +486,55 @@
       </aside>
 
     </div>
+  
+    <!-- Liên kết chéo ngữ nghĩa Đợt 2 (Design System .bento-card / .ds-*) -->
+    <section data-bento-crossnav="1" aria-label="Liên kết phân hệ liên quan" class="w-full mt-md">
+      <div class="bento-card flex flex-col gap-md">
+        <div class="flex flex-col gap-xs">
+          <span class="ds-badge ds-badge--accent self-start">Kiến trúc Bảo mật One-Login & Zero-Load Navigation</span>
+          <h2 class="font-headline text-headline-md text-on-surface text-balance">Liên thông OIDC One-Login, Phiên Bảo mật & Sơ đồ trang</h2>
+          <p class="font-body text-body-md text-on-surface-muted max-w-[74ch]">Kiểm chứng luồng cấp quyền từ màn hình ủy quyền SSO OAuth2/PKCE tới quản lý phiên và sơ đồ toàn trang.</p>
+        </div>
+        <div class="bento-grid">
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P74 · One-Login SSO</span>
+              <p class="font-body text-body-md text-on-surface-muted">Mô phỏng màn hình ủy quyền OAuth 2.1 + PKCE S256 (Access 15m/Resume 7d).</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="sso-authorize.html" class="ds-btn ds-btn-secondary ds-btn-sm">Mở SSO Authorize →</a>
+            </div>
+          </article>
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P75 · Phiên & Passkey</span>
+              <p class="font-body text-body-md text-on-surface-muted">Quản lý thiết bị đăng nhập và đăng xuất mọi thiết bị khác.</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="sessions-security.html" class="ds-btn ds-btn-secondary ds-btn-sm">Phiên & Bảo mật →</a>
+            </div>
+          </article>
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P76 · Điều tiết Ban</span>
+              <p class="font-body text-body-md text-on-surface-muted">Kiểm soát giới hạn tốc độ và lệnh ban phát sinh từ vi phạm.</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="admin-moderation.html" class="ds-btn ds-btn-secondary ds-btn-sm">Trung tâm Điều tiết →</a>
+            </div>
+          </article>
+          <article class="bento-card justify-between min-w-0">
+            <div class="flex flex-col gap-xs">
+              <span class="ds-badge ds-badge--mono self-start">P80 · Sơ đồ các trang</span>
+              <p class="font-body text-body-md text-on-surface-muted">Kiểm tra trực tiếp số trang Allowed/Denied theo role từ WIKI_MANIFEST.</p>
+            </div>
+            <div class="pt-sm border-t border-outline">
+              <a href="about-sitemap.html" class="ds-btn ds-btn-secondary ds-btn-sm">Xem Sơ đồ trang →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Modal Cấp Role Nội bộ có thời hạn -->
@@ -472,11 +576,11 @@
 
   <!-- Shell Footer -->
   <footer class="bg-surface border-t border-outline">
-    <div class="max-w-[min(1440px,96vw)] mx-auto px-xl py-2xl">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl py-2xl">
       <div class="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-xl items-start">
         <div class="flex flex-col gap-md">
           <div class="flex items-center gap-sm">
-            <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-11 w-11 object-contain shrink-0" width="144" height="144" loading="eager" decoding="async">
+            <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" width="44" height="44" class="h-11 w-11 object-contain shrink-0">
             <div>
               <p class="font-body text-title-md text-on-surface">Biosphere Wiki ĐBSCL</p>
               <p class="font-body text-label-sm text-on-surface-muted">Atlas Sinh Học Cửu Long</p>
@@ -489,16 +593,16 @@
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-lg">
           <div class="flex flex-col gap-sm">
-            <h2 class="font-body text-label-lg text-on-surface font-medium">Tra cứu</h2>
+            <h3 class="font-body text-label-lg text-on-surface font-medium">Tra cứu</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li><a href="../index.html" class="hover:text-primary-strong">Trang chủ Portfolio</a></li>
               <li><a href="explore.html" class="hover:text-primary-strong">Danh mục loài</a></li>
               <li><a href="taxonomy.html" class="hover:text-primary-strong">Cây phân loại học</a></li>
-              <li><a href="map.html" class="hover:text-primary-strong">Bản đồ 13 tỉnh</a></li>
+              <li><a href="map.html" class="hover:text-primary-strong">Bản đồ 2026</a></li>
             </ul>
           </div>
           <div class="flex flex-col gap-sm">
-            <h2 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h2>
+            <h3 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li><a href="identify.html" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
               <li><a href="ask.html" class="hover:text-primary-strong">Hỏi đáp có nguồn</a></li>
@@ -507,7 +611,7 @@
             </ul>
           </div>
           <div class="flex flex-col gap-sm">
-            <h2 class="font-body text-label-lg text-on-surface font-medium">Quản trị &amp; Kiểm toán</h2>
+            <h3 class="font-body text-label-lg text-on-surface font-medium">Quản trị &amp; Kiểm toán</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li><a href="portal.html" class="hover:text-primary-strong">Bảng điều khiển</a></li>
               <li><a href="quota-ai.html" class="hover:text-primary-strong">Giám sát AI Quota</a></li>
@@ -516,7 +620,7 @@
             </ul>
           </div>
           <div class="flex flex-col gap-sm">
-            <h2 class="font-body text-label-lg text-on-surface font-medium">Chuẩn và kiểm duyệt</h2>
+            <h3 class="font-body text-label-lg text-on-surface font-medium">Chuẩn và kiểm duyệt</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li><a href="review.html" class="hover:text-primary-strong">Quy trình bốn mắt</a></li>
               <li><a href="conflict.html" class="hover:text-primary-strong">Xung đột COI &amp; 24h</a></li>
@@ -538,6 +642,7 @@
   <script src="../js/roles.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>
+  <script src="../js/app.js"></script>
   <script src="../js/admin-interactive.js"></script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('../sw.js').catch(function(){})})}</script></body>
+</body>
 </html>

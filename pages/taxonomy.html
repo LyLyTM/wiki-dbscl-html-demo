@@ -1,21 +1,89 @@
 <!DOCTYPE html><html lang="vi"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Cây phân loại học — Biosphere Wiki ĐBSCL</title>
-  <meta name="description" content="Cây phân loại 7 bậc Giới → Loài kèm tên đồng nghĩa và bản đồ tư duy.">
-  <meta name="theme-color" content="#0D6847">
-  <meta property="og:type" content="website">
-  <meta property="og:locale" content="vi_VN">
-  <meta property="og:title" content="Cây phân loại học — Biosphere Wiki ĐBSCL">
-  <meta property="og:description" content="Cây phân loại 7 bậc Giới → Loài kèm tên đồng nghĩa và bản đồ tư duy.">
-  <meta property="og:image" content="../assets/logo-full.png">
-  <meta name="twitter:card" content="summary">
-  <link rel="icon" type="image/png" sizes="144x144" href="../assets/logo-mark.png">
-  <link rel="apple-touch-icon" sizes="192x192" href="../assets/icon-192.png">
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <title>P08 — Cây phân loại &amp; Siêu dữ liệu (/phan-loai) — Biosphere Wiki ĐBSCL</title>
+  <link rel="stylesheet" href="../assets/styles/4f4e3e60.css">
+  <link rel="stylesheet" href="../assets/fonts/fonts.css">
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-strong': '#0D6847',
+        'on-primary-strong': '#FFFFFF',
+        'primary': '#188058',
+        'on-primary': '#FFFFFF',
+        'accent': '#52A882',
+        'on-accent': '#161B19',
+        'surface': '#FAF6ED',
+        'on-surface': '#161B19',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#161B19',
+        'on-surface-muted': '#5A635E',
+        'outline': '#E5DFD2',
+        'error': '#C94040',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        '3xl': '64px',
+        'shell-padding': '32px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
   <style>
     .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
     [hidden] { display: none !important; }
@@ -39,17 +107,15 @@
   </style>
   <link rel="stylesheet" href="../css/fluid.css">
   <link rel="stylesheet" href="../css/stitch-bridge.css">
-  <link rel="manifest" href="../manifest.webmanifest">
-  <link rel="stylesheet" href="../css/tailwind.css">
 </head>
-<body class="bg-surface text-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen" data-page-code="P06">
-  <a class="wiki-skip-link" href="#mindmap">Bỏ qua điều hướng, tới nội dung chính</a>
+<body class="bg-surface text-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <a href="#mindmap" class="skip sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 ds-btn ds-btn-sm">Bỏ qua đến nội dung chính</a>
 
   <!-- Shell Header -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
-    <div class="max-w-[1360px] mx-auto px-xl h-[68px] flex items-center justify-between gap-lg">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-xl h-[68px] flex items-center justify-between gap-lg">
       <a href="../index.html" class="flex items-center gap-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded">
-        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain" width="144" height="144" loading="eager" decoding="async">
+        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
         <span class="font-body text-title-md text-on-surface" data-design-text-token="title-md">Biosphere Wiki ĐBSCL</span>
       </a>
 
@@ -77,10 +143,10 @@
     </div>
   </header>
 
-  <main id="mindmap" class="flex-1 pb-2xl" tabindex="-1">
+  <main tabindex="-1" id="mindmap" class="flex-1 pb-2xl">
     <!-- Page Header -->
     <section class="border-b border-outline bg-surface-card/60">
-      <div class="max-w-[1360px] mx-auto px-xl py-lg flex flex-col lg:flex-row lg:items-end justify-between gap-lg">
+      <div class="max-w-[1360px] mx-auto px-4 sm:px-xl py-lg flex flex-col lg:flex-row lg:items-end justify-between gap-lg">
         <div class="flex flex-col gap-xs">
           <nav aria-label="Breadcrumb" class="flex items-center gap-xs font-body text-label-sm text-on-surface-muted">
             <a href="../index.html" class="hover:text-primary-strong">Trang chủ</a>
@@ -108,7 +174,7 @@
       </div>
     </section>
 
-    <div class="max-w-[1360px] mx-auto px-xl py-lg flex flex-col gap-lg">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-xl py-lg flex flex-col gap-lg">
 
       <!-- 1. Top Dataset KPI Strip (4 cards) -->
       <section class="grid grid-cols-2 lg:grid-cols-4 gap-md items-stretch">
@@ -177,7 +243,7 @@
           </div>
           <div class="flex items-center gap-xs w-full sm:w-auto">
             <span class="material-symbols-outlined text-[18px] text-on-surface-muted" aria-hidden="true">search</span>
-            <input id="taxon-quick-search" type="search" placeholder="Tìm nhanh taxon (vd: Nilaparvata, Tràm...)" class="px-sm py-xs min-h-9 rounded border border-outline bg-surface-card text-on-surface font-body text-label-sm focus:border-primary w-full sm:w-[260px]" aria-label="Tìm nhanh taxon (vd: Nilaparvata, Tràm)">
+            <input id="taxon-quick-search" type="search" placeholder="Tìm nhanh taxon (vd: Nilaparvata, Tràm...)" class="px-sm py-xs min-h-9 rounded border border-outline bg-surface-card text-on-surface font-body text-label-sm focus:border-primary w-full sm:w-[260px]">
           </div>
         </div>
         <div id="taxonomy-tree-wrap" class="px-lg py-md border-b border-outline bg-surface/40"></div>
@@ -395,7 +461,7 @@
 
               <!-- Rank 6: Loài -->
               <button type="button" data-taxon="DBSCL-TX-00142" class="taxon-node absolute left-[972px] top-[24px] w-[164px] p-xs pr-sm rounded-full bg-primary-strong text-on-primary-strong border-2 border-accent flex items-center gap-xs text-left cursor-pointer">
-                <img src="../assets/optimized/b54356f3f3e56bfa.webp" alt="Rầy nâu" class="w-10 h-10 rounded-full object-cover border border-surface-card shrink-0" width="1200" height="896" loading="lazy" decoding="async">
+                <img src="../assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/image_2.png" alt="Rầy nâu" class="w-10 h-10 rounded-full object-cover border border-surface-card shrink-0">
                 <div class="min-w-0">
                   <p class="font-body text-label-lg font-medium leading-tight">Rầy nâu</p>
                   <p class="font-headline italic text-label-sm text-on-primary-strong">N. lugens</p>
@@ -416,21 +482,21 @@
                 </div>
               </button>
               <button type="button" data-taxon="DBSCL-TX-00195" class="taxon-node absolute left-[972px] top-[244px] w-[164px] p-xs pr-sm rounded-full bg-surface-card border border-outline hover:border-primary flex items-center gap-xs text-left cursor-pointer transition-colors">
-                <img src="../assets/optimized/9c9b60decaab6f00.webp" alt="Nhện sói" class="w-10 h-10 rounded-full object-cover border border-outline shrink-0" width="1200" height="896" loading="lazy" decoding="async">
+                <img src="../assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/image_3.png" alt="Nhện sói" class="w-10 h-10 rounded-full object-cover border border-outline shrink-0">
                 <div class="min-w-0">
                   <p class="font-body text-label-lg text-on-surface leading-tight">Nhện sói</p>
                   <p class="font-headline italic text-label-sm text-on-surface-muted">P. pseudoannulata</p>
                 </div>
               </button>
               <button type="button" data-taxon="DBSCL-TX-00215" class="taxon-node absolute left-[972px] top-[328px] w-[164px] p-xs pr-sm rounded-full bg-surface-card border border-outline hover:border-primary flex items-center gap-xs text-left cursor-pointer transition-colors">
-                <img src="../assets/optimized/88fab9ed858d6ea8.webp" alt="Cá tra dầu" class="w-10 h-10 rounded-full object-cover border border-outline shrink-0" width="896" height="1200" loading="lazy" decoding="async">
+                <img src="../assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/inline_1.png" alt="Cá tra dầu" class="w-10 h-10 rounded-full object-cover border border-outline shrink-0">
                 <div class="min-w-0">
                   <p class="font-body text-label-lg text-on-surface leading-tight">Cá tra dầu</p>
                   <p class="font-headline italic text-label-sm text-on-surface-muted">P. gigas</p>
                 </div>
               </button>
               <button type="button" data-taxon="DBSCL-TX-00018" class="taxon-node absolute left-[972px] top-[408px] w-[164px] p-xs pr-sm rounded-full bg-surface-card border border-outline hover:border-primary flex items-center gap-xs text-left cursor-pointer transition-colors">
-                <img src="../assets/optimized/664c2e9a1aa3cff5.webp" alt="Sếu đầu đỏ" class="w-10 h-10 rounded-full object-cover border border-outline shrink-0" width="1376" height="768" loading="lazy" decoding="async">
+                <img src="../assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/image_4.png" alt="Sếu đầu đỏ" class="w-10 h-10 rounded-full object-cover border border-outline shrink-0">
                 <div class="min-w-0">
                   <p class="font-body text-label-lg text-on-surface leading-tight">Sếu đầu đỏ</p>
                   <p class="font-headline italic text-label-sm text-on-surface-muted">G. antigone</p>
@@ -575,28 +641,28 @@
               </div>
               <!-- Rank 6 -->
               <button type="button" data-taxon="DBSCL-TX-00084" class="taxon-node absolute left-[972px] top-[28px] w-[164px] p-xs pr-sm rounded-full bg-primary-strong text-on-primary-strong border-2 border-accent flex items-center gap-xs text-left cursor-pointer">
-                <img src="../assets/optimized/b453b3fa459d52b6.webp" alt="Tràm gió" class="w-10 h-10 rounded-full object-cover border border-surface-card shrink-0" width="896" height="1200" loading="lazy" decoding="async">
+                <img src="../assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/image_5.png" alt="Tràm gió" class="w-10 h-10 rounded-full object-cover border border-surface-card shrink-0">
                 <div class="min-w-0">
                   <p class="font-body text-label-lg font-medium leading-tight">Tràm gió</p>
                   <p class="font-headline italic text-label-sm text-on-primary-strong">M. cajuputi</p>
                 </div>
               </button>
               <button type="button" data-taxon="DBSCL-TX-00288" class="taxon-node absolute left-[972px] top-[108px] w-[164px] p-xs pr-sm rounded-full bg-surface-card border border-outline hover:border-primary flex items-center gap-xs text-left cursor-pointer">
-                <img src="../assets/optimized/1d30c02a1db11a57.webp" alt="Sen hồng" class="w-10 h-10 rounded-full object-cover border border-outline shrink-0" width="1200" height="896" loading="lazy" decoding="async">
+                <img src="../assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/image_6.png" alt="Sen hồng" class="w-10 h-10 rounded-full object-cover border border-outline shrink-0">
                 <div class="min-w-0">
                   <p class="font-body text-label-lg text-on-surface leading-tight">Sen hồng</p>
                   <p class="font-headline italic text-label-sm text-on-surface-muted">N. nucifera</p>
                 </div>
               </button>
               <button type="button" data-taxon="DBSCL-TX-00309" class="taxon-node absolute left-[972px] top-[188px] w-[164px] p-xs pr-sm rounded-full bg-surface-card border border-outline hover:border-primary flex items-center gap-xs text-left cursor-pointer">
-                <img src="../assets/optimized/7fa36081bfdf9ffb.webp" alt="Đước đôi" class="w-10 h-10 rounded-full object-cover border border-outline shrink-0" width="896" height="1200" loading="lazy" decoding="async">
+                <img src="../assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/image_7.png" alt="Đước đôi" class="w-10 h-10 rounded-full object-cover border border-outline shrink-0">
                 <div class="min-w-0">
                   <p class="font-body text-label-lg text-on-surface leading-tight">Đước đôi</p>
                   <p class="font-headline italic text-label-sm text-on-surface-muted">R. apiculata</p>
                 </div>
               </button>
               <button type="button" data-taxon="DBSCL-TX-00350" class="taxon-node absolute left-[972px] top-[276px] w-[164px] p-xs pr-sm rounded-full bg-surface-card border border-outline hover:border-primary flex items-center gap-xs text-left cursor-pointer">
-                <img src="../assets/optimized/9ccf3140bdf61391.webp" alt="Lúa mùa nổi" class="w-10 h-10 rounded-full object-cover border border-outline shrink-0" width="1200" height="896" loading="lazy" decoding="async">
+                <img src="../assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/image_8.png" alt="Lúa mùa nổi" class="w-10 h-10 rounded-full object-cover border border-outline shrink-0">
                 <div class="min-w-0">
                   <p class="font-body text-label-lg text-on-surface leading-tight">Lúa mùa nổi</p>
                   <p class="font-headline italic text-label-sm text-on-surface-muted">O. sativa</p>
@@ -724,7 +790,7 @@
               </div>
               <!-- Rank 6 -->
               <button type="button" data-taxon="DBSCL-TX-00412" class="taxon-node absolute left-[972px] top-[28px] w-[164px] p-xs pr-sm rounded-full bg-primary-strong text-on-primary-strong border-2 border-accent flex items-center gap-xs text-left cursor-pointer">
-                <img src="../assets/optimized/56f9caef43c986f7.webp" alt="Bệnh đạo ôn lúa" class="w-10 h-10 rounded-full object-cover border border-surface-card shrink-0" width="1200" height="896" loading="lazy" decoding="async">
+                <img src="../assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/image_9.png" alt="Bệnh đạo ôn lúa" class="w-10 h-10 rounded-full object-cover border border-surface-card shrink-0">
                 <div class="min-w-0">
                   <p class="font-body text-label-lg font-medium leading-tight">Đạo ôn lúa</p>
                   <p class="font-headline italic text-label-sm text-on-primary-strong">M. oryzae</p>
@@ -831,7 +897,7 @@
         <section class="lg:col-span-6 bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-md soft-card h-full">
           <div class="flex items-center justify-between gap-sm">
             <h2 class="font-headline text-headline-md text-on-surface">Siêu dữ liệu chuẩn Darwin Core</h2>
-            <a id="dwc-species-link" href="species-360.html?id=ray-nau" class="font-body text-label-lg text-primary-strong hover:underline shrink-0">Mở hồ sơ 360° →</a>
+            <a id="dwc-species-link" href="species.html?id=ray-nau" class="font-body text-label-lg text-primary-strong hover:underline shrink-0">Mở hồ sơ →</a>
           </div>
 
           <div class="overflow-x-auto border border-outline rounded flex-1">
@@ -1098,10 +1164,10 @@
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-md">
           <div>
             <h2 class="font-headline text-headline-md text-on-surface">Danh mục Taxon &amp; Mã định danh liên kết</h2>
-            <p class="font-body text-body-md text-on-surface-muted">Tra cứu nhanh mã TaxonID nội bộ, GBIF Backbone Key, trạng thái IUCN và liên kết hồ sơ 360°</p>
+            <p class="font-body text-body-md text-on-surface-muted">Tra cứu nhanh mã TaxonID nội bộ, GBIF Backbone Key, trạng thái IUCN và liên kết hồ sơ</p>
           </div>
           <div class="flex flex-wrap items-center gap-xs">
-            <input id="taxon-search" type="search" placeholder="Lọc theo tên loài, mã TaxonID..." class="px-md py-xs min-h-10 rounded border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary w-full sm:w-[260px]" aria-label="Lọc theo tên loài, mã TaxonID">
+            <input id="taxon-search" type="search" placeholder="Lọc theo tên loài, mã TaxonID..." class="px-md py-xs min-h-10 rounded border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary w-full sm:w-[260px]">
           </div>
         </div>
 
@@ -1126,7 +1192,7 @@
                 <td class="px-md py-xs font-mono text-mono-sm">2048912</td>
                 <td class="px-md py-xs text-right font-mono text-mono-sm">3.420</td>
                 <td class="px-md py-xs"><span class="px-xs py-0.5 rounded bg-surface border border-outline font-mono text-mono-sm text-primary-strong">LC</span></td>
-                <td class="px-md py-xs"><a href="species-360.html?id=ray-nau" class="font-body text-label-sm text-primary-strong hover:underline">Hồ sơ 360° →</a></td>
+                <td class="px-md py-xs"><a href="species.html?id=ray-nau" class="font-body text-label-sm text-primary-strong hover:underline">Hồ sơ →</a></td>
               </tr>
               <tr class="taxon-row hover:bg-surface/60" data-search="seu dau do grus antigone dbscl-tx-00018" data-taxon-id="DBSCL-TX-00018">
                 <td class="px-md py-xs font-mono text-mono-sm text-primary-strong">DBSCL-TX-00018</td>
@@ -1188,17 +1254,74 @@
       </section>
 
     </div>
+  
+      <!-- Phân hệ liên kết chéo P49–P80 (Đợt 2 Polish) -->
+      <section data-batch2-crosslinks="1" aria-label="Phân hệ khoa học liên quan" class="max-w-[1360px] mx-auto px-4 sm:px-xl mt-xl">
+        <div class="flex flex-wrap items-end justify-between gap-2 mb-4">
+          <div>
+            <span class="font-mono text-mono-sm text-primary-strong uppercase">Mở rộng quy trình nghiên cứu</span>
+            <h2 class="font-headline text-headline-md text-on-surface">Phân hệ liên kết chuyên sâu (P49–P80)</h2>
+          </div>
+          <a href="about-sitemap.html" class="ds-btn ds-btn-ghost ds-btn-sm">Xem tất cả các trang →</a>
+        </div>
+        <div class="bento-grid">
+          <article class="bento-card flex flex-col justify-between gap-3">
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="ds-badge ds-badge--mono">P49</span>
+                <span class="font-mono text-mono-sm text-on-surface-muted">Liên kết chuyên sâu</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-on-surface">Cây phát sinh &amp; Xuất Newick</h3>
+              <p class="font-body text-body-md text-on-surface-muted">Chọn nút gốc động, điều chỉnh độ sâu và tải tệp .nwk.</p>
+            </div>
+            <a href="genealogy.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Mở cây phát sinh →</a>
+          </article>
+          <article class="bento-card flex flex-col justify-between gap-3">
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="ds-badge ds-badge--mono">P50</span>
+                <span class="font-mono text-mono-sm text-on-surface-muted">Liên kết chuyên sâu</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-on-surface">Đồ thị Tri thức GloBI</h3>
+              <p class="font-body text-body-md text-on-surface-muted">Mạng lưới quan hệ sinh thái k-hop kèm độ tin cậy DOI.</p>
+            </div>
+            <a href="knowledge-graph.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Mở đồ thị KG →</a>
+          </article>
+          <article class="bento-card flex flex-col justify-between gap-3">
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="ds-badge ds-badge--mono">P53</span>
+                <span class="font-mono text-mono-sm text-on-surface-muted">Liên kết chuyên sâu</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-on-surface">Đối chiếu Backbone GBIF/COL/WFO</h3>
+              <p class="font-body text-body-md text-on-surface-muted">Quản lý tên đồng nghĩa (KB-005) và di chuyển Chi FR-75.</p>
+            </div>
+            <a href="taxonomic-backbone.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Mở đối chiếu C17 →</a>
+          </article>
+          <article class="bento-card flex flex-col justify-between gap-3">
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="ds-badge ds-badge--mono">P52</span>
+                <span class="font-mono text-mono-sm text-on-surface-muted">Liên kết chuyên sâu</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-on-surface">Đặc trưng Giai đoạn sống</h3>
+              <p class="font-body text-body-md text-on-surface-muted">Bảng thông số hình thái EAV tách theo từng pha phát triển.</p>
+            </div>
+            <a href="species-lifestage.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Xem vòng đời →</a>
+          </article>
+        </div>
+      </section>
   </main>
 
   
 
   <!-- Shell Footer -->
   <footer class="bg-surface border-t border-outline">
-    <div class="max-w-[1360px] mx-auto px-xl py-2xl">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-xl py-2xl">
       <div class="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-xl items-start">
         <div class="flex flex-col gap-md">
           <div class="flex items-center gap-sm">
-            <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-11 w-11 object-contain shrink-0" width="144" height="144" loading="eager" decoding="async">
+            <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" width="44" height="44" class="h-11 w-11 object-contain shrink-0">
             <div>
               <p class="font-body text-title-md text-on-surface">Biosphere Wiki ĐBSCL</p>
               <p class="font-body text-label-sm text-on-surface-muted">Atlas Sinh Học Cửu Long</p>
@@ -1211,16 +1334,16 @@
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-lg">
           <div class="flex flex-col gap-sm">
-            <h2 class="font-body text-label-lg text-on-surface font-medium">Tra cứu</h2>
+            <h3 class="font-body text-label-lg text-on-surface font-medium">Tra cứu</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li><a href="../index.html" class="hover:text-primary-strong">Trang chủ Portfolio</a></li>
               <li><a href="explore.html" class="hover:text-primary-strong">Danh mục loài</a></li>
               <li><a href="#mindmap" class="hover:text-primary-strong">Cây phân loại học</a></li>
-              <li><a href="map.html" class="hover:text-primary-strong">Bản đồ 13 tỉnh</a></li>
+              <li><a href="map.html" class="hover:text-primary-strong">Bản đồ 2026</a></li>
             </ul>
           </div>
           <div class="flex flex-col gap-sm">
-            <h2 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h2>
+            <h3 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li><a href="identify.html" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
               <li><a href="ask.html" class="hover:text-primary-strong">Hỏi đáp có nguồn</a></li>
@@ -1229,7 +1352,7 @@
             </ul>
           </div>
           <div class="flex flex-col gap-sm">
-            <h2 class="font-body text-label-lg text-on-surface font-medium">Cộng đồng</h2>
+            <h3 class="font-body text-label-lg text-on-surface font-medium">Cộng đồng</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li><a href="login.html" class="hover:text-primary-strong">Đăng nhập</a></li>
               <li><a href="register.html" class="hover:text-primary-strong">Đăng ký thành viên</a></li>
@@ -1238,7 +1361,7 @@
             </ul>
           </div>
           <div class="flex flex-col gap-sm">
-            <h2 class="font-body text-label-lg text-on-surface font-medium">Chuẩn và quản trị</h2>
+            <h3 class="font-body text-label-lg text-on-surface font-medium">Chuẩn và quản trị</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li><a href="review.html" class="hover:text-primary-strong">Quy trình bốn mắt</a></li>
               <li><a href="map.html" class="hover:text-primary-strong">Bảo mật tọa độ</a></li>
@@ -1263,4 +1386,4 @@
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>
   <script src="../js/atlas-interactive.js"></script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('../sw.js').catch(function(){})})}</script></body></html>
+</body></html>

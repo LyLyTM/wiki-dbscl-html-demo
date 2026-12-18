@@ -4,20 +4,88 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Xác minh mã OTP — Biosphere Wiki ĐBSCL</title>
-  <meta name="description" content="Nhập mã xác thực 6 chữ số chung cho các luồng đăng ký và đổi mật khẩu.">
-  <meta name="theme-color" content="#0D6847">
-  <meta property="og:type" content="website">
-  <meta property="og:locale" content="vi_VN">
-  <meta property="og:title" content="Xác minh mã OTP — Biosphere Wiki ĐBSCL">
-  <meta property="og:description" content="Nhập mã xác thực 6 chữ số chung cho các luồng đăng ký và đổi mật khẩu.">
-  <meta property="og:image" content="../assets/logo-full.png">
-  <meta name="twitter:card" content="summary">
-  <link rel="icon" type="image/png" sizes="144x144" href="../assets/logo-mark.png">
-  <link rel="apple-touch-icon" sizes="192x192" href="../assets/icon-192.png">
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/styles/4f4e3e60.css">
+  <link rel="stylesheet" href="../assets/fonts/fonts.css">
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-strong': '#0D6847',
+        'on-primary-strong': '#FFFFFF',
+        'primary': '#188058',
+        'on-primary': '#FFFFFF',
+        'accent': '#52A882',
+        'on-accent': '#161B19',
+        'surface': '#FAF6ED',
+        'on-surface': '#161B19',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#161B19',
+        'on-surface-muted': '#5A635E',
+        'outline': '#E5DFD2',
+        'error': '#C94040',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        '3xl': '64px',
+        'shell-padding': '32px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
   <link rel="stylesheet" href="../css/fluid.css">
   <link rel="stylesheet" href="../css/stitch-bridge.css">
   <style>
@@ -39,17 +107,18 @@
         color-mix(in srgb, #0D6847 15%, transparent) 100%
       );
     }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
   </style>
-  <link rel="manifest" href="../manifest.webmanifest">
-  <link rel="stylesheet" href="../css/tailwind.css">
 </head>
-<body class="bg-surface herbarium-grid text-on-surface font-body min-h-screen flex flex-col" data-page-code="P48">
-  <a class="wiki-skip-link" href="#main-content">Bỏ qua điều hướng, tới nội dung chính</a>
+<body class="bg-surface herbarium-grid text-on-surface font-body min-h-screen flex flex-col">
+  <a href="#main-content" class="skip">Bỏ qua đến nội dung chính</a>
 
   <header class="border-b border-outline bg-surface">
     <div class="max-w-[min(1360px,96vw)] mx-auto px-xl h-[68px] flex items-center justify-between gap-md">
       <a href="../index.html" class="flex items-center gap-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded">
-        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain" width="144" height="144" loading="eager" decoding="async">
+        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
         <span class="font-body text-title-md text-on-surface whitespace-nowrap">Biosphere Wiki ĐBSCL</span>
       </a>
 
@@ -62,11 +131,11 @@
     </div>
   </header>
 
-  <main class="flex-1 flex items-center justify-center px-xl py-2xl" id="main-content" tabindex="-1">
+  <main id="main-content" tabindex="-1" class="flex-1 flex items-center justify-center px-4 sm:px-xl py-6 sm:py-2xl">
     <div class="w-full max-w-[1040px] bg-surface-card border border-outline rounded-xl overflow-hidden soft-card grid grid-cols-1 lg:grid-cols-12 items-stretch">
 
       <!-- Cột trái: Xác minh 6 ô OTP chung -->
-      <section class="lg:col-span-7 p-xl md:p-2xl flex flex-col justify-between gap-lg min-w-0">
+      <section class="lg:col-span-7 p-5 sm:p-xl md:p-2xl flex flex-col justify-between gap-lg min-w-0">
         <div id="verify-stage-wrap" class="flex flex-col gap-lg">
           <div class="flex items-center gap-md">
             <div class="w-11 h-11 rounded-lg bg-surface border border-outline flex items-center justify-center text-primary-strong shrink-0">
@@ -90,7 +159,7 @@
                   Điền thử 123456
                 </button>
               </div>
-              <div id="verify-otp-grid" data-otp-grid class="grid grid-cols-6 gap-sm" aria-label="6 ô nhập mã OTP">
+              <div id="verify-otp-grid" data-otp-grid class="grid grid-cols-6 gap-1.5 sm:gap-sm" aria-label="6 ô nhập mã OTP">
                 <input type="text" inputmode="numeric" maxlength="1" aria-label="Chữ số 1" placeholder="•" class="w-full min-h-[52px] rounded bg-surface border border-outline text-on-surface placeholder:text-on-surface-muted font-mono text-title-lg tabular-nums text-center focus:bg-surface-card focus:outline-none focus:border-primary focus:ring-2 focus:ring-accent/30">
                 <input type="text" inputmode="numeric" maxlength="1" aria-label="Chữ số 2" placeholder="•" class="w-full min-h-[52px] rounded bg-surface border border-outline text-on-surface placeholder:text-on-surface-muted font-mono text-title-lg tabular-nums text-center focus:bg-surface-card focus:outline-none focus:border-primary focus:ring-2 focus:ring-accent/30">
                 <input type="text" inputmode="numeric" maxlength="1" aria-label="Chữ số 3" placeholder="•" class="w-full min-h-[52px] rounded bg-surface border border-outline text-on-surface placeholder:text-on-surface-muted font-mono text-title-lg tabular-nums text-center focus:bg-surface-card focus:outline-none focus:border-primary focus:ring-2 focus:ring-accent/30">
@@ -103,19 +172,19 @@
 
             <div class="rounded-lg border border-outline bg-surface px-md py-sm flex flex-wrap items-center justify-between gap-sm">
               <span class="font-body text-label-sm text-on-surface-muted">
-                Gửi lại sau: <strong id="verify-countdown" class="font-mono text-primary-strong">60s</strong>
+                Gửi lại sau: <strong id="verify-countdown" class="font-mono text-primary-strong tabular-nums">60s</strong>
               </span>
               <div class="flex items-center gap-md">
-                <button type="button" id="verify-switch-channel" class="font-body text-label-sm text-on-surface-muted hover:text-on-surface">
+                <button type="button" id="verify-switch-channel" class="min-h-[44px] font-body text-label-sm text-on-surface-muted hover:text-on-surface">
                   Nhận mã qua SMS
                 </button>
-                <button type="button" id="verify-resend-btn" data-otp-resend data-otp-autostart="true" data-otp-seconds="60" data-otp-timer="verify-countdown" data-otp-channel="email" class="font-body text-label-sm text-primary-strong hover:underline">
+                <button type="button" id="verify-resend-btn" data-otp-resend data-otp-autostart="true" data-otp-seconds="60" data-otp-timer="verify-countdown" data-otp-channel="email" class="min-h-[44px] font-body text-label-sm text-primary-strong tabular-nums hover:underline">
                   Gửi lại mã
                 </button>
               </div>
             </div>
 
-            <button type="submit" class="w-full inline-flex items-center justify-center gap-sm px-lg py-sm min-h-12 rounded bg-primary text-on-primary font-body text-label-lg transition-colors duration-state-change hover:bg-primary-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2">
+            <button type="submit" class="ds-btn w-full min-h-[48px]">
               <span>Xác minh &amp; Kích hoạt tài khoản</span>
             </button>
           </form>
@@ -141,28 +210,34 @@
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-sm">
-            <a href="explore.html" class="inline-flex items-center justify-center gap-sm px-xl py-sm min-h-12 rounded bg-primary text-on-primary font-body text-label-lg hover:bg-primary-strong transition-colors duration-state-change">
+            <a href="explore.html" class="ds-btn min-h-[48px]">
               <span>Khám phá Danh mục loài</span>
               <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
             </a>
-            <a href="verify-identity.html" class="inline-flex items-center justify-center gap-sm px-lg py-sm min-h-12 rounded bg-surface-card border border-outline text-on-surface font-body text-label-lg hover:border-primary hover:text-primary-strong transition-colors duration-state-change">
+            <a href="verify-identity.html" class="ds-btn ds-btn-secondary min-h-[48px]">
               <span>Nâng hạng Chuyên gia</span>
+            </a>
+            <a href="account-settings.html" data-rbac-page="P77" class="ds-btn ds-btn-secondary min-h-[48px]">
+              <span>Cài đặt tài khoản</span>
             </a>
           </div>
         </div>
 
-        <div class="pt-md border-t border-outline flex items-center justify-between gap-sm font-body text-label-sm">
+        <div class="pt-md border-t border-outline flex flex-wrap items-center justify-between gap-sm font-body text-label-sm">
           <a href="register.html" class="inline-flex items-center gap-xs text-primary hover:text-primary-strong hover:underline">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
             <span>Sửa thông tin đăng ký</span>
           </a>
-          <a href="login.html" class="text-on-surface-muted hover:text-on-surface">Đăng nhập ngay</a>
+          <div class="flex flex-wrap items-center gap-md">
+            <a href="sessions-security.html" data-rbac-page="P75" class="text-on-surface-muted hover:text-primary-strong">Bảo mật 2FA</a>
+            <a href="login.html" class="text-on-surface-muted hover:text-on-surface">Đăng nhập ngay</a>
+          </div>
         </div>
       </section>
 
       <!-- Cột phải -->
       <aside class="lg:col-span-5 relative min-h-[420px] bg-primary-strong overflow-hidden flex flex-col justify-end">
-        <img src="../assets/optimized/664c2e9a1aa3cff5.webp" alt="Sếu đầu đỏ tại Đồng bằng sông Cửu Long" class="absolute inset-0 w-full h-full object-cover" width="1376" height="768" loading="lazy" decoding="async">
+        <img src="../assets/stitch/ng_k_email_otp_biosphere_wiki_bscl/image_2.png" alt="Sếu đầu đỏ tại Đồng bằng sông Cửu Long" class="absolute inset-0 w-full h-full object-cover">
         <div class="absolute inset-0 scrim-forest"></div>
 
         <div class="relative z-10 p-xl flex flex-col gap-md text-on-primary-strong">
@@ -192,5 +267,5 @@
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>
   <script src="../js/auth.js"></script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('../sw.js').catch(function(){})})}</script></body>
+</body>
 </html>

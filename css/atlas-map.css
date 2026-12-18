@@ -1,0 +1,73 @@
+#atlas-panel {container-type:inline-size}
+.atlas-viewport {overflow:auto;aspect-ratio:760/var(--atlas-height,737);flex:none;background:var(--accent-soft);overscroll-behavior:contain}
+.mekong-map {display:block;width:100%;max-width:none;--sea:color-mix(in srgb,var(--accent) 38%,var(--surface));color:var(--primary-strong);text-anchor:middle;font:600 15px var(--font-sans)}
+.atlas-context {fill:var(--border);stroke:var(--surface);stroke-width:1.6}
+.atlas-context-labels {fill:var(--ink);opacity:.6;letter-spacing:3px;font:500 14px var(--font-serif)}
+.atlas-region {fill:color-mix(in srgb,var(--primary) var(--shade),var(--bg));stroke:var(--surface);stroke-width:1.2;stroke-linejoin:round;cursor:pointer;transition:fill .18s}
+.atlas-region:hover,.atlas-region:focus-visible {fill:var(--accent);stroke:var(--primary-strong);outline:none}
+.atlas-region[aria-pressed=true] {fill:var(--primary);stroke:var(--ink);stroke-width:2}
+.rivers {fill:none;stroke:var(--sea);stroke-width:3;stroke-linecap:round}
+.atlas-labels {fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:3.5;stroke-linejoin:round;cursor:pointer}
+.atlas-labels text:hover {fill:var(--primary-strong)}
+.mekong-map :is(.atlas-scale,.atlas-compass,#wgs84-grid-overlay) {fill:currentColor;font:500 13px var(--font-mono)}
+#wgs84-grid-overlay text {opacity:.75}
+.atlas-pin {cursor:pointer;outline:none}
+.pin-hit {fill:transparent}
+.pin-dot {fill:var(--primary-strong);stroke:var(--surface);stroke-width:3;filter:drop-shadow(0 2px 2px rgb(0 0 0/.25))}
+.mask-ring {stroke:var(--danger);stroke-dasharray:4 3;stroke-width:1.8;fill:var(--danger);fill-opacity:.16}
+.atlas-pin:is(:hover,:focus-visible,[aria-pressed=true]) .pin-hit {stroke:var(--ink);stroke-width:2.5;fill:var(--surface);fill-opacity:.65}
+.atlas-pin:is(:hover,:focus-visible,[aria-pressed=true]) .pin-dot {fill:var(--ink)}
+.mekong-map.hide-pins .atlas-pins,.mekong-map.hide-labels .atlas-labels,.mekong-map.hide-mask .mask-ring,.mekong-map.hide-grid #wgs84-grid-overlay {display:none}
+.atlas-credit {font:400 .75rem/1.6 var(--font-sans);padding:8px 16px;color:var(--muted);background:var(--surface-2)}
+#atlas-inspector,#atlas-empty {padding:16px;border-top:1px solid var(--border);color:var(--ink)}
+#atlas-inspector:not([hidden]) {display:grid;grid-template-columns:1fr 1.3fr;gap:12px 20px}
+#atlas-inspector > div {min-width:0}
+#atlas-inspector > div:nth-child(2) {border:0}
+#atlas-inspector > :last-child {grid-column:1/-1;flex-wrap:wrap}
+#atlas-inspector .truncate {white-space:normal}
+#atlas-panel button {min-width:36px;min-height:36px}
+#atlas-panel button:disabled {opacity:.5}
+[id="abac-map-banner"] {flex-wrap:wrap}
+.region-btn[aria-pressed=true] span {color:inherit}
+@container (max-width:600px) {
+ #atlas-inspector:not([hidden]) {grid-template-columns:minmax(0,1fr)}
+ [id="abac-map-banner-badge"] {display:none}
+ #atlas-panel > div:first-child {padding:10px}
+ #atlas-panel button {min-height:42px;min-width:42px}
+ .mekong-map {font-size:17px}
+ .atlas-viewport {aspect-ratio:760/var(--atlas-height,737)}
+ .atlas-context-labels {font-size:16px}
+}
+@media(max-width:1023px) {
+ #atlas-panel {order:-1}
+}
+
+.mekong-map:not(.is-legacy) .atlas-labels {font-size:20px}
+.mekong-map .linked-caption {font:600 11px var(--font-sans);letter-spacing:1.5px}
+.mekong-map [data-area="Tây Ninh"] {stroke:var(--primary-strong);stroke-dasharray:6 4;stroke-width:2}
+#home-mekong-map,#pa-map-stage {padding:0;overflow:hidden;container-type:inline-size}
+#home-mekong-map svg,#pa-map-stage svg {max-height:none;height:auto}
+.atlas-picker {display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:16px;color:var(--ink)}
+.atlas-modes {display:flex;padding:3px;border-radius:12px;background:var(--primary-soft);gap:4px}
+.atlas-modes button,#map-province-select {padding:8px 12px;font-size:.88rem;border-radius:9px;font-weight:600}
+.atlas-modes button[aria-pressed=true],#province-atlas-app [data-pa-prov][aria-pressed=true] {background:var(--primary);color:white}
+#map-province-select {flex:1;min-width:0;max-width:100%;padding-right:32px;background-color:var(--surface);border:1px solid var(--border)}
+#atlas-description {flex-basis:100%;font-size:.9rem;line-height:1.5;color:var(--muted)}
+#quick-sites button {min-height:40px}
+#quick-sites button:not([aria-pressed=true]) {background:var(--surface);color:var(--ink)}
+#quick-sites button:hover {outline:1px solid var(--primary)}
+@container (max-width:600px) {
+ .atlas-modes,#map-province-select {width:100%;flex-basis:100%}
+ .atlas-modes button {flex:1}
+ .mekong-map:not(.is-legacy) .atlas-labels {font-size:23px}
+ .mekong-map .linked-caption {font-size:14px}
+}
+
+#sp-map {width:100%;max-width:480px;margin-inline:auto;container-type:inline-size}
+#sp-map .no-sample:not(:hover,:focus) {fill:var(--border)}
+#pa-prov-meta {display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#pa-prov-meta > span:first-child {flex-basis:100%}
+#atlas-index:not([hidden]) {display:grid;gap:6px}
+#atlas-index button {text-align:left;font-size:.9rem;font-weight:600;padding:10px;border-radius:10px;color:var(--ink);background:var(--surface-2);border:1px solid var(--border)}
+#atlas-index button small {display:block;margin-top:4px;font-size:.78rem;font-weight:400;color:var(--muted)}
+#atlas-index button:hover,#atlas-index button[aria-pressed=true] {border-color:var(--primary);background:var(--primary-soft)}

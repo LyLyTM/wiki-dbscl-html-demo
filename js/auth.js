@@ -372,18 +372,6 @@
     });
   });
 
-  // 9. Trang chủ Portfolio (index.html): Form tìm kiếm Hero
-  var homeSearchForm = document.getElementById('home-search-form');
-  if (homeSearchForm) {
-    homeSearchForm.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var input = document.getElementById('home-search-input');
-      var q = input ? input.value.trim() : '';
-      var url = 'pages/explore.html' + (q ? ('?q=' + encodeURIComponent(q)) : '');
-      window.location.href = url;
-    });
-  }
-
   // 10. Trang Đăng nhập (Email & Mật khẩu)
   var loginPassForm = document.getElementById('auth-login-pass-form');
   if (loginPassForm) {

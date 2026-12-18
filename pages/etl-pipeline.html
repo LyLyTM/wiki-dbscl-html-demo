@@ -1,0 +1,154 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Đường ống ETL Dữ liệu Mở · Biosphere Wiki ĐBSCL</title>
+  <script>
+    (function () {
+      try {
+        var r = document.documentElement;
+        var sz = localStorage.getItem('kb-text-size');
+        if (sz === '100' || sz === '112' || sz === '125') r.dataset.kbTextSize = sz;
+        var lg = localStorage.getItem('kb-lang');
+        if (lg === 'vi' || lg === 'en') r.setAttribute('lang', lg);
+        var pr = localStorage.getItem('wiki_theme_preset');
+        if (pr) r.dataset.themePreset = pr;
+        var ct = localStorage.getItem('wiki_a11y_contrast');
+        if (ct) r.dataset.a11yContrast = ct;
+        var mt = localStorage.getItem('wiki_a11y_motion');
+        if (mt) r.dataset.a11yMotion = mt;
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../css/fluid.css">
+  <link rel="stylesheet" href="../assets/styles/5dcc1a66.css">
+  <link rel="stylesheet" href="../assets/fonts/fonts.css">
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-strong': '#0D6847',
+        'on-primary-strong': '#FFFFFF',
+        'primary': '#188058',
+        'on-primary': '#FFFFFF',
+        'accent': '#52A882',
+        'on-accent': '#161B19',
+        'surface': '#FAF6ED',
+        'on-surface': '#161B19',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#161B19',
+        'on-surface-muted': '#5A635E',
+        'outline': '#E5DFD2',
+        'error': '#C94040',
+        'on-error': '#FFFFFF'
+      },
+      borderRadius: { 'sm': '4px', 'DEFAULT': '8px', 'md': '12px', 'lg': '16px', 'xl': '20px', 'full': '9999px' },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace']
+      }
+    }
+  }
+};</script>
+  <link rel="stylesheet" href="../css/stitch-bridge.css">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .glass-nav { background-color: color-mix(in srgb, #FAF6ED 92%, transparent); backdrop-filter: blur(12px); }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+  <a href="#main-content" class="skip">Bỏ qua đến nội dung chính</a>
+
+  <header class="sticky top-0 z-30 glass-nav border-b border-outline">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 h-[68px] flex items-center justify-between gap-4">
+      <a href="../index.html" class="flex items-center gap-2 shrink-0 rounded">
+        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
+        <span class="font-body font-semibold text-sm sm:text-base text-on-surface">Biosphere Wiki ĐBSCL</span>
+      </a>
+      <nav aria-label="Điều hướng chính" class="hidden lg:flex items-center gap-6">
+        <a href="data.html" class="text-sm text-on-surface-muted hover:text-on-surface">Darwin Core</a>
+        <a href="etl-pipeline.html" class="text-sm text-primary-strong font-semibold" aria-current="page">Đường ống ETL</a>
+        <a href="data-quality-audit.html" class="text-sm text-on-surface-muted hover:text-on-surface">Kiểm kê chất lượng</a>
+        <a href="storage-cdn.html" class="text-sm text-on-surface-muted hover:text-on-surface">SeaweedFS</a>
+        <a href="thesis-showcase.html" class="text-sm text-on-surface-muted hover:text-on-surface">Bảo vệ IN4211</a>
+      </nav>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" data-open-cmd class="hidden md:inline-flex items-center gap-2 px-3 min-h-[40px] rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+          <span class="text-xs">Tìm kiếm</span>
+          <kbd class="ds-kbd">Ctrl K</kbd>
+        </button>
+        <a href="login.html" class="inline-flex items-center justify-center px-3 min-h-[40px] rounded text-sm text-primary-strong hover:bg-surface-card">Đăng nhập</a>
+        <a href="register.html" class="inline-flex items-center justify-center px-4 min-h-[40px] rounded bg-primary text-on-primary text-sm hover:bg-primary-strong">Đăng ký</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1" class="flex-1 pb-12">
+    <div id="page-etl-pipeline">
+      <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 pt-6 flex flex-col gap-6">
+        <section class="ds-card flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div class="flex flex-col gap-2 max-w-[780px]">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="ds-badge ds-badge--primary font-mono">P159 · OPEN DATA ETL</span>
+              <span class="ds-badge font-mono">GBIF → C17 → PG16 → PARQUET → HUGGINGFACE</span>
+            </div>
+            <h1 class="font-headline text-3xl sm:text-4xl font-semibold text-on-surface">Đường ống Dữ liệu Mở (5 Chặng Chuẩn hóa)</h1>
+            <p class="text-sm sm:text-base text-on-surface-muted">Chu trình trích xuất 35.052 bản ghi từ GBIF/GloBI/IUCN, đối chiếu danh pháp C17 cho 2.000 loài trọng điểm, nạp 46.157 thực thể vào PostgreSQL 16 (48 bảng), nén Apache Parquet + pgvector và xuất bản bộ dữ liệu mở Darwin Core Archive.</p>
+            <div class="flex flex-wrap gap-2 mt-2">
+              <button id="etl-run-sim-btn" type="button" class="ds-btn">Mô phỏng chạy 5 chặng ETL</button>
+              <a href="dataset-builder.html" class="ds-btn ds-btn--secondary">Mở Trình đóng gói Dataset</a>
+            </div>
+          </div>
+          <img src="../assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/image_2.png" alt="Minh họa đường ống khai phá dữ liệu sinh học ĐBSCL" class="w-full md:w-[240px] h-[140px] object-cover rounded-xl border border-outline shrink-0">
+        </section>
+
+        <section>
+          <h2 class="sr-only">5 Chặng xử lý ETL</h2>
+          <div id="etl-stage-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+        </section>
+
+        <section id="etl-stage-detail" class="ds-card flex flex-col gap-2"></section>
+
+        <section class="ds-card flex flex-col gap-3">
+          <h2 class="font-headline text-xl font-semibold text-on-surface">Kiểm chứng làm mờ tọa độ 5×5 km trước khi xuất bản mở</h2>
+          <p class="text-xs text-on-surface-muted">Dữ liệu trích trực tiếp từ <code class="font-mono">WIKI_STORE.maskCoordinates()</code> đối chiếu giữa góc nhìn công khai (HuggingFace/Guest) và dữ liệu nội bộ của Chuyên gia.</p>
+          <div id="etl-mask-preview"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-surface border-t border-outline">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" width="36" height="36" class="h-9 w-9 object-contain">
+        <div>
+          <p class="text-sm font-semibold text-on-surface">Biosphere Wiki ĐBSCL</p>
+          <p class="text-xs text-on-surface-muted">Open Science ETL · Parquet &amp; Darwin Core Archive</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-4 text-xs text-on-surface-muted">
+        <a href="data-quality-audit.html" class="hover:text-primary-strong">Kiểm kê chất lượng</a>
+        <a href="schema-explorer.html" class="hover:text-primary-strong">48 Bảng PostgreSQL</a>
+        <a href="about-sitemap.html" class="hover:text-primary-strong">Sitemap hệ thống</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="platform-live-region" class="sr-only" aria-live="polite"></div>
+  <script src="../js/data.js"></script>
+  <script src="../js/roles.js"></script>
+  <script src="../js/manifest.js"></script>
+  <script src="../js/wiki-store.js"></script>
+  <script src="../js/rbac-shell.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/illustrations.js"></script>
+  <script src="../js/platform-extra.js"></script>
+</body></html>

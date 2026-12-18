@@ -1,0 +1,234 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>P139 — Xâm nhập mặn, pH &amp; Biến đổi khí hậu — Biosphere Wiki ĐBSCL</title>
+  <link rel="stylesheet" href="../assets/styles/1480b1d9.css">
+  <link rel="stylesheet" href="../assets/fonts/fonts.css">
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-strong': '#0D6847',
+        'on-primary-strong': '#FFFFFF',
+        'primary': '#188058',
+        'on-primary': '#FFFFFF',
+        'accent': '#52A882',
+        'on-accent': '#161B19',
+        'surface': '#FAF6ED',
+        'on-surface': '#161B19',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#161B19',
+        'on-surface-muted': '#5A635E',
+        'outline': '#E5DFD2',
+        'error': '#C94040',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: { 'sm': '4px', 'DEFAULT': '8px', 'md': '12px', 'lg': '16px', 'xl': '20px', 'full': '9999px' },
+      spacing: { 'xs': '4px', 'sm': '8px', 'md': '16px', 'lg': '24px', 'xl': '32px', '2xl': '48px', '3xl': '64px', 'shell-padding': '32px' },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      }
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .glass-nav { background-color: color-mix(in srgb, #FAF6ED 92%, transparent); backdrop-filter: blur(12px); }
+    .soft-card { box-shadow: 0 8px 24px color-mix(in srgb, #161B19 4%, transparent); }
+  </style>
+  <link rel="stylesheet" href="../css/fluid.css">
+  <link rel="stylesheet" href="../css/stitch-bridge.css">
+</head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+  <a href="#main-content" class="skip sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 ds-btn ds-btn-sm">Bỏ qua đến nội dung chính</a>
+
+  <header class="sticky top-0 z-30 glass-nav border-b border-outline">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-xl h-[68px] flex items-center justify-between gap-4">
+      <a href="../index.html" class="flex items-center gap-sm shrink-0 rounded">
+        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
+        <span class="font-body text-title-md text-on-surface whitespace-nowrap">Biosphere Wiki ĐBSCL</span>
+      </a>
+      <nav aria-label="Điều hướng chính" class="hidden lg:flex items-center gap-xl">
+        <a href="explore.html" class="font-body text-label-lg text-primary-strong font-medium" aria-current="page">Tra cứu</a>
+        <a href="taxonomy.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface">Phân loại</a>
+        <a href="map.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface">Bản đồ</a>
+        <a href="ask.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface">Hỏi đáp</a>
+      </nav>
+      <div class="flex items-center gap-sm shrink-0">
+        <button type="button" data-open-cmd class="hidden md:inline-flex items-center gap-sm px-md py-xs min-h-10 rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+          <span class="font-body text-label-sm">Tìm kiếm</span>
+          <kbd class="px-xs rounded bg-surface border border-outline font-mono text-mono-sm text-on-surface">Ctrl K</kbd>
+        </button>
+        <a href="login.html" class="inline-flex items-center justify-center px-md py-xs min-h-10 rounded font-body text-label-lg text-primary-strong hover:bg-surface-card">Đăng nhập</a>
+        <a href="register.html" class="inline-flex items-center justify-center px-lg py-xs min-h-10 rounded bg-primary text-on-primary font-body text-label-lg hover:bg-primary-strong">Đăng ký</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1" class="flex-1 pb-2xl">
+    <section class="border-b border-outline bg-surface-card/60">
+      <div class="max-w-[1360px] mx-auto px-4 sm:px-xl py-lg flex flex-col lg:flex-row lg:items-end justify-between gap-lg">
+        <div class="flex flex-col gap-xs min-w-0">
+          <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-xs font-body text-label-sm text-on-surface-muted">
+            <a href="../index.html" class="hover:text-primary-strong">Trang chủ</a>
+            <span aria-hidden="true">›</span>
+            <a href="habitat.html" class="hover:text-primary-strong">Sinh cảnh</a>
+            <span aria-hidden="true">›</span>
+            <span class="text-on-surface font-medium">Xâm nhập mặn &amp; pH</span>
+          </nav>
+          <span class="font-mono text-mono-sm uppercase tracking-wider text-primary-strong">P139 · 13 tỉnh × 12 tháng độ mặn (‰) &amp; Đất phèn</span>
+          <h1 class="font-display text-headline-lg text-on-surface">Xâm Nhập Mặn, pH Đất Phèn &amp; Chỉ Thị Sinh Học</h1>
+          <p class="font-body text-body-md text-on-surface-muted max-w-[780px]">Giám sát độ mặn cửa sông – nội đồng theo tháng tại 13 tỉnh ĐBSCL lịch sử, thiết lập ngưỡng cảnh báo ranh mặn 4‰ và chỉ thị hệ sinh thái đất phèn – rừng tràm.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-sm shrink-0">
+          <a href="province-atlas.html" class="ds-btn ds-btn-outline ds-btn-sm">Bản đồ 2026</a>
+          <a href="protected-areas.html" class="ds-btn ds-btn-sm">Khu bảo tồn đất ngập nước</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="salinity-app" class="max-w-[1360px] mx-auto px-4 sm:px-xl pt-lg flex flex-col gap-xl">
+      <!-- Heatmap 13 tỉnh x 12 tháng -->
+      <section class="rounded-lg bg-surface-card border border-outline p-lg soft-card flex flex-col gap-md">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
+          <div>
+            <h2 class="font-display text-headline-md text-on-surface">Bản đồ nhiệt Độ mặn (‰) 13 tỉnh × 12 tháng</h2>
+            <p class="font-body text-body-md text-on-surface-muted">Đỉnh mặn thường tập trung từ tháng 2 đến tháng 4 tại các tỉnh ven biển và vùng bán đảo Cà Mau.</p>
+          </div>
+          <span class="font-mono text-mono-sm text-primary-strong">Đơn vị: phần nghìn (‰)</span>
+        </div>
+        <div class="overflow-x-auto pb-xs">
+          <div id="sal-heatmap-stage" class="min-w-[720px]"></div>
+        </div>
+      </section>
+
+      <!-- Trình mô phỏng ngưỡng mặn -->
+      <section class="rounded-lg bg-surface-card border border-outline p-lg soft-card grid grid-cols-1 lg:grid-cols-12 gap-lg items-start">
+        <div class="lg:col-span-4 flex flex-col gap-md">
+          <h2 class="font-display text-headline-md text-on-surface">Mô phỏng cảnh báo ranh mặn</h2>
+          <div class="flex flex-col gap-xs">
+            <label for="sal-month-select" class="font-body text-label-sm font-semibold text-on-surface">Chọn tháng quan trắc</label>
+            <select id="sal-month-select" class="min-h-10 rounded-md border border-outline bg-surface px-md font-body text-body-md text-on-surface">
+              <option value="0">Tháng 1</option>
+              <option value="1">Tháng 2</option>
+              <option value="2" selected>Tháng 3 (Đỉnh mặn)</option>
+              <option value="3">Tháng 4</option>
+              <option value="4">Tháng 5</option>
+              <option value="5">Tháng 6</option>
+              <option value="6">Tháng 7</option>
+              <option value="7">Tháng 8</option>
+              <option value="8">Tháng 9</option>
+              <option value="9">Tháng 10</option>
+              <option value="10">Tháng 11</option>
+              <option value="11">Tháng 12</option>
+            </select>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <div class="flex items-center justify-between">
+              <label for="sal-thresh-range" class="font-body text-label-sm font-semibold text-on-surface">Ngưỡng cảnh báo</label>
+              <span id="sal-thresh-label" class="font-mono text-mono-md text-primary-strong font-semibold">4.0 ‰</span>
+            </div>
+            <input id="sal-thresh-range" type="range" min="0.5" max="20" step="0.5" value="4" class="w-full accent-primary">
+            <p class="font-body text-label-sm text-on-surface-muted">Gợi ý nông học: &gt; 1‰ hạn chế cây ăn trái mẫn cảm; &gt; 4‰ không lấy nước tưới lúa.</p>
+          </div>
+        </div>
+        <div class="lg:col-span-8 flex flex-col gap-sm">
+          <h3 class="font-body text-title-md text-on-surface">Danh sách tỉnh vượt ngưỡng cảnh báo trong tháng đã chọn</h3>
+          <div id="sal-alert-list" class="grid grid-cols-1 sm:grid-cols-2 gap-md"></div>
+        </div>
+      </section>
+
+      <!-- Thang pH đất phèn -->
+      <section class="flex flex-col gap-md">
+        <div>
+          <h2 class="font-display text-headline-md text-on-surface">Chỉ thị sinh học theo dải pH đất phèn – phù sa ĐBSCL</h2>
+          <p class="font-body text-body-md text-on-surface-muted">Loài thực vật đặc trưng giúp nhận biết nhanh mức độ phèn hóa tại Đồng Tháp Mười, Tứ giác Long Xuyên và U Minh.</p>
+        </div>
+        <div id="sal-ph-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-md"></div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="border-t border-outline bg-surface-card/70 mt-auto">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-xl py-xl">
+      <div class="flex flex-col lg:flex-row justify-between gap-xl">
+        <div class="flex flex-col gap-sm">
+          <div class="flex items-center gap-sm">
+            <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-8 w-8 object-contain">
+            <div>
+              <p class="font-body text-title-md text-on-surface">Biosphere Wiki ĐBSCL</p>
+              <p class="font-body text-label-sm text-on-surface-muted">Atlas Sinh Học Cửu Long</p>
+            </div>
+          </div>
+          <p class="font-body text-body-md text-on-surface-muted max-w-[340px]">Theo dõi biến động mặn, phèn và thích ứng sinh thái vùng đồng bằng châu thổ sông Mê Kông.</p>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-lg">
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-body text-label-lg text-on-surface font-medium">Khí hậu &amp; Thủy văn</h3>
+            <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
+              <li><a href="salinity-climate.html" class="hover:text-primary-strong">Xâm nhập mặn</a></li>
+              <li><a href="habitat.html" class="hover:text-primary-strong">Sinh cảnh 4 vùng</a></li>
+              <li><a href="rice-calendar.html" class="hover:text-primary-strong">Lịch mùa vụ</a></li>
+            </ul>
+          </div>
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-body text-label-lg text-on-surface font-medium">Địa lý</h3>
+            <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
+              <li><a href="province-atlas.html" class="hover:text-primary-strong">Bản đồ 2026</a></li>
+              <li><a href="protected-areas.html" class="hover:text-primary-strong">Khu bảo tồn</a></li>
+              <li><a href="stations.html" class="hover:text-primary-strong">Trạm quan trắc</a></li>
+            </ul>
+          </div>
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-body text-label-lg text-on-surface font-medium">Sinh vật</h3>
+            <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
+              <li><a href="plants.html" class="hover:text-primary-strong">Thực vật ĐBSCL</a></li>
+              <li><a href="species-ecology.html" class="hover:text-primary-strong">Sinh thái 4 trục</a></li>
+              <li><a href="biodiversity-metrics.html" class="hover:text-primary-strong">Chỉ số đa dạng</a></li>
+            </ul>
+          </div>
+          <div class="flex flex-col gap-sm">
+            <h3 class="font-body text-label-lg text-on-surface font-medium">Dữ liệu</h3>
+            <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
+              <li><a href="observations.html" class="hover:text-primary-strong">Quan sát SD-2</a></li>
+              <li><a href="dataset-builder.html" class="hover:text-primary-strong">Xuất Dataset</a></li>
+              <li><a href="../index.html" class="hover:text-primary-strong">Trang chủ</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/illustrations.js"></script>
+  <script src="../js/roles.js"></script>
+  <script src="../js/wiki-store.js"></script>
+  <script src="../js/manifest.js"></script>
+  <script src="../js/rbac-shell.js"></script>
+  <script src="../js/science-extra.js"></script>
+</body></html>

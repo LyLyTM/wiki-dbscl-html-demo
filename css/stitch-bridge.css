@@ -1,4 +1,4 @@
-/* Cầu nối CSS 9 màu & Fluid Desktop-first cho 98 trang Biosphere Wiki ĐBSCL
+/* Cầu nối CSS 9 màu & Design System cho toàn bộ 83 trang Biosphere Wiki ĐBSCL
    Quy tắc bất biến: chỉ dùng 9 màu gốc và color-mix(in srgb, ...), tuyệt đối không dùng hex ngoài bảng. */
 
 :root {
@@ -12,19 +12,36 @@
   --border: #E5DFD2;
   --danger: #C94040;
 
-  /* Các sắc thái dẫn xuất cho fluid.css và thành phần Shell */
+  /* Các sắc thái dẫn xuất cho fluid.css, components & Shell */
+  --ink-soft: color-mix(in srgb, var(--ink) 80%, var(--bg));
   --surface-2: color-mix(in srgb, var(--surface) 60%, var(--bg));
   --surface-glass: color-mix(in srgb, var(--bg) 88%, transparent);
   --primary-soft: color-mix(in srgb, var(--primary) 10%, var(--bg));
   --accent-soft: color-mix(in srgb, var(--accent) 16%, var(--bg));
   --danger-soft: color-mix(in srgb, var(--danger) 12%, var(--bg));
+  --danger-border: color-mix(in srgb, var(--danger) 32%, var(--border));
+  --warning: color-mix(in srgb, var(--danger) 55%, var(--accent));
+  --warning-soft: color-mix(in srgb, var(--warning) 14%, var(--bg));
   --border-strong: color-mix(in srgb, var(--ink) 20%, var(--border));
 
+  --font-sans: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+
   --radius: clamp(12px, 1.4vw, 20px);
+  --radius-md: clamp(12px, 1.2vw, 16px);
+  --radius-lg: clamp(18px, 1.8vw, 26px);
   --space: clamp(16px, 2.2vw, 36px);
   --shell: min(1440px, 96vw);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.22, 1.28, 0.36, 1);
+  --dur-fast: 140ms;
+  --dur-med: 240ms;
   --shadow: 0 12px 32px color-mix(in srgb, var(--ink) 8%, transparent);
+  --shadow-sm: 0 4px 14px color-mix(in srgb, var(--ink) 5%, transparent);
+  --shadow-md: 0 14px 36px color-mix(in srgb, var(--primary-strong) 10%, transparent);
   --shadow-lg: 0 24px 64px color-mix(in srgb, var(--ink) 16%, transparent);
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--primary-strong) 55%, transparent);
 }
 
 html.dark,
@@ -35,6 +52,7 @@ html[data-theme="dark"] {
   --surface-2: color-mix(in srgb, #FAF6ED 5%, #161B19);
   --surface-glass: color-mix(in srgb, #161B19 88%, transparent);
   --ink: #FAF6ED;
+  --ink-soft: color-mix(in srgb, #FAF6ED 84%, #161B19);
   --muted: color-mix(in srgb, #FAF6ED 68%, #161B19);
   --border: color-mix(in srgb, #FAF6ED 18%, #161B19);
   --border-strong: color-mix(in srgb, #FAF6ED 30%, #161B19);
@@ -42,51 +60,235 @@ html[data-theme="dark"] {
   --primary-soft: color-mix(in srgb, #52A882 16%, #161B19);
   --accent-soft: color-mix(in srgb, #52A882 22%, #161B19);
   --danger-soft: color-mix(in srgb, #C94040 20%, #161B19);
+  --danger-border: color-mix(in srgb, #C94040 42%, #161B19);
   --shadow: 0 14px 36px color-mix(in srgb, #161B19 65%, transparent);
+  --shadow-sm: 0 6px 18px color-mix(in srgb, #161B19 55%, transparent);
+  --shadow-md: 0 18px 40px color-mix(in srgb, #161B19 65%, transparent);
   --shadow-lg: 0 28px 72px color-mix(in srgb, #161B19 80%, transparent);
 }
 
+/* Studio A11y & Theme Presets (P78) */
+html[data-theme-preset="herbarium"]:not(.dark):not([data-theme="dark"]) {
+  --bg: color-mix(in srgb, #FAF6ED 88%, #E5DFD2);
+}
+html[data-a11y-contrast="high"] { --border: var(--border-strong); }
+html[data-a11y-scale="compact"],html[data-kb-text-size="100"] { font-size: 16px; }
+html[data-kb-text-size="112"] { font-size: 18px; }
+html[data-a11y-scale="large"],html[data-kb-text-size="125"] { font-size: 20px; }
+html[data-a11y-motion="reduce"] *,
+html[data-a11y-motion="reduce"] *::before,
+html[data-a11y-motion="reduce"] *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
 /* Quy tắc nền tảng bắt buộc */
-[hidden] {
-  display: none !important;
-}
-
-html {
-  scroll-behavior: smooth;
-  overflow-x: clip;
-}
-
-body {
-  overflow-x: clip;
-  text-rendering: optimizeLegibility;
-}
-
-/* Container Desktop-first fluid & Auto-fill grid helpers */
-.wiki-container,
-.wiki-shell-container {
-  width: 100%;
-  max-width: min(1440px, 96vw);
-  margin-inline: auto;
-  padding-inline: clamp(16px, 2.2vw, 32px);
-}
-
-.wiki-grid-auto {
-  display: grid;
-  gap: clamp(12px, 1.8vw, 24px);
-  grid-template-columns: repeat(auto-fill, minmax(min(clamp(15rem, 22vw, 20rem), 100%), 1fr));
-}
-
-.wiki-grid-dense {
-  display: grid;
-  gap: clamp(10px, 1.4vw, 18px);
-  grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr));
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; overflow-x: clip; }
+body { overflow-x: clip; text-rendering: optimizeLegibility; }
+.skip { position: absolute; left: -999px; top: auto; }
+.skip:focus {
+  position: fixed; left: 16px; top: 16px; z-index: 120;
+  background: var(--surface); color: var(--ink);
+  padding: 10px 16px; border-radius: 12px; border: 1px solid var(--border);
+  box-shadow: var(--shadow-md); font-weight: 700; text-decoration: none;
 }
 
 /* Focus ring accessibility rõ nét trên mọi phần tử tương tác */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid #52A882;
+  outline: 2.5px solid var(--primary-strong);
   outline-offset: 2px;
 }
+
+/* ===== Design System Primitives (.ds-* & .bento-*) dùng chung cho mọi trang ===== */
+.ds-card, .bento-card {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: clamp(16px, 2vw, 24px);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--dur-med) var(--ease-out), box-shadow var(--dur-med) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+@media (hover: hover) {
+  .ds-card.is-interactive:hover, .bento-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--border-strong);
+  }
+  .bento-card::before, .bento-tile::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%);
+    transition: opacity 160ms ease;
+  }
+  .bento-card:hover::before, .bento-tile:hover::before { opacity: 1; }
+}
+.bento-card { display: flex; flex-direction: column; gap: 12px; position: relative; overflow: hidden; }
+.bento-card--accent { background: #0D6847; color: #FAF6ED; border-color: #0D6847; }
+.bento-card--accent .ds-muted { color: color-mix(in srgb, #FAF6ED 84%, transparent); }
+
+.ds-kpi {
+  display: flex; flex-direction: column; gap: 4px;
+  padding: clamp(14px, 1.6vw, 20px);
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+}
+.ds-kpi-val {
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+  font-size: clamp(1.45rem, 1.9vw, 2.1rem); font-weight: 700; color: var(--primary-strong); line-height: 1.1;
+}
+.ds-kpi-label { font-size: .84rem; color: var(--muted); }
+
+.ds-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 42px; padding: 8px 18px; border-radius: 12px;
+  background: var(--primary); color: #FFFFFF; border: 1px solid transparent;
+  font: inherit; font-size: .92rem; font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap;
+  transition: transform var(--dur-fast) var(--ease-spring), background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+.ds-btn:hover { background: var(--primary-strong); color: #FFFFFF; transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+.ds-btn:active { transform: scale(0.97); }
+.ds-btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--border); }
+.ds-btn-secondary:hover { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-strong); box-shadow: none; }
+.ds-btn-ghost { background: transparent; color: var(--primary-strong); border-color: transparent; }
+.ds-btn-ghost:hover { background: var(--primary-soft); color: var(--primary-strong); box-shadow: none; }
+.ds-btn-danger { background: var(--danger); color: #FFFFFF; border-color: transparent; }
+.ds-btn-sm { min-height: 36px; padding: 6px 12px; font-size: .84rem; border-radius: 10px; }
+
+.ds-badge {
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 9999px;
+  background: var(--primary-soft); color: var(--primary-strong);
+  border: 1px solid color-mix(in srgb, var(--primary) 24%, transparent);
+  font-size: .76rem; font-weight: 700; line-height: 1.35; white-space: nowrap;
+}
+.ds-badge--accent { background: var(--accent-soft); color: var(--primary-strong); border-color: color-mix(in srgb, var(--accent) 32%, transparent); }
+.ds-badge--danger { background: var(--danger-soft); color: var(--danger); border-color: var(--danger-border); }
+.ds-badge--solid { background: #0D6847; color: #FAF6ED; border-color: #0D6847; }
+.ds-badge--neutral { background: var(--surface-2); color: var(--muted); border-color: var(--border); }
+.ds-badge--mono { font-family: var(--font-mono); font-size: .72rem; }
+
+.ds-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 6px 14px;
+  border-radius: 9999px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--muted); font: inherit; font-size: .86rem; font-weight: 600; cursor: pointer;
+  transition: color var(--dur-fast), border-color var(--dur-fast), background-color var(--dur-fast), transform var(--dur-fast) var(--ease-spring);
+}
+.ds-chip:hover { color: var(--ink); border-color: var(--border-strong); }
+.ds-chip:active { transform: scale(0.96); }
+.ds-chip[aria-pressed="true"], .ds-chip.is-active { background: var(--primary); color: #FFFFFF; border-color: var(--primary); }
+
+.ds-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.ds-table th {
+  background: var(--surface-2); color: var(--ink); font-weight: 700; font-size: .78rem;
+  text-transform: uppercase; letter-spacing: .04em; padding: 11px 14px; border-bottom: 1px solid var(--border); white-space: nowrap; text-align: left;
+}
+.ds-table td { padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.ds-table tbody tr:hover { background: color-mix(in srgb, var(--primary-soft) 55%, transparent); }
+.ds-table tbody tr:last-child td { border-bottom: 0; }
+
+.ds-tabs { display: flex; flex-wrap: wrap; gap: 4px 16px; border-bottom: 1px solid var(--border); }
+.ds-tab {
+  background: none; border: 0; font: inherit; min-height: 44px; padding: 10px 4px; cursor: pointer;
+  color: var(--muted); font-weight: 600; border-bottom: 2.5px solid transparent; margin-bottom: -1px;
+  transition: color var(--dur-fast), border-color var(--dur-fast);
+}
+.ds-tab[aria-selected="true"] { color: var(--primary-strong); font-weight: 700; border-bottom-color: var(--primary); }
+
+.ds-segmented {
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 4px;
+  border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border);
+}
+.ds-seg-btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; min-height: 34px; border-radius: 8px;
+  border: 0; background: transparent; color: var(--muted); font: inherit; font-size: .84rem; font-weight: 600; cursor: pointer;
+}
+.ds-seg-btn[aria-pressed="true"], .ds-seg-btn.is-active {
+  background: var(--surface); color: var(--primary-strong); box-shadow: var(--shadow-sm);
+}
+
+.wiki-next :is(.ds-input,.ds-select,.ds-textarea), .ds-input, .ds-select, .ds-textarea {
+  font: inherit; padding: 9px 13px; min-height: 42px; border: 1.5px solid var(--border);
+  border-radius: 12px; background: var(--surface); color: var(--ink); width: 100%;
+}
+.ds-input:focus, .ds-select:focus, .ds-textarea:focus { outline: none; border-color: var(--primary); box-shadow: var(--focus-ring); }
+
+.ds-modal-backdrop, .ds-drawer-backdrop {
+  position: fixed; inset: 0; z-index: 90;
+  background: color-mix(in srgb, #161B19 56%, transparent); backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.ds-drawer-backdrop { justify-content: flex-end; padding: 0; }
+.ds-modal {
+  width: min(620px, 100%); max-height: 88dvh; overflow-y: auto;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--border);
+  border-radius: 20px; padding: clamp(20px, 2.6vw, 30px); box-shadow: var(--shadow-lg);
+}
+.ds-drawer {
+  width: min(460px, 100vw); height: 100dvh; overflow-y: auto;
+  background: var(--surface); color: var(--ink); border-left: 1px solid var(--border);
+  padding: clamp(20px, 2.4vw, 28px); box-shadow: var(--shadow-lg);
+}
+.ds-progress { width: 100%; height: 10px; border-radius: 9999px; background: var(--surface-2); border: 1px solid var(--border); overflow: hidden; }
+.ds-progress-bar { height: 100%; border-radius: 9999px; background: linear-gradient(90deg, var(--primary), var(--accent)); transition: width .5s var(--ease-out); }
+.ds-icon { display: inline-block; vertical-align: -0.16em; flex: none; }
+.ds-ring {
+  --ring-pct: 0; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;
+  background: conic-gradient(var(--primary) calc(var(--ring-pct) * 1%), var(--border) 0); position: relative; flex: none;
+}
+.ds-ring::after { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--surface); }
+.ds-ring > span { position: relative; z-index: 1; font-family: var(--font-mono); font-size: .78rem; font-weight: 700; color: var(--primary-strong); }
+.ds-workflow-pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 9999px;
+  background: var(--surface-2); border: 1px solid var(--border); font-size: .8rem; font-weight: 600; color: var(--ink);
+}
+.ds-workflow-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--primary); flex: none; }
+.map-node { cursor: pointer; transition: opacity 140ms ease; }
+.map-node:hover .map-halo, .map-node:focus-visible .map-halo { fill: var(--primary); fill-opacity: 0.32; }
+.ds-heatmap-cell rect { transition: opacity 140ms ease; }
+.ds-heatmap-cell:hover rect { opacity: 0.86; stroke: var(--ink); stroke-width: 1.4; }
+.ds-empty {
+  text-align: center; padding: clamp(28px, 4vw, 48px) 20px; border-radius: var(--radius);
+  border: 1.5px dashed var(--border-strong); background: var(--surface-2); color: var(--muted);
+  display: grid; gap: 10px; justify-items: center;
+}
+.ds-kbd {
+  display: inline-flex; align-items: center; justify-content: center; padding: 2px 7px;
+  border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2);
+  font-family: var(--font-mono); font-size: .74rem; font-weight: 600; color: var(--ink);
+}
+.ds-split-sidebar { display: grid; gap: clamp(16px, 2.4vw, 32px); grid-template-columns: minmax(min(260px, 100%), 290px) minmax(0, 1fr); align-items: start; }
+@media (max-width: 60rem) { .ds-split-sidebar { grid-template-columns: 1fr; } }
+.ds-graph-stage {
+  position: relative; overflow: hidden; border-radius: var(--radius);
+  border: 1px solid var(--border); background: var(--surface); min-height: clamp(320px, 42vh, 520px);
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--border) 42%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--border) 42%, transparent) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.ds-certificate-frame {
+  position: relative; border-radius: var(--radius-lg); background: var(--surface); color: var(--ink);
+  border: 2px solid var(--primary-strong);
+  box-shadow: 0 0 0 6px var(--surface), 0 0 0 7px color-mix(in srgb, var(--primary) 35%, transparent), var(--shadow-lg);
+  padding: clamp(24px, 4vw, 52px);
+}
+.ds-quiz-option {
+  width: 100%; text-align: left; display: flex; align-items: flex-start; gap: 12px;
+  padding: 14px 16px; border-radius: 14px; border: 1.5px solid var(--border);
+  background: var(--surface); color: var(--ink); font: inherit; cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-spring), border-color var(--dur-fast), background-color var(--dur-fast);
+}
+.ds-quiz-option:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); transform: translateY(-1px); }
+.ds-quiz-option.is-correct { border-color: var(--primary-strong); background: var(--primary-soft); color: var(--primary-strong); font-weight: 600; }
+.ds-quiz-option.is-wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+.ds-chat-shell { display: grid; grid-template-rows: 1fr auto; min-height: clamp(420px, 56vh, 620px); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+.ds-chat-feed { padding: clamp(16px, 2vw, 24px); overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+.ds-chat-msg { max-width: min(82%, 680px); padding: 14px 18px; border-radius: 18px; border: 1px solid var(--border); background: var(--surface-2); }
+.ds-chat-msg.is-user { align-self: flex-end; background: var(--primary-soft); border-color: color-mix(in srgb, var(--primary) 30%, transparent); }
+.ds-chat-msg.is-refused { border-color: var(--danger-border); background: var(--danger-soft); }
+.ds-timeline { list-style: none; margin: 0; padding: 0 0 0 22px; border-left: 2px solid var(--border); display: grid; gap: 18px; }
+.ds-timeline-item { position: relative; }
+.ds-timeline-item::before { content: ""; position: absolute; left: -28px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--primary); border: 2px solid var(--surface); box-shadow: 0 0 0 2px var(--primary-soft); }
 
 /* Cầu nối Dark Mode tự động cho các lớp Tailwind 9 màu của Stitch */
 html.dark body,
@@ -142,29 +344,15 @@ html[data-theme="dark"] .bg-surface-card\/95 {
 html.dark .text-on-surface,
 html.dark .text-on-surface-card,
 html[data-theme="dark"] .text-on-surface,
-html[data-theme="dark"] .text-on-surface-card {
-  color: #FAF6ED !important;
-}
-
+html[data-theme="dark"] .text-on-surface-card { color: #FAF6ED !important; }
 html.dark .text-on-surface-muted,
-html[data-theme="dark"] .text-on-surface-muted {
-  color: color-mix(in srgb, #FAF6ED 70%, #161B19) !important;
-}
-
+html[data-theme="dark"] .text-on-surface-muted { color: color-mix(in srgb, #FAF6ED 70%, #161B19) !important; }
 html.dark .text-primary-strong,
-html[data-theme="dark"] .text-primary-strong {
-  color: #52A882 !important;
-}
-
+html[data-theme="dark"] .text-primary-strong { color: #52A882 !important; }
 html.dark .text-primary,
-html[data-theme="dark"] .text-primary {
-  color: color-mix(in srgb, #52A882 86%, #FAF6ED) !important;
-}
-
+html[data-theme="dark"] .text-primary { color: color-mix(in srgb, #52A882 86%, #FAF6ED) !important; }
 html.dark .text-error,
-html[data-theme="dark"] .text-error {
-  color: color-mix(in srgb, #C94040 82%, #FAF6ED) !important;
-}
+html[data-theme="dark"] .text-error { color: color-mix(in srgb, #C94040 82%, #FAF6ED) !important; }
 
 html.dark .border-outline,
 html[data-theme="dark"] .border-outline,
@@ -172,36 +360,18 @@ html.dark .divide-outline > :not([hidden]) ~ :not([hidden]),
 html[data-theme="dark"] .divide-outline > :not([hidden]) ~ :not([hidden]) {
   border-color: color-mix(in srgb, #FAF6ED 18%, #161B19) !important;
 }
-
-html.dark .bg-outline,
-html[data-theme="dark"] .bg-outline {
-  background-color: color-mix(in srgb, #FAF6ED 18%, #161B19) !important;
-}
-
-html.dark .glass-nav,
-html.dark .glass-plaque,
-html[data-theme="dark"] .glass-nav,
-html[data-theme="dark"] .glass-plaque {
+html.dark .bg-outline, html[data-theme="dark"] .bg-outline { background-color: color-mix(in srgb, #FAF6ED 18%, #161B19) !important; }
+html.dark .glass-nav, html.dark .glass-plaque,
+html[data-theme="dark"] .glass-nav, html[data-theme="dark"] .glass-plaque {
   background-color: color-mix(in srgb, #161B19 90%, transparent) !important;
 }
-
-html.dark .tint-wash,
-html[data-theme="dark"] .tint-wash {
-  background-color: color-mix(in srgb, #0D6847 22%, #161B19) !important;
-}
-
-html.dark .herbarium-grid,
-html[data-theme="dark"] .herbarium-grid {
+html.dark .tint-wash, html[data-theme="dark"] .tint-wash { background-color: color-mix(in srgb, #0D6847 22%, #161B19) !important; }
+html.dark .herbarium-grid, html[data-theme="dark"] .herbarium-grid {
   background-image:
     linear-gradient(to right, color-mix(in srgb, #FAF6ED 8%, transparent) 1px, transparent 1px),
     linear-gradient(to bottom, color-mix(in srgb, #FAF6ED 8%, transparent) 1px, transparent 1px) !important;
 }
-
-html.dark .soft-card,
-html[data-theme="dark"] .soft-card {
-  box-shadow: 0 12px 32px color-mix(in srgb, #161B19 65%, transparent) !important;
-}
-
+html.dark .soft-card, html[data-theme="dark"] .soft-card { box-shadow: 0 12px 32px color-mix(in srgb, #161B19 65%, transparent) !important; }
 html.dark input:not([type="checkbox"]):not([type="radio"]),
 html.dark select,
 html.dark textarea,
@@ -212,787 +382,277 @@ html[data-theme="dark"] textarea {
   color: #FAF6ED;
   border-color: color-mix(in srgb, #FAF6ED 22%, #161B19);
 }
-
-html.dark input::placeholder,
-html.dark textarea::placeholder,
-html[data-theme="dark"] input::placeholder,
-html[data-theme="dark"] textarea::placeholder {
+html.dark input::placeholder, html.dark textarea::placeholder,
+html[data-theme="dark"] input::placeholder, html[data-theme="dark"] textarea::placeholder {
   color: color-mix(in srgb, #FAF6ED 48%, #161B19);
 }
 
 /* Dark mode scrollbars */
-html.dark,
-html[data-theme="dark"] {
-  scrollbar-color: color-mix(in srgb, #52A882 48%, #161B19) #161B19;
-  scrollbar-width: thin;
-}
-
-html.dark ::-webkit-scrollbar,
-html[data-theme="dark"] ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-
-html.dark ::-webkit-scrollbar-track,
-html[data-theme="dark"] ::-webkit-scrollbar-track {
-  background: #161B19;
-}
-
-html.dark ::-webkit-scrollbar-thumb,
-html[data-theme="dark"] ::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, #52A882 42%, #161B19);
-  border-radius: 9999px;
-  border: 2px solid #161B19;
-}
-
-html.dark ::-webkit-scrollbar-thumb:hover,
-html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
-  background: #52A882;
-}
+html.dark, html[data-theme="dark"] { scrollbar-color: color-mix(in srgb, #52A882 48%, #161B19) #161B19; scrollbar-width: thin; }
+html.dark ::-webkit-scrollbar, html[data-theme="dark"] ::-webkit-scrollbar { width: 10px; height: 10px; }
+html.dark ::-webkit-scrollbar-track, html[data-theme="dark"] ::-webkit-scrollbar-track { background: #161B19; }
+html.dark ::-webkit-scrollbar-thumb, html[data-theme="dark"] ::-webkit-scrollbar-thumb { background: color-mix(in srgb, #52A882 42%, #161B19); border-radius: 9999px; border: 2px solid #161B19; }
+html.dark ::-webkit-scrollbar-thumb:hover, html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: #52A882; }
 
 /* ===== Thanh công cụ Header: Mega Menu & Nút Theme ===== */
-.wiki-nav-dynamic {
-  display: flex;
-  align-items: center;
-  gap: clamp(8px, 1vw, 16px);
-  flex-wrap: nowrap;
-  min-width: 0;
-}
-
+.wiki-nav-dynamic { display: flex; align-items: center; gap: clamp(8px, 1vw, 16px); flex-wrap: nowrap; min-width: 0; }
 .wiki-nav-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: clamp(13px, 0.95vw, 14px);
-  font-weight: 500;
-  line-height: 20px;
-  color: var(--muted);
-  white-space: nowrap;
-  flex-shrink: 0;
-  text-decoration: none;
-  padding: 6px 2px;
-  border-bottom: 2px solid transparent;
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: clamp(13px, 0.95vw, 14px); font-weight: 500; line-height: 20px;
+  color: var(--muted); white-space: nowrap; flex-shrink: 0; text-decoration: none;
+  padding: 6px 2px; border-bottom: 2px solid transparent;
   transition: color 150ms ease-out, border-color 150ms ease-out;
 }
+.wiki-nav-link:hover, .wiki-nav-link[aria-current="page"] { color: var(--primary-strong); }
+.wiki-nav-link[aria-current="page"] { border-bottom-color: var(--primary); font-weight: 600; }
 
-.wiki-nav-link:hover,
-.wiki-nav-link[aria-current="page"] {
-  color: var(--primary-strong);
-}
-
-.wiki-nav-link[aria-current="page"] {
-  border-bottom-color: var(--primary);
-  font-weight: 600;
-}
-
-.wiki-mega-wrap {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-}
-
+.wiki-mega-wrap { position: relative; display: inline-flex; align-items: center; }
 .wiki-mega-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 6px 10px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 13px;
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: border-color 150ms ease-out, color 150ms ease-out, background-color 150ms ease-out;
+  display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+  font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer;
+  transition: border-color 150ms ease-out, color 150ms ease-out, background-color 150ms ease-out, transform 140ms var(--ease-spring);
 }
-
-.wiki-mega-trigger:hover,
-.wiki-mega-trigger[aria-expanded="true"] {
-  border-color: var(--primary);
-  color: var(--primary-strong);
-  background: var(--primary-soft);
+.wiki-mega-trigger:hover, .wiki-mega-trigger[aria-expanded="true"] {
+  border-color: var(--primary); color: var(--primary-strong); background: var(--primary-soft);
 }
-
+.wiki-mega-trigger:active { transform: scale(0.97); }
 .wiki-mega-panel {
-  position: fixed;
-  top: 72px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(1160px, 94vw);
-  max-height: min(76vh, 660px);
-  overflow-y: auto;
-  z-index: 70;
-  background: var(--surface);
-  color: var(--ink);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 20px;
-  box-shadow: var(--shadow-lg);
+  position: fixed; top: 72px; left: 50%; transform: translateX(-50%);
+  width: min(1200px, 95vw); max-height: min(78vh, 680px); overflow-y: auto; z-index: 70;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--border);
+  border-radius: 18px; padding: 20px; box-shadow: var(--shadow-lg);
+  animation: dsSpringIn .2s var(--ease-spring) both;
 }
-
 .wiki-mega-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 12px;
-  margin-bottom: 16px;
-  border-bottom: 1px solid var(--border);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 12px; padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid var(--border);
 }
-
-.wiki-mega-grid {
-  display: grid;
-  gap: 16px;
-  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+.wiki-mega-filter {
+  min-width: min(260px, 100%); padding: 7px 12px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--ink); font-size: 13px;
 }
-
-.wiki-mega-group {
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
+.wiki-mega-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); }
+.wiki-mega-group { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 4px; }
 .wiki-mega-group-title {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--primary-strong);
-  padding: 2px 6px 6px;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 2px;
-  font-family: "JetBrains Mono", monospace;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--primary-strong); padding: 2px 6px 6px; border-bottom: 1px solid var(--border);
+  margin-bottom: 4px; font-family: "JetBrains Mono", monospace;
 }
-
 .wiki-mega-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 6px 8px;
-  border-radius: 8px;
-  color: var(--ink);
-  font-size: 13px;
-  text-decoration: none;
-  transition: background-color 150ms ease-out, color 150ms ease-out;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 5px 8px; border-radius: 8px; color: var(--ink); font-size: 12.5px; text-decoration: none;
+  transition: background-color 140ms ease-out, color 140ms ease-out;
 }
-
-.wiki-mega-item:hover,
-.wiki-mega-item[aria-current="page"] {
-  background: var(--primary-soft);
-  color: var(--primary-strong);
-}
-
-.wiki-mega-code {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 11px;
-  color: var(--muted);
-  flex-shrink: 0;
-}
+.wiki-mega-item:hover, .wiki-mega-item[aria-current="page"] { background: var(--primary-soft); color: var(--primary-strong); }
+.wiki-mega-code { font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--muted); flex-shrink: 0; }
 
 .wiki-theme-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 6px 12px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 13px;
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: border-color 150ms ease-out, background-color 150ms ease-out;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 40px; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 600;
+  white-space: nowrap; cursor: pointer; transition: border-color 150ms ease-out, background-color 150ms ease-out, transform 140ms var(--ease-spring);
 }
-
-.wiki-theme-btn:hover {
-  border-color: var(--primary);
-  background: var(--primary-soft);
-}
+.wiki-theme-btn:hover { border-color: var(--primary); background: var(--primary-soft); }
+.wiki-theme-btn:active { transform: scale(0.96); }
 
 /* ===== Huy hiệu ABAC & Trạng thái khóa RBAC ===== */
 .wiki-abac-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 10px;
-  border-radius: 9999px;
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 9999px;
   border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
-  background: var(--accent-soft);
-  color: var(--primary-strong);
-  font-family: "JetBrains Mono", monospace;
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 16px;
-  white-space: nowrap;
+  background: var(--accent-soft); color: var(--primary-strong);
+  font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 500; line-height: 16px; white-space: nowrap;
 }
-
-.wiki-abac-badge.is-restricted {
-  border-color: color-mix(in srgb, var(--danger) 45%, var(--border));
-  background: var(--danger-soft);
-  color: var(--danger);
-}
-
-.wiki-rbac-locked {
-  opacity: 0.52 !important;
-  cursor: not-allowed !important;
-  position: relative;
-}
-
+.wiki-abac-badge.is-restricted { border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); background: var(--danger-soft); color: var(--danger); }
+.wiki-rbac-locked { opacity: 0.52 !important; cursor: not-allowed !important; position: relative; }
 .wiki-rbac-lock-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  margin-left: 6px;
-  padding: 1px 6px;
-  border-radius: 9999px;
-  background: var(--danger-soft);
-  color: var(--danger);
-  border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
-  font-family: "JetBrains Mono", monospace;
-  font-size: 10px;
-  font-weight: 600;
-  vertical-align: middle;
+  display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; padding: 1px 6px; border-radius: 9999px;
+  background: var(--danger-soft); color: var(--danger); border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+  font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 600; vertical-align: middle;
 }
 
-/* ===== Role Switcher Dock (Góc dưới phải) ===== */
+/* ===== Role Switcher Dock (Góc dưới phải — gọn nhẹ, bán trong suốt, không đè CTA) ===== */
+footer { padding-bottom: 68px; }
 .wiki-role-dock {
-  position: fixed;
-  right: 16px;
-  bottom: 16px;
-  z-index: 80;
-  max-width: min(92vw, 340px);
-  background: var(--surface);
-  color: var(--ink);
-  border: 1px solid var(--border);
+  position: fixed; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 80;
+  max-width: min(92vw, 316px);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  color: var(--ink); border: 1px solid var(--border-strong);
+  border-radius: 9999px; box-shadow: var(--shadow-md);
+  font-family: "Be Vietnam Pro", system-ui, sans-serif; font-size: 12px;
+  transition: border-radius 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+}
+.wiki-role-dock:has(details[open]) {
   border-radius: 16px;
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
   box-shadow: var(--shadow-lg);
-  font-family: "Be Vietnam Pro", system-ui, sans-serif;
-  font-size: 13px;
 }
-
 .wiki-role-dock summary {
-  list-style: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 14px;
-  font-weight: 600;
-  cursor: pointer;
-  user-select: none;
+  list-style: none; display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; padding: 7px 12px; font-weight: 600; cursor: pointer; user-select: none; min-height: 36px;
 }
-
-.wiki-role-dock summary::-webkit-details-marker {
-  display: none;
-}
-
-.wiki-role-dock-body {
-  padding: 0 14px 14px;
-  border-top: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding-top: 10px;
-}
-
-.wiki-role-select {
-  width: 100%;
-  padding: 8px 10px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--surface-2);
-  color: var(--ink);
-  font: inherit;
-  font-weight: 500;
-}
-
-.wiki-role-meta {
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 8px 10px;
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--muted);
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.wiki-role-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
+.wiki-role-dock summary::-webkit-details-marker { display: none; }
+.wiki-role-dock-body { padding: 10px 12px 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+.wiki-role-select { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--ink); font: inherit; font-weight: 500; }
+.wiki-role-meta { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 12px; line-height: 1.45; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
+.wiki-role-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .wiki-role-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 6px 10px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--surface-2);
-  color: var(--ink);
-  font-size: 12px;
-  font-weight: 500;
-  text-decoration: none;
-  cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 6px 10px;
+  border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--ink);
+  font-size: 12px; font-weight: 500; text-decoration: none; cursor: pointer;
   transition: border-color 150ms ease-out, background-color 150ms ease-out;
 }
-
-.wiki-role-btn:hover {
-  border-color: var(--primary);
-  color: var(--primary-strong);
-  background: var(--primary-soft);
-}
-
-.wiki-role-btn.is-primary {
-  background: #188058;
-  border-color: #188058;
-  color: #FFFFFF;
-}
-
-.wiki-role-btn.is-primary:hover {
-  background: #0D6847;
-  color: #FFFFFF;
-}
+.wiki-role-btn:hover { border-color: var(--primary); color: var(--primary-strong); background: var(--primary-soft); }
+.wiki-role-btn.is-primary { background: #188058; border-color: #188058; color: #FFFFFF; }
+.wiki-role-btn.is-primary:hover { background: #0D6847; color: #FFFFFF; }
 
 /* ===== Command Palette (Ctrl+K) ===== */
 .wiki-cmd-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 95;
-  background: color-mix(in srgb, #161B19 56%, transparent);
-  backdrop-filter: blur(4px);
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding: clamp(24px, 8vh, 84px) 16px 24px;
+  position: fixed; inset: 0; z-index: 95;
+  background: color-mix(in srgb, #161B19 56%, transparent); backdrop-filter: blur(4px);
+  display: flex; align-items: flex-start; justify-content: center; padding: clamp(24px, 8vh, 84px) 16px 24px;
 }
-
 .wiki-cmd-dialog {
-  width: min(680px, 100%);
-  max-height: min(78vh, 620px);
-  background: var(--surface);
-  color: var(--ink);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  box-shadow: var(--shadow-lg);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
+  width: min(700px, 100%); max-height: min(78vh, 640px);
+  background: var(--surface); color: var(--ink); border: 1px solid var(--border);
+  border-radius: 16px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; overflow: hidden;
+  animation: dsSpringIn .2s var(--ease-spring) both;
 }
-
-.wiki-cmd-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--border);
-}
-
-.wiki-cmd-input {
-  flex: 1;
-  min-width: 0;
-  border: none !important;
-  outline: none !important;
-  background: transparent !important;
-  color: var(--ink);
-  font-size: 15px;
-  font-family: "Be Vietnam Pro", system-ui, sans-serif;
-  padding: 4px 0;
-  box-shadow: none !important;
-}
-
-.wiki-cmd-list {
-  overflow-y: auto;
-  padding: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.wiki-cmd-section {
-  padding: 6px 10px 4px;
-  font-family: "JetBrains Mono", monospace;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--primary-strong);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
+.wiki-cmd-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.wiki-cmd-input { flex: 1; min-width: 0; border: none !important; outline: none !important; background: transparent !important; color: var(--ink); font-size: 15px; font-family: "Be Vietnam Pro", system-ui, sans-serif; padding: 4px 0; box-shadow: none !important; }
+.wiki-cmd-list { overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+.wiki-cmd-section { padding: 6px 10px 4px; font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 600; color: var(--primary-strong); text-transform: uppercase; letter-spacing: 0.04em; }
 .wiki-cmd-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  color: var(--ink);
-  text-decoration: none;
-  cursor: pointer;
-  border: 1px solid transparent;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px;
+  border-radius: 10px; color: var(--ink); text-decoration: none; cursor: pointer; border: 1px solid transparent;
   transition: background-color 120ms ease-out, border-color 120ms ease-out;
 }
-
-.wiki-cmd-item:hover,
-.wiki-cmd-item.is-active {
-  background: var(--primary-soft);
-  border-color: color-mix(in srgb, var(--primary) 35%, transparent);
-}
-
-.wiki-cmd-item-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.wiki-cmd-item-sub {
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.wiki-cmd-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 10px 16px;
-  border-top: 1px solid var(--border);
-  background: var(--surface-2);
-  font-size: 12px;
-  color: var(--muted);
-}
+.wiki-cmd-item:hover, .wiki-cmd-item.is-active { background: var(--primary-soft); border-color: color-mix(in srgb, var(--primary) 35%, transparent); }
+.wiki-cmd-item-title { font-size: 14px; font-weight: 600; color: var(--ink); }
+.wiki-cmd-item-sub { font-size: 12px; color: var(--muted); }
+.wiki-cmd-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--border); background: var(--surface-2); font-size: 12px; color: var(--muted); }
 
 /* ===== Toast thông báo RBAC / ABAC ===== */
-.wiki-toast-stack {
-  position: fixed;
-  left: 16px;
-  bottom: 16px;
-  z-index: 98;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  max-width: min(92vw, 380px);
-}
-
+.wiki-toast-stack { position: fixed; left: 16px; bottom: 16px; z-index: 98; display: flex; flex-direction: column; gap: 8px; max-width: min(92vw, 380px); }
 .wiki-toast {
-  background: var(--surface);
-  color: var(--ink);
-  border: 1px solid var(--border);
-  border-left: 4px solid var(--primary);
-  border-radius: 12px;
-  padding: 12px 14px;
-  box-shadow: var(--shadow);
-  font-size: 13px;
-  line-height: 1.45;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-left: 4px solid var(--primary);
+  border-radius: 12px; padding: 12px 14px; box-shadow: var(--shadow); font-size: 13px; line-height: 1.45;
+  animation: toastIn .24s var(--ease-spring) both;
 }
-
-.wiki-toast.is-error {
-  border-left-color: #C94040;
-}
+.wiki-toast.is-error { border-left-color: #C94040; }
 
 @media print {
-  .wiki-role-dock,
-  .wiki-cmd-backdrop,
-  .wiki-mega-panel,
-  .wiki-toast-stack,
-  .no-print {
-    display: none !important;
-  }
+  .wiki-role-dock, .wiki-cmd-backdrop, .wiki-mega-panel, .wiki-toast-stack, .no-print { display: none !important; }
 }
 
-
-/* ===== Skip link, nhãn ẩn và điều hướng mobile/tablet ===== */
-.wiki-skip-link,
-.skip {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
+/* Page mới v2.4: phản hồi nhấn vật lý (emil-design-eng) + trạng thái lọc */
+.ui-press{
+  transition:transform 160ms var(--ease-out),background-color 160ms var(--ease-out),border-color 160ms var(--ease-out),opacity 160ms var(--ease-out);
+}
+.ui-press:active:not(:disabled){transform:scale(0.97)}
+.ui-press:disabled{opacity:.55}
+.filter-on{background:var(--primary-strong)!important;color:#FFFFFF!important;border-color:var(--primary-strong)!important}
+.taxon-card{transition:transform 200ms var(--ease-out),border-color 200ms var(--ease-out)}
+.taxon-card .art{min-height:9rem}
+.taxon-card .art .material-symbols-outlined,.media-item .art .material-symbols-outlined{font-size:3.25rem!important;line-height:1}
+@media (max-width:540px){
+  header a[href$="register.html"]{display:none!important}
+  header a[href$="index.html"]>span{display:none!important}
+}
+.taxon-card:hover{transform:translateY(-2px);border-color:var(--primary)}
+@media (prefers-reduced-motion:reduce){
+  .ui-press,.taxon-card{transition:opacity 80ms linear!important;transform:none!important}
 }
 
-.wiki-skip-link:focus,
-.wiki-skip-link:focus-visible,
-.skip:focus,
-.skip:focus-visible {
-  position: fixed;
-  top: max(12px, env(safe-area-inset-top));
-  left: 12px;
-  z-index: 120;
-  width: auto;
-  height: auto;
-  padding: 10px 14px;
-  margin: 0;
-  overflow: visible;
-  clip: auto;
-  clip-path: none;
-  white-space: normal;
-  border-radius: 10px;
-  background: var(--surface);
-  color: var(--primary-strong);
-  box-shadow: var(--shadow-lg);
-  font-weight: 700;
+/* Atlas, carnets et espaces de travail */
+.wiki-next { width: min(92%,1280px); margin-inline:auto; padding-block:clamp(24px,4vw,64px); color:var(--ink); overflow-wrap:anywhere; }
+.wiki-next :is(h1,h2,h3) { font-family:var(--font-serif); font-weight:600; line-height:1.12; text-wrap:balance; }
+.wiki-next h1 { font-size:clamp(2.25rem,5vw,4rem); letter-spacing:-.03em; margin-block:12px; }
+.wiki-next h2 { font-size:clamp(1.65rem,3vw,2.35rem); }
+.wiki-next h3 { font-size:1.45rem; }
+.next-kicker { font:500 .78rem/1.5 var(--font-mono); letter-spacing:.065em; color:var(--primary-strong); text-transform:uppercase; }
+.next-lead { font-size:clamp(1rem,1.5vw,1.125rem); line-height:1.65; max-width:64ch; color:var(--muted); }
+.next-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); gap:20px; }
+.next-row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.wiki-next :is(input,select,textarea) { max-width:100%; min-width:0; }
+.wiki-next [hidden], body > header [hidden], .wiki-mega-item[hidden], .wiki-mega-group[hidden] { display:none!important; }
+body > header .wiki-nav-dynamic { display:flex; }
+.wiki-mega-panel { animation:atlasMenu .18s var(--ease-out); overscroll-behavior:contain; }
+@keyframes atlasMenu { from { opacity:0; translate:0 -6px; } }
+html { scroll-padding-top:90px; }
+body > header :is(.wiki-mega-trigger,.wiki-theme-btn,.wiki-nav-link,[data-open-cmd]) { min-height:44px; }
+body :focus-visible { outline:3px solid var(--primary-strong); outline-offset:3px; }
+@media(max-width:1260px) {
+  .wiki-nav-dynamic .wiki-nav-link:nth-child(n+3), .wiki-nav-dynamic .wiki-mega-trigger .wiki-mega-code {display:none;}
+}
+@media(max-width:1100px) {
+  .wiki-nav-dynamic .wiki-nav-link {display:none;}
+  body > header > div:first-child { padding-inline:3vw!important; gap:8px!important; }
+}
+@media(max-width:920px) {
+  body > header a[href$="register.html"],body > header [data-open-cmd],body > header .wiki-theme-label { display:none!important; }
+  .wiki-mega-panel { padding:14px; max-height:calc(100dvh - 92px); }
+  .wiki-mega-head > div:last-child {width:100%;}
+  .wiki-mega-head .wiki-mega-filter {width:100%;min-width:0;flex:1 1 100%;font-size:16px;}
+  .wiki-mega-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));}
+  .wiki-mega-item {min-height:44px;}
+  body > header .wiki-role-dock {position:static; max-width:none; box-shadow:none; border-radius:12px;}
+  body > header .wiki-role-dock summary {width:44px; height:44px; justify-content:center; padding:0; font-size:20px;}
+  body > header .wiki-role-dock summary span:not([aria-hidden]):not(:first-child) {display:none;}
+  body > header .wiki-role-dock-body {position:fixed; top:72px; right:4vw; width:min(92vw,340px); max-height:calc(100dvh - 90px); overflow:auto; background:var(--surface); border-radius:16px; box-shadow:var(--shadow-lg);}
+}
+@media(max-width:720px) {
+  body > header a[href$="index.html"]>span {display:none!important;}
+  body > header a[href$="login.html"] {padding-inline:4px!important; font-size:13px;}
+  body > header .wiki-theme-btn {width:44px;padding:0;justify-content:center;}
+  body > header .wiki-mega-trigger {padding:0 8px;gap:4px;}
+  body > header > div:first-child {max-width:100%;gap:4px!important;}
+  body > header > div:first-child > div {gap:4px;}
+}
+@media(max-width:365px) {
+  body > header .wiki-mega-trigger span:first-child {font-size:0;}
+  body > header .wiki-mega-trigger span:first-child::after {content:"Menu";font-size:13px;}
+  body > header .wiki-mega-trigger span:last-child {display:none;}
+}
+@media(prefers-reduced-motion:reduce) {
+  *, *::before, *::after {animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important;}
 }
 
-.sr-only {
-  position: absolute !important;
-  width: 1px !important;
-  height: 1px !important;
-  padding: 0 !important;
-  margin: -1px !important;
-  overflow: hidden !important;
-  clip: rect(0 0 0 0) !important;
-  clip-path: inset(50%) !important;
-  white-space: nowrap !important;
-  border: 0 !important;
+.wiki-next select.ds-select { appearance:auto; }
+#wiki-header-role-pill { display:none; }
+body > header .wiki-mega-trigger .wiki-mega-code {display:none}
+body > header .wiki-role-dock summary {min-height:44px}
+.wiki-mega-panel .wiki-mega-grid {gap:16px}
+@media(max-width:1360px){body > header .wiki-nav-dynamic .wiki-nav-link:nth-child(5){display:none}}
+@media(max-width:1120px){body > header .wiki-theme-label {display:none}}
+@media(max-width:920px){body > header .wiki-mega-panel {left:50%;right:auto;transform:translateX(-50%)}}
+html.dark .ds-btn:not(.ds-btn-secondary,.ds-btn-ghost,.ds-btn-danger) {background:#0D6847;color:#FFFFFF}
+html.dark .ds-chip[aria-pressed="true"] {color:#161B19;background:#52A882}
+#related-tools { display:flex;flex-wrap:wrap;gap:12px;width:min(92%,1280px);margin:24px auto 44px; }
+#related-tools a {white-space:normal}
+@media(max-width:920px) {
+  #wiki-role-dock summary > span:first-child::before {content:"manage_accounts";font:24px/1 "Material Symbols Outlined";color:var(--primary-strong)}
+  #wiki-role-dock summary .ds-workflow-dot {display:none}
+  .wiki-mega-panel .wiki-mega-head > div:first-child {display:none}
+  #wiki-mega-filter {flex:1 1 100%}
 }
+@media print {#related-tools,body > header {display:none!important}}
 
-.wiki-mobile-actions {
-  display: none;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
+/* A translated label must be able to wrap before its panel grows. */
+main :is(.ds-badge,.wiki-abac-badge,.ds-btn) { max-width:100%;white-space:normal;overflow-wrap:anywhere; }
+main .ds-card.flex > div {min-width:0;max-width:100%}
+main .ds-card.flex > img[class*="md:w-"] {min-width:0;max-width:100%}
+@media(min-width:768px) {
+  main .ds-card.flex > img[class~="md:w-[240px]"] {width:240px;}
 }
-
-.wiki-mobile-icon-btn {
-  display: inline-grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 9999px;
-  background: var(--surface);
-  color: var(--primary-strong);
-  cursor: pointer;
-}
-
-.wiki-mobile-icon-btn:hover,
-.wiki-mobile-icon-btn[aria-expanded="true"] {
-  border-color: var(--primary);
-  background: var(--primary-soft);
-}
-
-.wiki-mobile-icon-btn svg {
-  width: 21px;
-  height: 21px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.wiki-mobile-panel {
-  display: none;
-}
-
-@media (max-width: 1023.98px) {
-  /* Nav ngang + mega menu chỉ dành cho desktop; mobile/tablet dùng hamburger. */
-  .wiki-nav-dynamic {
-    display: none !important;
-  }
-
-  .wiki-mobile-actions {
-    display: inline-flex;
-  }
-
-  header {
-    position: relative;
-  }
-
-  header.sticky,
-  header.topbar {
-    position: sticky;
-  }
-
-  .wiki-mobile-panel {
-    position: absolute;
-    top: calc(100% + 8px);
-    right: 10px;
-    left: 10px;
-    z-index: 90;
-    max-height: min(78dvh, 720px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: 14px;
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    background: var(--surface);
-    color: var(--ink);
-    box-shadow: var(--shadow-lg);
-  }
-
-  .wiki-mobile-panel:not([hidden]) {
-    display: block;
-  }
-
-  .wiki-mobile-panel-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding-bottom: 10px;
-    margin-bottom: 10px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .wiki-mobile-group {
-    margin-top: 14px;
-  }
-
-  .wiki-mobile-group:first-of-type {
-    margin-top: 0;
-  }
-
-  .wiki-mobile-group-title {
-    margin: 0 0 7px;
-    color: var(--primary-strong);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: .05em;
-    text-transform: uppercase;
-  }
-
-  .wiki-mobile-links {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-  }
-
-  .wiki-mobile-link {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    min-height: 44px;
-    padding: 9px 11px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--surface-2);
-    color: var(--ink);
-    font-size: 13px;
-    font-weight: 550;
-    line-height: 1.3;
-    text-decoration: none;
-  }
-
-  .wiki-mobile-link:hover,
-  .wiki-mobile-link[aria-current="page"] {
-    border-color: var(--primary);
-    background: var(--primary-soft);
-    color: var(--primary-strong);
-  }
-
-  .wiki-mega-panel {
-    display: none !important;
-  }
-}
-
-@media (max-width: 767.98px) {
-  header a > span {
-    max-width: min(42vw, 190px);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  /* Giữ header một hàng: tìm kiếm + hamburger thay cho CTA dài;
-     Đăng nhập/Đăng ký vẫn có trong panel hamburger. */
-  header a[href$="register.html"] {
-    display: none !important;
-  }
-
-  .wiki-theme-btn {
-    width: 44px;
-    min-width: 44px;
-    height: 44px;
-    padding: 0;
-  }
-
-  .wiki-theme-label {
-    display: none !important;
-  }
-
-  .wiki-mobile-links {
-    grid-template-columns: 1fr;
-  }
-
-  .wiki-role-dock {
-    right: max(10px, env(safe-area-inset-right));
-    bottom: max(12px, env(safe-area-inset-bottom));
-    max-width: min(94vw, 340px);
-  }
-
-  /* 47 trang bổ sung có bottom nav cố định: dock phải nằm trên nó. */
-  body:has(.mobile-nav) .wiki-role-dock {
-    bottom: calc(78px + env(safe-area-inset-bottom));
-  }
-
-  body:has(.mobile-nav) .wiki-toast-stack {
-    bottom: calc(78px + env(safe-area-inset-bottom));
-  }
-
-  .wiki-cmd-backdrop {
-    padding-top: max(12px, env(safe-area-inset-top));
-  }
-}
-
-@media print {
-  .wiki-mobile-actions,
-  .wiki-mobile-panel,
-  .wiki-skip-link {
-    display: none !important;
-  }
-}
-
-@media (min-width: 640.02px) and (max-width: 767.98px) {
-  body:has(.mobile-nav) .wiki-role-dock,
-  body:has(.mobile-nav) .wiki-toast-stack {
-    bottom: max(12px, env(safe-area-inset-bottom));
-  }
-}
-
-@media (max-width: 767.98px) {
-  header > div {
-    gap: 8px !important;
-    padding-inline: 12px !important;
-  }
-
-  header a > span {
-    max-width: 34vw;
-  }
-
-  header a[href$="login.html"] {
-    display: none !important;
-  }
-}
-
-@media (max-width: 420px) {
-  /* Role dock vẫn có nút nền sáng/tối; ưu tiên brand + search + hamburger. */
-  header .wiki-theme-btn {
-    display: none !important;
-  }
+@media(max-width:640px) {
+  body > header a[href="sessions-security.html"] {display:none}
+  main .flex:has(> #ed-species-select) {flex-wrap:wrap;width:100%;min-width:0}
+  #ed-species-select {min-width:0;width:100%}
+  main .inline-flex:has(> [data-view-btn]) {flex-wrap:wrap;max-width:100%}
+  main [data-view-btn] {padding-inline:5px;min-height:44px}
+  main .ds-btn {line-height:1.45;text-align:center}
+  main .ds-badge {line-height:1.5}
 }

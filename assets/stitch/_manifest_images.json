@@ -1,619 +1,1294 @@
 {
-  "version": 2,
-  "description": "Danh mục ảnh hiện hành của bản demo 98 trang. Ảnh nội dung Stitch PNG cũ đã được thay bằng WebP trong assets/optimized; không còn tham chiếu PNG Stitch trong HTML/JS.",
-  "generatedFor": "Biosphere Wiki ĐBSCL — HTML demo",
-  "counts": {
-    "total": 18,
-    "optimizedWebp": 14,
-    "logoAndPwaPng": 4
+  "logowiki_dbscl_nobackground_copy_293c26.png": {
+    "images": [
+      "assets/stitch/logowiki_dbscl_nobackground_copy_293c26.png/screen.png"
+    ],
+    "inline_images": [],
+    "sequence": []
   },
-  "assets": [
-    {
-      "path": "assets/icon-192.png",
-      "label": "Icon PWA 192×192",
-      "format": "png",
-      "width": 192,
-      "height": 192,
-      "bytes": 33008,
-      "sha256": "258fa9d5e2670fbd45819b825fe1e3a36cef33da2b4984b552d18e8ff63ae551",
-      "usedBy": [
-        "index.html",
-        "manifest.webmanifest",
-        "pages/403.html",
-        "pages/404.html",
-        "pages/abac-delegation.html",
-        "pages/abac-delegations.html",
-        "pages/about.html",
-        "pages/accessibility.html",
-        "pages/achievements.html",
-        "pages/ai-router.html",
-        "pages/api-keys.html",
-        "pages/api-portal.html",
-        "pages/ask.html",
-        "pages/atlas.html",
-        "pages/audit-log.html",
-        "pages/backup-restore.html",
-        "pages/changelog.html",
-        "pages/collections.html",
-        "pages/community-rules.html",
-        "pages/community.html",
-        "pages/compare.html",
-        "pages/conflict.html",
-        "pages/contact.html",
-        "pages/contribute.html",
-        "pages/council.html",
-        "pages/darwin-core.html",
-        "pages/data-license.html",
-        "pages/data-quality.html",
-        "pages/data.html",
-        "pages/downloads.html",
-        "pages/events.html",
-        "pages/explore.html",
-        "pages/faq.html",
-        "pages/field-notebook.html",
-        "pages/forgot-email-otp.html",
-        "pages/forgot-password.html",
-        "pages/forgot-phone-otp.html",
-        "pages/forgot-sent.html",
-        "pages/glossary.html",
-        "pages/habitat.html",
-        "pages/help.html",
-        "pages/herbarium.html",
-        "pages/identify.html",
-        "pages/institute.html",
-        "pages/kpi.html",
-        "pages/learn.html",
-        "pages/legal.html",
-        "pages/login-email-otp.html",
-        "pages/login-phone-otp.html",
-        "pages/login.html",
-        "pages/map.html",
-        "pages/metadata-dashboard.html",
-        "pages/mining.html",
-        "pages/model-registry.html",
-        "pages/moderation.html",
-        "pages/my-observations.html",
-        "pages/news.html",
-        "pages/notifications.html",
-        "pages/offline.html",
-        "pages/organization.html",
-        "pages/page-functions.html",
-        "pages/partners.html",
-        "pages/portal.html",
-        "pages/privacy.html",
-        "pages/profile.html",
-        "pages/provinces.html",
-        "pages/quota-ai.html",
-        "pages/rbac-matrix.html",
-        "pages/redlist.html",
-        "pages/references.html",
-        "pages/register-email-otp.html",
-        "pages/register-phone-otp.html",
-        "pages/register.html",
-        "pages/reports.html",
-        "pages/research-rooms.html",
-        "pages/review-detail.html",
-        "pages/review-queue.html",
-        "pages/review.html",
-        "pages/roadmap.html",
-        "pages/saved-searches.html",
-        "pages/search.html",
-        "pages/season.html",
-        "pages/settings.html",
-        "pages/sitemap.html",
-        "pages/species-360.html",
-        "pages/species-edit.html",
-        "pages/species.html",
-        "pages/stations.html",
-        "pages/status.html",
-        "pages/superdata-dashboard.html",
-        "pages/system-status.html",
-        "pages/taxonomy.html",
-        "pages/terms.html",
-        "pages/training.html",
-        "pages/verify-identity-step2.html",
-        "pages/verify-identity-step3.html",
-        "pages/verify-identity.html",
-        "pages/verify-otp.html",
-        "pages/volunteer.html",
-        "sw.js"
-      ]
-    },
-    {
-      "path": "assets/icon-512.png",
-      "label": "Icon PWA 512×512",
-      "format": "png",
-      "width": 512,
-      "height": 512,
-      "bytes": 36535,
-      "sha256": "bd6c99b91c9e4ea4a4b90813479de18935d92f6587af51d1c19dc8d8e3cfc8ee",
-      "usedBy": [
-        "manifest.webmanifest",
-        "sw.js"
-      ]
-    },
-    {
-      "path": "assets/logo-full.png",
-      "label": "Logo đầy đủ dùng cho Open Graph",
-      "format": "png",
-      "width": 420,
-      "height": 422,
-      "bytes": 169072,
-      "sha256": "66ca66b06c8ecbdacfaf0e08ef6a8d8c866e717fcdca65c93b35003875cf99e9",
-      "usedBy": [
-        "index.html",
-        "pages/403.html",
-        "pages/404.html",
-        "pages/abac-delegation.html",
-        "pages/abac-delegations.html",
-        "pages/about.html",
-        "pages/accessibility.html",
-        "pages/achievements.html",
-        "pages/ai-router.html",
-        "pages/api-keys.html",
-        "pages/api-portal.html",
-        "pages/ask.html",
-        "pages/atlas.html",
-        "pages/audit-log.html",
-        "pages/backup-restore.html",
-        "pages/changelog.html",
-        "pages/collections.html",
-        "pages/community-rules.html",
-        "pages/community.html",
-        "pages/compare.html",
-        "pages/conflict.html",
-        "pages/contact.html",
-        "pages/contribute.html",
-        "pages/council.html",
-        "pages/darwin-core.html",
-        "pages/data-license.html",
-        "pages/data-quality.html",
-        "pages/data.html",
-        "pages/downloads.html",
-        "pages/events.html",
-        "pages/explore.html",
-        "pages/faq.html",
-        "pages/field-notebook.html",
-        "pages/forgot-email-otp.html",
-        "pages/forgot-password.html",
-        "pages/forgot-phone-otp.html",
-        "pages/forgot-sent.html",
-        "pages/glossary.html",
-        "pages/habitat.html",
-        "pages/help.html",
-        "pages/herbarium.html",
-        "pages/identify.html",
-        "pages/institute.html",
-        "pages/kpi.html",
-        "pages/learn.html",
-        "pages/legal.html",
-        "pages/login-email-otp.html",
-        "pages/login-phone-otp.html",
-        "pages/login.html",
-        "pages/map.html",
-        "pages/metadata-dashboard.html",
-        "pages/mining.html",
-        "pages/model-registry.html",
-        "pages/moderation.html",
-        "pages/my-observations.html",
-        "pages/news.html",
-        "pages/notifications.html",
-        "pages/offline.html",
-        "pages/organization.html",
-        "pages/page-functions.html",
-        "pages/partners.html",
-        "pages/portal.html",
-        "pages/privacy.html",
-        "pages/profile.html",
-        "pages/provinces.html",
-        "pages/quota-ai.html",
-        "pages/rbac-matrix.html",
-        "pages/redlist.html",
-        "pages/references.html",
-        "pages/register-email-otp.html",
-        "pages/register-phone-otp.html",
-        "pages/register.html",
-        "pages/reports.html",
-        "pages/research-rooms.html",
-        "pages/review-detail.html",
-        "pages/review-queue.html",
-        "pages/review.html",
-        "pages/roadmap.html",
-        "pages/saved-searches.html",
-        "pages/search.html",
-        "pages/season.html",
-        "pages/settings.html",
-        "pages/sitemap.html",
-        "pages/species-360.html",
-        "pages/species-edit.html",
-        "pages/species.html",
-        "pages/stations.html",
-        "pages/status.html",
-        "pages/superdata-dashboard.html",
-        "pages/system-status.html",
-        "pages/taxonomy.html",
-        "pages/terms.html",
-        "pages/training.html",
-        "pages/verify-identity-step2.html",
-        "pages/verify-identity-step3.html",
-        "pages/verify-identity.html",
-        "pages/verify-otp.html",
-        "pages/volunteer.html"
-      ]
-    },
-    {
-      "path": "assets/logo-mark.png",
-      "label": "Biểu trưng Biosphere Wiki ĐBSCL",
-      "format": "png",
-      "width": 144,
-      "height": 144,
-      "bytes": 35775,
-      "sha256": "088f71bed3dcb79e5d8bf2b13b14d0c5875b5b2ea6ca549138f76246cdf13fad",
-      "usedBy": [
-        "index.html",
-        "js/app.js",
-        "pages/403.html",
-        "pages/404.html",
-        "pages/abac-delegation.html",
-        "pages/abac-delegations.html",
-        "pages/about.html",
-        "pages/accessibility.html",
-        "pages/achievements.html",
-        "pages/ai-router.html",
-        "pages/api-keys.html",
-        "pages/api-portal.html",
-        "pages/ask.html",
-        "pages/atlas.html",
-        "pages/audit-log.html",
-        "pages/backup-restore.html",
-        "pages/changelog.html",
-        "pages/collections.html",
-        "pages/community-rules.html",
-        "pages/community.html",
-        "pages/compare.html",
-        "pages/conflict.html",
-        "pages/contact.html",
-        "pages/contribute.html",
-        "pages/council.html",
-        "pages/darwin-core.html",
-        "pages/data-license.html",
-        "pages/data-quality.html",
-        "pages/data.html",
-        "pages/downloads.html",
-        "pages/events.html",
-        "pages/explore.html",
-        "pages/faq.html",
-        "pages/field-notebook.html",
-        "pages/forgot-email-otp.html",
-        "pages/forgot-password.html",
-        "pages/forgot-phone-otp.html",
-        "pages/forgot-sent.html",
-        "pages/glossary.html",
-        "pages/habitat.html",
-        "pages/help.html",
-        "pages/herbarium.html",
-        "pages/identify.html",
-        "pages/institute.html",
-        "pages/kpi.html",
-        "pages/learn.html",
-        "pages/legal.html",
-        "pages/login-email-otp.html",
-        "pages/login-phone-otp.html",
-        "pages/login.html",
-        "pages/map.html",
-        "pages/metadata-dashboard.html",
-        "pages/mining.html",
-        "pages/model-registry.html",
-        "pages/moderation.html",
-        "pages/my-observations.html",
-        "pages/news.html",
-        "pages/notifications.html",
-        "pages/offline.html",
-        "pages/organization.html",
-        "pages/page-functions.html",
-        "pages/partners.html",
-        "pages/portal.html",
-        "pages/privacy.html",
-        "pages/profile.html",
-        "pages/provinces.html",
-        "pages/quota-ai.html",
-        "pages/rbac-matrix.html",
-        "pages/redlist.html",
-        "pages/references.html",
-        "pages/register-email-otp.html",
-        "pages/register-phone-otp.html",
-        "pages/register.html",
-        "pages/reports.html",
-        "pages/research-rooms.html",
-        "pages/review-detail.html",
-        "pages/review-queue.html",
-        "pages/review.html",
-        "pages/roadmap.html",
-        "pages/saved-searches.html",
-        "pages/search.html",
-        "pages/season.html",
-        "pages/settings.html",
-        "pages/sitemap.html",
-        "pages/species-360.html",
-        "pages/species-edit.html",
-        "pages/species.html",
-        "pages/stations.html",
-        "pages/status.html",
-        "pages/superdata-dashboard.html",
-        "pages/system-status.html",
-        "pages/taxonomy.html",
-        "pages/terms.html",
-        "pages/training.html",
-        "pages/verify-identity-step2.html",
-        "pages/verify-identity-step3.html",
-        "pages/verify-identity.html",
-        "pages/verify-otp.html",
-        "pages/volunteer.html",
-        "sw.js"
-      ]
-    },
-    {
-      "path": "assets/optimized/1d30c02a1db11a57.webp",
-      "label": "Sen hồng và đồng ngập nước",
-      "format": "webp",
-      "width": 1200,
-      "height": 896,
-      "bytes": 73788,
-      "sha256": "3a99595b0047763d361abd8d9fb16b14fe33b4836c9ac8abaca9ef624bb24a4e",
-      "usedBy": [
-        "js/atlas-interactive.js",
-        "pages/explore.html",
-        "pages/habitat.html",
-        "pages/offline.html",
-        "pages/redlist.html",
-        "pages/season.html",
-        "pages/taxonomy.html"
-      ]
-    },
-    {
-      "path": "assets/optimized/1e6638faaa491743.webp",
-      "label": "Cá tra dầu",
-      "format": "webp",
-      "width": 896,
-      "height": 1200,
-      "bytes": 41940,
-      "sha256": "ef558f0436d8a7a3ea55d507370c96f39a747a53db46d3411541f0f951a8d931",
-      "usedBy": [
-        "js/atlas-interactive.js",
-        "pages/redlist.html"
-      ]
-    },
-    {
-      "path": "assets/optimized/4d9b016628defa62.webp",
-      "label": "Ruộng lúa và lúa mùa nổi",
-      "format": "webp",
-      "width": 1200,
-      "height": 896,
-      "bytes": 206640,
-      "sha256": "dd628e4621cbecec0ecb1d4868f7c5b445469274781a39f9dd462cf9924f9570",
-      "usedBy": [
-        "js/atlas-interactive.js",
-        "pages/habitat.html",
-        "pages/news.html",
-        "pages/season.html"
-      ]
-    },
-    {
-      "path": "assets/optimized/56f9caef43c986f7.webp",
-      "label": "Bệnh đạo ôn trên lúa",
-      "format": "webp",
-      "width": 1200,
-      "height": 896,
-      "bytes": 57108,
-      "sha256": "a3b3cc7926ec8bc1819c52c6c4636d418ddb9a83fd0f63130f58028269d38906",
-      "usedBy": [
-        "js/admin-interactive.js",
-        "js/ai-community.js",
-        "js/atlas-interactive.js",
-        "pages/ask.html",
-        "pages/explore.html",
-        "pages/herbarium.html",
-        "pages/identify.html",
-        "pages/news.html",
-        "pages/review.html",
-        "pages/season.html",
-        "pages/species-360.html",
-        "pages/species.html",
-        "pages/taxonomy.html"
-      ]
-    },
-    {
-      "path": "assets/optimized/664c2e9a1aa3cff5.webp",
-      "label": "Sếu đầu đỏ Grus antigone",
-      "format": "webp",
-      "width": 1376,
-      "height": 768,
-      "bytes": 78408,
-      "sha256": "32e5195819cc43bbe8c485921ca5db2a09943ffa9f6c53b9cb3a75d641a3fb75",
-      "usedBy": [
-        "index.html",
-        "js/admin-interactive.js",
-        "js/atlas-interactive.js",
-        "pages/events.html",
-        "pages/map.html",
-        "pages/news.html",
-        "pages/redlist.html",
-        "pages/register-email-otp.html",
-        "pages/register-phone-otp.html",
-        "pages/register.html",
-        "pages/review.html",
-        "pages/taxonomy.html",
-        "pages/verify-otp.html"
-      ]
-    },
-    {
-      "path": "assets/optimized/7fa36081bfdf9ffb.webp",
-      "label": "Đước đôi và rừng ngập mặn",
-      "format": "webp",
-      "width": 896,
-      "height": 1200,
-      "bytes": 40208,
-      "sha256": "158cb59234648877ca9059f21bead8fe5022c10abed7e8ea2e28c68d2378bdaf",
-      "usedBy": [
-        "index.html",
-        "js/atlas-interactive.js",
-        "pages/events.html",
-        "pages/explore.html",
-        "pages/habitat.html",
-        "pages/herbarium.html",
-        "pages/news.html",
-        "pages/redlist.html",
-        "pages/season.html",
-        "pages/taxonomy.html"
-      ]
-    },
-    {
-      "path": "assets/optimized/81a049bd9340a465.webp",
-      "label": "Đất ngập nước ĐBSCL cho trang xác thực",
-      "format": "webp",
-      "width": 896,
-      "height": 1200,
-      "bytes": 108638,
-      "sha256": "2c4ad5a2f4bb7d6b9361d45698680bac7ed77327ccc283028e9d08506cd72863",
-      "usedBy": [
-        "index.html",
-        "pages/forgot-email-otp.html",
-        "pages/forgot-password.html",
-        "pages/forgot-phone-otp.html",
-        "pages/forgot-sent.html",
-        "pages/login-email-otp.html",
-        "pages/login-phone-otp.html",
-        "pages/login.html"
-      ]
-    },
-    {
-      "path": "assets/optimized/88fab9ed858d6ea8.webp",
-      "label": "Cá tra dầu",
-      "format": "webp",
-      "width": 896,
-      "height": 1200,
-      "bytes": 41940,
-      "sha256": "ef558f0436d8a7a3ea55d507370c96f39a747a53db46d3411541f0f951a8d931",
-      "usedBy": [
-        "js/admin-interactive.js",
-        "pages/review.html",
-        "pages/taxonomy.html"
-      ]
-    },
-    {
-      "path": "assets/optimized/9c9b60decaab6f00.webp",
-      "label": "Nhện sói Pardosa pseudoannulata",
-      "format": "webp",
-      "width": 1200,
-      "height": 896,
-      "bytes": 73888,
-      "sha256": "2279c1aac719b47fc45bd6a506e29bce996481bd37c6da294fc773919be26a91",
-      "usedBy": [
-        "js/ai-community.js",
-        "js/atlas-interactive.js",
-        "pages/ask.html",
-        "pages/explore.html",
-        "pages/habitat.html",
-        "pages/herbarium.html",
-        "pages/identify.html",
-        "pages/season.html",
-        "pages/species-360.html",
-        "pages/species.html",
-        "pages/taxonomy.html"
-      ]
-    },
-    {
-      "path": "assets/optimized/9ccf3140bdf61391.webp",
-      "label": "Lúa mùa nổi Oryza sativa",
-      "format": "webp",
-      "width": 1200,
-      "height": 896,
-      "bytes": 206640,
-      "sha256": "dd628e4621cbecec0ecb1d4868f7c5b445469274781a39f9dd462cf9924f9570",
-      "usedBy": [
-        "js/atlas-interactive.js",
-        "pages/explore.html",
-        "pages/herbarium.html",
-        "pages/species-360.html",
-        "pages/species.html",
-        "pages/taxonomy.html"
-      ]
-    },
-    {
-      "path": "assets/optimized/a0cd893f5e4979e0.webp",
-      "label": "Bản đồ lưu vực và phân bố ĐBSCL",
-      "format": "webp",
-      "width": 1376,
-      "height": 768,
-      "bytes": 112522,
-      "sha256": "bee59c62259294078b18f0a588a14a54c0a1db9180b2283a4abbf9a14d9fdb06",
-      "usedBy": [
-        "index.html",
-        "pages/contribute.html",
-        "pages/map.html",
-        "pages/species-360.html",
-        "pages/species.html"
-      ]
-    },
-    {
-      "path": "assets/optimized/a41174c2be00831f.webp",
-      "label": "Cá tra dầu sông Mê Kông",
-      "format": "webp",
-      "width": 896,
-      "height": 1200,
-      "bytes": 41940,
-      "sha256": "ef558f0436d8a7a3ea55d507370c96f39a747a53db46d3411541f0f951a8d931",
-      "usedBy": [
-        "index.html"
-      ]
-    },
-    {
-      "path": "assets/optimized/b453b3fa459d52b6.webp",
-      "label": "Tràm và rừng tràm ĐBSCL",
-      "format": "webp",
-      "width": 896,
-      "height": 1200,
-      "bytes": 55206,
-      "sha256": "16ba086a19013fe7cbfba2d5ede4a8ab025707f7986cd5366d31e1e64d10e136",
-      "usedBy": [
-        "index.html",
-        "js/atlas-interactive.js",
-        "pages/community.html",
-        "pages/habitat.html",
-        "pages/herbarium.html",
-        "pages/redlist.html",
-        "pages/taxonomy.html"
-      ]
-    },
-    {
-      "path": "assets/optimized/b54356f3f3e56bfa.webp",
-      "label": "Rầy nâu Nilaparvata lugens",
-      "format": "webp",
-      "width": 1200,
-      "height": 896,
-      "bytes": 48046,
-      "sha256": "78485e8113f7ce8499c07954d02d5946e1875e46bcaf28ff3a5b9b77052dd3b1",
-      "usedBy": [
-        "js/admin-interactive.js",
-        "js/ai-community.js",
-        "js/atlas-interactive.js",
-        "pages/ask.html",
-        "pages/compare.html",
-        "pages/contribute.html",
-        "pages/events.html",
-        "pages/explore.html",
-        "pages/herbarium.html",
-        "pages/identify.html",
-        "pages/learn.html",
-        "pages/news.html",
-        "pages/offline.html",
-        "pages/redlist.html",
-        "pages/review.html",
-        "pages/season.html",
-        "pages/species-360.html",
-        "pages/species.html",
-        "pages/taxonomy.html"
-      ]
-    }
-  ]
+  "ma_tr_n_ph_n_quy_n_h_th_ng_rolepages_abac_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/ma_tr_n_ph_n_quy_n_h_th_ng_rolepages_abac_biosphere_wiki_bscl/image_1.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/ma_tr_n_ph_n_quy_n_h_th_ng_rolepages_abac_biosphere_wiki_bscl/image_1.png"
+      }
+    ]
+  },
+  "ng_k_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/ng_k_biosphere_wiki_bscl/image_1.png",
+      "assets/stitch/ng_k_biosphere_wiki_bscl/image_2.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/ng_k_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_2.png",
+        "file": "assets/stitch/ng_k_biosphere_wiki_bscl/image_2.png"
+      }
+    ]
+  },
+  "ng_k_email_otp_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/ng_k_email_otp_biosphere_wiki_bscl/image_1.png",
+      "assets/stitch/ng_k_email_otp_biosphere_wiki_bscl/image_2.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/ng_k_email_otp_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_2.png",
+        "file": "assets/stitch/ng_k_email_otp_biosphere_wiki_bscl/image_2.png"
+      }
+    ]
+  },
+  "ng_k_s_i_n_tho_i_otp_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/ng_k_s_i_n_tho_i_otp_biosphere_wiki_bscl/image_1.png",
+      "assets/stitch/ng_k_s_i_n_tho_i_otp_biosphere_wiki_bscl/image_2.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/ng_k_s_i_n_tho_i_otp_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_2.png",
+        "file": "assets/stitch/ng_k_s_i_n_tho_i_otp_biosphere_wiki_bscl/image_2.png"
+      }
+    ]
+  },
+  "ng_nh_p_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/ng_nh_p_biosphere_wiki_bscl/image_1.png",
+      "assets/stitch/ng_nh_p_biosphere_wiki_bscl/image_2.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/ng_nh_p_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_2.png",
+        "file": "assets/stitch/ng_nh_p_biosphere_wiki_bscl/image_2.png"
+      }
+    ]
+  },
+  "ng_nh_p_email_otp_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/ng_nh_p_email_otp_biosphere_wiki_bscl/image_1.png",
+      "assets/stitch/ng_nh_p_email_otp_biosphere_wiki_bscl/image_2.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/ng_nh_p_email_otp_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_2.png",
+        "file": "assets/stitch/ng_nh_p_email_otp_biosphere_wiki_bscl/image_2.png"
+      }
+    ]
+  },
+  "ng_nh_p_s_i_n_tho_i_otp_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/ng_nh_p_s_i_n_tho_i_otp_biosphere_wiki_bscl/image_1.png",
+      "assets/stitch/ng_nh_p_s_i_n_tho_i_otp_biosphere_wiki_bscl/image_2.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/ng_nh_p_s_i_n_tho_i_otp_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_2.png",
+        "file": "assets/stitch/ng_nh_p_s_i_n_tho_i_otp_biosphere_wiki_bscl/image_2.png"
+      }
+    ]
+  },
+  "p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_1.png",
+      "assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_2.png",
+      "assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_3.png",
+      "assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_4.png",
+      "assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_5.png",
+      "assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_6.png",
+      "assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_7.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_2.png",
+        "file": "assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_2.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_3.png",
+        "file": "assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_3.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_4.png",
+        "file": "assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_4.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_5.png",
+        "file": "assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_5.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_6.png",
+        "file": "assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_6.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_7.png",
+        "file": "assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_7.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_1.png"
+      }
+    ]
+  },
+  "p07_360_h_s_360_th_c_th_sinh_h_c_r_y_n_u_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/p07_360_h_s_360_th_c_th_sinh_h_c_r_y_n_u_biosphere_wiki_bscl/image_1.png",
+      "assets/stitch/p07_360_h_s_360_th_c_th_sinh_h_c_r_y_n_u_biosphere_wiki_bscl/image_2.png",
+      "assets/stitch/p07_360_h_s_360_th_c_th_sinh_h_c_r_y_n_u_biosphere_wiki_bscl/image_3.png",
+      "assets/stitch/p07_360_h_s_360_th_c_th_sinh_h_c_r_y_n_u_biosphere_wiki_bscl/image_4.png",
+      "assets/stitch/p07_360_h_s_360_th_c_th_sinh_h_c_r_y_n_u_biosphere_wiki_bscl/image_5.png",
+      "assets/stitch/p07_360_h_s_360_th_c_th_sinh_h_c_r_y_n_u_biosphere_wiki_bscl/image_6.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p07_360_h_s_360_th_c_th_sinh_h_c_r_y_n_u_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_2.png",
+        "file": "assets/stitch/p07_360_h_s_360_th_c_th_sinh_h_c_r_y_n_u_biosphere_wiki_bscl/image_2.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_2.png",
+        "file": "assets/stitch/p07_360_h_s_360_th_c_th_sinh_h_c_r_y_n_u_biosphere_wiki_bscl/image_2.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_3.png",
+        "file": "assets/stitch/p07_360_h_s_360_th_c_th_sinh_h_c_r_y_n_u_biosphere_wiki_bscl/image_3.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_4.png",
+        "file": "assets/stitch/p07_360_h_s_360_th_c_th_sinh_h_c_r_y_n_u_biosphere_wiki_bscl/image_4.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_5.png",
+        "file": "assets/stitch/p07_360_h_s_360_th_c_th_sinh_h_c_r_y_n_u_biosphere_wiki_bscl/image_5.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_6.png",
+        "file": "assets/stitch/p07_360_h_s_360_th_c_th_sinh_h_c_r_y_n_u_biosphere_wiki_bscl/image_6.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p07_360_h_s_360_th_c_th_sinh_h_c_r_y_n_u_biosphere_wiki_bscl/image_1.png"
+      }
+    ]
+  },
+  "p07_h_s_lo_i_t_i_u_kho_ng_tr_ng_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/p07_h_s_lo_i_t_i_u_kho_ng_tr_ng_biosphere_wiki_bscl/image_1.png",
+      "assets/stitch/p07_h_s_lo_i_t_i_u_kho_ng_tr_ng_biosphere_wiki_bscl/image_2.png",
+      "assets/stitch/p07_h_s_lo_i_t_i_u_kho_ng_tr_ng_biosphere_wiki_bscl/image_3.png",
+      "assets/stitch/p07_h_s_lo_i_t_i_u_kho_ng_tr_ng_biosphere_wiki_bscl/image_4.png",
+      "assets/stitch/p07_h_s_lo_i_t_i_u_kho_ng_tr_ng_biosphere_wiki_bscl/image_5.png",
+      "assets/stitch/p07_h_s_lo_i_t_i_u_kho_ng_tr_ng_biosphere_wiki_bscl/image_6.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p07_h_s_lo_i_t_i_u_kho_ng_tr_ng_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_2.png",
+        "file": "assets/stitch/p07_h_s_lo_i_t_i_u_kho_ng_tr_ng_biosphere_wiki_bscl/image_2.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_2.png",
+        "file": "assets/stitch/p07_h_s_lo_i_t_i_u_kho_ng_tr_ng_biosphere_wiki_bscl/image_2.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_3.png",
+        "file": "assets/stitch/p07_h_s_lo_i_t_i_u_kho_ng_tr_ng_biosphere_wiki_bscl/image_3.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_4.png",
+        "file": "assets/stitch/p07_h_s_lo_i_t_i_u_kho_ng_tr_ng_biosphere_wiki_bscl/image_4.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_5.png",
+        "file": "assets/stitch/p07_h_s_lo_i_t_i_u_kho_ng_tr_ng_biosphere_wiki_bscl/image_5.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_6.png",
+        "file": "assets/stitch/p07_h_s_lo_i_t_i_u_kho_ng_tr_ng_biosphere_wiki_bscl/image_6.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_3.png",
+        "file": "assets/stitch/p07_h_s_lo_i_t_i_u_kho_ng_tr_ng_biosphere_wiki_bscl/image_3.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_4.png",
+        "file": "assets/stitch/p07_h_s_lo_i_t_i_u_kho_ng_tr_ng_biosphere_wiki_bscl/image_4.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_5.png",
+        "file": "assets/stitch/p07_h_s_lo_i_t_i_u_kho_ng_tr_ng_biosphere_wiki_bscl/image_5.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p07_h_s_lo_i_t_i_u_kho_ng_tr_ng_biosphere_wiki_bscl/image_1.png"
+      }
+    ]
+  },
+  "p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/image_1.png",
+      "assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/image_2.png",
+      "assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/image_3.png",
+      "assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/image_4.png",
+      "assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/image_5.png",
+      "assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/image_6.png",
+      "assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/image_7.png",
+      "assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/image_8.png",
+      "assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/image_9.png"
+    ],
+    "inline_images": [
+      "assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/inline_1.png"
+    ],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_2.png",
+        "file": "assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/image_2.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_3.png",
+        "file": "assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/image_3.png"
+      },
+      {
+        "type": "inline",
+        "file": "assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/inline_1.png",
+        "bytes": 1036545
+      },
+      {
+        "type": "image",
+        "src": "images/image_4.png",
+        "file": "assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/image_4.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_5.png",
+        "file": "assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/image_5.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_6.png",
+        "file": "assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/image_6.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_7.png",
+        "file": "assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/image_7.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_8.png",
+        "file": "assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/image_8.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_9.png",
+        "file": "assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/image_9.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/image_1.png"
+      }
+    ]
+  },
+  "p09_b_n_atlas_13_t_nh_l_i_quan_s_t_wgs84_ban_do_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/p09_b_n_atlas_13_t_nh_l_i_quan_s_t_wgs84_ban_do_biosphere_wiki_bscl/image_1.png",
+      "assets/stitch/p09_b_n_atlas_13_t_nh_l_i_quan_s_t_wgs84_ban_do_biosphere_wiki_bscl/image_2.png",
+      "assets/stitch/p09_b_n_atlas_13_t_nh_l_i_quan_s_t_wgs84_ban_do_biosphere_wiki_bscl/image_3.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p09_b_n_atlas_13_t_nh_l_i_quan_s_t_wgs84_ban_do_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_2.png",
+        "file": "assets/stitch/p09_b_n_atlas_13_t_nh_l_i_quan_s_t_wgs84_ban_do_biosphere_wiki_bscl/image_2.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_3.png",
+        "file": "assets/stitch/p09_b_n_atlas_13_t_nh_l_i_quan_s_t_wgs84_ban_do_biosphere_wiki_bscl/image_3.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p09_b_n_atlas_13_t_nh_l_i_quan_s_t_wgs84_ban_do_biosphere_wiki_bscl/image_1.png"
+      }
+    ]
+  },
+  "p10_nh_n_di_n_nh_ai_h_i_p_c_ngu_n_hoi_dap_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/p10_nh_n_di_n_nh_ai_h_i_p_c_ngu_n_hoi_dap_biosphere_wiki_bscl/image_1.png",
+      "assets/stitch/p10_nh_n_di_n_nh_ai_h_i_p_c_ngu_n_hoi_dap_biosphere_wiki_bscl/image_2.png",
+      "assets/stitch/p10_nh_n_di_n_nh_ai_h_i_p_c_ngu_n_hoi_dap_biosphere_wiki_bscl/image_3.png",
+      "assets/stitch/p10_nh_n_di_n_nh_ai_h_i_p_c_ngu_n_hoi_dap_biosphere_wiki_bscl/image_4.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p10_nh_n_di_n_nh_ai_h_i_p_c_ngu_n_hoi_dap_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_2.png",
+        "file": "assets/stitch/p10_nh_n_di_n_nh_ai_h_i_p_c_ngu_n_hoi_dap_biosphere_wiki_bscl/image_2.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_2.png",
+        "file": "assets/stitch/p10_nh_n_di_n_nh_ai_h_i_p_c_ngu_n_hoi_dap_biosphere_wiki_bscl/image_2.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_3.png",
+        "file": "assets/stitch/p10_nh_n_di_n_nh_ai_h_i_p_c_ngu_n_hoi_dap_biosphere_wiki_bscl/image_3.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_4.png",
+        "file": "assets/stitch/p10_nh_n_di_n_nh_ai_h_i_p_c_ngu_n_hoi_dap_biosphere_wiki_bscl/image_4.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p10_nh_n_di_n_nh_ai_h_i_p_c_ngu_n_hoi_dap_biosphere_wiki_bscl/image_1.png"
+      }
+    ]
+  },
+  "p11_ki_m_duy_t_4_m_t_qu_n_tr_si_u_d_li_u_kiem_duyet_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/p11_ki_m_duy_t_4_m_t_qu_n_tr_si_u_d_li_u_kiem_duyet_biosphere_wiki_bscl/image_1.png",
+      "assets/stitch/p11_ki_m_duy_t_4_m_t_qu_n_tr_si_u_d_li_u_kiem_duyet_biosphere_wiki_bscl/image_2.png",
+      "assets/stitch/p11_ki_m_duy_t_4_m_t_qu_n_tr_si_u_d_li_u_kiem_duyet_biosphere_wiki_bscl/image_3.png",
+      "assets/stitch/p11_ki_m_duy_t_4_m_t_qu_n_tr_si_u_d_li_u_kiem_duyet_biosphere_wiki_bscl/image_4.png"
+    ],
+    "inline_images": [
+      "assets/stitch/p11_ki_m_duy_t_4_m_t_qu_n_tr_si_u_d_li_u_kiem_duyet_biosphere_wiki_bscl/inline_1.png"
+    ],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p11_ki_m_duy_t_4_m_t_qu_n_tr_si_u_d_li_u_kiem_duyet_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_2.png",
+        "file": "assets/stitch/p11_ki_m_duy_t_4_m_t_qu_n_tr_si_u_d_li_u_kiem_duyet_biosphere_wiki_bscl/image_2.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_3.png",
+        "file": "assets/stitch/p11_ki_m_duy_t_4_m_t_qu_n_tr_si_u_d_li_u_kiem_duyet_biosphere_wiki_bscl/image_3.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_4.png",
+        "file": "assets/stitch/p11_ki_m_duy_t_4_m_t_qu_n_tr_si_u_d_li_u_kiem_duyet_biosphere_wiki_bscl/image_4.png"
+      },
+      {
+        "type": "inline",
+        "file": "assets/stitch/p11_ki_m_duy_t_4_m_t_qu_n_tr_si_u_d_li_u_kiem_duyet_biosphere_wiki_bscl/inline_1.png",
+        "bytes": 1036545
+      },
+      {
+        "type": "image",
+        "src": "images/image_2.png",
+        "file": "assets/stitch/p11_ki_m_duy_t_4_m_t_qu_n_tr_si_u_d_li_u_kiem_duyet_biosphere_wiki_bscl/image_2.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_2.png",
+        "file": "assets/stitch/p11_ki_m_duy_t_4_m_t_qu_n_tr_si_u_d_li_u_kiem_duyet_biosphere_wiki_bscl/image_2.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p11_ki_m_duy_t_4_m_t_qu_n_tr_si_u_d_li_u_kiem_duyet_biosphere_wiki_bscl/image_1.png"
+      }
+    ]
+  },
+  "p12_g_i_quan_s_t_th_c_a_gui_quan_sat_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/p12_g_i_quan_s_t_th_c_a_gui_quan_sat_biosphere_wiki_bscl/image_1.png",
+      "assets/stitch/p12_g_i_quan_s_t_th_c_a_gui_quan_sat_biosphere_wiki_bscl/image_2.png",
+      "assets/stitch/p12_g_i_quan_s_t_th_c_a_gui_quan_sat_biosphere_wiki_bscl/image_3.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p12_g_i_quan_s_t_th_c_a_gui_quan_sat_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_2.png",
+        "file": "assets/stitch/p12_g_i_quan_s_t_th_c_a_gui_quan_sat_biosphere_wiki_bscl/image_2.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_3.png",
+        "file": "assets/stitch/p12_g_i_quan_s_t_th_c_a_gui_quan_sat_biosphere_wiki_bscl/image_3.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p12_g_i_quan_s_t_th_c_a_gui_quan_sat_biosphere_wiki_bscl/image_1.png"
+      }
+    ]
+  },
+  "p13_h_s_th_nh_vi_n_nh_t_k_ng_g_p_ho_so_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/p13_h_s_th_nh_vi_n_nh_t_k_ng_g_p_ho_so_biosphere_wiki_bscl/image_1.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p13_h_s_th_nh_vi_n_nh_t_k_ng_g_p_ho_so_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p13_h_s_th_nh_vi_n_nh_t_k_ng_g_p_ho_so_biosphere_wiki_bscl/image_1.png"
+      }
+    ]
+  },
+  "p14_b_ng_i_u_khi_n_qu_n_tr_vi_n_tr_ng_quan_tri_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/p14_b_ng_i_u_khi_n_qu_n_tr_vi_n_tr_ng_quan_tri_biosphere_wiki_bscl/image_1.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p14_b_ng_i_u_khi_n_qu_n_tr_vi_n_tr_ng_quan_tri_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p14_b_ng_i_u_khi_n_qu_n_tr_vi_n_tr_ng_quan_tri_biosphere_wiki_bscl/image_1.png"
+      }
+    ]
+  },
+  "p15_qu_n_l_b_d_li_u_xu_t_b_n_darwin_core_bo_du_lieu_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/p15_qu_n_l_b_d_li_u_xu_t_b_n_darwin_core_bo_du_lieu_biosphere_wiki_bscl/image_1.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p15_qu_n_l_b_d_li_u_xu_t_b_n_darwin_core_bo_du_lieu_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p15_qu_n_l_b_d_li_u_xu_t_b_n_darwin_core_bo_du_lieu_biosphere_wiki_bscl/image_1.png"
+      }
+    ]
+  },
+  "p16_t_i_li_u_tham_kh_o_kh_a_nh_lo_i_tai_lieu_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/p16_t_i_li_u_tham_kh_o_kh_a_nh_lo_i_tai_lieu_biosphere_wiki_bscl/image_1.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p16_t_i_li_u_tham_kh_o_kh_a_nh_lo_i_tai_lieu_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p16_t_i_li_u_tham_kh_o_kh_a_nh_lo_i_tai_lieu_biosphere_wiki_bscl/image_1.png"
+      }
+    ]
+  },
+  "p17_trung_t_m_c_nh_b_o_d_ch_h_i_th_ng_b_o_thong_bao_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/p17_trung_t_m_c_nh_b_o_d_ch_h_i_th_ng_b_o_thong_bao_biosphere_wiki_bscl/image_1.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p17_trung_t_m_c_nh_b_o_d_ch_h_i_th_ng_b_o_thong_bao_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p17_trung_t_m_c_nh_b_o_d_ch_h_i_th_ng_b_o_thong_bao_biosphere_wiki_bscl/image_1.png"
+      }
+    ]
+  },
+  "p18_so_s_nh_lo_i_song_song_so_sanh_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/p18_so_s_nh_lo_i_song_song_so_sanh_biosphere_wiki_bscl/image_1.png",
+      "assets/stitch/p18_so_s_nh_lo_i_song_song_so_sanh_biosphere_wiki_bscl/image_2.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p18_so_s_nh_lo_i_song_song_so_sanh_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_2.png",
+        "file": "assets/stitch/p18_so_s_nh_lo_i_song_song_so_sanh_biosphere_wiki_bscl/image_2.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p18_so_s_nh_lo_i_song_song_so_sanh_biosphere_wiki_bscl/image_1.png"
+      }
+    ]
+  },
+  "p19_m_ng_l_i_tr_m_th_c_a_c_m_bi_n_tram_thuc_dia_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/p19_m_ng_l_i_tr_m_th_c_a_c_m_bi_n_tram_thuc_dia_biosphere_wiki_bscl/image_1.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p19_m_ng_l_i_tr_m_th_c_a_c_m_bi_n_tram_thuc_dia_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p19_m_ng_l_i_tr_m_th_c_a_c_m_bi_n_tram_thuc_dia_biosphere_wiki_bscl/image_1.png"
+      }
+    ]
+  },
+  "p20_ch_nh_s_a_xu_t_c_p_nh_t_h_s_lo_i_chinh_sua_loai_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/p20_ch_nh_s_a_xu_t_c_p_nh_t_h_s_lo_i_chinh_sua_loai_biosphere_wiki_bscl/image_1.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p20_ch_nh_s_a_xu_t_c_p_nh_t_h_s_lo_i_chinh_sua_loai_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p20_ch_nh_s_a_xu_t_c_p_nh_t_h_s_lo_i_chinh_sua_loai_biosphere_wiki_bscl/image_1.png"
+      }
+    ]
+  },
+  "p_403_403_kh_ng_c_quy_n_t_i_trang_403_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/p_403_403_kh_ng_c_quy_n_t_i_trang_403_biosphere_wiki_bscl/image_1.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p_403_403_kh_ng_c_quy_n_t_i_trang_403_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p_403_403_kh_ng_c_quy_n_t_i_trang_403_biosphere_wiki_bscl/image_1.png"
+      }
+    ]
+  },
+  "p_404_404_kh_ng_t_m_th_y_404_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/p_404_404_kh_ng_t_m_th_y_404_biosphere_wiki_bscl/image_1.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p_404_404_kh_ng_t_m_th_y_404_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p_404_404_kh_ng_t_m_th_y_404_biosphere_wiki_bscl/image_1.png"
+      }
+    ]
+  },
+  "p_api_c_ng_api_t_i_li_u_sdk_cong_api_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/p_api_c_ng_api_t_i_li_u_sdk_cong_api_biosphere_wiki_bscl/image_1.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p_api_c_ng_api_t_i_li_u_sdk_cong_api_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p_api_c_ng_api_t_i_li_u_sdk_cong_api_biosphere_wiki_bscl/image_1.png"
+      }
+    ]
+  },
+  "p_audit_nh_t_k_ki_m_to_n_b_t_bi_n_sieu_du_lieu_audit_log_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/p_audit_nh_t_k_ki_m_to_n_b_t_bi_n_sieu_du_lieu_audit_log_biosphere_wiki_bscl/image_1.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p_audit_nh_t_k_ki_m_to_n_b_t_bi_n_sieu_du_lieu_audit_log_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p_audit_nh_t_k_ki_m_to_n_b_t_bi_n_sieu_du_lieu_audit_log_biosphere_wiki_bscl/image_1.png"
+      }
+    ]
+  },
+  "p_community_c_ng_ng_m_ng_tr_m_v_ng_cong_dong_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/p_community_c_ng_ng_m_ng_tr_m_v_ng_cong_dong_biosphere_wiki_bscl/image_1.png",
+      "assets/stitch/p_community_c_ng_ng_m_ng_tr_m_v_ng_cong_dong_biosphere_wiki_bscl/image_2.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p_community_c_ng_ng_m_ng_tr_m_v_ng_cong_dong_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_2.png",
+        "file": "assets/stitch/p_community_c_ng_ng_m_ng_tr_m_v_ng_cong_dong_biosphere_wiki_bscl/image_2.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p_community_c_ng_ng_m_ng_tr_m_v_ng_cong_dong_biosphere_wiki_bscl/image_1.png"
+      }
+    ]
+  },
+  "p_conflict_xung_t_l_i_ch_khi_u_n_i_24h_duyet_xung_dot_loi_ich_biosphere_wiki": {
+    "images": [
+      "assets/stitch/p_conflict_xung_t_l_i_ch_khi_u_n_i_24h_duyet_xung_dot_loi_ich_biosphere_wiki/image_1.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p_conflict_xung_t_l_i_ch_khi_u_n_i_24h_duyet_xung_dot_loi_ich_biosphere_wiki/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p_conflict_xung_t_l_i_ch_khi_u_n_i_24h_duyet_xung_dot_loi_ich_biosphere_wiki/image_1.png"
+      }
+    ]
+  },
+  "p_events_s_ki_n_bioblitz_th_c_a_su_kien_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/p_events_s_ki_n_bioblitz_th_c_a_su_kien_biosphere_wiki_bscl/image_1.png",
+      "assets/stitch/p_events_s_ki_n_bioblitz_th_c_a_su_kien_biosphere_wiki_bscl/image_2.png",
+      "assets/stitch/p_events_s_ki_n_bioblitz_th_c_a_su_kien_biosphere_wiki_bscl/image_3.png",
+      "assets/stitch/p_events_s_ki_n_bioblitz_th_c_a_su_kien_biosphere_wiki_bscl/image_4.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p_events_s_ki_n_bioblitz_th_c_a_su_kien_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_2.png",
+        "file": "assets/stitch/p_events_s_ki_n_bioblitz_th_c_a_su_kien_biosphere_wiki_bscl/image_2.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_3.png",
+        "file": "assets/stitch/p_events_s_ki_n_bioblitz_th_c_a_su_kien_biosphere_wiki_bscl/image_3.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_4.png",
+        "file": "assets/stitch/p_events_s_ki_n_bioblitz_th_c_a_su_kien_biosphere_wiki_bscl/image_4.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p_events_s_ki_n_bioblitz_th_c_a_su_kien_biosphere_wiki_bscl/image_1.png"
+      }
+    ]
+  },
+  "p_habitat_sinh_c_nh_c_tr_ng_bscl_sinh_canh_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/p_habitat_sinh_c_nh_c_tr_ng_bscl_sinh_canh_biosphere_wiki_bscl/image_1.png",
+      "assets/stitch/p_habitat_sinh_c_nh_c_tr_ng_bscl_sinh_canh_biosphere_wiki_bscl/image_2.png",
+      "assets/stitch/p_habitat_sinh_c_nh_c_tr_ng_bscl_sinh_canh_biosphere_wiki_bscl/image_3.png",
+      "assets/stitch/p_habitat_sinh_c_nh_c_tr_ng_bscl_sinh_canh_biosphere_wiki_bscl/image_4.png",
+      "assets/stitch/p_habitat_sinh_c_nh_c_tr_ng_bscl_sinh_canh_biosphere_wiki_bscl/image_5.png",
+      "assets/stitch/p_habitat_sinh_c_nh_c_tr_ng_bscl_sinh_canh_biosphere_wiki_bscl/image_6.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p_habitat_sinh_c_nh_c_tr_ng_bscl_sinh_canh_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_2.png",
+        "file": "assets/stitch/p_habitat_sinh_c_nh_c_tr_ng_bscl_sinh_canh_biosphere_wiki_bscl/image_2.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_3.png",
+        "file": "assets/stitch/p_habitat_sinh_c_nh_c_tr_ng_bscl_sinh_canh_biosphere_wiki_bscl/image_3.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_4.png",
+        "file": "assets/stitch/p_habitat_sinh_c_nh_c_tr_ng_bscl_sinh_canh_biosphere_wiki_bscl/image_4.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_5.png",
+        "file": "assets/stitch/p_habitat_sinh_c_nh_c_tr_ng_bscl_sinh_canh_biosphere_wiki_bscl/image_5.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_6.png",
+        "file": "assets/stitch/p_habitat_sinh_c_nh_c_tr_ng_bscl_sinh_canh_biosphere_wiki_bscl/image_6.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p_habitat_sinh_c_nh_c_tr_ng_bscl_sinh_canh_biosphere_wiki_bscl/image_1.png"
+      }
+    ]
+  },
+  "p_herbarium_th_vi_n_ti_u_b_n_herbarium_herbarium_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/p_herbarium_th_vi_n_ti_u_b_n_herbarium_herbarium_biosphere_wiki_bscl/image_1.png",
+      "assets/stitch/p_herbarium_th_vi_n_ti_u_b_n_herbarium_herbarium_biosphere_wiki_bscl/image_2.png",
+      "assets/stitch/p_herbarium_th_vi_n_ti_u_b_n_herbarium_herbarium_biosphere_wiki_bscl/image_3.png",
+      "assets/stitch/p_herbarium_th_vi_n_ti_u_b_n_herbarium_herbarium_biosphere_wiki_bscl/image_4.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p_herbarium_th_vi_n_ti_u_b_n_herbarium_herbarium_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_2.png",
+        "file": "assets/stitch/p_herbarium_th_vi_n_ti_u_b_n_herbarium_herbarium_biosphere_wiki_bscl/image_2.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_3.png",
+        "file": "assets/stitch/p_herbarium_th_vi_n_ti_u_b_n_herbarium_herbarium_biosphere_wiki_bscl/image_3.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_4.png",
+        "file": "assets/stitch/p_herbarium_th_vi_n_ti_u_b_n_herbarium_herbarium_biosphere_wiki_bscl/image_4.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p_herbarium_th_vi_n_ti_u_b_n_herbarium_herbarium_biosphere_wiki_bscl/image_1.png"
+      }
+    ]
+  },
+  "p_institute_c_ng_vi_n_nghi_n_c_u_vien_nghien_cuu_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/p_institute_c_ng_vi_n_nghi_n_c_u_vien_nghien_cuu_biosphere_wiki_bscl/image_1.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p_institute_c_ng_vi_n_nghi_n_c_u_vien_nghien_cuu_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p_institute_c_ng_vi_n_nghi_n_c_u_vien_nghien_cuu_biosphere_wiki_bscl/image_1.png"
+      }
+    ]
+  },
+  "p_learning_h_c_t_p_quiz_t_i_n_hoc_tap_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/p_learning_h_c_t_p_quiz_t_i_n_hoc_tap_biosphere_wiki_bscl/image_1.png",
+      "assets/stitch/p_learning_h_c_t_p_quiz_t_i_n_hoc_tap_biosphere_wiki_bscl/image_2.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p_learning_h_c_t_p_quiz_t_i_n_hoc_tap_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_2.png",
+        "file": "assets/stitch/p_learning_h_c_t_p_quiz_t_i_n_hoc_tap_biosphere_wiki_bscl/image_2.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p_learning_h_c_t_p_quiz_t_i_n_hoc_tap_biosphere_wiki_bscl/image_1.png"
+      }
+    ]
+  },
+  "p_mining_khai_ph_d_li_u_sinh_h_c_khai_pha_du_lieu_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/p_mining_khai_ph_d_li_u_sinh_h_c_khai_pha_du_lieu_biosphere_wiki_bscl/image_1.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p_mining_khai_ph_d_li_u_sinh_h_c_khai_pha_du_lieu_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p_mining_khai_ph_d_li_u_sinh_h_c_khai_pha_du_lieu_biosphere_wiki_bscl/image_1.png"
+      }
+    ]
+  },
+  "p_offline_ngo_i_tuy_n_pwa_th_c_a_offline_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/p_offline_ngo_i_tuy_n_pwa_th_c_a_offline_biosphere_wiki_bscl/image_1.png",
+      "assets/stitch/p_offline_ngo_i_tuy_n_pwa_th_c_a_offline_biosphere_wiki_bscl/image_2.png",
+      "assets/stitch/p_offline_ngo_i_tuy_n_pwa_th_c_a_offline_biosphere_wiki_bscl/image_3.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p_offline_ngo_i_tuy_n_pwa_th_c_a_offline_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_2.png",
+        "file": "assets/stitch/p_offline_ngo_i_tuy_n_pwa_th_c_a_offline_biosphere_wiki_bscl/image_2.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_3.png",
+        "file": "assets/stitch/p_offline_ngo_i_tuy_n_pwa_th_c_a_offline_biosphere_wiki_bscl/image_3.png"
+      }
+    ]
+  },
+  "p_quota_gi_m_s_t_ai_quota_chi_ph_sieu_du_lieu_quota_ai_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/p_quota_gi_m_s_t_ai_quota_chi_ph_sieu_du_lieu_quota_ai_biosphere_wiki_bscl/image_1.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p_quota_gi_m_s_t_ai_quota_chi_ph_sieu_du_lieu_quota_ai_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p_quota_gi_m_s_t_ai_quota_chi_ph_sieu_du_lieu_quota_ai_biosphere_wiki_bscl/image_1.png"
+      }
+    ]
+  },
+  "p_redlist_s_ch_v_b_o_t_n_iucn_sach_do_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/p_redlist_s_ch_v_b_o_t_n_iucn_sach_do_biosphere_wiki_bscl/image_1.png",
+      "assets/stitch/p_redlist_s_ch_v_b_o_t_n_iucn_sach_do_biosphere_wiki_bscl/image_2.png",
+      "assets/stitch/p_redlist_s_ch_v_b_o_t_n_iucn_sach_do_biosphere_wiki_bscl/image_3.png"
+    ],
+    "inline_images": [
+      "assets/stitch/p_redlist_s_ch_v_b_o_t_n_iucn_sach_do_biosphere_wiki_bscl/inline_1.png"
+    ],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p_redlist_s_ch_v_b_o_t_n_iucn_sach_do_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_2.png",
+        "file": "assets/stitch/p_redlist_s_ch_v_b_o_t_n_iucn_sach_do_biosphere_wiki_bscl/image_2.png"
+      },
+      {
+        "type": "inline",
+        "file": "assets/stitch/p_redlist_s_ch_v_b_o_t_n_iucn_sach_do_biosphere_wiki_bscl/inline_1.png",
+        "bytes": 1036543
+      },
+      {
+        "type": "image",
+        "src": "images/image_3.png",
+        "file": "assets/stitch/p_redlist_s_ch_v_b_o_t_n_iucn_sach_do_biosphere_wiki_bscl/image_3.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p_redlist_s_ch_v_b_o_t_n_iucn_sach_do_biosphere_wiki_bscl/image_1.png"
+      }
+    ]
+  },
+  "p_season_m_a_v_v_l_ch_sinh_h_c_mua_vu_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/p_season_m_a_v_v_l_ch_sinh_h_c_mua_vu_biosphere_wiki_bscl/image_1.png",
+      "assets/stitch/p_season_m_a_v_v_l_ch_sinh_h_c_mua_vu_biosphere_wiki_bscl/image_2.png",
+      "assets/stitch/p_season_m_a_v_v_l_ch_sinh_h_c_mua_vu_biosphere_wiki_bscl/image_3.png",
+      "assets/stitch/p_season_m_a_v_v_l_ch_sinh_h_c_mua_vu_biosphere_wiki_bscl/image_4.png",
+      "assets/stitch/p_season_m_a_v_v_l_ch_sinh_h_c_mua_vu_biosphere_wiki_bscl/image_5.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p_season_m_a_v_v_l_ch_sinh_h_c_mua_vu_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_2.png",
+        "file": "assets/stitch/p_season_m_a_v_v_l_ch_sinh_h_c_mua_vu_biosphere_wiki_bscl/image_2.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_3.png",
+        "file": "assets/stitch/p_season_m_a_v_v_l_ch_sinh_h_c_mua_vu_biosphere_wiki_bscl/image_3.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_4.png",
+        "file": "assets/stitch/p_season_m_a_v_v_l_ch_sinh_h_c_mua_vu_biosphere_wiki_bscl/image_4.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_5.png",
+        "file": "assets/stitch/p_season_m_a_v_v_l_ch_sinh_h_c_mua_vu_biosphere_wiki_bscl/image_5.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/p_season_m_a_v_v_l_ch_sinh_h_c_mua_vu_biosphere_wiki_bscl/image_1.png"
+      }
+    ]
+  },
+  "qu_n_m_t_kh_u_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/qu_n_m_t_kh_u_biosphere_wiki_bscl/image_1.png",
+      "assets/stitch/qu_n_m_t_kh_u_biosphere_wiki_bscl/image_2.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/qu_n_m_t_kh_u_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_2.png",
+        "file": "assets/stitch/qu_n_m_t_kh_u_biosphere_wiki_bscl/image_2.png"
+      }
+    ]
+  },
+  "qu_n_m_t_kh_u_email_otp_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/qu_n_m_t_kh_u_email_otp_biosphere_wiki_bscl/image_1.png",
+      "assets/stitch/qu_n_m_t_kh_u_email_otp_biosphere_wiki_bscl/image_2.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/qu_n_m_t_kh_u_email_otp_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_2.png",
+        "file": "assets/stitch/qu_n_m_t_kh_u_email_otp_biosphere_wiki_bscl/image_2.png"
+      }
+    ]
+  },
+  "qu_n_m_t_kh_u_g_i_li_n_k_t_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/qu_n_m_t_kh_u_g_i_li_n_k_t_biosphere_wiki_bscl/image_1.png",
+      "assets/stitch/qu_n_m_t_kh_u_g_i_li_n_k_t_biosphere_wiki_bscl/image_2.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/qu_n_m_t_kh_u_g_i_li_n_k_t_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_2.png",
+        "file": "assets/stitch/qu_n_m_t_kh_u_g_i_li_n_k_t_biosphere_wiki_bscl/image_2.png"
+      }
+    ]
+  },
+  "qu_n_m_t_kh_u_s_i_n_tho_i_otp_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/qu_n_m_t_kh_u_s_i_n_tho_i_otp_biosphere_wiki_bscl/image_1.png",
+      "assets/stitch/qu_n_m_t_kh_u_s_i_n_tho_i_otp_biosphere_wiki_bscl/image_2.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/qu_n_m_t_kh_u_s_i_n_tho_i_otp_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_2.png",
+        "file": "assets/stitch/qu_n_m_t_kh_u_s_i_n_tho_i_otp_biosphere_wiki_bscl/image_2.png"
+      }
+    ]
+  },
+  "trang_ch_portfolio_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_1.png",
+      "assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_2.png",
+      "assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_3.png",
+      "assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_4.png",
+      "assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_5.png",
+      "assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_6.png"
+    ],
+    "inline_images": [
+      "assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/inline_1.png"
+    ],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_1.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_2.png",
+        "file": "assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_2.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_3.png",
+        "file": "assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_3.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_4.png",
+        "file": "assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_4.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_5.png",
+        "file": "assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_5.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_6.png",
+        "file": "assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_6.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_2.png",
+        "file": "assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_2.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_3.png",
+        "file": "assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_3.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_6.png",
+        "file": "assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_6.png"
+      },
+      {
+        "type": "inline",
+        "file": "assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/inline_1.png",
+        "bytes": 1036544
+      },
+      {
+        "type": "image",
+        "src": "images/image_5.png",
+        "file": "assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_5.png"
+      },
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_1.png"
+      }
+    ]
+  },
+  "x_c_minh_danh_t_nh_b_c_2_n_v_minh_ch_ng_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/x_c_minh_danh_t_nh_b_c_2_n_v_minh_ch_ng_biosphere_wiki_bscl/image_1.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/x_c_minh_danh_t_nh_b_c_2_n_v_minh_ch_ng_biosphere_wiki_bscl/image_1.png"
+      }
+    ]
+  },
+  "x_c_minh_danh_t_nh_b_c_3_cam_k_t_coi_th_m_nh_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/x_c_minh_danh_t_nh_b_c_3_cam_k_t_coi_th_m_nh_biosphere_wiki_bscl/image_1.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/x_c_minh_danh_t_nh_b_c_3_cam_k_t_coi_th_m_nh_biosphere_wiki_bscl/image_1.png"
+      }
+    ]
+  },
+  "x_c_minh_danh_t_nh_t_p_trung_1_c_t_biosphere_wiki_bscl": {
+    "images": [
+      "assets/stitch/x_c_minh_danh_t_nh_t_p_trung_1_c_t_biosphere_wiki_bscl/image_1.png"
+    ],
+    "inline_images": [],
+    "sequence": [
+      {
+        "type": "image",
+        "src": "images/image_1.png",
+        "file": "assets/stitch/x_c_minh_danh_t_nh_t_p_trung_1_c_t_biosphere_wiki_bscl/image_1.png"
+      }
+    ]
+  }
 }

@@ -1,21 +1,89 @@
 <!DOCTYPE html><html lang="vi"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Tài liệu &amp; Khóa nhận dạng — Biosphere Wiki ĐBSCL</title>
-  <meta name="description" content="Kho 700+ tài liệu DOI chuẩn trích dẫn APA/BibTeX và khóa định loại.">
-  <meta name="theme-color" content="#0D6847">
-  <meta property="og:type" content="website">
-  <meta property="og:locale" content="vi_VN">
-  <meta property="og:title" content="Tài liệu &amp; Khóa nhận dạng — Biosphere Wiki ĐBSCL">
-  <meta property="og:description" content="Kho 700+ tài liệu DOI chuẩn trích dẫn APA/BibTeX và khóa định loại.">
-  <meta property="og:image" content="../assets/logo-full.png">
-  <meta name="twitter:card" content="summary">
-  <link rel="icon" type="image/png" sizes="144x144" href="../assets/logo-mark.png">
-  <link rel="apple-touch-icon" sizes="192x192" href="../assets/icon-192.png">
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <title>P16 — Tài liệu Tham khảo &amp; Khóa định loại (/tai-lieu) — Biosphere Wiki ĐBSCL</title>
+  <link rel="stylesheet" href="../assets/styles/4f4e3e60.css">
+  <link rel="stylesheet" href="../assets/fonts/fonts.css">
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-strong': '#0D6847',
+        'on-primary-strong': '#FFFFFF',
+        'primary': '#188058',
+        'on-primary': '#FFFFFF',
+        'accent': '#52A882',
+        'on-accent': '#161B19',
+        'surface': '#FAF6ED',
+        'on-surface': '#161B19',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#161B19',
+        'on-surface-muted': '#5A635E',
+        'outline': '#E5DFD2',
+        'error': '#C94040',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        '3xl': '64px',
+        'shell-padding': '32px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
   <style>
     .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
     [hidden] { display: none !important; }
@@ -35,17 +103,15 @@
   </style>
   <link rel="stylesheet" href="../css/fluid.css">
   <link rel="stylesheet" href="../css/stitch-bridge.css">
-  <link rel="manifest" href="../manifest.webmanifest">
-  <link rel="stylesheet" href="../css/tailwind.css">
 </head>
-<body class="bg-surface text-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen" data-page-code="P12">
-  <a class="wiki-skip-link" href="#references-keys">Bỏ qua điều hướng, tới nội dung chính</a>
+<body class="bg-surface text-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <a href="#references-keys" class="skip sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 ds-btn ds-btn-sm">Bỏ qua đến nội dung chính</a>
 
   <!-- Shell Header -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
-    <div class="max-w-[1360px] mx-auto px-xl h-[68px] flex items-center justify-between gap-lg">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-xl h-[68px] flex items-center justify-between gap-lg">
       <a href="../index.html" class="flex items-center gap-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded">
-        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain" width="144" height="144" loading="eager" decoding="async">
+        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
         <span class="font-body text-title-md text-on-surface" data-design-text-token="title-md">Biosphere Wiki ĐBSCL</span>
       </a>
 
@@ -73,9 +139,9 @@
     </div>
   </header>
 
-  <main id="references-keys" class="flex-1 pb-2xl" tabindex="-1">
+  <main tabindex="-1" id="references-keys" class="flex-1 pb-2xl">
     <section class="border-b border-outline bg-surface-card/60">
-      <div class="max-w-[1360px] mx-auto px-xl py-lg flex flex-col lg:flex-row lg:items-end justify-between gap-lg">
+      <div class="max-w-[1360px] mx-auto px-4 sm:px-xl py-lg flex flex-col lg:flex-row lg:items-end justify-between gap-lg">
         <div class="flex flex-col gap-xs">
           <nav aria-label="Breadcrumb" class="flex items-center gap-xs font-body text-label-sm text-on-surface-muted">
             <a href="../index.html" class="hover:text-primary-strong">Trang chủ</a>
@@ -90,12 +156,12 @@
           </p>
         </div>
         <div class="w-full lg:w-[300px] shrink-0">
-          <input id="ref-search" type="search" placeholder="Tìm tài liệu, DOI, tên loài, khóa..." class="w-full px-md py-xs min-h-10 rounded border border-outline bg-surface-card text-on-surface font-body text-body-md focus:border-primary" aria-label="Tìm tài liệu, DOI, tên loài, khóa">
+          <input id="ref-search" type="search" placeholder="Tìm tài liệu, DOI, tên loài, khóa..." class="w-full px-md py-xs min-h-10 rounded border border-outline bg-surface-card text-on-surface font-body text-body-md focus:border-primary">
         </div>
       </div>
     </section>
 
-    <div class="max-w-[1360px] mx-auto px-xl py-lg grid grid-cols-1 lg:grid-cols-12 gap-lg items-start">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-xl py-lg grid grid-cols-1 lg:grid-cols-12 gap-lg items-start">
 
       <!-- Left 6 cols: Dichotomous Identification Key -->
       <section class="lg:col-span-6 bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-md soft-card">
@@ -110,9 +176,9 @@
             <p class="font-body text-body-md text-on-surface">→ Bấm để chuyển sang bước 2 phân biệt chi <span class="font-headline italic">Nilaparvata</span> và <span class="font-headline italic">Sogatella</span>.</p>
           </button>
           <div id="step-2" class="flex flex-col gap-sm pl-md border-l-2 border-primary/40">
-            <a href="species-360.html?id=ray-nau" data-search="2a dot ban chan sau nilaparvata lugens ray nau" class="dichotomous-step p-md rounded bg-surface border border-outline hover:border-primary flex flex-col gap-xs transition-colors">
+            <a href="species.html?id=ray-nau" data-search="2a dot ban chan sau nilaparvata lugens ray nau" class="dichotomous-step p-md rounded bg-surface border border-outline hover:border-primary flex flex-col gap-xs transition-colors">
               <span class="font-mono text-mono-sm text-primary-strong">2a. Đốt bàn chân sau thứ nhất có 1–3 gai nhỏ bên dưới; không có sọc trắng giữa lưng ngực</span>
-              <p class="font-body text-body-md text-on-surface">→ Chi <span class="font-headline italic">Nilaparvata</span> (Rầy nâu — <span class="font-headline italic">N. lugens</span>) · <span class="text-primary-strong font-medium">Mở hồ sơ 360° →</span></p>
+              <p class="font-body text-body-md text-on-surface">→ Chi <span class="font-headline italic">Nilaparvata</span> (Rầy nâu — <span class="font-headline italic">N. lugens</span>) · <span class="text-primary-strong font-medium">Mở hồ sơ →</span></p>
             </a>
             <a href="compare.html?a=ray-nau&b=bo-xit-hoi" data-search="2b soc trang lung nguc clavus sogatella furcifera ray lung trang" class="dichotomous-step p-md rounded bg-surface border border-outline hover:border-primary flex flex-col gap-xs transition-colors">
               <span class="font-mono text-mono-sm text-on-surface-muted">2b. Giữa lưng ngực có dải sọc trắng chạy dọc rõ nét; đỉnh clavus cánh trước có đốm đen</span>
@@ -202,15 +268,72 @@
       </section>
 
     </div>
+  
+      <!-- Phân hệ liên kết chéo P49–P80 (Đợt 2 Polish) -->
+      <section data-batch2-crosslinks="1" aria-label="Phân hệ khoa học liên quan" class="max-w-[1360px] mx-auto px-4 sm:px-xl mt-xl">
+        <div class="flex flex-wrap items-end justify-between gap-2 mb-4">
+          <div>
+            <span class="font-mono text-mono-sm text-primary-strong uppercase">Mở rộng quy trình nghiên cứu</span>
+            <h2 class="font-headline text-headline-md text-on-surface">Phân hệ liên kết chuyên sâu (P49–P80)</h2>
+          </div>
+          <a href="about-sitemap.html" class="ds-btn ds-btn-ghost ds-btn-sm">Xem tất cả các trang →</a>
+        </div>
+        <div class="bento-grid">
+          <article class="bento-card flex flex-col justify-between gap-3">
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="ds-badge ds-badge--mono">P73</span>
+                <span class="font-mono text-mono-sm text-on-surface-muted">Liên kết chuyên sâu</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-on-surface">Thư viện Văn bản &amp; DOI (BR-28)</h3>
+              <p class="font-body text-body-md text-on-surface-muted">Lọc tài liệu khoa học, trích xuất APA/BibTeX và link DOI https.</p>
+            </div>
+            <a href="documents.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Mở thư viện văn bản →</a>
+          </article>
+          <article class="bento-card flex flex-col justify-between gap-3">
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="ds-badge ds-badge--mono">P68</span>
+                <span class="font-mono text-mono-sm text-on-surface-muted">Liên kết chuyên sâu</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-on-surface">Chuyên trang Tòa soạn Mekong</h3>
+              <p class="font-body text-body-md text-on-surface-muted">Đọc các bài nghiên cứu tổng quan và số chuyên đề sinh thái.</p>
+            </div>
+            <a href="editorial.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Đọc Tạp chí Mekong →</a>
+          </article>
+          <article class="bento-card flex flex-col justify-between gap-3">
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="ds-badge ds-badge--mono">P50</span>
+                <span class="font-mono text-mono-sm text-on-surface-muted">Liên kết chuyên sâu</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-on-surface">Bằng chứng DOI trên Đồ thị KG</h3>
+              <p class="font-body text-body-md text-on-surface-muted">Xem câu trích dẫn (evidence_quote) gắn với từng cạnh GloBI.</p>
+            </div>
+            <a href="knowledge-graph.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Xem bằng chứng KG →</a>
+          </article>
+          <article class="bento-card flex flex-col justify-between gap-3">
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="ds-badge ds-badge--mono">P53</span>
+                <span class="font-mono text-mono-sm text-on-surface-muted">Liên kết chuyên sâu</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-on-surface">Đối chiếu Danh lục Quốc tế</h3>
+              <p class="font-body text-body-md text-on-surface-muted">Tra cứu tham chiếu GBIF Backbone, COL và WFO Plant List.</p>
+            </div>
+            <a href="taxonomic-backbone.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Mở Backbone C17 →</a>
+          </article>
+        </div>
+      </section>
   </main>
 
   <!-- Shell Footer -->
   <footer class="bg-surface border-t border-outline">
-    <div class="max-w-[1360px] mx-auto px-xl py-2xl">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-xl py-2xl">
       <div class="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-xl items-start">
         <div class="flex flex-col gap-md">
           <div class="flex items-center gap-sm">
-            <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-11 w-11 object-contain shrink-0" width="144" height="144" loading="eager" decoding="async">
+            <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" width="44" height="44" class="h-11 w-11 object-contain shrink-0">
             <div>
               <p class="font-body text-title-md text-on-surface">Biosphere Wiki ĐBSCL</p>
               <p class="font-body text-label-sm text-on-surface-muted">Atlas Sinh Học Cửu Long</p>
@@ -223,16 +346,16 @@
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-lg">
           <div class="flex flex-col gap-sm">
-            <h2 class="font-body text-label-lg text-on-surface font-medium">Tra cứu</h2>
+            <h3 class="font-body text-label-lg text-on-surface font-medium">Tra cứu</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li><a href="../index.html" class="hover:text-primary-strong">Trang chủ Portfolio</a></li>
               <li><a href="explore.html" class="hover:text-primary-strong">Danh mục loài</a></li>
               <li><a href="taxonomy.html" class="hover:text-primary-strong">Cây phân loại học</a></li>
-              <li><a href="map.html" class="hover:text-primary-strong">Bản đồ 13 tỉnh</a></li>
+              <li><a href="map.html" class="hover:text-primary-strong">Bản đồ 2026</a></li>
             </ul>
           </div>
           <div class="flex flex-col gap-sm">
-            <h2 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h2>
+            <h3 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li><a href="identify.html" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
               <li><a href="ask.html" class="hover:text-primary-strong">Hỏi đáp có nguồn</a></li>
@@ -241,7 +364,7 @@
             </ul>
           </div>
           <div class="flex flex-col gap-sm">
-            <h2 class="font-body text-label-lg text-on-surface font-medium">Cộng đồng</h2>
+            <h3 class="font-body text-label-lg text-on-surface font-medium">Cộng đồng</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li><a href="login.html" class="hover:text-primary-strong">Đăng nhập</a></li>
               <li><a href="register.html" class="hover:text-primary-strong">Đăng ký thành viên</a></li>
@@ -250,7 +373,7 @@
             </ul>
           </div>
           <div class="flex flex-col gap-sm">
-            <h2 class="font-body text-label-lg text-on-surface font-medium">Chuẩn và quản trị</h2>
+            <h3 class="font-body text-label-lg text-on-surface font-medium">Chuẩn và quản trị</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li><a href="review.html" class="hover:text-primary-strong">Quy trình bốn mắt</a></li>
               <li><a href="map.html" class="hover:text-primary-strong">Bảo mật tọa độ</a></li>
@@ -275,4 +398,4 @@
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>
   <script src="../js/atlas-interactive.js"></script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('../sw.js').catch(function(){})})}</script></body></html>
+</body></html>
