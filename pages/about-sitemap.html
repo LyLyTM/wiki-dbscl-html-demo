@@ -170,6 +170,23 @@ globalThis.tailwind.config = {
         </section>
       </div>
     </div>
+
+      <section id="sieu-bang" class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 py-6 flex flex-col gap-4">
+        <h2 class="font-headline text-2xl font-semibold">Siêu bảng phân nhóm · role · chức năng · view</h2>
+        <p class="text-sm text-on-surface-muted">169 trang chia 2 siêu nhóm Người dùng/Hệ thống, 27 nhóm con; nhóm role USER là con người, SYSTEM là máy. Bảng chỉ hiện trang vai trò hiện tại được phép (Zero-Load). Bảng đầy đủ trong repo: <code class="font-mono">docs/SIEU-BANG-PHAN-NHOM-ROLE-CHUC-NANG.md</code>.</p>
+        <div class="flex flex-wrap gap-2">
+          <input id="st-search" type="search" placeholder="Tìm mã trang hoặc tiêu đề…" aria-label="Tìm trong siêu bảng" class="rounded border border-outline bg-surface px-3 py-2 text-sm min-w-0 flex-1">
+          <select id="st-super" aria-label="Lọc siêu nhóm trang" class="rounded border border-outline bg-surface px-3 py-2 text-sm"><option value="">Mọi siêu nhóm</option><option>Người dùng</option><option>Hệ thống</option></select>
+          <select id="st-rolegroup" aria-label="Lọc nhóm role" class="rounded border border-outline bg-surface px-3 py-2 text-sm"><option value="">Mọi nhóm role</option><option value="USER">USER</option><option value="SYSTEM">SYSTEM</option></select>
+        </div>
+        <p id="st-count" class="text-sm text-on-surface-muted" role="status"></p>
+        <div class="overflow-x-auto border border-outline rounded-xl bg-surface-card">
+          <table class="min-w-[1100px] w-full text-sm">
+            <thead><tr class="text-left border-b border-outline"><th class="p-3">Mã</th><th class="p-3">Trang</th><th class="p-3">Siêu nhóm / Nhóm con</th><th class="p-3">Nhóm role</th><th class="p-3">Role được phép</th><th class="p-3">Chức năng chính</th><th class="p-3">View/nội dung</th></tr></thead>
+            <tbody id="st-body"></tbody>
+          </table>
+        </div>
+      </section>
   </main>
 
   <footer class="bg-surface border-t border-outline">
@@ -198,4 +215,34 @@ globalThis.tailwind.config = {
   <script src="../js/app.js"></script>
   <script src="../js/illustrations.js"></script>
   <script src="../js/platform-pages.js"></script>
+  <script src="../js/super-table-data.js"></script>
+  <script>
+  (function(){
+    var body=document.getElementById('st-body'); if(!body||!window.WIKI_SUPER_TABLE) return;
+    var search=document.getElementById('st-search'), sup=document.getElementById('st-super'), rg=document.getElementById('st-rolegroup'), count=document.getElementById('st-count');
+    function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+    function role(){ return (window.WIKI_ROLES&&window.WIKI_ROLES.getRole)?window.WIKI_ROLES.getRole():'guest'; }
+    function render(){
+      var q=(search.value||'').toLowerCase(), rows=window.WIKI_SUPER_TABLE.filter(function(r){
+        var code=r.code.split(' ')[0];
+        if(window.WIKI_MANIFEST && !window.WIKI_MANIFEST.isPageAllowed(role(),code)) return false;
+        if(sup.value && r.superGroup!==sup.value) return false;
+        if(rg.value && r.roleGroup.indexOf(rg.value)===-1) return false;
+        if(q && (r.code+' '+r.title+' '+r.route).toLowerCase().indexOf(q)===-1) return false;
+        return true;
+      });
+      count.textContent='Hiển thị '+rows.length+' trang theo vai trò hiện tại (Zero-Load).';
+      body.innerHTML=rows.map(function(r){
+        return '<tr class="border-b border-outline align-top"><td class="p-3 font-mono whitespace-nowrap">'+esc(r.code)+'</td>'+
+        '<td class="p-3"><a class="text-primary-strong font-semibold" href="../'+esc(r.route)+'">'+esc(r.title)+'</a><div class="text-xs text-on-surface-muted font-mono">'+esc(r.route)+'</div></td>'+
+        '<td class="p-3">'+esc(r.superGroup)+'<div class="text-xs text-on-surface-muted">'+esc(r.group)+'</div></td>'+
+        '<td class="p-3">'+esc(r.roleGroup)+'</td><td class="p-3">'+esc(r.roles)+'</td>'+
+        '<td class="p-3">'+esc(r.functions)+'</td><td class="p-3">'+esc(r.view)+'</td></tr>';
+      }).join('');
+    }
+    [search,sup,rg].forEach(function(el){ el.addEventListener('input',render); el.addEventListener('change',render); });
+    window.addEventListener('wiki:role-change',render);
+    render();
+  })();
+  </script>
 </body></html>
