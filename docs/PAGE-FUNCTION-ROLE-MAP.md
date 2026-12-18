@@ -19,17 +19,16 @@
 
 Danh sách dưới đây lấy từ cấu hình mặc định. Khi thử đổi quyền trong trình duyệt, hãy xem sơ đồ trang để biết quyền hiện tại.
 
-### Tra cứu · 50 trang
+### Tra cứu · 49 trang
 
 | Mã | Route | Tiêu đề | Vai trò tối thiểu |
 |---|---|---|---|
 | `P01` | `index.html` | Trang chủ | `guest` |
 | `P02` | `pages/explore.html` | Danh mục loài | `guest` |
-| `P03` | `pages/species.html` | Hồ sơ loài | `guest` |
-| `P04` | `pages/species-360.html` | Hồ sơ 360 sinh học | `guest` |
+| `P03` | `pages/species.html` | Hồ sơ | `guest` |
 | `P05` | `pages/compare.html` | So sánh loài song song | `guest` |
 | `P06` | `pages/taxonomy.html` | Cây phân loại học | `guest` |
-| `P07` | `pages/map.html` | Bản đồ Atlas 13 tỉnh | `guest` |
+| `P07` | `pages/map.html` | Bản đồ ĐBSCL 2026 | `guest` |
 | `P08` | `pages/season.html` | Mùa vụ & Lịch sinh học | `guest` |
 | `P09` | `pages/habitat.html` | Sinh cảnh đặc trưng ĐBSCL | `guest` |
 | `P10` | `pages/redlist.html` | Sách Đỏ & Bảo tồn IUCN | `guest` |
@@ -69,12 +68,12 @@ Danh sách dưới đây lấy từ cấu hình mặc định. Khi thử đổi 
 | `P138` | `pages/natural-enemies.html` | Danh lục Thiên địch ruộng lúa | `guest` |
 | `P139` | `pages/salinity-climate.html` | Xâm nhập mặn, pH & Biến đổi khí hậu | `guest` |
 | `P140` | `pages/dichotomous-key.html` | Khóa lưỡng phân Tương tác | `guest` |
-| `P141` | `pages/province-atlas.html` | Bản đồ Vector 13 tỉnh ĐBSCL | `guest` |
+| `P141` | `pages/province-atlas.html` | Atlas loài ĐBSCL 2026 | `guest` |
 | `P142` | `pages/pest-outbreak-radar.html` | Radar Cảnh báo Dịch hại & Gió mùa | `guest` |
 | `P143` | `pages/specimen-scanner.html` | Kính hiển vi & Thước đo Tiêu bản | `guest` |
 | `P144` | `pages/biodiversity-metrics.html` | Chỉ số Đa dạng Sinh học (Shannon/Simpson) | `guest` |
 
-### AI & Dữ liệu · 20 trang
+### AI & Dữ liệu · 21 trang
 
 | Mã | Route | Tiêu đề | Vai trò tối thiểu |
 |---|---|---|---|
@@ -98,6 +97,7 @@ Danh sách dưới đây lấy từ cấu hình mặc định. Khi thử đổi 
 | `P159` | `pages/etl-pipeline.html` | Đường ống ETL Dữ liệu Mở | `guest` |
 | `P160` | `pages/api-sandbox.html` | Sandbox Thử nghiệm API E1–E10 | `guest` |
 | `P164` | `pages/thesis-showcase.html` | Trình diễn Khóa luận & Bảo vệ IN4211 | `guest` |
+| `P165` | `pages/dataset-download.html` | Tải dataset theo loài | `guest` |
 
 ### Đóng góp · 11 trang
 

@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="vi"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>P09 — Bản đồ Atlas 13 tỉnh &amp; Lưới quan sát WGS84 (/ban-do) — Biosphere Wiki ĐBSCL</title>
+  <title>Bản đồ ĐBSCL 2026 &amp; Lưới quan sát WGS84 (/ban-do) — Biosphere Wiki ĐBSCL</title>
   <link rel="stylesheet" href="../assets/styles/4f4e3e60.css">
   <link rel="stylesheet" href="../assets/fonts/fonts.css">
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
@@ -109,6 +109,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </style>
   <link rel="stylesheet" href="../css/fluid.css">
   <link rel="stylesheet" href="../css/stitch-bridge.css">
+  <link rel="stylesheet" href="../css/atlas-map.css">
 </head>
 <body class="bg-surface text-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
   <a href="#atlas-main" class="skip sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 ds-btn ds-btn-sm">Bỏ qua đến nội dung chính</a>
@@ -153,13 +154,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <nav aria-label="Breadcrumb" class="flex items-center gap-xs font-body text-label-sm text-on-surface-muted">
             <a href="../index.html" class="hover:text-primary-strong">Trang chủ</a>
             <span aria-hidden="true">›</span>
-            <span class="text-on-surface font-medium">Bản đồ Atlas 13 tỉnh &amp; Lưới WGS84</span>
+            <span class="text-on-surface font-medium">Bản đồ ĐBSCL 2026 &amp; Lưới WGS84</span>
           </nav>
           <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">
-            Bản đồ Atlas Sinh quyển &amp; Lưới quan sát ĐBSCL
+            Bản đồ sinh quyển ĐBSCL · 2026
           </h1>
           <p class="font-body text-body-md text-on-surface-muted tabular-nums text-balance">
-            Trực quan hóa phân bố loài theo 13 tỉnh, 42 trạm thực địa, lưới tọa độ WGS84 và cơ chế làm mờ tọa độ loài nguy cấp IUCN
+            Từ 01/07/2025, vùng lõi gồm 4 tỉnh và TP. Cần Thơ. Tây Ninh được hiển thị để đối chiếu dữ liệu Long An cũ.
           </p>
         </div>
 
@@ -212,6 +213,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span class="font-mono text-mono-sm text-primary-strong bg-primary/10 px-sm py-xs rounded">EPSG:4326</span>
           </div>
 
+          <div id="atlas-index" aria-label="Đối chiếu tỉnh, thành theo Nghị quyết 202/2025/QH15"></div>
+
           <!-- Layer Toggles -->
           <div class="flex flex-col gap-xs">
             <span class="font-body text-label-sm font-medium text-on-surface">Lớp dữ liệu hiển thị</span>
@@ -220,86 +223,53 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <span class="w-2.5 h-2.5 rounded-full bg-primary shrink-0"></span>
                 <span>Điểm quan sát loài</span>
               </span>
-              <input type="checkbox" checked class="rounded border-outline text-primary focus:ring-primary">
+              <input id="toggle-pins" type="checkbox" checked class="rounded border-outline text-primary focus:ring-primary">
             </label>
             <label class="flex items-center justify-between gap-sm p-sm rounded bg-surface border border-outline cursor-pointer">
               <span class="flex items-center gap-xs font-body text-body-md text-on-surface">
                 <span class="w-2.5 h-2.5 rounded-full bg-primary-strong shrink-0"></span>
-                <span>Trạm thực địa &amp; Vườn QG</span>
+                <span>Tên tỉnh, thành phố</span>
               </span>
-              <input type="checkbox" checked class="rounded border-outline text-primary focus:ring-primary">
+              <input id="toggle-labels" type="checkbox" checked class="rounded border-outline text-primary focus:ring-primary">
             </label>
             <label class="flex items-center justify-between gap-sm p-sm rounded bg-surface border border-outline cursor-pointer">
               <span class="flex items-center gap-xs font-body text-body-md text-on-surface">
                 <span class="w-2.5 h-2.5 rounded-full bg-error shrink-0"></span>
-                <span>Cảnh báo dịch hại &amp; IUCN CR</span>
+                <span>Vùng che tọa độ loài nhạy cảm</span>
               </span>
-              <input type="checkbox" checked class="rounded border-outline text-primary focus:ring-primary">
+              <input id="toggle-mask" type="checkbox" checked class="rounded border-outline text-primary focus:ring-primary">
             </label>
             <label class="flex items-center justify-between gap-sm p-sm rounded bg-surface border border-outline cursor-pointer">
               <span class="flex items-center gap-xs font-body text-body-md text-on-surface">
                 <span class="w-2.5 h-2.5 rounded-full bg-accent shrink-0"></span>
-                <span>Lưới tọa độ WGS84 (10 km²)</span>
+                <span>Lưới tọa độ WGS84 (0,5°)</span>
               </span>
               <input id="toggle-grid" type="checkbox" checked class="rounded border-outline text-primary focus:ring-primary">
             </label>
           </div>
 
-          <!-- Province Quick Focus + 13 Provinces Filter -->
           <div class="flex flex-col gap-xs pt-sm border-t border-outline">
-            <label for="map-province-select" class="font-body text-label-sm font-medium text-on-surface">Lọc theo 13 tỉnh ĐBSCL</label>
-            <select id="map-province-select" class="w-full rounded bg-surface border border-outline px-sm py-xs min-h-10 font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-accent">
-              <option value="all" selected>Tất cả 13 tỉnh ĐBSCL</option>
-              <option value="An Giang">An Giang</option>
-              <option value="Bạc Liêu">Bạc Liêu</option>
-              <option value="Bến Tre">Bến Tre</option>
-              <option value="Cà Mau">Cà Mau</option>
-              <option value="Cần Thơ">Cần Thơ</option>
-              <option value="Đồng Tháp">Đồng Tháp</option>
-              <option value="Hậu Giang">Hậu Giang</option>
-              <option value="Kiên Giang">Kiên Giang</option>
-              <option value="Long An">Long An</option>
-              <option value="Sóc Trăng">Sóc Trăng</option>
-              <option value="Tiền Giang">Tiền Giang</option>
-              <option value="Trà Vinh">Trà Vinh</option>
-              <option value="Vĩnh Long">Vĩnh Long</option>
-            </select>
-            <span class="font-body text-label-sm font-medium text-on-surface mt-xs">Chọn nhanh khu vực trọng điểm</span>
-            <div class="flex flex-col gap-xs">
-              <button type="button" data-region="Toàn vùng ĐBSCL (13 tỉnh)" data-pin="pin-tramchim" class="region-btn flex items-center justify-between px-sm py-xs rounded bg-primary text-on-primary font-body text-label-sm font-medium text-left transition-colors">
-                <span>Toàn vùng ĐBSCL (13 tỉnh)</span>
-                <span class="font-mono text-mono-sm">28.450</span>
-              </button>
-              <button type="button" data-region="Đồng Tháp · VQG Tràm Chim" data-pin="pin-tramchim" class="region-btn flex items-center justify-between px-sm py-xs rounded bg-surface border border-outline text-on-surface hover:border-primary font-body text-label-sm text-left transition-colors">
-                <span>Đồng Tháp · VQG Tràm Chim</span>
-                <span class="font-mono text-mono-sm text-on-surface-muted">4.280</span>
-              </button>
-              <button type="button" data-region="An Giang · Tứ giác Long Xuyên" data-pin="pin-longxuyen" class="region-btn flex items-center justify-between px-sm py-xs rounded bg-surface border border-outline text-on-surface hover:border-primary font-body text-label-sm text-left transition-colors">
-                <span>An Giang · Tứ giác Long Xuyên</span>
-                <span class="font-mono text-mono-sm text-on-surface-muted">3.940</span>
-              </button>
-              <button type="button" data-region="Cần Thơ · Viện Lúa ĐBSCL" data-pin="pin-cantho" class="region-btn flex items-center justify-between px-sm py-xs rounded bg-surface border border-outline text-on-surface hover:border-primary font-body text-label-sm text-left transition-colors">
-                <span>Cần Thơ · Viện Lúa ĐBSCL</span>
-                <span class="font-mono text-mono-sm text-on-surface-muted">3.610</span>
-              </button>
-              <button type="button" data-region="Kiên Giang · U Minh Thượng" data-pin="pin-uminh" class="region-btn flex items-center justify-between px-sm py-xs rounded bg-surface border border-outline text-on-surface hover:border-primary font-body text-label-sm text-left transition-colors">
-                <span>Kiên Giang · U Minh Thượng</span>
-                <span class="font-mono text-mono-sm text-on-surface-muted">2.890</span>
-              </button>
-              <button type="button" data-region="Cà Mau · VQG Đất Mũi" data-pin="pin-datmui" class="region-btn flex items-center justify-between px-sm py-xs rounded bg-surface border border-outline text-on-surface hover:border-primary font-body text-label-sm text-left transition-colors">
-                <span>Cà Mau · VQG Đất Mũi</span>
-                <span class="font-mono text-mono-sm text-on-surface-muted">2.540</span>
-              </button>
-            </div>
+            <span class="font-body text-label-sm font-medium text-on-surface">Điểm thực địa</span>
+            <div id="quick-sites" class="flex flex-col gap-xs"></div>
+            <a id="atlas-species" class="font-body text-label-sm text-primary-strong" href="province-atlas.html">Xem phân bố loài →</a>
           </div>
         </aside>
 
         <!-- Right 8 cols: Interactive Map Viewport -->
-        <div class="lg:col-span-8 bg-surface-card border border-outline rounded-lg overflow-hidden flex flex-col soft-card">
+        <div id="atlas-panel" class="lg:col-span-8 min-w-0 bg-surface-card border border-outline rounded-lg overflow-hidden flex flex-col soft-card">
+          <div class="atlas-picker">
+            <div class="atlas-modes" role="group" aria-label="Địa giới hành chính">
+              <button type="button" id="atlas-current" aria-pressed="true">Hiện tại · 2026</button>
+              <button type="button" id="atlas-legacy" aria-pressed="false">13 tỉnh cũ</button>
+            </div>
+            <label for="map-province-select" class="sr-only">Lọc theo tỉnh, thành phố</label>
+            <select id="map-province-select"></select>
+            <p id="atlas-description" aria-live="polite"></p>
+          </div>
           <!-- Map Toolbar -->
           <div class="px-lg py-sm border-b border-outline bg-surface flex flex-wrap items-center justify-between gap-sm">
             <div class="flex flex-wrap items-center gap-xs">
-              <span id="region-badge" class="font-mono text-mono-sm text-primary-strong bg-primary/10 px-sm py-xs rounded">Vùng: Toàn vùng ĐBSCL (13 tỉnh)</span>
+              <span id="region-badge" class="font-mono text-mono-sm text-primary-strong bg-primary/10 px-sm py-xs rounded">5 đơn vị vùng lõi</span>
             </div>
             <div class="flex flex-wrap items-center gap-xs">
               <div class="inline-flex rounded border border-outline bg-surface-card p-0.5" role="group" aria-label="Chế độ tọa độ ABAC">
@@ -309,7 +279,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <button type="button" id="map-zoom-out" class="inline-flex items-center justify-center w-8 h-8 rounded border border-outline bg-surface-card text-on-surface hover:border-primary" aria-label="Thu nhỏ bản đồ">
                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">remove</span>
               </button>
-              <span id="map-zoom-label" class="font-mono text-mono-sm text-on-surface-muted px-xs tabular-nums">100%</span>
+              <button type="button" aria-label="Đặt lại tỷ lệ bản đồ" id="map-zoom-label" class="font-mono text-mono-sm text-on-surface-muted px-xs tabular-nums">100%</button>
               <button type="button" id="map-zoom-in" class="inline-flex items-center justify-center w-8 h-8 rounded border border-outline bg-surface-card text-on-surface hover:border-primary" aria-label="Phóng to bản đồ">
                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
               </button>
@@ -325,70 +295,39 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span id="abac-map-banner-badge" class="font-mono text-mono-sm px-xs py-0.5 rounded bg-error text-on-error shrink-0">MASK 5×5 KM</span>
           </div>
 
-          <!-- Map Canvas -->
-          <div class="relative flex-1 min-h-[480px] overflow-hidden bg-surface">
-            <div id="map-stage" class="relative w-full h-[520px] origin-center transition-transform duration-150">
-              <img src="../assets/stitch/p09_b_n_atlas_13_t_nh_l_i_quan_s_t_wgs84_ban_do_biosphere_wiki_bscl/image_2.png" alt="Bản đồ sinh quyển 13 tỉnh Đồng bằng sông Cửu Long" class="w-full h-full object-cover">
-              <div id="wgs84-grid-overlay" class="wgs84-grid absolute inset-0 pointer-events-none"></div>
-
-              <!-- Coordinate Axis Labels -->
-              <span class="absolute left-[16px] top-[12px] px-xs py-0.5 rounded bg-surface-card/90 border border-outline font-mono text-mono-sm text-on-surface tabular-nums">10.8°N · 104.8°E</span>
-              <span class="absolute right-[16px] bottom-[12px] px-xs py-0.5 rounded bg-surface-card/90 border border-outline font-mono text-mono-sm text-on-surface tabular-nums">8.5°N · 106.8°E</span>
-
-              <!-- Interactive Station / Species Pins (4px-aligned) -->
-              <!-- 1. Tràm Chim (Sếu đầu đỏ - IUCN VU, masked 5km circle) -->
-              <button type="button" id="pin-tramchim" data-site="tramchim" class="map-pin absolute left-[340px] top-[112px] -translate-x-1/2 -translate-y-1/2 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-full">
-                <span class="mask-ring absolute -inset-5 rounded-full border-2 border-dashed border-error bg-error/15 pointer-events-none"></span>
-                <span class="relative inline-flex items-center gap-xs px-sm py-xs rounded-full bg-error text-on-error border-2 border-surface-card font-body text-label-sm font-medium shadow">
-                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">location_on</span>
-                  <span>Tràm Chim · Sếu đầu đỏ</span>
-                </span>
-              </button>
-
-              <!-- 2. Tứ giác Long Xuyên (Rầy nâu - Dịch hại) -->
-              <button type="button" id="pin-longxuyen" data-site="longxuyen" class="map-pin absolute left-[216px] top-[172px] -translate-x-1/2 -translate-y-1/2 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-full">
-                <span class="relative inline-flex items-center gap-xs px-sm py-xs rounded-full bg-primary-strong text-on-primary-strong border-2 border-surface-card font-body text-label-sm font-medium shadow">
-                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">bug_report</span>
-                  <span>Long Xuyên · Rầy nâu</span>
-                </span>
-              </button>
-
-              <!-- 3. Cần Thơ (Viện Lúa - Nhện sói) -->
-              <button type="button" id="pin-cantho" data-site="cantho" class="map-pin absolute left-[424px] top-[240px] -translate-x-1/2 -translate-y-1/2 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-full">
-                <span class="relative inline-flex items-center gap-xs px-sm py-xs rounded-full bg-primary text-on-primary border-2 border-surface-card font-body text-label-sm font-medium shadow">
-                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">science</span>
-                  <span>Cần Thơ · Nhện sói</span>
-                </span>
-              </button>
-
-              <!-- 4. Sông Tiền (Cá tra dầu - IUCN CR, masked 5km circle) -->
-              <button type="button" id="pin-songtien" data-site="songtien" class="map-pin absolute left-[536px] top-[184px] -translate-x-1/2 -translate-y-1/2 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-full">
-                <span class="mask-ring absolute -inset-5 rounded-full border-2 border-dashed border-error bg-error/15 pointer-events-none"></span>
-                <span class="relative inline-flex items-center gap-xs px-sm py-xs rounded-full bg-error text-on-error border-2 border-surface-card font-body text-label-sm font-medium shadow">
-                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">water</span>
-                  <span>Sông Tiền · Cá tra dầu</span>
-                </span>
-              </button>
-
-              <!-- 5. U Minh Thượng (Tràm gió) -->
-              <button type="button" id="pin-uminh" data-site="uminh" class="map-pin absolute left-[244px] top-[320px] -translate-x-1/2 -translate-y-1/2 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-full">
-                <span class="relative inline-flex items-center gap-xs px-sm py-xs rounded-full bg-surface-card text-on-surface border-2 border-primary font-body text-label-sm font-medium shadow">
-                  <span class="material-symbols-outlined text-[16px] text-primary-strong" aria-hidden="true">park</span>
-                  <span>U Minh Thượng · Tràm gió</span>
-                </span>
-              </button>
-
-              <!-- 6. Đất Mũi (Đước đôi) -->
-              <button type="button" id="pin-datmui" data-site="datmui" class="map-pin absolute left-[280px] top-[428px] -translate-x-1/2 -translate-y-1/2 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-full">
-                <span class="relative inline-flex items-center gap-xs px-sm py-xs rounded-full bg-surface-card text-on-surface border-2 border-primary font-body text-label-sm font-medium shadow">
-                  <span class="material-symbols-outlined text-[16px] text-primary-strong" aria-hidden="true">forest</span>
-                  <span>Đất Mũi · Đước đôi</span>
-                </span>
-              </button>
-            </div>
-
-            <!-- Floating Selected Station / Species Inspector Card -->
-            <div class="absolute right-[16px] bottom-[44px] w-[300px] max-w-[calc(100%-32px)] bg-surface-card border border-outline rounded-lg p-md flex flex-col gap-sm soft-card">
+          <div class="atlas-viewport" tabindex="0" aria-label="Bản đồ ĐBSCL, có thể cuộn khi phóng to">
+            <svg id="map-stage" class="mekong-map" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Bản đồ sinh quyển ĐBSCL và vùng liên kết">
+              <g class="atlas-pins">
+                <g class="atlas-pin" id="pin-tramchim" data-site="tramchim" tabindex="0" role="button" aria-label="Tràm Chim" transform="translate(412 119)">
+                  <title>Tràm Chim</title><circle class="mask-ring" r="22"/>
+                  <circle class="pin-hit" r="18"/><circle class="pin-dot" r="10"/><circle r="3.5" fill="white"/>
+                </g>
+                <g class="atlas-pin" id="pin-longxuyen" data-site="longxuyen" tabindex="0" role="button" aria-label="Tứ giác Long Xuyên" transform="translate(330 175)">
+                  <title>Tứ giác Long Xuyên</title>
+                  <circle class="pin-hit" r="18"/><circle class="pin-dot" r="10"/><circle r="3.5" fill="white"/>
+                </g>
+                <g class="atlas-pin" id="pin-cantho" data-site="cantho" tabindex="0" role="button" aria-label="Viện Lúa ĐBSCL" transform="translate(414 238)">
+                  <title>Viện Lúa ĐBSCL</title>
+                  <circle class="pin-hit" r="18"/><circle class="pin-dot" r="10"/><circle r="3.5" fill="white"/>
+                </g>
+                <g class="atlas-pin" id="pin-songtien" data-site="songtien" tabindex="0" role="button" aria-label="Sông Tiền" transform="translate(488 215)">
+                  <title>Sông Tiền</title><circle class="mask-ring" r="22"/>
+                  <circle class="pin-hit" r="18"/><circle class="pin-dot" r="10"/><circle r="3.5" fill="white"/>
+                </g>
+                <g class="atlas-pin" id="pin-uminh" data-site="uminh" tabindex="0" role="button" aria-label="U Minh Thượng" transform="translate(322 344)">
+                  <title>U Minh Thượng</title>
+                  <circle class="pin-hit" r="18"/><circle class="pin-dot" r="10"/><circle r="3.5" fill="white"/>
+                </g>
+                <g class="atlas-pin" id="pin-datmui" data-site="datmui" tabindex="0" role="button" aria-label="Đất Mũi" transform="translate(264 539)">
+                  <title>Đất Mũi</title>
+                  <circle class="pin-hit" r="18"/><circle class="pin-dot" r="10"/><circle r="3.5" fill="white"/>
+                </g>
+              </g>
+            </svg>
+          </div>
+          <div class="atlas-credit">NQ 202/2025/QH15 · Nền Natural Earth 1:10 triệu · Ranh giới và 6 điểm chỉ để minh họa</div>
+          <div id="atlas-empty" role="status" hidden></div>
+          <div id="atlas-inspector" aria-live="polite">
               <div class="flex items-center gap-sm">
                 <img id="inspector-img" src="../assets/stitch/p09_b_n_atlas_13_t_nh_l_i_quan_s_t_wgs84_ban_do_biosphere_wiki_bscl/image_3.png" alt="Sếu đầu đỏ" class="w-12 h-12 rounded object-cover border border-outline shrink-0">
                 <div class="min-w-0 flex-1">
@@ -413,7 +352,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <span id="inspector-station" class="font-body text-label-sm text-on-surface-muted truncate">VQG Tràm Chim · Đồng Tháp</span>
                 <a id="inspector-link" href="species.html" class="font-body text-label-sm font-medium text-primary-strong hover:underline shrink-0">Mở hồ sơ →</a>
               </div>
-            </div>
           </div>
         </div>
 
@@ -426,7 +364,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <section class="lg:col-span-6 bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-md soft-card h-full">
           <div class="flex items-center justify-between gap-sm">
             <h2 class="font-headline text-headline-md text-on-surface">Trạm Thực địa Trọng điểm</h2>
-            <span class="font-mono text-mono-sm text-primary-strong bg-primary/10 px-sm py-xs rounded">42 trạm hoạt động</span>
+            <span class="font-mono text-mono-sm text-primary-strong bg-primary/10 px-sm py-xs rounded"><span id="station-total">5 trạm mẫu</span></span>
           </div>
 
           <div class="overflow-x-auto border border-outline rounded flex-1">
@@ -440,31 +378,32 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 </tr>
               </thead>
               <tbody class="divide-y divide-outline font-body text-body-md tabular-nums">
-                <tr>
+                <tr id="station-empty" hidden><td colspan="4" class="p-md">Chưa có trạm mẫu trong khu vực này.</td></tr>
+                <tr class="station-row" data-province="Đồng Tháp">
                   <td class="px-md py-xs font-medium text-on-surface">VQG Tràm Chim</td>
                   <td class="px-md py-xs text-on-surface-muted">Đất ngập nước</td>
                   <td class="px-md py-xs text-right font-mono text-mono-sm">482</td>
                   <td class="px-md py-xs"><span class="px-xs py-0.5 rounded bg-primary/10 text-primary-strong font-body text-label-sm">Đồng bộ</span></td>
                 </tr>
-                <tr>
+                <tr class="station-row" data-province="Cần Thơ">
                   <td class="px-md py-xs font-medium text-on-surface">Viện Lúa ĐBSCL</td>
                   <td class="px-md py-xs text-on-surface-muted">Hệ sinh thái lúa</td>
                   <td class="px-md py-xs text-right font-mono text-mono-sm">318</td>
                   <td class="px-md py-xs"><span class="px-xs py-0.5 rounded bg-primary/10 text-primary-strong font-body text-label-sm">Đồng bộ</span></td>
                 </tr>
-                <tr>
+                <tr class="station-row" data-province="Kiên Giang">
                   <td class="px-md py-xs font-medium text-on-surface">VQG U Minh Thượng</td>
                   <td class="px-md py-xs text-on-surface-muted">Rừng tràm phèn</td>
                   <td class="px-md py-xs text-right font-mono text-mono-sm">394</td>
                   <td class="px-md py-xs"><span class="px-xs py-0.5 rounded bg-primary/10 text-primary-strong font-body text-label-sm">Đồng bộ</span></td>
                 </tr>
-                <tr>
+                <tr class="station-row" data-province="Cà Mau">
                   <td class="px-md py-xs font-medium text-on-surface">VQG Mũi Cà Mau</td>
                   <td class="px-md py-xs text-on-surface-muted">Rừng ngập mặn</td>
                   <td class="px-md py-xs text-right font-mono text-mono-sm">356</td>
                   <td class="px-md py-xs"><span class="px-xs py-0.5 rounded bg-primary/10 text-primary-strong font-body text-label-sm">Đồng bộ</span></td>
                 </tr>
-                <tr>
+                <tr class="station-row" data-province="Bạc Liêu">
                   <td class="px-md py-xs font-medium text-on-surface">Trạm Bạc Liêu</td>
                   <td class="px-md py-xs text-on-surface-muted">Vùng ven biển</td>
                   <td class="px-md py-xs text-right font-mono text-mono-sm">184</td>
@@ -524,7 +463,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-md">
           <div>
             <h2 class="font-headline text-headline-md text-on-surface">Quan sát Thực địa Gắn tọa độ WGS84</h2>
-            <p class="font-body text-body-md text-on-surface-muted">Các hồ sơ thực địa mới nhất đã qua kiểm chứng 4 mắt trên lưới bản đồ 13 tỉnh</p>
+            <p class="font-body text-body-md text-on-surface-muted">Lọc theo địa giới đang chọn. Có thể tìm bằng tên địa phương cũ hoặc mới.</p>
           </div>
           <input id="obs-search" type="search" placeholder="Lọc theo loài, tỉnh, mã quan sát..." class="px-md py-xs min-h-10 rounded border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary w-full sm:w-[280px]">
         </div>
@@ -543,6 +482,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </tr>
             </thead>
             <tbody class="divide-y divide-outline font-body text-body-md tabular-nums">
+              <tr id="obs-empty" hidden><td colspan="8" class="p-md">Không có quan sát phù hợp trong bộ mẫu.</td></tr>
               <tr class="obs-row hover:bg-surface/60" data-province="An Giang" data-search="obs-2026-8841 ray nau nilaparvata lugens an giang">
                 <td class="px-md py-xs font-mono text-mono-sm text-primary-strong">OBS-2026-8841</td>
                 <td class="px-md py-xs"><span class="font-medium text-on-surface">Rầy nâu</span> · <span class="font-headline italic text-on-surface-muted">N. lugens</span></td>
@@ -550,7 +490,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <td class="px-md py-xs font-mono text-mono-sm obs-coord" data-guest="10.4°N, 105.1°E (±1 km)" data-expert="10.4218°N, 105.1245°E">10.4°N, 105.1°E (±1 km)</td>
                 <td class="px-md py-xs text-on-surface-muted">ThS. Phạm Quốc Bảo</td>
                 <td class="px-md py-xs"><span class="px-xs py-0.5 rounded bg-primary/10 text-primary-strong font-body text-label-sm">Đã kiểm chứng</span></td>
-                <td class="px-md py-xs"><a href="species-360.html?id=ray-nau" class="font-body text-label-sm text-primary-strong hover:underline">Hồ sơ 360° →</a></td>
+                <td class="px-md py-xs"><a href="species.html?id=ray-nau" class="font-body text-label-sm text-primary-strong hover:underline">Hồ sơ →</a></td>
               </tr>
               <tr class="obs-row hover:bg-surface/60" data-province="Đồng Tháp" data-search="obs-2026-8839 seu dau do grus antigone dong thap tram chim">
                 <td class="px-md py-xs font-mono text-mono-sm text-primary-strong">OBS-2026-8839</td>
@@ -686,7 +626,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <li><a href="../index.html" class="hover:text-primary-strong">Trang chủ Portfolio</a></li>
               <li><a href="explore.html" class="hover:text-primary-strong">Danh mục loài</a></li>
               <li><a href="taxonomy.html" class="hover:text-primary-strong">Cây phân loại học</a></li>
-              <li><a href="#atlas-main" class="hover:text-primary-strong">Bản đồ 13 tỉnh</a></li>
+              <li><a href="#atlas-main" class="hover:text-primary-strong">Bản đồ ĐBSCL 2026</a></li>
             </ul>
           </div>
           <div class="flex flex-col gap-sm">
@@ -734,5 +674,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <script src="../js/roles.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>
+  <script src="../js/mekong-paths.js"></script>
+  <script src="../js/mekong-map.js"></script>
   <script src="../js/atlas-interactive.js"></script>
 </body></html>

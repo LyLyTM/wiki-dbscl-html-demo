@@ -17,6 +17,15 @@ python3 -m http.server 8000
 
 Trên máy tính, đổi vai trò ở góc dưới phải. Trên điện thoại, dùng biểu tượng tài khoản ở thanh đầu trang. Năm vai trò gồm Khách, Thành viên, Chuyên gia, Quản trị và Viện trưởng. Đây là mô phỏng phân quyền trên thiết bị.
 
+## Hồ sơ, bản đồ và dữ liệu thực địa
+
+- [Hồ sơ](pages/species.html?id=ray-nau) gộp P03 và P04. Liên kết cũ `species-360.html` chuyển tiếp cả mã loài và mục đang xem.
+- [Mạng sinh thái](pages/ecology-web.html) có bốn sinh cảnh. [Đồ thị tri thức](pages/knowledge-graph.html) lọc quan hệ trực tiếp hoặc mở rộng, cho phép xem nguồn và chọn các loài đang hiển thị để tải. Nội dung và DOI trong bộ mẫu cần được kiểm chứng độc lập trước khi trích dẫn.
+- [Bản đồ 2026](pages/map.html) và [Atlas loài](pages/province-atlas.html) đối chiếu Nghị quyết 202/2025/QH15. Mười hai địa bàn cũ thuộc năm đơn vị vùng lõi. Dữ liệu Long An cũ nằm trong Tây Ninh liên kết. Thêm `?view=legacy&province=Long%20An` để mở địa giới cũ. Ranh giới minh họa được gộp từ Natural Earth 1:10 triệu, không dùng cho mục đích pháp lý. Dựng lại bằng `python tools/build_mekong.py THU_MUC_SHP` với pyshp, shapely và các bộ [Admin 1](https://naturalearth.s3.amazonaws.com/10m_cultural/ne_10m_admin_1_states_provinces.zip), [Rivers](https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_rivers_lake_centerlines.zip).
+- [Tải dataset](pages/dataset-download.html) tạo ZIP cục bộ từ 18 hồ sơ mẫu. Bộ mẫu có 5 quan sát đã duyệt và 4 ảnh minh họa đã duyệt có giấy phép. Gói công khai bỏ tọa độ, tách biệt với xuất Darwin Core có phân quyền. Khi thay đổi nguồn ảnh, chạy `python tools/build_preview_cache.py` với Node và Pillow để cập nhật bộ JPEG ngoại tuyến.
+- [Nhận diện](pages/identify.html) cần quyền camera. Chỉ khi bấm gửi, trình duyệt mới POST một ảnh dạng multipart với trường `image` đến `/api/recognize`. Trang mở từ ổ đĩa dùng địa chỉ thử `http://localhost:5110/api/recognize`. Để dùng API của dự án A, phục vụ giao diện cùng nguồn qua HTTPS hoặc localhost, đăng nhập bằng tài khoản đủ quyền và để ASP.NET tạo trường ẩn `__RequestVerificationToken` trong trang. Máy chủ tĩnh và vai trò mô phỏng không cấp phiên đăng nhập.
+- Chạy `python -B tools/check_field_ui.py` và `python -B tools/check_network_download.py` để thử luồng bằng Chromium. Kiểm thử camera dùng video giả lập và chặn yêu cầu API tại trình duyệt.
+
 ## Bản giao diện P96–P119
 
 - [Khám phá theo nhu cầu](pages/discover.html) hiển thị các công cụ phù hợp với vai trò đang xem. Dùng Ctrl+K để mở nhanh bằng tên hoặc mã trang.
@@ -44,9 +53,9 @@ Các mẫu trong `tools/*_pages.py` của bộ dựng `build_next.py` chỉ ghi 
 
 ```
 index.html            Trang chủ atlas, tìm kiếm và bản đồ
-pages/                Hệ sinh thái 167 trang HTML con + index.html (tổng 168 trang):
+pages/                Hệ sinh thái 168 trang HTML con + index.html (169 tệp, gồm 168 trang và một chuyển hướng):
                       - Tra cứu & Khoa học (P01..P13, P49..P58, P80, P136..P144)
-                      - AI, Edge Jetson & Dữ liệu (P14..P18, P57, P70..P73, P155..P160, P164)
+                      - AI, Edge Jetson & Dữ liệu (P14..P18, P57, P70..P73, P155..P160, P164..P165)
                       - Đóng góp, Kiểm duyệt & Cộng đồng (P28..P40, P59..P69, P145..P154)
                       - Quản trị, Bảo mật, SSO & Studio (P19..P27, P41..P48, P74..P79, P161..P163, S01..S04)
                       - Khám phá, hồ sơ, thực địa, học tập và báo cáo (P96..P119)
@@ -61,7 +70,7 @@ css/stitch-bridge.css Cầu nối 9 màu + .ds-* primitives + Mega Menu + Ctrl+K
 js/data.js            Dữ liệu miền đồng bộ repo A (window.WIKI_*)
 js/wiki-store.js      Lõi State liên trang WIKI_STORE (BR-02, BR-06, 5×5 km, +10đ, AuditLog)
 js/roles.js           Bộ chuyển 5 vai trò RBAC (guest/member/expert/admin/director)
-js/manifest.js        Lõi 5 bảng RBAC+ABAC đăng ký đủ 168 trang & 17 PageFunctions
+js/manifest.js        Lõi 5 bảng RBAC+ABAC đăng ký 168 trang & 17 PageFunctions
 js/rbac-shell.js      Zero-Load guard, Mega Menu lọc nhanh, Ctrl+K, Role Dock, A11y
 js/illustrations.js   Bộ icon WIKI_ICONS (ZERO emoji) & SVG vector khoa học (WIKI_ART)
 js/app.js             Partial header/footer, tabs, spotlight, window.WIKI_UI
@@ -71,7 +80,7 @@ js/community-pages.js Tương tác nhóm Cộng đồng & Học tập (P59..P69)
 js/community-extra.js Tương tác cộng đồng & nông dân ĐBSCL (P145..P154)
 js/platform-pages.js  Tương tác nhóm AI, Jetson & Quản trị (P70..P80)
 js/platform-extra.js  Tương tác 48 bảng PG16, 30 BR, Benchmark & IN4211 (P155..P164)
-docs/PAGE-FUNCTION-ROLE-MAP.md  Đặc tả đủ 168 trang, 5 vai trò & 17 PageFunctions
+docs/PAGE-FUNCTION-ROLE-MAP.md  Đặc tả 168 trang, 5 vai trò & 17 PageFunctions
 docs/DESIGN-SYSTEM-CONTRACT.md  Hợp đồng CSS classes & window.WIKI_* API
 docs/KIEN-TRUC-THONG-TIN.md     Kiến trúc thông tin 7 cụm & 5 UI Skills
 docs/PORT-TO-NET10.md           Ánh xạ sang Razor .NET 10
@@ -108,7 +117,7 @@ Nội dung loài/tin trong bản HTML là **fixture dựng hình**, ghi rõ trê
 - Footer 4 cột điều hướng đầy đủ; Học tập thêm bảng thuật ngữ, Tin tức thêm bài + ghi chú kiểm duyệt, Nhận diện ảnh thêm mẹo chụp.
 - Dark mode tinh chỉnh bề mặt/viền/chip/ô tìm kiếm; kiểm chứng Playwright desktop 1440 + mobile 390: không tràn ngang, không lỗi console.
 
-## Mở rộng hệ sinh thái 168 trang (P01..P164 + S01..S04)
+## Mở rộng hệ sinh thái 168 trang (P04 gộp vào P03)
 
 - **Design System**: `css/tokens.css`, `css/base.css`, `css/fluid.css`, `css/components.css`, `css/pages.css`, `css/showcase.css`, `css/stitch-bridge.css` giữ nguyên palette 9 màu (`#0D6847 #188058 #52A882 #161B19 #5A635E #FAF6ED #FFFFFF #E5DFD2 #C94040`), bổ sung Bento 12 cột, Role Dock gọn nhẹ bán trong suốt, progress ring `.ds-ring`, workflow pill và A11y Studio (`kb-text-size`, `kb-lang`).
 - **Lõi State & Icon SVG**: `js/wiki-store.js` (`window.WIKI_STORE`: luồng kiểm duyệt 4 mắt BR-06, cổng công khai BR-02, làm mờ 5×5 km, sổ cái điểm, Watchlist, AuditLog) và `js/illustrations.js` (`window.WIKI_ICONS` + bản đồ Vector 13 tỉnh tương tác + Heatmap/Radar/Confusion Matrix SVG).

@@ -737,6 +737,9 @@ select {
   white-space: nowrap;
   border-width: 0;
 }
+.\!visible {
+  visibility: visible !important;
+}
 .visible {
   visibility: visible;
 }
@@ -907,6 +910,9 @@ select {
 .h-1\.5 {
   height: 0.375rem;
 }
+.h-10 {
+  height: 2.5rem;
+}
 .h-11 {
   height: 2.75rem;
 }
@@ -919,17 +925,11 @@ select {
 .h-4 {
   height: 1rem;
 }
-.h-40 {
-  height: 10rem;
-}
 .h-44 {
   height: 11rem;
 }
 .h-48 {
   height: 12rem;
-}
-.h-56 {
-  height: 14rem;
 }
 .h-9 {
   height: 2.25rem;
@@ -943,14 +943,17 @@ select {
 .h-full {
   height: 100%;
 }
+.max-h-56 {
+  max-height: 14rem;
+}
+.max-h-64 {
+  max-height: 16rem;
+}
 .max-h-\[340px\] {
   max-height: 340px;
 }
 .min-h-\[44px\] {
   min-height: 44px;
-}
-.min-h-\[460px\] {
-  min-height: 460px;
 }
 .min-h-\[46px\] {
   min-height: 46px;
@@ -960,6 +963,9 @@ select {
 }
 .w-1\.5 {
   width: 0.375rem;
+}
+.w-10 {
+  width: 2.5rem;
 }
 .w-11 {
   width: 2.75rem;
@@ -1021,6 +1027,9 @@ select {
 .max-w-\[min\(1440px\2c 96vw\)\] {
   max-width: min(1440px,96vw);
 }
+.max-w-md {
+  max-width: 28rem;
+}
 .max-w-sm {
   max-width: 24rem;
 }
@@ -1047,6 +1056,9 @@ select {
 }
 .select-all {
   user-select: all;
+}
+.resize {
+  resize: both;
 }
 .list-none {
   list-style-type: none;

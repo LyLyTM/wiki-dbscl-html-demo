@@ -104,6 +104,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     .glass-plaque { background-color: color-mix(in srgb, #FAF6ED 95%, transparent); backdrop-filter: blur(10px); }
     .soft-card { box-shadow: 0 10px 28px color-mix(in srgb, #161B19 4%, transparent); }
   </style>
+  <link rel="stylesheet" href="css/food-web.css">
+  <link rel="stylesheet" href="css/atlas-map.css">
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
   <a href="#main-content" class="skip">Chuyển tới nội dung chính</a>
@@ -267,7 +269,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <h2 class="font-headline text-headline-lg text-on-surface">Khám phá theo địa phương</h2>
         </div>
         <a href="pages/province-atlas.html" class="ds-btn ds-btn-secondary ds-btn-sm">
-          <span>Mở Atlas 13 tỉnh &amp; 7 VQG</span>
+          <span>Mở Atlas loài 2026</span>
           <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
         </a>
       </div>
@@ -275,10 +277,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="bento-12 items-stretch">
         <div class="bento-span-6 ds-card flex flex-col gap-sm">
           <div class="flex items-center justify-between gap-sm">
-            <span class="font-body text-title-md text-on-surface font-semibold">Chọn một tỉnh trên bản đồ để xem hồ sơ</span>
-            <span class="ds-badge ds-badge--mono">WGS84 · EPSG:4326</span>
+            <span class="font-body text-title-md text-on-surface font-semibold">Địa giới 2026 · Chọn địa phương</span>
+            <span class="ds-badge ds-badge--mono">Natural Earth</span>
           </div>
-          <div id="home-mekong-map" class="sc-visual-frame min-h-[320px]"></div>
+          <div id="home-mekong-map" class="sc-visual-frame"></div>
         </div>
 
         <div id="home-province-detail" class="bento-span-6 ds-card flex flex-col justify-between gap-md">
@@ -296,7 +298,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </div>
               <div class="p-sm rounded-xl bg-surface border border-outline">
                 <span class="block font-mono text-title-lg text-primary-strong tabular-nums" id="hp-species">412</span>
-                <span class="block font-body text-label-sm text-on-surface-muted">Loài ghi nhận</span>
+                <span class="block font-body text-label-sm text-on-surface-muted">Loài mẫu</span>
               </div>
               <div class="p-sm rounded-xl bg-surface border border-outline">
                 <span class="block font-mono text-title-lg text-primary-strong tabular-nums" id="hp-obs">1.380</span>
@@ -309,6 +311,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
           </div>
           <div class="pt-sm border-t border-outline flex flex-wrap gap-sm">
+            <a id="hp-map" href="pages/map.html" class="ds-btn ds-btn-secondary ds-btn-sm">Xem bản đồ</a>
             <a href="pages/protected-areas.html" class="ds-btn ds-btn-secondary ds-btn-sm">7 VQG &amp; Khu Bảo tồn</a>
             <a href="pages/salinity-climate.html" class="ds-btn ds-btn-ghost ds-btn-sm">Bản đồ nhiệt Mặn &amp; pH</a>
           </div>
@@ -336,9 +339,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span class="ds-badge ds-badge--solid ds-badge--mono">KHOA HỌC · SINH THÁI · IPM</span>
             <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums">P49–P58 &amp; P81–P90</span>
           </div>
-          <h3 class="font-headline text-headline-md text-on-surface">Cố vấn IPM, Đồ thị GloBI, Khóa lưỡng phân &amp; Đa dạng sinh học</h3>
+          <h3 class="font-headline text-headline-md text-on-surface">Những mối liên hệ trên đồng lúa</h3>
           <p class="font-body text-body-md text-on-surface-muted">
-            Tích hợp cây phát sinh Newick, đồ thị tri thức 46.157 cạnh, lịch mùa vụ 3 vụ lúa ĐBSCL, bản đồ nhiệt xâm nhập mặn 13×12, radar dịch hại, kính đo mm tiêu bản và máy tính chỉ số Shannon H'.
+            Lần theo mũi tên để xem loài nào tác động đến loài nào. Chọn hình minh họa để mở hồ sơ.
           </p>
           <div class="sc-visual-frame" data-svg="knowledge-graph" aria-label="Sơ đồ đồ thị tri thức ĐBSCL"></div>
           <div class="sc-pillar-links">
@@ -347,7 +350,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <a class="sc-pillar-link" href="pages/natural-enemies.html">12 Thiên địch</a>
             <a class="sc-pillar-link" href="pages/salinity-climate.html">Xâm nhập mặn 13×12</a>
             <a class="sc-pillar-link" href="pages/dichotomous-key.html">Khóa lưỡng phân</a>
-            <a class="sc-pillar-link" href="pages/province-atlas.html">Bản đồ 13 tỉnh</a>
+            <a class="sc-pillar-link" href="pages/province-atlas.html">Bản đồ 2026</a>
             <a class="sc-pillar-link" href="pages/protected-areas.html">7 VQG / KBT</a>
             <a class="sc-pillar-link" href="pages/pest-outbreak-radar.html">Radar dịch hại</a>
             <a class="sc-pillar-link" href="pages/specimen-scanner.html">Thước đo tiêu bản</a>
@@ -504,10 +507,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <section id="atlas-review" class="max-w-[min(1360px,96vw)] mx-auto px-4 sm:px-xl py-2xl grid grid-cols-1 lg:grid-cols-12 gap-2xl items-center">
       <div class="lg:col-span-6 flex flex-col gap-md min-w-0">
         <a href="pages/map.html" class="block rounded-3xl overflow-hidden border border-outline bg-surface-card soft-card hover:border-primary transition-colors">
-          <img src="assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_5.png" alt="Bản đồ phân bố sinh học 13 tỉnh Đồng bằng sông Cửu Long" class="w-full h-[240px] sm:h-[320px] lg:h-[360px] object-cover">
+          <img src="assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_5.png" alt="Bản đồ phân bố sinh học vùng Đồng bằng sông Cửu Long" class="w-full h-[240px] sm:h-[320px] lg:h-[360px] object-cover">
         </a>
         <div class="flex flex-wrap items-center justify-between gap-sm px-xs">
-          <span class="font-body text-body-md text-on-surface-muted">Phủ sóng 13 tỉnh thành và 42 trạm thực địa ĐBSCL</span>
+          <span class="font-body text-body-md text-on-surface-muted">5 đơn vị vùng lõi và Tây Ninh liên kết · Đối chiếu 13 tỉnh cũ</span>
           <a href="pages/observations.html" class="font-mono text-mono-sm text-primary-strong hover:underline">SD-2 WGS84 · LƯỚI 5×5 KM →</a>
         </div>
       </div>
@@ -589,7 +592,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li><a href="pages/explore.html" class="hover:text-primary-strong transition-colors">Danh mục loài</a></li>
               <li><a href="pages/ipm-advisor.html" class="hover:text-primary-strong transition-colors">Cố vấn IPM</a></li>
-              <li><a href="pages/province-atlas.html" class="hover:text-primary-strong transition-colors">Atlas 13 tỉnh</a></li>
+              <li><a href="pages/province-atlas.html" class="hover:text-primary-strong transition-colors">Atlas loài 2026</a></li>
               <li><a href="pages/protected-areas.html" class="hover:text-primary-strong transition-colors">7 VQG &amp; KBT</a></li>
               <li><a href="pages/dichotomous-key.html" class="hover:text-primary-strong transition-colors">Khóa lưỡng phân</a></li>
             </ul>
@@ -642,6 +645,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <script src="js/manifest.js"></script>
   <script src="js/wiki-store.js"></script>
   <script src="js/rbac-shell.js"></script>
+  <script src="js/mekong-paths.js"></script>
+  <script src="js/mekong-map.js"></script>
   <script src="js/illustrations.js"></script>
   <script src="js/app.js"></script>
   <script src="js/auth.js"></script>
@@ -672,32 +677,25 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
 
       function renderProvincePanel(provName) {
-        var provinces = window.WIKI_PROVINCES || [];
-        var p = provinces.find(function (item) { return item.name === provName; }) || provinces[1] || provinces[0];
-        if (!p) return;
-        var nameEl = document.getElementById('hp-name');
-        var unitEl = document.getElementById('hp-unit');
-        var coordsEl = document.getElementById('hp-coords');
-        var ecoEl = document.getElementById('hp-eco');
-        var stEl = document.getElementById('hp-stations');
-        var spEl = document.getElementById('hp-species');
-        var obsEl = document.getElementById('hp-obs');
-        var linksWrap = document.getElementById('hp-species-links');
-
-        if (nameEl) nameEl.textContent = 'Tỉnh ' + p.name;
-        if (unitEl) unitEl.textContent = p.unitGroup;
-        if (coordsEl) coordsEl.textContent = Number(p.lat).toFixed(4) + '° N, ' + Number(p.lng).toFixed(4) + '° E';
-        if (ecoEl) ecoEl.textContent = p.ecosystem;
-        if (stEl) stEl.textContent = String(p.stations);
-        if (spEl) spEl.textContent = String(p.speciesCount);
-        if (obsEl) obsEl.textContent = Number(p.obsCount).toLocaleString('vi-VN');
-
+        const geo = window.MEKONG;
+        const sources = geo.sources(provName);
+        const records = window.WIKI_PROVINCES.filter(item => sources.includes(item.name));
+        const species = geo.species(provName);
+        const sum = field => records.reduce((total,item) => total + item[field],0).toLocaleString('vi-VN');
+        const set = (key,value) => document.getElementById('hp-' + key).textContent = value;
+        set('name', geo.label(provName));
+        set('unit', provName === 'Tây Ninh' ? 'Vùng liên kết' : 'Vùng lõi ĐBSCL');
+        set('coords', geo.describe(provName));
+        set('eco', records.map(item => item.ecosystem).join(' · '));
+        set('stations', sum('stations'));
+        set('species', species.length);
+        set('obs', sum('obsCount'));
+        document.getElementById('hp-map').href = 'pages/map.html?province=' + encodeURIComponent(provName);
+        const linksWrap = document.getElementById('hp-species-links');
         if (linksWrap) {
           linksWrap.textContent = '';
-          var list = (window.WIKI_SPECIES || []).filter(function (s) {
-            return Array.isArray(s.provinces) && s.provinces.indexOf(p.name) !== -1;
-          }).slice(0, 6);
-          if (!list.length) list = (window.WIKI_SPECIES || []).slice(0, 4);
+          const list = species.slice(0,6);
+          if (!list.length) linksWrap.textContent = 'Chưa có loài trong bộ mẫu.';
           list.forEach(function (sp) {
             var a = document.createElement('a');
             a.href = 'pages/species.html?id=' + encodeURIComponent(sp.id);
@@ -711,16 +709,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       document.addEventListener('DOMContentLoaded', function () {
         syncLiveWorkflow();
         var mapWrap = document.getElementById('home-mekong-map');
-        if (mapWrap && window.WIKI_ART && typeof window.WIKI_ART.mountInteractiveMekongMap === 'function') {
-          var counts = {};
-          (window.WIKI_PROVINCES || []).forEach(function (p) { counts[p.name] = p.speciesCount; });
-          window.WIKI_ART.mountInteractiveMekongMap(mapWrap, {
-            selectedProvince: 'Đồng Tháp',
-            counts: counts,
-            onSelect: renderProvincePanel
-          });
-          renderProvincePanel('Đồng Tháp');
-        }
+        if (mapWrap) window.MEKONG.mount(mapWrap, renderProvincePanel);
       });
 
       window.addEventListener('wiki:storechange', syncLiveWorkflow);

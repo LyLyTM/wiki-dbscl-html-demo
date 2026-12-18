@@ -550,50 +550,28 @@
     var obsList = document.getElementById('pa-obs-list');
     var unitBtns = document.querySelectorAll('[data-pa-prov]');
 
-    var selectedProv = 'Đồng Tháp';
-    var NQ202_MAP = {
-      'Cần Thơ': 'TP. Cần Thơ (hợp nhất Cần Thơ + Sóc Trăng + Hậu Giang)',
-      'Sóc Trăng': 'TP. Cần Thơ (NQ 202/2025/QH15)',
-      'Hậu Giang': 'TP. Cần Thơ (NQ 202/2025/QH15)',
-      'Vĩnh Long': 'Tỉnh Vĩnh Long (hợp nhất Vĩnh Long + Bến Tre + Trà Vinh)',
-      'Bến Tre': 'Tỉnh Vĩnh Long (NQ 202/2025/QH15)',
-      'Trà Vinh': 'Tỉnh Vĩnh Long (NQ 202/2025/QH15)',
-      'Đồng Tháp': 'Tỉnh Đồng Tháp (hợp nhất Đồng Tháp + Tiền Giang)',
-      'Tiền Giang': 'Tỉnh Đồng Tháp (NQ 202/2025/QH15)',
-      'An Giang': 'Tỉnh An Giang (hợp nhất An Giang + Kiên Giang)',
-      'Kiên Giang': 'Tỉnh An Giang (NQ 202/2025/QH15)',
-      'Cà Mau': 'Tỉnh Cà Mau (hợp nhất Cà Mau + Bạc Liêu)',
-      'Bạc Liêu': 'Tỉnh Cà Mau (NQ 202/2025/QH15)',
-      'Long An': 'Tỉnh Tây Ninh (Đông Nam Bộ · NQ 202/2025/QH15)'
-    };
-
-    var counts = {};
-    (window.WIKI_PROVINCES || []).forEach(function (pr) {
-      counts[pr.name] = (window.WIKI_SPECIES || []).filter(function (s) { return s.provinces && s.provinces.indexOf(pr.name) !== -1; }).length;
-    });
-
+    const geo = window.MEKONG;
+    let selectedProv;
     function renderProvinceDetail(prov) {
       selectedProv = prov;
-      var provObj = (window.WIKI_PROVINCES || []).find(function (p) { return p.name === prov; }) || {};
-      var salMat = window.WIKI_SALINITY_MATRIX || { provinces: [], salinityPpt: [] };
-      var pIdx = salMat.provinces.indexOf(prov);
-      var maxSal = pIdx !== -1 ? Math.max.apply(null, salMat.salinityPpt[pIdx]) : '—';
-
-      if (panelTitle) panelTitle.textContent = prov;
-      if (panelMeta) {
-        clearNode(panelMeta);
-        panelMeta.appendChild(el('span', { className: 'ds-badge', text: NQ202_MAP[prov] || 'ĐBSCL' }));
-        panelMeta.appendChild(el('span', { className: 'ds-badge ds-badge--mono tabular-nums', text: 'Đỉnh mặn: ' + maxSal + '‰' }));
-        if (provObj.habitat) panelMeta.appendChild(el('span', { className: 'ds-badge ds-badge--accent', text: provObj.habitat }));
-      }
+      const sources = geo.sources(prov);
+      const species = geo.species(prov);
+      const salinity = window.WIKI_SALINITY_MATRIX;
+      const values = sources.flatMap(name => salinity?.salinityPpt[salinity.provinces.indexOf(name)] || []);
+      panelTitle.textContent = geo.label(prov);
+      clearNode(panelMeta);
+      panelMeta.appendChild(el('span', {text:geo.describe(prov)}));
+      panelMeta.appendChild(el('span', {className:'ds-badge',text:species.length + ' loài mẫu'}));
+      if (values.length) panelMeta.appendChild(el('span', {className:'ds-badge',text:'Đỉnh mặn cao nhất ' + Math.max(...values) + '‰'}));
+      unitBtns.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.paProv === prov)));
+      document.getElementById('pa-open-map').href = 'map.html?province=' + encodeURIComponent(prov);
 
       if (spGrid) {
         clearNode(spGrid);
-        var species = (window.WIKI_SPECIES || []).filter(function (s) { return s.provinces && s.provinces.indexOf(prov) !== -1; });
         if (!species.length) {
           spGrid.appendChild(el('p', { className: 'text-on-surface-muted', text: 'Chưa có loài mẫu gắn nhãn trực tiếp tỉnh này.' }));
         } else {
-          species.slice(0, 6).forEach(function (sp) {
+          species.forEach(function (sp) {
             spGrid.appendChild(el('a', {
               href: 'species.html?id=' + encodeURIComponent(sp.id),
               className: 'flex items-center justify-between gap-2 p-2.5 rounded-lg border border-outline bg-surface hover:border-primary transition-colors'
@@ -614,7 +592,7 @@
       if (obsList) {
         clearNode(obsList);
         var visible = window.WIKI_STORE ? window.WIKI_STORE.getVisibleObservations(getRole()) : [];
-        var list = visible.filter(function (o) { return o.province === prov; });
+        var list = visible.filter(function (o) { return sources.includes(o.province); });
         if (!list.length) {
           obsList.appendChild(el('p', { className: 'text-label-sm text-on-surface-muted', text: 'Chưa có quan sát SD-2 ĐãDuyệt tại ' + prov + ' ở vai trò hiện tại.' }));
         } else {
@@ -625,7 +603,7 @@
               className: 'p-2.5 rounded-lg border border-outline bg-surface-2 flex flex-col gap-1 hover:border-primary'
             }, [
               el('div', { className: 'flex items-center justify-between gap-2' }, [
-                el('strong', { className: 'text-label-lg text-on-surface', text: o.speciesName + ' (' + o.code + ')' }),
+                el('strong', { className: 'text-label-lg text-on-surface', text: o.speciesName + ' · ' + o.province + ' cũ (' + o.code + ')' }),
                 el('span', { className: 'ds-badge ds-badge--mono', text: o.status })
               ]),
               el('span', { className: 'font-mono text-mono-sm tabular-nums ' + (c.blurred ? 'text-error' : 'text-on-surface-muted'), text: c.label })
@@ -635,31 +613,11 @@
       }
     }
 
-    if (mapBox && window.WIKI_ART && typeof window.WIKI_ART.mountInteractiveMekongMap === 'function') {
-      window.WIKI_ART.mountInteractiveMekongMap(mapBox, {
-        selectedProvince: selectedProv,
-        counts: counts,
-        onSelect: function (prov) { renderProvinceDetail(prov); }
-      });
-    }
-
-    unitBtns.forEach(function (b) {
-      b.addEventListener('click', function () {
-        var p = b.dataset.paProv;
-        if (mapBox && window.WIKI_ART && typeof window.WIKI_ART.mountInteractiveMekongMap === 'function') {
-          window.WIKI_ART.mountInteractiveMekongMap(mapBox, {
-            selectedProvince: p,
-            counts: counts,
-            onSelect: function (prov) { renderProvinceDetail(prov); }
-          });
-        }
-        renderProvinceDetail(p);
-      });
-    });
-
+    const choose = geo.mount(mapBox, renderProvinceDetail, new URLSearchParams(location.search).get('province'));
+    unitBtns.forEach(btn => btn.addEventListener('click', () => choose(btn.dataset.paProv)));
+    window.addEventListener('wiki:role-change', function () { renderProvinceDetail(selectedProv); });
     window.addEventListener('wiki:storechange', function () { renderProvinceDetail(selectedProv); });
     window.addEventListener('wiki:rolechange', function () { renderProvinceDetail(selectedProv); });
-    renderProvinceDetail(selectedProv);
   }
 
   // =========================================================================

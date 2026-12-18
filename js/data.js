@@ -516,7 +516,7 @@ window.WIKI_SCHEMA_TABLES = [
   { name: 'DownloadLog', group: 'H · Dataset & Xuất bản', cols: 7, pk: 'Id', fkCount: 2, dwc: '—', desc: 'Lịch sử tải bộ dữ liệu kèm số ảnh và dung lượng.' },
   // Nhóm I — 11 bảng mới DAC-TA §3(B)
   { name: 'DistributionHistory', group: 'I · Mở rộng DAC-TA §3(B)', cols: 8, pk: 'Id', fkCount: 2, dwc: '—', desc: 'Lịch sử biến động phân bố bất biến theo mùa và năm (BR-20).' },
-  { name: 'ProvinceAlias', group: 'I · Mở rộng DAC-TA §3(B)', cols: 5, pk: 'Id', fkCount: 0, dwc: 'dwc:stateProvince', desc: 'Bảng đối chiếu 13 tỉnh cũ ĐBSCL ↔ 5 đơn vị theo NQ 202/2025/QH15 (BR-18).' },
+  { name: 'ProvinceAlias', group: 'I · Mở rộng DAC-TA §3(B)', cols: 5, pk: 'Id', fkCount: 0, dwc: 'dwc:stateProvince', desc: 'Bảng đối chiếu 13 tỉnh cũ ĐBSCL ↔ 5 đơn vị vùng lõi và Tây Ninh theo NQ 202/2025/QH15 (BR-18).' },
   { name: 'EcologicalRelation', group: 'I · Mở rộng DAC-TA §3(B)', cols: 9, pk: 'Id', fkCount: 2, dwc: 'globi:interactsWith', desc: 'Đồ thị quan hệ đa chiều kèm ký sinh cấp 1/2 và độ tin cậy (BR-23).' },
   { name: 'ReleaseRecord', group: 'I · Mở rộng DAC-TA §3(B)', cols: 8, pk: 'Id', fkCount: 2, dwc: '—', desc: 'Theo dõi đợt phóng thích thiên địch ngoài đồng ruộng.' },
   { name: 'PesticideCompatibility', group: 'I · Mở rộng DAC-TA §3(B)', cols: 7, pk: 'Id', fkCount: 1, dwc: '—', desc: 'Mức độ an toàn/độc hại của hoạt chất BVTV đối với thiên địch.' },
@@ -547,7 +547,7 @@ window.WIKI_BR_RULES = [
   { code: 'BR-15', cat: 'Hình thái', title: 'Số đo định lượng phải kèm đơn vị và min <= max', testCase: 'TC-FEA-01', layer: 'CHECK Constraint', demo: 'specimen-scanner.html', summary: 'Bảo đảm tính nhất quán đơn vị đo (mm, cm, g) trên bảng FeatureValue.' },
   { code: 'BR-16', cat: 'Media', title: 'Import ảnh bắt buộc Label, Description & Source', testCase: 'TC-IMG-01..12', layer: 'E8 Import Validator', demo: 'dataset-builder.html', summary: 'Từ chối ảnh thiếu nhãn/mô tả/nguồn ngay lúc import ZIP manifest.' },
   { code: 'BR-17', cat: 'Dataset', title: 'ZIP tải về chỉ chứa ảnh ĐãDuyệt', testCase: 'TC-ZIP-01..03', layer: 'DatasetService E9', demo: 'dataset-builder.html', summary: 'Kể cả Admin khi tải dataset E9 vẫn chỉ nhận được ảnh ĐãDuyệt.' },
-  { code: 'BR-18', cat: 'Địa giới', title: 'Ánh xạ 13 tỉnh cũ ĐBSCL ↔ 5 đơn vị NQ 202/2025/QH15', testCase: 'TC-GEO-01', layer: 'ProvinceAlias', demo: 'province-atlas.html', summary: 'Hợp nhất 5 đơn vị (Cần Thơ, Vĩnh Long, Đồng Tháp, An Giang, Cà Mau; Long An → Tây Ninh) nhưng giữ truy xuất lịch sử 13 tỉnh.' },
+  { code: 'BR-18', cat: 'Địa giới', title: 'Ánh xạ 13 tỉnh cũ ĐBSCL ↔ 5 đơn vị vùng lõi và Tây Ninh theo NQ 202/2025/QH15', testCase: 'TC-GEO-01', layer: 'ProvinceAlias', demo: 'province-atlas.html', summary: 'Hợp nhất 5 đơn vị (Cần Thơ, Vĩnh Long, Đồng Tháp, An Giang, Cà Mau; Long An → Tây Ninh) nhưng giữ truy xuất lịch sử 13 tỉnh.' },
   { code: 'BR-19', cat: 'Địa giới', title: 'Phân bố tối thiểu cấp tỉnh hoặc ChưaXácMinh', testCase: 'TC-GEO-02', layer: 'Distribution', demo: 'observations.html', summary: 'Bản ghi không đủ cấp tỉnh phải gắn nhãn ChưaXácMinh.' },
   { code: 'BR-20', cat: 'Lịch sử', title: 'DistributionHistory ghi nhận bất biến theo năm/mùa', testCase: 'TC-GEO-03', layer: 'Append-only History', demo: 'rice-calendar.html', summary: 'Cập nhật phân bố mới không ghi đè mất dấu phân bố lịch sử.' },
   { code: 'BR-21', cat: 'Mùa vụ', title: 'Cảnh báo quan sát trái mùa vụ cao điểm', testCase: 'TC-ECO-04', layer: 'Occurrence Validator', demo: 'rice-calendar.html', summary: 'Gắn cờ kiểm tra thêm khi phát hiện bùng phát trái mùa tại ĐBSCL.' },
@@ -756,7 +756,7 @@ window.WIKI_THESIS_DEFENSE = {
   ],
   qaDefense: [
     { q: 'Vì sao chọn mô hình EAV (TaxonFeature + FeatureValue) thay vì thêm cột cứng?', a: 'Vì Côn trùng (6 chân, 2 râu), Nhện sói (8 chân, 0 râu) và Thực vật (chiều cao, vỏ cây) có bộ thuộc tính hoàn toàn khác nhau; EAV cho phép mở rộng không sửa schema 48 bảng.' },
-    { q: 'Hệ thống xử lý thế nào khi sáp nhập 13 tỉnh thành 5 đơn vị theo NQ 202/2025/QH15?', a: 'Bảng ProvinceAlias ánh xạ 13 tỉnh lịch sử sang 5 đơn vị mới (BR-18) giúp vừa tương thích báo cáo mới vừa không làm sai lệch tọa độ mẫu vật cũ.' },
+    { q: 'Hệ thống xử lý thế nào khi đối chiếu địa giới theo NQ 202/2025/QH15?', a: 'Bảng ProvinceAlias ánh xạ 12 tỉnh, thành về 5 đơn vị vùng lõi và Long An về Tây Ninh (BR-18) giúp vừa tương thích báo cáo mới vừa không làm sai lệch tọa độ mẫu vật cũ.' },
     { q: 'Làm sao bảo đảm Jetson Orin Nano hoạt động khi mất Internet ngoài ruộng?', a: 'Dùng E5 /labels với ETag 304 để đồng bộ nhẹ và hàng đợi offline cho E6 /recognitions (gắn cờ IsQueuedRetry = true + Idempotency-Key).' }
   ]
 };

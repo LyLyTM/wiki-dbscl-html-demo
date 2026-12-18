@@ -103,6 +103,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
     }
   </style>
+  <link rel="stylesheet" href="../css/camera.css">
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
 
@@ -178,9 +179,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <!-- Thanh chuyển chế độ Hỏi đáp RAG / Nhận diện ảnh AI -->
       <div class="flex flex-wrap items-center justify-between gap-md border-b border-outline pb-sm">
         <div class="flex flex-wrap items-center gap-xs" role="tablist" aria-label="Chế độ làm việc AI">
-          <button type="button" role="tab" aria-selected="true" data-mode="ask" class="ai-mode-tab px-lg py-xs rounded-full bg-primary text-on-primary font-body text-label-lg transition-colors">Hỏi đáp RAG có nguồn</button>
-          <button type="button" role="tab" aria-selected="false" data-mode="identify" class="ai-mode-tab px-lg py-xs rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary font-body text-label-lg transition-colors">Nhận diện ảnh AI</button>
-          <button type="button" role="tab" aria-selected="false" data-mode="both" class="ai-mode-tab px-lg py-xs rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary font-body text-label-lg transition-colors">Hiển thị song song</button>
+          <button type="button" role="tab" aria-selected="true" data-mode="ask" class="ai-mode-tab px-lg py-xs rounded-full bg-primary text-on-primary font-body text-label-lg transition-colors">Hỏi đáp</button>
+          <button type="button" role="tab" aria-selected="false" data-mode="identify" class="ai-mode-tab px-lg py-xs rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary font-body text-label-lg transition-colors">Nhận diện</button>
+          <button type="button" role="tab" aria-selected="false" data-mode="both" class="ai-mode-tab px-lg py-xs rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary font-body text-label-lg transition-colors">Xem cả hai</button>
         </div>
         <span class="font-mono text-mono-sm text-primary-strong">100% trích dẫn đối chiếu kho loài BR-02</span>
       </div>
@@ -311,24 +312,31 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <!-- Left 5 cols: Upload & Sample Specimen Selector -->
         <div class="lg:col-span-5 min-w-0 bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-md soft-card">
           <div class="flex items-center justify-between gap-sm">
-            <h2 class="font-headline text-headline-md text-on-surface">Tải ảnh tiêu bản</h2>
-            <span class="font-mono text-mono-sm text-primary-strong bg-primary/10 px-sm py-xs rounded">Vision v3.2</span>
+            <h2 class="font-headline text-headline-md text-on-surface">Ảnh thực địa</h2>
+            <span id="camera-state" class="font-mono text-mono-sm text-primary-strong">Ảnh mẫu</span>
           </div>
-
-          <div class="relative rounded-lg border-2 border-dashed border-outline bg-surface p-md flex flex-col items-center text-center gap-sm">
-            <img id="ai-preview-img" src="../assets/stitch/p10_nh_n_di_n_nh_ai_h_i_p_c_ngu_n_hoi_dap_biosphere_wiki_bscl/image_2.png" alt="Mẫu vật đang phân tích" class="w-full h-56 object-cover rounded border border-outline">
-            <div class="flex flex-wrap items-center justify-center gap-sm pt-xs">
-              <label class="inline-flex items-center gap-xs px-md py-xs min-h-10 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg cursor-pointer transition-colors">
-                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">upload_file</span>
-                <span>Chọn ảnh thực địa</span>
-                <input id="ai-upload-input" type="file" accept="image/*" class="sr-only">
-              </label>
-              <span id="ai-upload-filename" class="font-body text-label-sm text-on-surface-muted">JPG, PNG · Xem trước tại máy khách</span>
+          <div id="camera-box">
+            <div class="viewfinder">
+              <img id="ai-preview-img" src="../assets/stitch/p10_nh_n_di_n_nh_ai_h_i_p_c_ngu_n_hoi_dap_biosphere_wiki_bscl/image_2.png" alt="Ảnh mẫu minh họa">
+              <video id="camera-feed" muted playsinline autoplay hidden aria-label="Hình ảnh trực tiếp từ camera"></video>
+              <div class="camera-frame" aria-hidden="true"></div>
             </div>
+            <div class="camera-actions" role="group" aria-label="Chụp và gửi ảnh">
+              <button id="camera-open" type="button" class="solid"><span aria-hidden="true" class="material-symbols-outlined">photo_camera</span><span>Chụp bằng camera</span></button>
+              <button id="camera-pick" type="button"><span aria-hidden="true" class="material-symbols-outlined">image</span>Chọn ảnh</button>
+              <button id="camera-snap" type="button" class="solid" hidden><span aria-hidden="true" class="material-symbols-outlined">camera</span>Chụp ảnh</button>
+              <button id="camera-close" type="button" hidden>Hủy</button>
+              <button id="camera-send" type="button" class="solid" hidden><span aria-hidden="true" class="material-symbols-outlined">send</span>Gửi ảnh nhận diện</button>
+              <button id="camera-cancel" type="button" hidden>Dừng chờ kết quả</button>
+            </div>
+            <input id="ai-upload-input" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+            <input id="camera-native" type="file" accept="image/*" capture="environment" hidden>
+            <p id="ai-upload-filename" role="status">JPG, PNG hoặc WebP · Tối đa 8 MB</p>
+            <button id="camera-fallback" type="button" hidden>Thử ứng dụng camera của thiết bị</button>
+            <p id="camera-destination" hidden></p>
           </div>
-
           <div class="flex flex-col gap-xs">
-            <span class="font-body text-label-sm font-medium text-on-surface">Hoặc thử nhanh mẫu chuẩn ĐBSCL:</span>
+            <span class="font-body text-label-sm font-medium text-on-surface">Thử với ảnh mẫu</span>
             <div class="grid grid-cols-3 gap-xs">
               <button type="button" data-sample="bph" class="sample-btn p-xs rounded border border-primary bg-primary/10 text-left transition-colors">
                 <img src="../assets/stitch/p10_nh_n_di_n_nh_ai_h_i_p_c_ngu_n_hoi_dap_biosphere_wiki_bscl/image_2.png" alt="Rầy nâu" class="w-full h-14 object-cover rounded mb-1">
@@ -347,11 +355,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
 
         <!-- Right 7 cols: Top-3 AI Confidence & Morphological Match -->
-        <div class="lg:col-span-7 min-w-0 bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-md soft-card">
+        <div id="camera-result" hidden aria-live="polite" tabindex="-1" class="lg:col-span-7 min-w-0 bg-surface-card border border-outline rounded-lg p-lg soft-card"></div>
+        <div id="sample-result" class="lg:col-span-7 min-w-0 bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-md soft-card">
           <div class="flex flex-wrap items-center justify-between gap-sm">
             <div>
-              <h2 class="font-headline text-headline-md text-on-surface">Kết quả Định loại AI (Top 3)</h2>
-              <p class="font-body text-label-sm text-on-surface-muted">Đối chiếu 1.310 loài đã kiểm chứng 4 mắt tại ĐBSCL</p>
+              <h2 class="font-headline text-headline-md text-on-surface">Kết quả minh họa (Top 3)</h2>
+              <p class="font-body text-label-sm text-on-surface-muted">Dữ liệu mô phỏng cho ảnh mẫu ĐBSCL</p>
             </div>
             <span class="px-sm py-xs rounded bg-primary/10 text-primary-strong font-mono text-mono-sm">Độ tin cậy cao</span>
           </div>
@@ -382,8 +391,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <div class="flex flex-wrap items-center justify-between gap-sm pt-xs border-t border-outline">
               <span id="ai-top1-id" class="font-mono text-mono-sm text-on-surface-muted">TaxonID: DBSCL-TX-00142 · Hemiptera › Delphacidae</span>
               <div class="flex items-center gap-md">
-                <a id="ai-top1-species-link" href="species.html?id=ray-nau" class="font-body text-label-lg font-medium text-on-surface hover:text-primary-strong hover:underline">Hồ sơ chi tiết</a>
-                <a id="ai-top1-link" href="species-360.html?id=ray-nau" class="font-body text-label-lg font-medium text-primary-strong hover:underline">Mở hồ sơ 360° →</a>
+                <a id="ai-top1-species-link" href="species.html?id=ray-nau" class="font-body text-label-lg font-medium text-on-surface hover:text-primary-strong hover:underline">Hồ sơ</a>
               </div>
             </div>
           </div>
@@ -491,7 +499,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <li><a href="../index.html" class="hover:text-primary-strong">Trang chủ Portfolio</a></li>
               <li><a href="explore.html" class="hover:text-primary-strong">Danh mục loài</a></li>
               <li><a href="taxonomy.html" class="hover:text-primary-strong">Cây phân loại học</a></li>
-              <li><a href="map.html" class="hover:text-primary-strong">Bản đồ 13 tỉnh</a></li>
+              <li><a href="map.html" class="hover:text-primary-strong">Bản đồ 2026</a></li>
             </ul>
           </div>
           <div class="flex flex-col gap-sm">
@@ -537,4 +545,5 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <script src="../js/rbac-shell.js"></script>
   <script src="../js/app.js"></script>
   <script src="../js/ai-community.js"></script>
+  <script src="../js/camera.js"></script>
 </body></html>

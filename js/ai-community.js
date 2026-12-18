@@ -217,9 +217,7 @@
       if (bar2) bar2.style.width = d.w2 || '8%';
       if (bar3) bar3.style.width = d.w3 || '4%';
 
-      var link360 = document.getElementById('ai-top1-link');
       var linkDetail = document.getElementById('ai-top1-species-link');
-      if (link360) link360.href = 'species-360.html?id=' + encodeURIComponent(d.slug || 'ray-nau');
       if (linkDetail) linkDetail.href = 'species.html?id=' + encodeURIComponent(d.slug || 'ray-nau');
     }
 
@@ -240,72 +238,6 @@
         notify('Đã cập nhật mẫu đối chiếu AI', 'Top-1: ' + d.t1 + ' (' + d.p1 + ')');
       });
     });
-
-    // Tải ảnh từ thiết bị bằng FileReader (xem trước phía client, không lưu tĩnh)
-    var fileInput = document.getElementById('ai-upload-input');
-    var fileNameLabel = document.getElementById('ai-upload-filename');
-    if (fileInput) {
-      fileInput.addEventListener('change', function () {
-        var file = fileInput.files && fileInput.files[0];
-        if (!file) return;
-        if (fileNameLabel) fileNameLabel.textContent = 'Ảnh đã chọn: ' + file.name;
-
-        var reader = new FileReader();
-        reader.onload = function (evt) {
-          var dataUrl = evt.target && evt.target.result;
-          var folded = foldText(file.name);
-          var list = getSpeciesList();
-          var matched = null;
-
-          for (var i = 0; i < list.length; i++) {
-            var sp = list[i];
-            if (folded.indexOf(foldText(sp.name)) !== -1 || folded.indexOf(sp.id.replace(/-/g, ' ')) !== -1 || folded.indexOf(sp.id) !== -1) {
-              matched = sp;
-              break;
-            }
-          }
-
-          if (!matched) {
-            if (folded.indexOf('dao') !== -1 || folded.indexOf('blast') !== -1 || folded.indexOf('benh') !== -1) {
-              renderPrediction(Object.assign({}, SAMPLES.blast, { img: dataUrl }));
-              notify('Phân tích AI hoàn tất', 'Nhận diện mẫu ảnh: ' + SAMPLES.blast.t1 + ' (' + SAMPLES.blast.p1 + ')');
-              return;
-            }
-            if (folded.indexOf('nhen') !== -1 || folded.indexOf('spider') !== -1) {
-              renderPrediction(Object.assign({}, SAMPLES.spider, { img: dataUrl }));
-              notify('Phân tích AI hoàn tất', 'Nhận diện mẫu ảnh: ' + SAMPLES.spider.t1 + ' (' + SAMPLES.spider.p1 + ')');
-              return;
-            }
-            // Mặc định suy luận từ WIKI_SPECIES theo hash tên tệp để kiểm thử phong phú
-            if (list.length >= 3) {
-              var idx = file.name.length % list.length;
-              matched = list[idx];
-            }
-          }
-
-          if (matched) {
-            var c1 = list[(list.indexOf(matched) + 1) % list.length] || { name: 'Rầy nâu nhỏ', latin: 'Nilaparvata bakeri' };
-            var c2 = list[(list.indexOf(matched) + 2) % list.length] || { name: 'Bọ xít hôi', latin: 'Leptocorisa acuta' };
-            renderPrediction({
-              img: dataUrl,
-              t1: matched.name,
-              s1: matched.latin,
-              p1: '92,6%',
-              w1: '93%',
-              note: 'Phân tích từ ảnh tải lên (' + file.name + '): ' + (matched.morphology || matched.desc),
-              id: 'TaxonID: DBSCL-' + matched.id.toUpperCase() + ' · ' + (matched.order || matched.tag),
-              slug: matched.id,
-              t2: c1.name, s2: c1.latin, p2: '5,1%', w2: '14%',
-              t3: c2.name, s3: c2.latin, p3: '2,3%', w3: '7%'
-            });
-            notify('Phân tích AI Vision hoàn tất', 'Top-1: ' + matched.name + ' (92,6%) từ ảnh ' + file.name);
-          } else {
-            renderPrediction(Object.assign({}, SAMPLES.bph, { img: dataUrl }));
-          }
-        };
-        reader.readAsDataURL(file);
-      });
-    }
 
     // Hỏi đáp RAG có trích dẫn nguồn [1] [2]
     var qaFeed = document.getElementById('qa-feed-list');
@@ -976,6 +908,9 @@
           morph: sp.morphology || sp.desc,
           eco: sp.ecology || ''
         };
+        root.querySelectorAll('a[href^="species.html"]').forEach(function (a) {
+          a.href = 'species.html?id=' + encodeURIComponent(sp.id);
+        });
         if (vnInput) vnInput.value = baseline.vn;
         if (sciInput) sciInput.value = baseline.sci;
         if (morphInput) morphInput.value = baseline.morph;

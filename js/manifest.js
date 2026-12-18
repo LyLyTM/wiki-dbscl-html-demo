@@ -13,16 +13,15 @@
     'Viện & Quản trị'
   ];
 
-  // BẢNG 1: Pages (168 trang: P01..P164, S01..S04)
+  // BẢNG 1: Pages (168 trang: P01..P165 trừ P04, S01..S04)
   var PAGES = [
     // --- Nhóm Tra cứu ---
     { code: 'P01', title: 'Trang chủ', route: 'index.html', icon: 'home', order: 1, menuGroup: 'Tra cứu', showInNav: true, isSystemBypass: false, description: 'Cổng giới thiệu kho tri thức sinh học ĐBSCL và tìm kiếm nhanh.' },
     { code: 'P02', title: 'Danh mục loài', route: 'pages/explore.html', icon: 'travel_explore', order: 2, menuGroup: 'Tra cứu', showInNav: true, isSystemBypass: false, description: 'Khám phá, lọc và sắp xếp loài theo nhóm, sinh cảnh, mùa vụ và IUCN.' },
-    { code: 'P03', title: 'Hồ sơ loài', route: 'pages/species.html', icon: 'eco', order: 3, menuGroup: 'Tra cứu', showInNav: true, isSystemBypass: false, description: 'Hồ sơ chi tiết 11 lớp thông tin khoa học, hình thái EAV và sinh thái.' },
-    { code: 'P04', title: 'Hồ sơ 360 sinh học', route: 'pages/species-360.html', icon: '360', order: 4, menuGroup: 'Tra cứu', showInNav: true, isSystemBypass: false, description: 'Góc nhìn tổng thể mạng quan hệ cây trồng – sâu hại – thiên địch – bệnh.' },
+    { code: 'P03', title: 'Hồ sơ', route: 'pages/species.html', icon: 'eco', order: 3, menuGroup: 'Tra cứu', showInNav: true, isSystemBypass: false, description: 'Định danh, hình thái, vòng đời, sinh thái, phân bố, tiêu bản, nghiên cứu và dữ liệu Darwin Core.' },
     { code: 'P05', title: 'So sánh loài song song', route: 'pages/compare.html', icon: 'compare_arrows', order: 5, menuGroup: 'Tra cứu', showInNav: true, isSystemBypass: false, description: 'Đối chiếu trực tiếp đặc điểm hình thái, sinh cảnh và phân bố giữa hai loài.' },
     { code: 'P06', title: 'Cây phân loại học', route: 'pages/taxonomy.html', icon: 'account_tree', order: 6, menuGroup: 'Tra cứu', showInNav: true, isSystemBypass: false, description: 'Cây phân loại 7 bậc Giới → Loài kèm tên đồng nghĩa và bản đồ tư duy.' },
-    { code: 'P07', title: 'Bản đồ Atlas 13 tỉnh', route: 'pages/map.html', icon: 'map', order: 7, menuGroup: 'Tra cứu', showInNav: true, isSystemBypass: false, description: 'Bản đồ điểm quan sát WGS84 (tự động làm mờ 5×5 km với loài nhạy cảm).' },
+    { code: 'P07', title: 'Bản đồ ĐBSCL 2026', route: 'pages/map.html', icon: 'map', order: 7, menuGroup: 'Tra cứu', showInNav: true, isSystemBypass: false, description: 'Bản đồ điểm quan sát WGS84 (tự động làm mờ 5×5 km với loài nhạy cảm).' },
     { code: 'P08', title: 'Mùa vụ & Lịch sinh học', route: 'pages/season.html', icon: 'calendar_month', order: 8, menuGroup: 'Tra cứu', showInNav: true, isSystemBypass: false, description: 'Biến động quần thể sinh vật theo 4 mùa nước vùng ĐBSCL.' },
     { code: 'P09', title: 'Sinh cảnh đặc trưng ĐBSCL', route: 'pages/habitat.html', icon: 'forest', order: 9, menuGroup: 'Tra cứu', showInNav: true, isSystemBypass: false, description: 'Rừng tràm, rừng ngập mặn, đồng lũ sâu và vùng lúa chuyên canh.' },
     { code: 'P10', title: 'Sách Đỏ & Bảo tồn IUCN', route: 'pages/redlist.html', icon: 'shield', order: 10, menuGroup: 'Tra cứu', showInNav: true, isSystemBypass: false, description: 'Danh mục loài quý hiếm nguy cấp (CR/EN/VU) cần bảo vệ tọa độ.' },
@@ -187,7 +186,7 @@
     { code: 'P138', title: 'Danh lục Thiên địch ruộng lúa', route: 'pages/natural-enemies.html', icon: 'pest_control', order: 142, menuGroup: 'Tra cứu', showInNav: true, isSystemBypass: false, description: '12 loài thiên địch chủ lực ĐBSCL, hiệu suất bắt mồi và cách bảo tồn bờ hoa.' },
     { code: 'P139', title: 'Xâm nhập mặn, pH & Biến đổi khí hậu', route: 'pages/salinity-climate.html', icon: 'water_drop', order: 143, menuGroup: 'Tra cứu', showInNav: true, isSystemBypass: false, description: 'Bản đồ nhiệt SVG 13 tỉnh × 12 tháng độ mặn (‰) và chỉ thị pH đất phèn.' },
     { code: 'P140', title: 'Khóa lưỡng phân Tương tác', route: 'pages/dichotomous-key.html', icon: 'alt_route', order: 144, menuGroup: 'Tra cứu', showInNav: true, isSystemBypass: false, description: 'Định danh loài từng bước theo đặc trưng hình thái EAV (6 chân vs 8 chân).' },
-    { code: 'P141', title: 'Bản đồ Vector 13 tỉnh ĐBSCL', route: 'pages/province-atlas.html', icon: 'map', order: 145, menuGroup: 'Tra cứu', showInNav: true, isSystemBypass: false, description: 'Bấm chọn trực tiếp từng tỉnh, đối chiếu 5 đơn vị NQ 202/2025/QH15 (BR-18).' },
+    { code: 'P141', title: 'Atlas loài ĐBSCL 2026', route: 'pages/province-atlas.html', icon: 'map', order: 145, menuGroup: 'Tra cứu', showInNav: true, isSystemBypass: false, description: 'Đối chiếu địa giới 2026 với 13 tỉnh cũ, gồm 5 đơn vị vùng lõi và Tây Ninh liên kết.' },
     { code: 'P142', title: 'Radar Cảnh báo Dịch hại & Gió mùa', route: 'pages/pest-outbreak-radar.html', icon: 'radar', order: 146, menuGroup: 'Tra cứu', showInNav: true, isSystemBypass: false, description: 'Radar SVG mô phỏng nguy cơ bùng phát và lây lan theo hướng gió mùa.' },
     { code: 'P143', title: 'Kính hiển vi & Thước đo Tiêu bản', route: 'pages/specimen-scanner.html', icon: 'biotech', order: 147, menuGroup: 'Tra cứu', showInNav: true, isSystemBypass: false, description: 'Đo kích thước mm hình thái giải phẫu SVG kèm chú thích đặc trưng.' },
     { code: 'P144', title: 'Chỉ số Đa dạng Sinh học (Shannon/Simpson)', route: 'pages/biodiversity-metrics.html', icon: 'functions', order: 148, menuGroup: 'Tra cứu', showInNav: true, isSystemBypass: false, description: 'Máy tính sống chỉ số Shannon H\', Simpson D, Pielou J\' và đường cong Rarefaction.' },
@@ -214,7 +213,8 @@
     { code: 'P161', title: 'Kiểm kê Chất lượng & Darwin Core', route: 'pages/data-quality-audit.html', icon: 'checklist_rtl', order: 165, menuGroup: 'Viện & Quản trị', showInNav: true, isSystemBypass: false, description: 'Thống kê độ phủ trường dữ liệu, tọa độ WGS84, DNA barcode và DOI.' },
     { code: 'P162', title: 'Kho Media SeaweedFS & Sao lưu 10 năm', route: 'pages/storage-cdn.html', icon: 'cloud_done', order: 166, menuGroup: 'Viện & Quản trị', showInNav: true, isSystemBypass: false, description: 'Giám sát bucket SeaweedFS private 403 trên server .100 và chính sách backup.' },
     { code: 'P163', title: 'Webhook & Tích hợp GBIF / Zalo / Telegram', route: 'pages/webhooks-integrations.html', icon: 'webhook', order: 167, menuGroup: 'Viện & Quản trị', showInNav: true, isSystemBypass: false, description: 'Cấu hình webhook cảnh báo dịch hại và đồng bộ dữ liệu mở.' },
-    { code: 'P164', title: 'Trình diễn Khóa luận & Bảo vệ IN4211', route: 'pages/thesis-showcase.html', icon: 'co_present', order: 168, menuGroup: 'AI & Dữ liệu', showInNav: true, isSystemBypass: false, description: 'Tổng hợp kiến trúc 4 tầng, bộ câu hỏi bảo vệ và kịch bản demo 1-click.' }
+    { code: 'P164', title: 'Trình diễn Khóa luận & Bảo vệ IN4211', route: 'pages/thesis-showcase.html', icon: 'co_present', order: 168, menuGroup: 'AI & Dữ liệu', showInNav: true, isSystemBypass: false, description: 'Tổng hợp kiến trúc 4 tầng, bộ câu hỏi bảo vệ và kịch bản demo 1-click.' },
+    { code: 'P165', title: 'Tải dataset theo loài', route: 'pages/dataset-download.html', icon: 'download', order: 169, menuGroup: 'AI & Dữ liệu', showInNav: true, isSystemBypass: false, description: 'Chọn nhiều loài và tải gói ZIP hồ sơ công khai, quan sát và ảnh mẫu đã duyệt.' }
   ];
 
   // BẢNG 2: Roles (5 vai trò chuẩn)
@@ -604,6 +604,8 @@
   function getPage(routeOrCode) {
     if (!routeOrCode) return null;
     var raw = String(routeOrCode).trim();
+    // P04 was merged into P03. Old bookmarks inherit the canonical access policy.
+    if (raw.toUpperCase() === 'P04' || /(^|\/)species-360\.html([?#]|$)/i.test(raw)) raw = 'P03';
     var upper = raw.toUpperCase();
     for (var i = 0; i < PAGES.length; i++) {
       if (PAGES[i].code === upper) return PAGES[i];

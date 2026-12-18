@@ -207,7 +207,7 @@
         answerDeep: 'Chính sách bảo vệ dữ liệu không gian (ABAC + BR-02): Chỉ Chuyên gia kiểm duyệt (đúng vùng/nhóm loài được ủy quyền còn hạn), Quản trị viên và Viện trưởng mới xem được tọa độ WGS84 gốc; mọi truy xuất tọa độ gốc đều ghi vào AuditLog bất biến.',
         answerStrict: '[Trích dẫn đối chiếu ABAC] Áp dụng lưới làm mờ 5×5 km cho loài IUCN VU/EN/CR tại bản đồ phân bố và API công khai.',
         citations: [
-          { title: 'Bản đồ phân bố 13 tỉnh ĐBSCL (Lớp bảo vệ 5×5 km)', url: 'map.html', kind: 'Bản đồ ABAC' },
+          { title: 'Bản đồ phân bố 2026 ĐBSCL (Lớp bảo vệ 5×5 km)', url: 'map.html', kind: 'Bản đồ ABAC' },
           { title: 'Quy chế bảo vệ tọa độ loài nhạy cảm IUCN', url: 'documents.html', kind: 'Văn bản nội bộ' }
         ]
       },

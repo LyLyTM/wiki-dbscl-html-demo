@@ -61,6 +61,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </style>
   <link rel="stylesheet" href="../css/fluid.css">
   <link rel="stylesheet" href="../css/stitch-bridge.css">
+  <link rel="stylesheet" href="../css/network.css">
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
   <a href="#main-content" class="skip sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 ds-btn ds-btn-sm">Bỏ qua đến nội dung chính</a>
@@ -90,92 +91,54 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </header>
 
   <main id="main-content" tabindex="-1" class="flex-1 pb-2xl">
-    <section class="border-b border-outline bg-surface-card/60">
-      <div class="max-w-[1360px] mx-auto px-4 sm:px-xl py-lg flex flex-col lg:flex-row lg:items-end justify-between gap-lg">
-        <div class="flex flex-col gap-xs min-w-0">
-          <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-xs font-body text-label-sm text-on-surface-muted">
-            <a href="../index.html" class="hover:text-primary-strong">Trang chủ</a>
-            <span aria-hidden="true">›</span>
-            <a href="genealogy.html" class="hover:text-primary-strong">Cây phát sinh</a>
-            <span aria-hidden="true">›</span>
-            <span class="text-on-surface font-medium">Đồ thị tri thức GloBI (P50)</span>
-          </nav>
-          <h1 class="font-headline text-headline-lg text-on-surface">Đồ thị Tri thức Tương tác Sinh học ĐBSCL</h1>
-          <p class="font-body text-body-md text-on-surface-muted max-w-[78ch]">
-            Truy vết mạng lưới cạnh chuẩn GloBI (<code class="font-mono text-mono-sm">PREYS_ON</code>, <code class="font-mono text-mono-sm">PARASITIZES</code>, <code class="font-mono text-mono-sm">POLLINATES</code>, <code class="font-mono text-mono-sm">HOST_OF</code>, <code class="font-mono text-mono-sm">VECTOR_OF</code>) mở rộng k-hop kèm độ tin cậy và trích dẫn DOI.
-          </p>
+    <div id="kg-app" data-network="knowledge">
+      <header class="net-title">
+        <div>
+          <nav><a href="../index.html">Trang chủ</a> / <a href="explore.html">Tra cứu</a></nav>
+          <h1>Đồ thị tri thức sinh học</h1>
+          <p>Chọn một loài để xem các quan hệ trực tiếp và lần theo nguồn của từng liên kết.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-sm shrink-0">
-          <span id="kg-stats" class="ds-badge ds-badge--mono tabular-nums">Đang tải đồ thị...</span>
-          <a href="species-ecology.html" class="ds-btn ds-btn-secondary">Hồ sơ sinh thái</a>
+        <div class="net-links"><a href="ecology-web.html">Mạng sinh thái</a><a href="genealogy.html">Cây phát sinh</a><a href="species-ecology.html">Sinh thái loài</a></div>
+      </header>
+      <section class="net-controls" aria-label="Lọc liên kết">
+        <label class="net-select">Loài hoặc sinh cảnh<select id="kg-seed-select"></select></label>
+        <div class="net-tabs" role="group" aria-label="Phạm vi quan hệ">
+          <button data-kg-hops="1" aria-pressed="true">Trực tiếp</button>
+          <button data-kg-hops="2" aria-pressed="false">Mở rộng</button>
         </div>
-      </div>
-    </section>
-
-    <div id="kg-app" class="max-w-[1360px] mx-auto px-4 sm:px-xl py-lg flex flex-col gap-lg">
-      <!-- Bộ điều khiển đồ thị -->
-      <section class="ds-card flex flex-col gap-md">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-md items-end">
-          <div class="flex flex-col gap-1 min-w-0">
-            <label for="kg-seed-select" class="font-body text-label-sm font-semibold text-on-surface">Thực thể trọng tâm</label>
-            <select id="kg-seed-select" class="ds-select"></select>
-          </div>
-          <div class="flex flex-col gap-1 min-w-0">
-            <span class="font-body text-label-sm font-semibold text-on-surface">Độ sâu mở rộng (k-hop)</span>
-            <div class="ds-segmented" role="group" aria-label="Chọn số bước nhảy k-hop">
-              <button type="button" data-kg-hops="1" class="ds-seg-btn" aria-pressed="true">1-hop (Trực tiếp)</button>
-              <button type="button" data-kg-hops="2" class="ds-seg-btn" aria-pressed="false">2-hop (Mở rộng)</button>
-            </div>
-          </div>
-          <div class="flex flex-col gap-1 min-w-0">
-            <label for="kg-conf-slider" class="font-body text-label-sm font-semibold text-on-surface tabular-nums">Ngưỡng tin cậy tối thiểu: <span id="kg-conf-label" class="font-mono text-primary-strong">0.75</span></label>
-            <input id="kg-conf-slider" type="range" min="0.70" max="0.98" step="0.02" value="0.75" class="w-full accent-primary cursor-pointer">
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-3 pt-2 border-t border-outline">
-          <span class="font-body text-label-sm font-semibold text-on-surface">Loại cạnh (kg.edge):</span>
-          <label class="inline-flex items-center gap-1.5 text-label-sm cursor-pointer"><input type="checkbox" data-kg-rel="PREYS_ON" checked class="rounded text-primary"> <span class="font-mono">PREYS_ON</span></label>
-          <label class="inline-flex items-center gap-1.5 text-label-sm cursor-pointer"><input type="checkbox" data-kg-rel="PARASITIZES" checked class="rounded text-primary"> <span class="font-mono">PARASITIZES</span></label>
-          <label class="inline-flex items-center gap-1.5 text-label-sm cursor-pointer"><input type="checkbox" data-kg-rel="POLLINATES" checked class="rounded text-primary"> <span class="font-mono">POLLINATES</span></label>
-          <label class="inline-flex items-center gap-1.5 text-label-sm cursor-pointer"><input type="checkbox" data-kg-rel="HOST_OF" checked class="rounded text-primary"> <span class="font-mono">HOST_OF</span></label>
-          <label class="inline-flex items-center gap-1.5 text-label-sm cursor-pointer"><input type="checkbox" data-kg-rel="VECTOR_OF" checked class="rounded text-primary"> <span class="font-mono">VECTOR_OF</span></label>
-          <label class="inline-flex items-center gap-1.5 text-label-sm cursor-pointer"><input type="checkbox" data-kg-rel="PATHOGEN_OF" checked class="rounded text-primary"> <span class="font-mono">PATHOGEN_OF</span></label>
-          <label class="inline-flex items-center gap-1.5 text-label-sm cursor-pointer"><input type="checkbox" data-kg-rel="THRIVES_IN" checked class="rounded text-primary"> <span class="font-mono">THRIVES_IN</span></label>
-          <label class="inline-flex items-center gap-1.5 text-label-sm cursor-pointer"><input type="checkbox" data-kg-rel="SYMBIOTIC_WITH" checked class="rounded text-primary"> <span class="font-mono">SYMBIOTIC_WITH</span></label>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-outline">
-          <span class="font-mono text-mono-sm text-on-surface-muted">Vệt khám phá (chống chu trình):</span>
-          <div id="kg-trail" class="flex flex-wrap items-center gap-1.5"></div>
-        </div>
+        <label class="net-range" for="kg-conf-slider">Độ tin cậy tối thiểu <output id="kg-conf-label">75%</output>
+          <input type="range" id="kg-conf-slider" min="70" max="100" value="75">
+        </label>
+        <button id="net-more" type="button" aria-controls="net-kinds" aria-expanded="false">Loại quan hệ</button>
+        <button id="net-reset" type="button">Đặt lại bộ lọc</button>
+        <div id="net-kinds" role="group" aria-label="Loại quan hệ"></div>
       </section>
-
-      <!-- Graph + Inspector -->
-      <section class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-start">
-        <div class="lg:col-span-8 min-w-0 flex flex-col gap-3">
-          <div class="ds-card flex flex-wrap items-center justify-between gap-2 py-2.5 px-4">
-            <div class="flex flex-wrap items-center gap-3 text-label-sm">
-              <span class="font-semibold text-on-surface">Chú giải cạnh GloBI:</span>
-              <span class="inline-flex items-center gap-1.5 font-mono text-mono-sm text-primary-strong"><span class="inline-block w-3 h-0.5 bg-primary"></span>Bắt mồi / Ký sinh / Ký chủ</span>
-              <span class="inline-flex items-center gap-1.5 font-mono text-mono-sm text-primary"><span class="inline-block w-3 h-0.5 bg-accent"></span>Thụ phấn / Cộng sinh / Sinh cảnh</span>
-              <span class="inline-flex items-center gap-1.5 font-mono text-mono-sm text-error"><span class="inline-block w-3 h-0.5 bg-error"></span>Gây bệnh / Vector truyền bệnh</span>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <button id="kg-zoom-out" type="button" class="ds-btn ds-btn-outline ds-btn-sm" aria-label="Thu nhỏ đồ thị">−</button>
-              <span id="kg-zoom-label" class="font-mono text-mono-sm text-on-surface px-1.5 tabular-nums">100%</span>
-              <button id="kg-zoom-in" type="button" class="ds-btn ds-btn-outline ds-btn-sm" aria-label="Phóng to đồ thị">+</button>
-              <button id="kg-zoom-reset" type="button" class="ds-btn ds-btn-outline ds-btn-sm">Đặt lại</button>
+      <div class="net-grid">
+        <section class="net-chart" aria-label="Sơ đồ tương tác">
+          <div class="net-bar">
+            <strong id="kg-stats" role="status"></strong>
+            <div class="net-zoom">
+              <button id="kg-zoom-out" aria-label="Thu nhỏ">−</button>
+              <button id="kg-zoom-reset" aria-label="Đặt lại tỷ lệ"><span id="kg-zoom-label">100%</span></button>
+              <button id="kg-zoom-in" aria-label="Phóng to">+</button>
             </div>
           </div>
-          <div id="kg-svg-stage" class="ds-graph-stage p-3 min-h-[500px] overflow-hidden touch-none select-none cursor-grab"></div>
+          <div id="kg-svg-stage" tabindex="0" aria-label="Chọn nút hoặc đường nối. Có thể cuộn khi phóng to."></div>
+          <div class="net-bar net-caption">
+            <span>Chọn một nút hoặc đường nối để xem chi tiết.</span>
+            <a data-rbac-page="P165" id="net-pack" href="dataset-download.html">Tải dataset</a>
+          </div>
+        </section>
+        <aside id="kg-inspector" aria-live="polite"></aside>
+      </div>
+      <div id="kg-trail" aria-label="Lịch sử khám phá"></div>
+      <section class="net-records">
+        <div class="net-bar">
+          <h2>Quan hệ và nguồn tham khảo</h2>
+          <input type="search" id="net-search" placeholder="Tìm tên loài, quan hệ…" aria-label="Tìm trong danh sách tương tác">
         </div>
-        <aside class="lg:col-span-4 min-w-0">
-          <div class="ds-card flex flex-col gap-3">
-            <span class="font-mono text-mono-sm text-primary-strong uppercase">Thanh tra thực thể &amp; bằng chứng DOI</span>
-            <div id="kg-inspector"></div>
-          </div>
-        </aside>
+        <div id="net-rows"></div>
+        <p class="net-note">Dữ liệu minh họa của Biosphere Wiki ĐBSCL. Hãy kiểm tra tài liệu gốc trước khi trích dẫn.</p>
       </section>
     </div>
   </main>
@@ -232,10 +195,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </footer>
 
   <script src="../js/data.js"></script>
-  <script src="../js/illustrations.js"></script>
   <script src="../js/roles.js"></script>
   <script src="../js/wiki-store.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>
-  <script src="../js/science-pages.js"></script>
+  <script src="../js/illustrations.js"></script>
+  <script src="../js/network-data.js"></script>
+  <script src="../js/network.js"></script>
 </body></html>

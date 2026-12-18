@@ -74,7 +74,7 @@
             '<li><a href="'+href('pages/explore.html')+'">Danh mục loài</a></li>' +
             '<li><a href="'+href('pages/species.html')+'">Hồ sơ loài mẫu</a></li>' +
             '<li><a href="'+href('pages/taxonomy.html')+'">Cây phân loại học</a></li>' +
-            '<li><a href="'+href('pages/map.html')+'">Bản đồ phân bố 13 tỉnh</a></li>' +
+            '<li><a href="'+href('pages/map.html')+'">Bản đồ phân bố 2026</a></li>' +
           '</ul></div>' +
           '<div><h3>AI, Dữ liệu &amp; Học tập</h3><ul>' +
             '<li><a href="'+href('pages/identify.html')+'">Nhận diện bằng ảnh</a></li>' +
@@ -126,7 +126,7 @@
           '<div class="footer-box">' +
             '<h3 class="footer-box-title">Thông tin vận hành &amp; Kết nối dữ liệu</h3>' +
             '<ul class="footer-contact-list">' +
-              '<li><span class="footer-contact-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 1 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg></span><span><strong>Phạm vi:</strong> 13 tỉnh thành Đồng bằng sông Cửu Long (4 mùa nước khô, đầu mưa, nước nổi, cuối lũ).</span></li>' +
+              '<li><span class="footer-contact-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 1 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg></span><span><strong>Phạm vi:</strong> 5 đơn vị vùng lõi ĐBSCL và Tây Ninh liên kết (đối chiếu 13 tỉnh, thành cũ).</span></li>' +
               '<li><span class="footer-contact-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span><strong>SLA kiểm duyệt tham chiếu:</strong> Làn nhanh 3 ngày · Làn sâu 7 ngày · Cảnh báo nhạy cảm 24 giờ.</span></li>' +
               '<li><span class="footer-contact-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 17l6-6-6-6M12 19h8"/></svg></span><span><strong>Kiến trúc đồng bộ:</strong> Nguồn UI HTML/CSS/JS thuần cho ASP.NET Core .NET 10 &amp; Web Forms 4.8.1.</span></li>' +
               '<li><span class="footer-contact-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span><span><strong>Đóng góp &amp; phản hồi sai nguồn:</strong> Gửi trực tiếp qua <a href="'+href('pages/contribute.html')+'">cổng Đóng góp thực địa</a>.</span></li>' +
@@ -206,9 +206,9 @@
       },
       map: {
         kicker: 'Phân hệ 02 · Địa sinh học',
-        title: 'Bản Đồ 13 Tỉnh & Mùa Nước',
+        title: 'Địa giới 2026 & Mùa nước',
         desc: 'Theo dõi điểm ghi nhận theo mùa khô, đầu mưa, nước nổi và cuối lũ; so sánh tương đồng Jaccard giữa các tỉnh và tự động làm mờ tọa độ loài quý hiếm.',
-        tags: ['13 tỉnh ĐBSCL', '4 mùa nước', 'Che tọa độ nhạy cảm'],
+        tags: ['5 đơn vị + Tây Ninh', '4 mùa nước', 'Che tọa độ nhạy cảm'],
         href: href('pages/map.html'),
         cta: 'Xem bản đồ phân bố →'
       },

@@ -39,6 +39,8 @@ async def smoke():
 
 async def check(page, file, errors):
     await page.goto(file.as_uri(), wait_until='domcontentloaded', timeout=6000)
+    if file.name == 'species-360.html':
+        await page.wait_for_url('**/species.html', wait_until='domcontentloaded', timeout=5000)
     await page.evaluate('document.fonts.ready')
     if not await page.evaluate('!!window.WIKI_MANIFEST && !!document.querySelector("main")'):
         errors.append((file.name, 'missing shell or main'))

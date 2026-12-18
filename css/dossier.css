@@ -1,0 +1,43 @@
+#sp-jump-nav {position:sticky;top:69px;z-index:15;display:flex;align-items:center;gap:12px;padding:10px 16px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-sm);color:var(--ink)}
+#sp-jump-nav label,#sp-jump-nav a {display:flex;gap:8px;align-items:center;color:var(--primary-strong);font:500 .87rem var(--font-mono)}
+#sp-jump-nav :is(button,select,a) {min-height:44px;border-radius:10px;font-size:.9rem}
+#sp-jump-nav button,#sp-chapter {background:var(--surface-2);border:1px solid var(--border);padding:8px 12px;color:var(--ink)}
+#sp-jump-nav button[aria-pressed=true] {color:var(--primary-strong);background:var(--primary-soft)}
+#sp-chapter {flex:1;max-width:410px;margin-right:auto;min-width:0;appearance:auto}
+#sp-chapters {display:grid;gap:22px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#sp-chapters [data-chapter] {scroll-margin-top:155px;min-width:0;overflow-wrap:anywhere;height:auto}
+#sp-chapters [data-chapter]:focus {outline:none}
+#sp-chapters :is(#sec-overview,#sec-lifecycle,#sec-ecology,#sec-distribution,#sec-ipm,#sec-records,#sec-observations,#sec-related,#sec-references),#sp-chapters:has([hidden][data-chapter]) > [data-chapter] {grid-column:1/-1}
+#sp-chapters :is(#sec-ai,#sec-meta),#sp-chapters .dossier-block {grid-column:1/-1}
+#sp-chapters .dossier-block {padding:22px;border-radius:var(--radius-md);background:var(--surface);border:1px solid var(--border)}
+#sp-chapters #sec-ecology:has(#sp-web) {display:grid;grid-template-columns:1fr minmax(0,1.35fr);gap:14px 24px;align-content:center}
+#sp-web {grid-column:2;grid-row:1/6;align-self:center}
+#sec-ecology > :where(:not(#sp-web,.chapter-note)){grid-column:1}
+#sec-ecology .chapter-note {grid-column:2;grid-row:6;color:var(--muted);font-size:.86rem}
+#sp-chapters .dossier-block {display:flex;flex-direction:column;gap:14px;align-items:start;line-height:1.65}
+.dossier-block h2 {font:600 clamp(1.5rem,2vw,2rem)/1.15 var(--font-serif)}
+.dossier-block a {font-weight:500;color:var(--primary-strong)}
+.dossier-block a:hover {text-decoration:underline}
+#sp-pager {display:flex;justify-content:space-between}
+#sp-pager button:disabled {opacity:.55;cursor:default}
+.dossier-more {max-width:1300px;width:92%;margin:24px auto}
+#sec-identity > * {min-width:0}
+#sec-identity :is(a,button):not(.sp-thumb) {min-height:44px}
+#sec-identity header {overflow-wrap:anywhere}
+#sp-chapters table {min-width:28rem}
+@media(max-width:980px) {
+ #sp-chapters {grid-template-columns:minmax(0,1fr)}
+ #sp-chapters #sec-ecology:has(#sp-web) {display:flex}
+ #sp-chapters [data-chapter] > div {min-width:0;max-width:100%}
+ #sp-chapters [data-chapter] .shrink-0 {flex-shrink:1}
+ #sp-jump-nav {gap:6px;padding:6px}
+ #sp-jump-nav button,#sp-chapter {font-size:.8rem;padding-inline:6px}
+ #sp-jump-nav label {display:none}
+ #sp-jump-nav a {width:32px;justify-content:center}
+ #sp-chapters #sec-meta .grid {grid-template-columns:repeat(auto-fit,minmax(76px,1fr))}
+}
+@media print {
+ #sp-jump-nav,#sp-pager,body > header,#top button {display:none!important}
+ #sp-chapters {display:block}
+ #sp-chapters > [data-chapter][hidden] {display:block!important}
+}

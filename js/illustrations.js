@@ -294,16 +294,76 @@ window.WIKI_ART = (function () {
     '</svg>';
   }
 
+  const insects = {
+      'nhen-soi': ['Nhện sói','Pardosa pseudoannulata', `
+        <ellipse cy="10" rx="9" ry="13" fill="currentColor" fill-opacity=".18"/>
+        <ellipse cy="-6" rx="8" ry="9"/><path d="M-3 -14l-2 -6M3 -14l2 -6M0 2v18M-4 7l4 4 4 -4M-4 12l4 4 4 -4"/>
+        ${[1,-1].map(side=>`<g transform="scale(${side} 1)"><path d="M6 -10L16 -17 19 -28 26 -32M7 -6L22 -10 29 -19 35 -18M8 -1L23 2 30 10 36 11M7 4L19 15 21 27 27 31"/><circle cx="3" cy="-9" r="1.1" fill="currentColor"/></g>`).join('')}`],
+      'ong-ky-sinh': ['Ong ký sinh','Anagrus nilaparvatae', `
+        <g transform="rotate(-32)">
+          <path d="M0 -16Q-6 -24 -15 -29M0 -16Q6 -24 15 -29M0 5L-19 13 -25 24M0 5L18 12 24 25M0 -4L-11 -13 -20 -12M0 -4L11 -13 20 -12"/>
+          <path d="M-3 -5Q-36 -20 -34 -6Q-31 8 -3 -1M3 -5Q36 -20 34 -6Q31 8 3 -1M-3 0Q-25 18 -26 6L-14 2M3 0Q25 18 26 6L14 2"/>
+          <circle cy="-12" r="5" fill="currentColor"/><ellipse cy="-3" rx="4" ry="6"/>
+          <path d="M0 3C-10 14 -5 21 0 27C5 21 10 14 0 3ZM-5 14H5M-4 19H4M0 27V35" fill="currentColor" fill-opacity=".3"/>
+        </g>`],
+      'ray-nau': ['Rầy nâu','Nilaparvata lugens', `
+        <g transform="rotate(-25) scale(1.1)">
+          <path d="M-6 -19L-13 -29 -21 -34M6 -19L13 -29 21 -34M-10 -10L-18 -16 -25 -26M10 -10L18 -16 25 -26M-10 -3L-24 0 -30 10M10 -3L24 0 30 10M-11 5L-25 17 -23 31 -30 35M11 5L25 17 23 31 30 35"/>
+          <path d="M-11 -10Q-10 -25 0 -24Q10 -25 11 -10L0 -3ZM-11 -10Q-18 17 -2 31L0 -3L2 31Q18 17 11 -10" fill="currentColor" fill-opacity=".15"/>
+          <path d="M-8 -12L0 -15 8 -12M-10 -7L-2 18M10 -7L2 18M-11 1L-5 9M11 1L5 9M-8 15L-2 23M8 15L2 23"/>
+          <circle cx="-6" cy="-20" r="2" fill="currentColor"/><circle cx="6" cy="-20" r="2" fill="currentColor"/>
+        </g>`],
+      'lua-mua-noi': ['Lúa mùa nổi','Oryza sativa', `
+        <path d="M-5 34Q-6 -27 19 -32M-7 30Q-31 -14 -28 -25Q-11 -7 -7 30ZM-3 28Q4 0 27 -8Q12 -7 -3 28ZM-18 34H15"/>
+        ${[0,1,2,3,4,5].map(i=>`<g transform="translate(${14-i*3} ${i*6-27}) rotate(26)"><ellipse cx="-5" rx="2.5" ry="5" transform="rotate(-35)" fill="currentColor" fill-opacity=".24"/><ellipse cx="5" rx="2.5" ry="5" transform="rotate(35)"/></g>`).join('')}`],
+      'dao-on': ['Bệnh đạo ôn','Pyricularia oryzae', `
+        <path d="M-24 26Q-24 -16 31 -30Q27 18 -24 26Z" fill="currentColor" fill-opacity=".12"/>
+        <path d="M-30 32L24 -23M-12 14L-10 -4M-4 6L12 6M7 -5L10 -19"/>
+        <g fill="var(--danger)" stroke="none"><path d="M-15 3Q-15 -7 -5 -12Q-6 -3 -15 3M0 15Q3 7 15 9Q9 16 0 15M10 -4Q12 -13 22 -14Q18 -5 10 -4"/></g>`]
+    };
+
+  // A rice-field food web. Direction follows the source and target of each dataset edge.
   function knowledgeGraphSVG() {
-    return '<svg viewBox="0 0 340 190" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Đồ thị tri thức sinh học ĐBSCL">' +
-      '<g stroke="currentColor" stroke-opacity="0.4" stroke-width="1.5"><line x1="170" y1="95" x2="62" y2="42"/><line x1="170" y1="95" x2="278" y2="42"/><line x1="170" y1="95" x2="62" y2="150"/><line x1="170" y1="95" x2="278" y2="150"/></g>' +
-      '<g font-family="var(--font-sans)" font-size="10" font-weight="700">' +
-        '<circle cx="170" cy="95" r="28" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2"/><text x="170" y="99" text-anchor="middle" fill="currentColor">Rầy nâu</text>' +
-        '<rect x="16" y="24" width="92" height="34" rx="10" fill="var(--surface)" stroke="currentColor" stroke-width="1.4"/><text x="62" y="45" text-anchor="middle" fill="currentColor">Nhện sói</text>' +
-        '<rect x="232" y="24" width="92" height="34" rx="10" fill="var(--surface)" stroke="currentColor" stroke-width="1.4"/><text x="278" y="45" text-anchor="middle" fill="currentColor">Ong ký sinh</text>' +
-        '<rect x="16" y="132" width="92" height="34" rx="10" fill="var(--surface)" stroke="currentColor" stroke-width="1.4"/><text x="62" y="153" text-anchor="middle" fill="currentColor">Lúa mùa nổi</text>' +
-        '<rect x="232" y="132" width="92" height="34" rx="10" fill="var(--surface)" stroke="currentColor" stroke-width="1.4"/><text x="278" y="153" text-anchor="middle" fill="currentColor">Bệnh Đạo ôn</text>' +
-      '</g></svg>';
+    const prefix = location.pathname.includes('/pages/') ? '' : 'pages/';
+    const marker = 'food-arrow-' + (document.querySelectorAll('.web-plate').length + 1);
+    function node(id,x,y,r) {
+      const [name,latin,art] = insects[id];
+      return `<a class="web-node ${r>50?'web-core':''}" href="${prefix}species.html?id=${id}" aria-label="Hồ sơ ${name}" transform="translate(${x} ${y})">
+        <title>Mở hồ sơ ${name}</title>
+        <circle class="web-medal" r="${r}"/>
+        <g class="web-ink" transform="scale(.9)" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">${art}</g>
+        <text class="web-name" y="${r+23}">${name}</text><text class="web-latin" y="${r+43}">${latin}</text>
+      </a>`;
+    }
+    function edge(d,x,y,label) {
+      return `<path d="${d}" stroke="currentColor" stroke-width="2" stroke-linecap="round" marker-end="url(#${marker})"/>
+        <text class="web-rel" x="${x}" y="${y}">${label}</text>`;
+    }
+    // The two layouts have different aspect ratios to keep the names readable on phones.
+    function chart(mobile) {
+      const [w,h,x,y] = mobile ? [360,546,180,226] : [660,380,305,171];
+      return `<svg xmlns="http://www.w3.org/2000/svg" class="web-plate ${mobile?'web-mobile':'web-wide'}" viewBox="0 0 ${w} ${h}" role="group" text-anchor="middle" fill="none" aria-label="Quan hệ giữa rầy nâu, thiên địch, lúa và bệnh đạo ôn">
+        <defs><marker id="${marker}${mobile?'m':'w'}" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3 0 6 1.5 3Z" fill="var(--primary-strong)"/></marker></defs>
+        <g stroke="currentColor" opacity=".14"><circle cx="${x}" cy="${y}" r="77" stroke-dasharray="1 5" stroke-width="4"/><circle cx="${x}" cy="${y}" r="89"/><circle cx="${x}" cy="${y}" r="115" stroke-dasharray="3 7"/></g>
+        ${mobile ? [
+          edge('M129 70Q159 87 159 157',114,162,'Săn mồi'),
+          edge('M231 70Q201 87 201 157',249,162,'Ký sinh'),
+          edge('M128 267Q72 296 82 374',142,350,'Chích hút'),
+          edge('M228 425Q180 396 132 425',180,407,'Gây bệnh')
+        ].join('').replaceAll(marker,marker+'m') : [
+          edge('M141 73C196 73 211 120 248 137',202,79,'Săn mồi'),
+          edge('M141 277C197 277 209 228 248 207',201,271,'Ký sinh'),
+          edge('M370 164C443 162 448 84 512 77',444,102,'Chích hút'),
+          edge('M562 230L562 177',610,206,'Gây bệnh')
+        ].join('').replaceAll(marker,marker+'w')}
+        ${node('nhen-soi',mobile?80:89,mobile?60:73,43)}
+        ${node('ong-ky-sinh',mobile?280:89,mobile?60:277,43)}
+        ${node('ray-nau',x,y,58)}
+        ${node('lua-mua-noi',mobile?81:562,mobile?425:76,43)}
+        ${node('dao-on',mobile?279:562,mobile?425:281,43)}
+      </svg>`;
+    }
+    return chart(false) + chart(true);
   }
 
   function phylogenyTreeSVG() {
@@ -345,6 +405,7 @@ window.WIKI_ART = (function () {
     aiVisionSVG: aiVisionSVG,
     darwinCoreSVG: darwinCoreSVG,
     knowledgeGraphSVG: knowledgeGraphSVG,
+    specimenInk: id => insects[id]?.[2],
     phylogenyTreeSVG: phylogenyTreeSVG,
     jetsonEdgeSVG: jetsonEdgeSVG,
     certificateSealSVG: certificateSealSVG

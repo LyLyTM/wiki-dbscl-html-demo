@@ -87,6 +87,7 @@ globalThis.tailwind.config = {
     }
   </style>
 <style>.skip{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}.skip:focus{left:8px;top:8px;width:auto;height:auto;padding:10px 16px;z-index:99;background:#0D6847;color:#FFFFFF;border-radius:8px}</style><meta name="description" content="Sơ đồ và bảng tương tác cây — sâu hại — thiên địch — thụ phấn tra được hai chiều.">
+  <link rel="stylesheet" href="../css/network.css">
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
 
@@ -119,58 +120,55 @@ globalThis.tailwind.config = {
   </header>
 
   <main id="main-ecology" class="pb-3xl">
-
-<section class="w-full max-w-[min(1440px,96vw)] mx-auto px-xl pt-2xl pb-xl">
-  <div class="grid grid-cols-1  gap-xl items-end">
-    <div>
-      <p class="font-mono text-mono-sm text-primary-strong">FR-13 · FR-14 — BẢN ĐỒ TƯƠNG TÁC CẤP HỆ SINH THÁI</p>
-      <h1 class="mt-sm font-headline text-headline-lg text-on-surface text-balance">Mạng liên kết sinh thái ĐBSCL</h1>
-      <p class="mt-md max-w-[68ch] font-body text-body-lg text-on-surface-muted text-pretty">Tổng quan lưới thức ăn hai chiều toàn vùng (Cây ký chủ ↔ Sâu hại ↔ Thiên địch ↔ Thụ phấn). Để phân tích chuyên sâu 4 trục sinh thái của từng loài cụ thể (dải mặn/pH, hiện tượng học 12 tháng), xem <a href="species-ecology.html" class="text-primary-strong underline font-medium">Sinh thái học 4 trục (P51)</a>.</p>
-      <div class="mt-lg flex flex-wrap gap-sm"><a href="species-ecology.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg transition-colors">Sinh thái 4 trục (P51)</a><a href="plants.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-surface-card border border-outline text-on-surface hover:border-primary font-body text-label-lg transition-colors">Cây trồng</a><a href="taxonomy.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-surface-card border border-outline text-on-surface hover:border-primary font-body text-label-lg transition-colors">Cây phân loại</a></div>
+    <div id="kg-app" data-network="ecology">
+      <header class="net-title">
+        <div>
+          <nav><a href="../index.html">Trang chủ</a> / <a href="explore.html">Tra cứu</a></nav>
+          <h1>Mạng liên kết sinh thái</h1>
+          <p>Theo dõi quan hệ giữa cây ký chủ, sâu hại và thiên địch theo sinh cảnh.</p>
+        </div>
+        <div class="net-links"><a href="knowledge-graph.html">Đồ thị tri thức</a><a href="plants.html">Cây trồng</a><a href="taxonomy.html">Phân loại</a><a href="species-ecology.html">Sinh thái loài</a></div>
+      </header>
+      <section class="net-controls" aria-label="Lọc liên kết">
+        <div id="eco-scenes" class="net-tabs" role="group" aria-label="Sinh cảnh">
+          <button data-scene="rice">Ruộng lúa</button>
+          <button data-scene="garden">Vườn cây</button>
+          <button data-scene="wetland">Đất ngập nước</button>
+          <button data-scene="mangrove">Rừng ngập mặn</button>
+        </div>
+        <button id="net-more" type="button" aria-controls="net-kinds" aria-expanded="false">Loại quan hệ</button>
+        <button id="net-reset" type="button">Đặt lại bộ lọc</button>
+        <div id="net-kinds" role="group" aria-label="Loại quan hệ"></div>
+      </section>
+      <div class="net-grid">
+        <section class="net-chart" aria-label="Sơ đồ tương tác">
+          <div class="net-bar">
+            <strong id="kg-stats" role="status"></strong>
+            <div class="net-zoom">
+              <button id="kg-zoom-out" aria-label="Thu nhỏ">−</button>
+              <button id="kg-zoom-reset" aria-label="Đặt lại tỷ lệ"><span id="kg-zoom-label">100%</span></button>
+              <button id="kg-zoom-in" aria-label="Phóng to">+</button>
+            </div>
+          </div>
+          <div id="kg-svg-stage" tabindex="0" aria-label="Chọn nút hoặc đường nối. Có thể cuộn khi phóng to."></div>
+          <div class="net-bar net-caption">
+            <span>Chọn một nút hoặc đường nối để xem chi tiết.</span>
+            <a data-rbac-page="P165" id="net-pack" href="dataset-download.html">Tải dataset</a>
+          </div>
+        </section>
+        <aside id="kg-inspector" aria-live="polite"></aside>
+      </div>
+      <div id="kg-trail" aria-label="Lịch sử khám phá"></div>
+      <section class="net-records">
+        <div class="net-bar">
+          <h2>Các tương tác trong sinh cảnh</h2>
+          <input type="search" id="net-search" placeholder="Tìm tên loài, quan hệ…" aria-label="Tìm trong danh sách tương tác">
+        </div>
+        <div id="net-rows"></div>
+        <p class="net-note">Dữ liệu minh họa của Biosphere Wiki ĐBSCL. Hãy kiểm tra tài liệu gốc trước khi trích dẫn.</p>
+      </section>
     </div>
-    
-  </div>
-</section>
-<section class="w-full max-w-[min(1440px,96vw)] mx-auto px-xl">
-  <div class="rounded-xl border border-outline bg-surface-card p-lg overflow-x-auto">
-    <svg viewBox="0 0 900 360" role="img" aria-label="Sơ đồ mạng: lúa ở trung tâm nối với rầy nâu, sâu cuốn lá, ong ký sinh, nhện sói; sen và tràm nối với ong mật" class="w-full min-w-[620px]">
-      <rect x="370" y="140" width="160" height="64" rx="12" fill="#0D6847"></rect>
-      <text x="450" y="168" text-anchor="middle" fill="#FFFFFF" font-size="17" font-weight="600">Lúa mùa nổi</text>
-      <text x="450" y="190" text-anchor="middle" fill="#FFFFFF" font-size="12">Oryza sativa</text>
-      <g stroke="#52A882" stroke-width="2" fill="none">
-        <path d="M370 160 L190 90"/><path d="M370 185 L190 200"/><path d="M530 155 L720 80"/>
-        <path d="M530 180 L720 170"/><path d="M530 200 L700 280"/>
-      </g>
-      <g font-size="15" fill="#161B19" font-weight="600">
-        <circle cx="150" cy="85" r="8" fill="#C94040"/><text x="60" y="68">Rầy nâu</text>
-        <circle cx="150" cy="200" r="8" fill="#C94040"/><text x="45" y="228">Sâu cuốn lá nhỏ</text>
-        <circle cx="760" cy="78" r="8" fill="#188058"/><text x="715" y="60">Ong ký sinh trứng</text>
-        <circle cx="760" cy="170" r="8" fill="#188058"/><text x="735" y="152">Nhện sói</text>
-        <circle cx="740" cy="282" r="8" fill="#52A882"/><text x="705" y="308">Ong mật nội</text>
-      </g>
-      <g stroke="#E5DFD2" stroke-width="1.5" fill="none" stroke-dasharray="5 4">
-        <path d="M158 92 C300 40, 560 30, 748 68"/><path d="M158 208 C320 260, 540 300, 728 288"/>
-      </g>
-    </svg>
-    <p class="mt-md font-body text-label-sm text-on-surface-muted">Đỏ: gây hại · Xanh đậm: thiên địch · Xanh nhạt: thụ phấn. Nét đứt: quan hệ gián tiếp qua chuỗi thức ăn.</p>
-  </div>
-</section>
-<section class="w-full max-w-[min(1440px,96vw)] mx-auto px-xl mt-3xl">
-  <div class="mb-lg"><h2 class="font-headline text-headline-md text-on-surface text-balance">Bảng tương tác hai chiều</h2><p class="mt-xs max-w-[72ch] font-body text-body-md text-on-surface-muted">Tra được cả hai hướng: từ cây tìm sâu hại, từ thiên địch tìm loài nó kiểm soát.</p></div>
-  <div class="flex flex-wrap gap-sm mb-lg" role="group" aria-label="Lọc nhóm quan hệ">
-    <button type="button" data-filter="all" aria-pressed="true" class="ui-press filter-btn filter-on px-md py-xs min-h-11 rounded-full border border-outline bg-surface-card font-body text-label-lg">Tất cả</button>
-    <button type="button" data-filter="gâyhại" aria-pressed="false" class="ui-press filter-btn px-md py-xs min-h-11 rounded-full border border-outline bg-surface-card font-body text-label-lg">Gây hại</button>
-    <button type="button" data-filter="thiênđịch" aria-pressed="false" class="ui-press filter-btn px-md py-xs min-h-11 rounded-full border border-outline bg-surface-card font-body text-label-lg">Thiên địch</button>
-    <button type="button" data-filter="thụphấn" aria-pressed="false" class="ui-press filter-btn px-md py-xs min-h-11 rounded-full border border-outline bg-surface-card font-body text-label-lg">Thụ phấn</button>
-  </div>
-  <div class="overflow-x-auto rounded-xl border border-outline bg-surface-card px-lg">
-    <table class="w-full min-w-[680px]"><caption class="sr-only">Danh sách tương tác sinh thái</caption>
-    <thead><tr class="border-b border-outline text-left"><th scope="col" class="py-md pr-md font-body text-label-lg text-on-surface">Loài A</th><th scope="col" class="py-md pr-md font-body text-label-lg text-on-surface">Quan hệ</th><th scope="col" class="py-md pr-md font-body text-label-lg text-on-surface">Loài B</th><th scope="col" class="py-md font-body text-label-lg text-on-surface">Nhóm</th></tr></thead>
-    <tbody><tr class="eco-row border-b border-outline" data-rel="gâyhại"><td class="py-md pr-md font-body text-label-lg text-on-surface">Lúa mùa nổi</td><td class="py-md pr-md text-center font-body text-on-surface-muted" aria-hidden="true">— Ký chủ chính →</td><td class="py-md pr-md font-body text-label-lg text-on-surface">Rầy nâu</td><td class="py-md"><span class="inline-flex items-center px-sm py-xs rounded-full border font-body text-label-sm bg-error text-on-error border-error">gâyhại</span></td></tr><tr class="eco-row border-b border-outline" data-rel="gâyhại"><td class="py-md pr-md font-body text-label-lg text-on-surface">Lúa mùa nổi</td><td class="py-md pr-md text-center font-body text-on-surface-muted" aria-hidden="true">— Ký chủ chính →</td><td class="py-md pr-md font-body text-label-lg text-on-surface">Sâu cuốn lá nhỏ</td><td class="py-md"><span class="inline-flex items-center px-sm py-xs rounded-full border font-body text-label-sm bg-error text-on-error border-error">gâyhại</span></td></tr><tr class="eco-row border-b border-outline" data-rel="thiênđịch"><td class="py-md pr-md font-body text-label-lg text-on-surface">Rầy nâu</td><td class="py-md pr-md text-center font-body text-on-surface-muted" aria-hidden="true">— Ký sinh trứng →</td><td class="py-md pr-md font-body text-label-lg text-on-surface">Ong ký sinh trứng rầy</td><td class="py-md"><span class="inline-flex items-center px-sm py-xs rounded-full border font-body text-label-sm bg-primary-strong text-on-primary-strong border-primary-strong">thiênđịch</span></td></tr><tr class="eco-row border-b border-outline" data-rel="thiênđịch"><td class="py-md pr-md font-body text-label-lg text-on-surface">Rầy nâu</td><td class="py-md pr-md text-center font-body text-on-surface-muted" aria-hidden="true">— Ăn thịt →</td><td class="py-md pr-md font-body text-label-lg text-on-surface">Nhện sói</td><td class="py-md"><span class="inline-flex items-center px-sm py-xs rounded-full border font-body text-label-sm bg-primary-strong text-on-primary-strong border-primary-strong">thiênđịch</span></td></tr><tr class="eco-row border-b border-outline" data-rel="thiênđịch"><td class="py-md pr-md font-body text-label-lg text-on-surface">Lúa mùa nổi</td><td class="py-md pr-md text-center font-body text-on-surface-muted" aria-hidden="true">— Vòng đời dưới nước ruộng →</td><td class="py-md pr-md font-body text-label-lg text-on-surface">Chuồn chuồn kim</td><td class="py-md"><span class="inline-flex items-center px-sm py-xs rounded-full border font-body text-label-sm bg-primary-strong text-on-primary-strong border-primary-strong">thiênđịch</span></td></tr><tr class="eco-row border-b border-outline" data-rel="thụphấn"><td class="py-md pr-md font-body text-label-lg text-on-surface">Xoài cát Hòa Lộc</td><td class="py-md pr-md text-center font-body text-on-surface-muted" aria-hidden="true">— Thụ phấn hoa →</td><td class="py-md pr-md font-body text-label-lg text-on-surface">Ong mật nội</td><td class="py-md"><span class="inline-flex items-center px-sm py-xs rounded-full border font-body text-label-sm bg-surface-card border-primary text-primary-strong">thụphấn</span></td></tr><tr class="eco-row border-b border-outline" data-rel="thụphấn"><td class="py-md pr-md font-body text-label-lg text-on-surface">Quýt hồng</td><td class="py-md pr-md text-center font-body text-on-surface-muted" aria-hidden="true">— Thụ phấn hoa →</td><td class="py-md pr-md font-body text-label-lg text-on-surface">Ong mật nội</td><td class="py-md"><span class="inline-flex items-center px-sm py-xs rounded-full border font-body text-label-sm bg-surface-card border-primary text-primary-strong">thụphấn</span></td></tr><tr class="eco-row border-b border-outline" data-rel="thụphấn"><td class="py-md pr-md font-body text-label-lg text-on-surface">Sen hồng</td><td class="py-md pr-md text-center font-body text-on-surface-muted" aria-hidden="true">— Đẻ trứng, thụ phấn phụ →</td><td class="py-md pr-md font-body text-label-lg text-on-surface">Bướm vàng</td><td class="py-md"><span class="inline-flex items-center px-sm py-xs rounded-full border font-body text-label-sm bg-surface-card border-primary text-primary-strong">thụphấn</span></td></tr><tr class="eco-row border-b border-outline" data-rel="thụphấn"><td class="py-md pr-md font-body text-label-lg text-on-surface">Tràm</td><td class="py-md pr-md text-center font-body text-on-surface-muted" aria-hidden="true">— Thụ phấn mùa hoa tràm →</td><td class="py-md pr-md font-body text-label-lg text-on-surface">Ong mật nội</td><td class="py-md"><span class="inline-flex items-center px-sm py-xs rounded-full border font-body text-label-sm bg-surface-card border-primary text-primary-strong">thụphấn</span></td></tr><tr class="eco-row border-b border-outline" data-rel="khác"><td class="py-md pr-md font-body text-label-lg text-on-surface">Đước đôi</td><td class="py-md pr-md text-center font-body text-on-surface-muted" aria-hidden="true">— Vòng đời ngập mặn →</td><td class="py-md pr-md font-body text-label-lg text-on-surface">Cua đỏ đi biển</td><td class="py-md"><span class="inline-flex items-center px-sm py-xs rounded-full border font-body text-label-sm bg-surface border-outline text-on-surface-muted">khác</span></td></tr></tbody></table>
-  </div>
-</section>
-<script>(function(){var bs=document.querySelectorAll('[data-filter]');bs.forEach(function(b){b.addEventListener('click',function(){bs.forEach(function(x){x.setAttribute('aria-pressed','false');x.classList.remove('filter-on');});b.setAttribute('aria-pressed','true');b.classList.add('filter-on');var f=b.getAttribute('data-filter');document.querySelectorAll('.eco-row').forEach(function(r){r.style.display=(f==='all'||r.getAttribute('data-rel')===f)?'':'none';});});});})();</script>
-</main>
+  </main>
 
   <!-- Shell Footer -->
   <footer class="bg-surface border-t border-outline">
@@ -196,7 +194,7 @@ globalThis.tailwind.config = {
               <li><a href="../index.html" class="hover:text-primary-strong">Trang chủ Portfolio</a></li>
               <li><a href="explore.html" class="hover:text-primary-strong">Danh mục loài</a></li>
               <li><a href="taxonomy.html" class="hover:text-primary-strong">Cây phân loại học</a></li>
-              <li><a href="map.html" class="hover:text-primary-strong">Bản đồ 13 tỉnh</a></li>
+              <li><a href="map.html" class="hover:text-primary-strong">Bản đồ 2026</a></li>
             </ul>
           </div>
           <div class="flex flex-col gap-sm">
@@ -240,6 +238,8 @@ globalThis.tailwind.config = {
   <script src="../js/roles.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>
-  <script src="../js/admin-interactive.js"></script>
+  <script src="../js/illustrations.js"></script>
+  <script src="../js/network-data.js"></script>
+  <script src="../js/network.js"></script>
 </body>
 </html>

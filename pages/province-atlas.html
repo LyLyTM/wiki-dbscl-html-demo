@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="vi"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>P141 — Bản đồ Vector 13 tỉnh ĐBSCL — Biosphere Wiki ĐBSCL</title>
+  <title>P141 — Atlas loài ĐBSCL 2026 — Biosphere Wiki ĐBSCL</title>
   <link rel="stylesheet" href="../assets/styles/1480b1d9.css">
   <link rel="stylesheet" href="../assets/fonts/fonts.css">
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
@@ -61,6 +61,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </style>
   <link rel="stylesheet" href="../css/fluid.css">
   <link rel="stylesheet" href="../css/stitch-bridge.css">
+  <link rel="stylesheet" href="../css/atlas-map.css">
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
   <a href="#main-content" class="skip sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 ds-btn ds-btn-sm">Bỏ qua đến nội dung chính</a>
@@ -98,11 +99,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span aria-hidden="true">›</span>
             <a href="map.html" class="hover:text-primary-strong">Bản đồ</a>
             <span aria-hidden="true">›</span>
-            <span class="text-on-surface font-medium">Atlas Vector 13 tỉnh</span>
+            <span class="text-on-surface font-medium">Atlas loài 2026</span>
           </nav>
-          <span class="font-mono text-mono-sm uppercase tracking-wider text-primary-strong">P141 · Đối chiếu 13 tỉnh lịch sử &amp; 5 đơn vị NQ 202/2025/QH15 (BR-18)</span>
-          <h1 class="font-display text-headline-lg text-on-surface">Bản Đồ Vector 13 Tỉnh ĐBSCL &amp; Mật Độ Loài</h1>
-          <p class="font-body text-body-md text-on-surface-muted max-w-[780px]">Bấm chọn trực tiếp từng vùng tỉnh trên bản đồ SVG tương tác để lọc loài phân bố, quan sát thực địa SD-2 (đã ẩn/làm mờ tọa độ nhạy cảm BR-02) và đối chiếu quy hoạch hợp nhất 5 đơn vị.</p>
+          <span class="font-mono text-mono-sm uppercase tracking-wider text-primary-strong">Địa giới từ 01/07/2025 · NQ 202/2025/QH15</span>
+          <h1 class="font-display text-headline-lg text-on-surface">Phân bố loài theo địa giới 2026</h1>
+          <p class="font-body text-body-md text-on-surface-muted max-w-[780px]">Chọn một trong 5 đơn vị vùng lõi hoặc Tây Ninh để xem các loài và quan sát theo địa bàn cũ. Mỗi loài chỉ được tính một lần cho mỗi đơn vị.</p>
         </div>
         <div class="flex flex-wrap items-center gap-sm shrink-0">
           <a href="protected-areas.html" class="ds-btn ds-btn-outline ds-btn-sm">7 Khu bảo tồn</a>
@@ -114,27 +115,29 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <section id="province-atlas-app" class="max-w-[1360px] mx-auto px-4 sm:px-xl pt-lg flex flex-col gap-lg">
       <!-- Chọn nhanh 5 đơn vị NQ 202 -->
       <div class="rounded-lg bg-surface-card border border-outline p-md soft-card flex flex-wrap items-center gap-sm">
-        <span class="font-body text-label-sm font-semibold text-on-surface mr-xs">Chọn nhanh cụm NQ 202/2025/QH15:</span>
-        <button type="button" data-pa-prov="An Giang" class="ds-btn ds-btn-outline ds-btn-sm">An Giang (AG+KG)</button>
-        <button type="button" data-pa-prov="Cần Thơ" class="ds-btn ds-btn-outline ds-btn-sm">Cần Thơ (CT+HG+ST)</button>
-        <button type="button" data-pa-prov="Đồng Tháp" class="ds-btn ds-btn-outline ds-btn-sm">Đồng Tháp (ĐT+TG)</button>
-        <button type="button" data-pa-prov="Vĩnh Long" class="ds-btn ds-btn-outline ds-btn-sm">Vĩnh Long (VL+BT+TV)</button>
-        <button type="button" data-pa-prov="Cà Mau" class="ds-btn ds-btn-outline ds-btn-sm">Cà Mau (CM+BL)</button>
+        <span class="font-body text-label-sm font-semibold text-on-surface mr-xs">Vùng lõi</span>
+        <button type="button" data-pa-prov="An Giang" class="ds-btn ds-btn-outline ds-btn-sm">An Giang</button>
+        <button type="button" data-pa-prov="Cần Thơ" class="ds-btn ds-btn-outline ds-btn-sm">TP. Cần Thơ</button>
+        <button type="button" data-pa-prov="Đồng Tháp" class="ds-btn ds-btn-outline ds-btn-sm">Đồng Tháp</button>
+        <button type="button" data-pa-prov="Vĩnh Long" class="ds-btn ds-btn-outline ds-btn-sm">Vĩnh Long</button>
+        <button type="button" data-pa-prov="Cà Mau" class="ds-btn ds-btn-outline ds-btn-sm">Cà Mau</button>
+        <button type="button" data-pa-prov="Tây Ninh" class="ds-btn ds-btn-outline ds-btn-sm">Tây Ninh · Liên kết</button>
       </div>
 
       <!-- Bản đồ + Panel thông tin -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-start">
         <div class="lg:col-span-7 rounded-lg bg-surface-card border border-outline p-lg soft-card flex flex-col gap-md">
           <div class="flex items-center justify-between gap-sm">
-            <h2 class="font-display text-headline-md text-on-surface">Bản đồ Vector Tương tác ĐBSCL</h2>
-            <span class="font-mono text-mono-sm text-primary-strong">Click từng tỉnh trên bản đồ</span>
+            <h2 class="font-display text-headline-md text-on-surface">Địa giới 2026</h2>
+            <span class="font-mono text-mono-sm text-primary-strong">Nền Natural Earth · Minh họa</span>
           </div>
-          <div id="pa-map-stage" class="rounded-md border border-outline bg-surface p-sm overflow-hidden"></div>
+          <div id="pa-map-stage" class="rounded-md border border-outline bg-surface overflow-hidden"></div>
+          <a id="pa-open-map" href="map.html" class="ds-btn ds-btn-outline ds-btn-sm">Xem điểm quan sát và địa giới cũ</a>
         </div>
 
         <aside class="lg:col-span-5 rounded-lg bg-surface-card border border-outline p-lg soft-card flex flex-col gap-md">
           <div>
-            <span class="font-mono text-mono-sm text-primary-strong uppercase">Hồ sơ tỉnh được chọn</span>
+            <span class="font-mono text-mono-sm text-primary-strong uppercase">Hồ sơ địa phương</span>
             <h2 id="pa-prov-name" class="font-display text-headline-md text-on-surface mt-xs">Cần Thơ</h2>
             <p id="pa-prov-meta" class="font-body text-body-md text-on-surface-muted mt-xs"></p>
           </div>
@@ -162,13 +165,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <p class="font-body text-label-sm text-on-surface-muted">Atlas Sinh Học Cửu Long</p>
             </div>
           </div>
-          <p class="font-body text-body-md text-on-surface-muted max-w-[340px]">Bản đồ phân bố sinh học liên thông dữ liệu 13 tỉnh lịch sử và 5 đơn vị hợp nhất.</p>
+          <p class="font-body text-body-md text-on-surface-muted max-w-[340px]">Bản đồ phân bố sinh học liên thông dữ liệu 13 tỉnh, thành cũ với 5 đơn vị vùng lõi và Tây Ninh.</p>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-lg">
           <div class="flex flex-col gap-sm">
             <h3 class="font-body text-label-lg text-on-surface font-medium">Bản đồ</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
-              <li><a href="province-atlas.html" class="hover:text-primary-strong">Atlas 13 tỉnh</a></li>
+              <li><a href="province-atlas.html" class="hover:text-primary-strong">Atlas loài 2026</a></li>
               <li><a href="map.html" class="hover:text-primary-strong">Bản đồ phân bố</a></li>
               <li><a href="protected-areas.html" class="hover:text-primary-strong">Khu bảo tồn</a></li>
             </ul>
@@ -203,6 +206,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </footer>
 
   <script src="../js/data.js"></script>
+  <script src="../js/mekong-paths.js"></script>
+  <script src="../js/mekong-map.js"></script>
   <script src="../js/illustrations.js"></script>
   <script src="../js/roles.js"></script>
   <script src="../js/wiki-store.js"></script>
