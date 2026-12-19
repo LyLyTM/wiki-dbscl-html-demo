@@ -1129,3 +1129,109 @@ html[data-vp-micro="1"] .wiki-cmd-dialog {
     padding-right: 8px !important;
   }
 }
+
+/* ===== Đợt GUI polish 2026-12-19: hierarchy, trạng thái, chạm, bảng, chuyển động =====
+   Lớp tinh chỉnh dùng chung cho 149 trang chính thức; giữ nguyên palette 9 màu,
+   Zero-Load/RBAC và cấu trúc trang. Chỉ dùng token + color-mix. */
+
+/* Neo trong trang không bị header dính che mất tiêu đề đích */
+:where(main, footer) :where(section, article, aside, h1, h2, h3, h4, [id]) {
+  scroll-margin-top: calc(var(--header-h, 68px) + 16px);
+}
+
+/* Chữ tiếng Việt: dòng cuối không cụt, số xếp cột thẳng hàng */
+:where(main, footer) :where(p, li, dd, figcaption) { text-wrap: pretty; }
+:where(main, footer) :where(td, th, .ds-kpi-val, .stat b) { font-variant-numeric: tabular-nums; }
+::selection { background: color-mix(in srgb, var(--accent) 38%, transparent); color: var(--ink); }
+
+/* Nút nhãn dài tiếng Việt được xuống dòng thay vì tràn ngang ở 390px */
+:where(.btn, .ds-btn) {
+  white-space: normal;
+  text-align: center;
+  line-height: 1.35;
+  max-width: 100%;
+}
+:where(.btn, .ds-btn, .chip, .ds-chip, .ds-seg-btn, .ds-tab, .tab):disabled,
+:where(.btn, .ds-btn, .chip, .ds-chip)[aria-disabled="true"] {
+  opacity: .52;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+  pointer-events: none;
+}
+:where(input, select, textarea):disabled {
+  opacity: .6;
+  cursor: not-allowed;
+  background: var(--surface-2);
+}
+:where(input, select, textarea)[aria-invalid="true"] {
+  border-color: var(--danger) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 22%, transparent);
+}
+
+/* iOS không tự phóng to khi chạm ô nhập; vùng chạm đủ 44px trên màn cảm ứng */
+@media (pointer: coarse) {
+  :where(input, select, textarea) { font-size: max(16px, 1em); }
+  :where(.chip, .ds-chip, .ds-seg-btn, .btn.small, .ds-btn-sm, .footer-grid ul a, .toast-close, .wiki-toast-close) {
+    min-height: 44px;
+  }
+  :where(.toast-close, .wiki-toast-close) { min-width: 44px; }
+}
+
+/* Card không bấm được thì không nhấc lên gây hiểu nhầm là liên kết */
+@media (hover: hover) {
+  .bento-card:not(a):not(button):not(.is-interactive):hover,
+  .ds-card:not(a):not(button):not(.is-interactive):hover {
+    transform: none;
+    box-shadow: var(--shadow-sm);
+    border-color: var(--border);
+  }
+  :where(a, button).bento-card:active,
+  :where(a, button).ds-card:active,
+  .is-interactive:active { transform: translateY(0) scale(.995); }
+}
+
+/* Bảng dài (RBAC matrix, siêu bảng): giữ tiêu đề cột khi cuộn dọc */
+:where(.table-wrap, .ds-table-wrap, .wiki-auto-table-wrap, .overflow-x-auto, .rp-scroll) {
+  scrollbar-gutter: stable;
+}
+:where(.ds-table, main table) thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface-2);
+  box-shadow: inset 0 -1px 0 var(--border);
+}
+:where(.ds-table, main table) tbody tr:focus-within {
+  background: var(--primary-soft);
+}
+
+/* Ảnh nội dung không gây nhảy layout; ảnh lỗi không vỡ khung */
+:where(main, footer) img { max-width: 100%; }
+:where(main, footer) figure img { border-radius: var(--radius-md); }
+
+/* Reveal không được giấu nội dung khi JS tắt hoặc giảm chuyển động */
+@media (scripting: none) {
+  .reveal { opacity: 1 !important; transform: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1 !important; transform: none !important; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* Thanh cuộn mảnh, cùng tông palette; không chiếm chỗ gây nhảy layout */
+:where(.table-wrap, .ds-table-wrap, .wiki-auto-table-wrap, .overflow-x-auto, .rp-scroll, .ds-chat-feed) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+/* In ấn: bỏ bóng/gradient nặng, giữ tương phản đọc được */
+@media print {
+  .ds-card, .bento-card, .card { box-shadow: none !important; break-inside: avoid; }
+  :where(.btn, .ds-btn, .chip, .ds-chip) { border: 1px solid var(--border-strong); }
+}
