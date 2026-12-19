@@ -310,3 +310,272 @@ html[data-vp-short="1"] .delta-photo {max-height:62dvh;min-height:0}
 @media(min-width:3200px), (min-aspect-ratio:28/10) and (min-width:2400px) {
  .delta-cover {grid-template-columns:1fr 1.15fr;gap:clamp(48px,4vw,96px)}
 }
+
+/* ===== BIOSPHERE UX 2.0 — Trang chủ Editorial Interactive Atlas (9 màu bất biến) ===== */
+.ux-search-box { position: relative; width: 100%; max-width: 600px; }
+.ux-live-dd {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 45;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+  padding: 8px;
+  max-height: 360px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ux-live-dd[hidden] { display: none !important; }
+.ux-live-sec {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  padding: 6px 10px 3px;
+}
+.ux-live-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  text-decoration: none;
+  color: var(--ink);
+  transition: background 120ms ease;
+}
+.ux-live-item:hover, .ux-live-item:focus-visible {
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+  outline: none;
+}
+.ux-live-item strong { display: block; font-size: 0.9rem; line-height: 1.25; }
+.ux-live-item small { display: block; font-size: 0.78rem; color: var(--muted); }
+.ux-live-tag {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--primary-strong);
+}
+
+/* Spotlight Switcher trên Hero */
+.ux-spotlight-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.ux-spot-btn {
+  appearance: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  min-height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  transition: border-color 140ms ease, background 140ms ease, color 140ms ease, transform 120ms ease;
+}
+.ux-spot-btn:hover { border-color: var(--primary); color: var(--ink); }
+.ux-spot-btn[aria-selected="true"] {
+  background: var(--primary-strong);
+  border-color: var(--primary-strong);
+  color: #FFFFFF;
+}
+.ux-spot-btn:active { transform: scale(0.96); }
+.ux-spot-btn:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 2px; }
+.ux-hero-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+/* Bộ chọn hành trình 4 chân dung người dùng */
+.ux-persona-section {
+  width: 100%;
+  padding: clamp(28px, 3.6vw, 52px) clamp(12px, 2.2vw, 48px);
+}
+.ux-persona-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.ux-persona-tab {
+  appearance: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  transition: all 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.ux-persona-tab:hover { border-color: var(--primary); color: var(--ink); }
+.ux-persona-tab[aria-selected="true"] {
+  background: var(--primary-strong);
+  border-color: var(--primary-strong);
+  color: #FFFFFF;
+}
+.ux-persona-tab:active { transform: scale(0.97); }
+.ux-persona-tab:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 2px; }
+.ux-persona-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: clamp(12px, 1.6vw, 20px);
+}
+.ux-persona-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: clamp(16px, 2vw, 22px);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 150ms ease, box-shadow 180ms ease;
+}
+.ux-persona-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+  box-shadow: var(--shadow-md);
+}
+.ux-persona-card small {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--primary-strong);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.ux-persona-card h3 { margin: 0; font-size: 1.06rem; font-weight: 700; color: var(--ink); }
+.ux-persona-card p { margin: 0; font-size: 0.88rem; color: var(--muted); line-height: 1.5; }
+.ux-persona-card .ux-card-go {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--primary-strong);
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+/* Bộ lọc nhanh tỉnh & tiêu bản */
+.ux-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.ux-filter-chip {
+  appearance: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  min-height: 36px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  transition: all 140ms ease;
+}
+.ux-filter-chip:hover { border-color: var(--primary); color: var(--ink); }
+.ux-filter-chip[aria-pressed="true"] {
+  background: var(--primary-strong);
+  border-color: var(--primary-strong);
+  color: #FFFFFF;
+}
+.ux-filter-chip:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 2px; }
+
+.ux-specimen-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: clamp(12px, 1.8vw, 22px);
+}
+.ux-sp-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 150ms ease;
+}
+.ux-sp-card:hover { transform: translateY(-2px); border-color: var(--primary); }
+.ux-sp-img {
+  display: block;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+.ux-sp-img img, .ux-sp-img svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.ux-sp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.ux-sp-head h3 { margin: 0; font-size: 1rem; font-weight: 700; color: var(--ink); }
+.ux-sp-latin { margin: 2px 0 0; font-family: var(--font-serif); font-style: italic; font-size: 0.85rem; color: var(--muted); }
+.ux-sp-meta { font-size: 0.8rem; color: var(--muted); margin: 0; }
+.ux-sp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.ux-sp-btn {
+  flex: 1 1 auto;
+  min-height: 36px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+.ux-sp-btn:hover { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-strong); }
+.ux-sp-btn.is-primary { background: var(--primary); border-color: var(--primary); color: #FFFFFF; }
+.ux-sp-btn.is-primary:hover { background: var(--primary-strong); border-color: var(--primary-strong); color: #FFFFFF; }
+.ux-sp-btn.is-saved { background: var(--accent-soft); border-color: var(--accent); color: var(--primary-strong); }
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .ux-live-dd { max-height: 200px; }
+}

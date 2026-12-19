@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Gallery So Sánh 6 Giao Diện UI-UX · Biosphere Wiki ĐBSCL</title>
+  <meta name="description" content="Xem trước và so sánh sống 6 giao diện UI-UX của Biosphere Wiki ĐBSCL cạnh nhau không cần đổi nhánh Git. 1 click áp dụng cho toàn bộ 149 trang.">
+  <style>
+    :root {
+      --primary-strong: #0D6847;
+      --primary: #188058;
+      --accent: #52A882;
+      --ink: #161B19;
+      --muted: #5A635E;
+      --bg: #FAF6ED;
+      --surface: #FFFFFF;
+      --border: #E5DFD2;
+      --danger: #C94040;
+      --primary-soft: color-mix(in srgb, var(--primary) 11%, var(--bg));
+      --shadow: 0 12px 32px color-mix(in srgb, var(--ink) 8%, transparent);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #161B19;
+        --surface: color-mix(in srgb, #FAF6ED 8%, #161B19);
+        --ink: #FAF6ED;
+        --muted: color-mix(in srgb, #FAF6ED 70%, #161B19);
+        --border: color-mix(in srgb, #FAF6ED 18%, #161B19);
+        --primary-strong: #52A882;
+        --primary-soft: color-mix(in srgb, #52A882 18%, #161B19);
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #161B19;
+      --surface: color-mix(in srgb, #FAF6ED 8%, #161B19);
+      --ink: #FAF6ED;
+      --muted: color-mix(in srgb, #FAF6ED 70%, #161B19);
+      --border: color-mix(in srgb, #FAF6ED 18%, #161B19);
+      --primary-strong: #52A882;
+      --primary-soft: color-mix(in srgb, #52A882 18%, #161B19);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      overflow-x: clip;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: max(12px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 12px max(18px, env(safe-area-inset-left));
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--primary-strong);
+      font-weight: 800;
+      font-size: 1rem;
+    }
+    .brand small {
+      font-family: "JetBrains Mono", ui-monospace, Consolas, monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      border: 1px solid var(--border);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .ctrl-select, .btn {
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      min-height: 38px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .btn:hover, .ctrl-select:hover { border-color: var(--primary); }
+    .btn.is-primary {
+      background: var(--primary-strong);
+      border-color: var(--primary-strong);
+      color: #FFFFFF;
+    }
+    .btn.is-active {
+      background: var(--primary-soft);
+      border-color: var(--primary-strong);
+      color: var(--primary-strong);
+    }
+    .hero {
+      padding: clamp(18px, 2.5vw, 30px) clamp(14px, 2.4vw, 36px) 10px;
+    }
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.35rem, 2.4vw, 2rem);
+      color: var(--primary-strong);
+    }
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 78ch;
+      font-size: 0.94rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(14px, 1.8vw, 24px);
+      padding: 16px clamp(14px, 2.4vw, 36px) 48px;
+    }
+    .grid[data-cols="1"] { grid-template-columns: 1fr; }
+    .grid[data-cols="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (max-width: 1180px) { .grid[data-cols="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 820px) { .grid, .grid[data-cols="3"] { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+    .card-head {
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title { margin: 0; font-size: 1rem; font-weight: 800; color: var(--ink); }
+    .card-desc { margin: 3px 0 0; font-size: 0.8rem; color: var(--muted); }
+    .swatches {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 8px;
+    }
+    .swatch {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+    }
+    .branch-pill {
+      font-family: "JetBrains Mono", ui-monospace, Consolas, monospace;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 440px;
+      background: var(--bg);
+      overflow: hidden;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+    .stage.is-mobile {
+      height: 620px;
+      padding: 14px;
+    }
+    .stage iframe {
+      border: 0;
+      background: #FFFFFF;
+      transform-origin: top left;
+      flex: none;
+    }
+    .stage.is-mobile iframe {
+      width: 390px !important;
+      height: 590px !important;
+      transform: none !important;
+      border-radius: 22px;
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .card-foot {
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-top: 1px solid var(--border);
+      background: color-mix(in srgb, var(--bg) 55%, var(--surface));
+    }
+    .card-foot a { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+    .active-tag {
+      font-family: "JetBrains Mono", ui-monospace, Consolas, monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--primary-strong);
+    }
+    footer {
+      padding: 18px 24px 36px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <span>Biosphere Wiki ĐBSCL · Gallery 6 Giao Diện</span>
+      <small>Live Preview</small>
+    </a>
+    <div class="controls">
+      <select id="page-select" class="ctrl-select" aria-label="Chọn trang muốn xem thử">
+        <option value="index.html">Trang chủ (index.html)</option>
+        <option value="pages/explore.html">Danh mục loài (explore.html)</option>
+        <option value="pages/species.html?id=ray-nau">Hồ sơ loài (species.html)</option>
+        <option value="pages/map.html">Bản đồ ĐBSCL 2026 (map.html)</option>
+        <option value="pages/ask.html">Ask Studio AI (ask.html)</option>
+        <option value="pages/rbac-matrix.html">Ma trận 41 vai trò (rbac-matrix.html)</option>
+      </select>
+      <button type="button" class="btn is-active" data-mode="desktop">Desktop 1280px</button>
+      <button type="button" class="btn" data-mode="mobile">Mobile 390px</button>
+      <button type="button" class="btn" data-cols-btn="1">1 cột</button>
+      <button type="button" class="btn is-active" data-cols-btn="2">2 cột</button>
+      <button type="button" class="btn" data-cols-btn="3">3 cột</button>
+      <button type="button" class="btn" id="theme-btn">Sáng / Tối</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>So sánh trực tiếp 6 giao diện UI-UX mà không cần đổi nhánh Git</h1>
+    <p>Mỗi khung bên dưới là <strong>giao diện thật đang chạy tương tác được</strong> (có thể cuộn và bấm thử). Chọn trang muốn xem ở thanh trên cùng, hoặc bấm <strong>Áp dụng cho cả 149 trang</strong> để chuyển ngay giao diện cho toàn bộ dự án.</p>
+  </section>
+
+  <main id="gallery-grid" class="grid" data-cols="2"></main>
+
+  <footer>
+    Biosphere Wiki ĐBSCL · 6 Giao diện UI-UX (Biosphere UX 2.0 + 5 nhánh Template) · Không cần chạy <code>git checkout</code> để xem nhanh.
+  </footer>
+
+  <script>
+    (function () {
+      var TEMPLATES = [
+        {
+          slug: 'biosphere-default',
+          name: 'Biosphere UX 2.0 · Split Atlas',
+          branch: 'feat/wiki-168-pages-2026',
+          desc: 'Bố cục chuẩn 2 cột (Chữ trái · Spotlight phải), Persona Tabs, Live Search Dropdown & lưới thẻ 4:3 cân đối.',
+          colors: ['#0D6847', '#188058', '#52A882', '#161B19', '#FAF6ED', '#C94040']
+        },
+        {
+          slug: 'botanical-editorial',
+          name: '01 · Tạp Chí Masthead Bảo Tàng',
+          branch: 'template/01-botanical-editorial',
+          desc: 'LAYOUT: Masthead 2 tầng kẻ đôi · Hero 1 cột ảnh bìa 21:9 · Đẩy Tiêu bản lên trước Bản đồ · Thẻ ngang 2 cột.',
+          colors: ['#1B5E3F', '#24734D', '#A86428', '#1A1F1B', '#F6F1E7', '#B33A3A']
+        },
+        {
+          slug: 'swiss-precision-atlas',
+          name: '02 · Trạm Dữ Liệu Sidebar Trái',
+          branch: 'template/02-swiss-precision-atlas',
+          desc: 'LAYOUT: Sidebar trái 244px cố định · Ẩn ảnh Hero lớn · Đẩy Bản đồ & KPI lên đầu · Tiêu bản dạng Bảng dòng ngang.',
+          colors: ['#0B4F8C', '#1565A8', '#0E8A7D', '#111518', '#F4F6F9', '#C83232']
+        },
+        {
+          slug: 'nocturne-field-observatory',
+          name: '03 · Đài Quan Sát Radar Đêm',
+          branch: 'template/03-nocturne-field-observatory',
+          desc: 'LAYOUT: Header nổi Glass Pill · Thanh HUD Telemetry · Đẩy số liệu sát Hero · Thẻ ảnh nền Filmstrip Overlay.',
+          colors: ['#4ADEA8', '#1F9D6E', '#38BDF8', '#ECF3EE', '#0B1210', '#E05252']
+        },
+        {
+          slug: 'mekong-neo-brutalist',
+          name: '04 · Poster Zine Đảo Chiều',
+          branch: 'template/04-mekong-neo-brutalist',
+          desc: 'LAYOUT: Header khối viền đen · Ticker vàng phù sa · Hero đảo Ảnh TRÁI / Chữ PHẢI · Thẻ đầu phóng to Span-2.',
+          colors: ['#0E6B46', '#158458', '#D99B26', '#141615', '#FBF7EC', '#D13B3B']
+        },
+        {
+          slug: 'soft-organic-glass',
+          name: '05 · Search-First Đảo Kính Mờ',
+          branch: 'template/05-soft-organic-glass',
+          desc: 'LAYOUT: Header đảo nổi · Tìm kiếm viên thuốc giữa màn · 8 nút icon pill danh mục nhanh · Thẻ ảnh đứng Portrait 3:4.',
+          colors: ['#0F6D66', '#168A7E', '#5BC0A8', '#10211E', '#F2F7F4', '#D04848']
+        }
+      ];
+
+      var grid = document.getElementById('gallery-grid');
+      var pageSelect = document.getElementById('page-select');
+      var viewMode = 'desktop';
+
+      function getSavedTpl() {
+        try { return localStorage.getItem('wiki_template_v1') || 'biosphere-default'; } catch (_) { return 'biosphere-default'; }
+      }
+
+      function buildUrl(base, slug) {
+        var sep = base.indexOf('?') === -1 ? '?' : '&';
+        return base + sep + 'tpl=' + encodeURIComponent(slug) + '&preview=1';
+      }
+
+      function scaleFrames() {
+        var DESK_W = 1280;
+        document.querySelectorAll('.stage').forEach(function (st) {
+          var iframe = st.querySelector('iframe');
+          if (!iframe) return;
+          if (viewMode === 'mobile') {
+            st.classList.add('is-mobile');
+            iframe.style.width = '390px';
+            iframe.style.height = '590px';
+            iframe.style.transform = 'none';
+            iframe.style.position = 'static';
+          } else {
+            st.classList.remove('is-mobile');
+            var w = st.clientWidth || 600;
+            var scale = Math.min(1, w / DESK_W);
+            var h = st.clientHeight || 440;
+            iframe.style.position = 'absolute';
+            iframe.style.top = '0';
+            iframe.style.left = '0';
+            iframe.style.width = DESK_W + 'px';
+            iframe.style.height = Math.round(h / scale) + 'px';
+            iframe.style.transform = 'scale(' + scale.toFixed(4) + ')';
+          }
+        });
+      }
+
+      function renderCards() {
+        var targetPage = pageSelect.value;
+        var saved = getSavedTpl();
+        grid.textContent = '';
+
+        TEMPLATES.forEach(function (t) {
+          var card = document.createElement('article');
+          card.className = 'card';
+
+          var head = document.createElement('div');
+          head.className = 'card-head';
+          var left = document.createElement('div');
+          var h2 = document.createElement('h2');
+          h2.className = 'card-title';
+          h2.textContent = t.name;
+          var p = document.createElement('p');
+          p.className = 'card-desc';
+          p.textContent = t.desc;
+          var sw = document.createElement('div');
+          sw.className = 'swatches';
+          t.colors.forEach(function (c) {
+            var dot = document.createElement('span');
+            dot.className = 'swatch';
+            dot.style.background = c;
+            dot.title = c;
+            sw.appendChild(dot);
+          });
+          left.appendChild(h2);
+          left.appendChild(p);
+          left.appendChild(sw);
+
+          var pill = document.createElement('span');
+          pill.className = 'branch-pill';
+          pill.textContent = t.branch;
+          head.appendChild(left);
+          head.appendChild(pill);
+
+          var stage = document.createElement('div');
+          stage.className = 'stage';
+          var iframe = document.createElement('iframe');
+          iframe.title = 'Xem trước ' + t.name;
+          iframe.src = buildUrl(targetPage, t.slug);
+          iframe.loading = 'eager';
+          stage.appendChild(iframe);
+
+          var foot = document.createElement('div');
+          foot.className = 'card-foot';
+          var status = document.createElement('span');
+          status.className = 'active-tag';
+          status.textContent = t.slug === saved ? 'Đang áp dụng' : '';
+
+          var acts = document.createElement('div');
+          acts.style.display = 'flex';
+          acts.style.gap = '6px';
+          acts.style.flexWrap = 'wrap';
+
+          var applyBtn = document.createElement('button');
+          applyBtn.type = 'button';
+          applyBtn.className = 'btn is-primary';
+          applyBtn.textContent = 'Áp dụng cho 149 trang';
+          applyBtn.addEventListener('click', function () {
+            try {
+              localStorage.setItem('wiki_template_v1', t.slug);
+              if (t.slug === 'nocturne-field-observatory') {
+                localStorage.setItem('wiki_theme_v1', 'dark');
+              }
+            } catch (_) {}
+            location.href = targetPage;
+          });
+
+          var openLink = document.createElement('a');
+          openLink.className = 'btn';
+          openLink.target = '_blank';
+          openLink.rel = 'noopener';
+          openLink.href = buildUrl(targetPage, t.slug);
+          openLink.textContent = 'Mở tab mới';
+
+          acts.appendChild(applyBtn);
+          acts.appendChild(openLink);
+          foot.appendChild(status);
+          foot.appendChild(acts);
+
+          card.appendChild(head);
+          card.appendChild(stage);
+          card.appendChild(foot);
+          grid.appendChild(card);
+        });
+        scaleFrames();
+      }
+
+      pageSelect.addEventListener('change', renderCards);
+      document.querySelectorAll('[data-mode]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          viewMode = btn.getAttribute('data-mode');
+          document.querySelectorAll('[data-mode]').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+          scaleFrames();
+        });
+      });
+      document.querySelectorAll('[data-cols-btn]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          grid.setAttribute('data-cols', btn.getAttribute('data-cols-btn'));
+          document.querySelectorAll('[data-cols-btn]').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+          requestAnimationFrame(scaleFrames);
+        });
+      });
+      document.getElementById('theme-btn').addEventListener('click', function () {
+        var r = document.documentElement;
+        var cur = r.getAttribute('data-theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        r.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+      });
+      window.addEventListener('resize', scaleFrames);
+      renderCards();
+    })();
+  </script>
+</body>
+</html>

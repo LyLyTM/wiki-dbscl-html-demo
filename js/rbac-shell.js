@@ -702,7 +702,7 @@
       }
     });
 
-    // Tìm cụm action bên phải của header để gắn nút Dark Mode (nếu chưa có)
+    // Tìm cụm action bên phải của header để gắn nút Dark Mode & nút đổi 6 Template
     var containerEl = header.firstElementChild || header;
     var rightWrap = containerEl.lastElementChild;
     if (rightWrap && rightWrap.tagName !== 'NAV') {
@@ -718,6 +718,28 @@
         themeBtn.addEventListener('click', toggleTheme);
         rightWrap.insertBefore(themeBtn, rightWrap.firstChild);
         syncThemeButtons(document.documentElement.classList.contains('dark'));
+      }
+      if (!isTplPreviewMode() && !header.querySelector('#wiki-tpl-btn')) {
+        var tplBtn = document.createElement('button');
+        tplBtn.type = 'button';
+        tplBtn.id = 'wiki-tpl-btn';
+        tplBtn.className = 'wiki-tpl-btn';
+        tplBtn.setAttribute('aria-label', 'Đổi nhanh 6 giao diện UI-UX');
+        tplBtn.setAttribute('aria-expanded', 'false');
+        tplBtn.setAttribute('aria-controls', 'wiki-tpl-popover');
+        tplBtn.title = 'Đổi nhanh 6 giao diện UI-UX';
+        var tplIco = document.createElement('span');
+        tplIco.className = 'material-symbols-outlined';
+        tplIco.style.fontSize = '18px';
+        tplIco.setAttribute('aria-hidden', 'true');
+        tplIco.textContent = 'palette';
+        tplBtn.appendChild(tplIco);
+        tplBtn.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          toggleTemplatePopover(tplBtn);
+        });
+        var refTheme = rightWrap.querySelector('#wiki-theme-btn, .theme-toggle, [data-theme-toggle]');
+        rightWrap.insertBefore(tplBtn, refTheme || rightWrap.firstChild);
       }
 
       // Khi đã có vai trò đăng nhập (khác guest), ẩn nút Đăng ký và rút gọn nút Đăng nhập -> Đổi vai trò để giữ header gọn trong 1360px
@@ -926,8 +948,17 @@
           : null;
         var domLabel = p.domainLabel || (domObj ? domObj.label : '');
         return foldText(p.title + ' ' + p.code + ' ' + domLabel + ' ' + p.menuGroup + ' ' + p.description).indexOf(q) !== -1;
+      }).sort(function (a, b) {
+        var ae = foldText(a.code) === q ? 0 : 1;
+        var be = foldText(b.code) === q ? 0 : 1;
+        return ae - be;
       }).slice(0, 14);
     }
+
+    var provincesSource = Array.isArray(window.WIKI_PROVINCES) ? window.WIKI_PROVINCES : [];
+    var matchedProvinces = q ? provincesSource.filter(function (pv) {
+      return foldText(pv.name + ' ' + (pv.ecosystem || '') + ' ' + (pv.unit || '')).indexOf(q) !== -1;
+    }).slice(0, 5) : [];
 
     var speciesSource = Array.isArray(window.WIKI_SPECIES) ? window.WIKI_SPECIES : [];
     var matchedSpecies = speciesSource.filter(function (sp) {
@@ -1006,6 +1037,21 @@
           '<div><div class="wiki-cmd-item-title">' + escapeHtml(sp.name) + ' <em style="font-weight:400;opacity:.75">(' + escapeHtml(sp.latin) + ')</em></div>' +
           '<div class="wiki-cmd-item-sub">' + escapeHtml(sp.tag) + ' · ' + escapeHtml(sp.habitat) + '</div></div>' +
           '<span class="wiki-mega-code">IUCN ' + escapeHtml(sp.iucn) + '</span>' +
+          '</a>';
+      });
+    }
+
+    if (matchedProvinces.length) {
+      html += '<div class="wiki-cmd-section">Địa phương ĐBSCL (Bản đồ phân bố)</div>';
+      matchedProvinces.forEach(function (pv) {
+        var idx = cmdState.items.length;
+        var url = href('pages/map.html') + '?province=' + encodeURIComponent(pv.name);
+        cmdState.items.push({ url: url });
+        html +=
+          '<a href="' + url + '" class="wiki-cmd-item' + (idx === cmdState.activeIndex ? ' is-active' : '') + '" data-cmd-idx="' + idx + '">' +
+          '<div><div class="wiki-cmd-item-title">' + escapeHtml(pv.name) + '</div>' +
+          '<div class="wiki-cmd-item-sub">' + escapeHtml(pv.ecosystem || 'Sinh thái ĐBSCL') + '</div></div>' +
+          '<span class="wiki-mega-code">' + escapeHtml(pv.stations || 0) + ' trạm</span>' +
           '</a>';
       });
     }
@@ -1315,9 +1361,17 @@
       storeSummary +
       '</div>' +
       '<p id="role-note" style="margin:0;font-size:11.5px;color:var(--muted)">' + escapeHtml(roleNoteText) + '</p>' +
+      '<div class="wiki-dock-tpl-wrap">' +
+      '<span style="font-size:11.5px;color:var(--muted);font-weight:600">Đổi nhanh 6 giao diện UI-UX</span>' +
+      '<select id="wiki-dock-tpl-select" class="wiki-role-select" aria-label="Chọn giao diện UI-UX">' +
+      buildTemplateSelectOptions() +
+      '</select>' +
+      '</div>' +
       '<div class="wiki-role-actions">' +
       '<button type="button" id="wiki-dock-theme-btn" class="wiki-role-btn">' + (isDark ? 'Giao diện Sáng' : 'Giao diện Tối') + '</button>' +
+      '<button type="button" id="wiki-dock-density-btn" class="wiki-role-btn">' + (document.documentElement.dataset.uiDensity === 'compact' ? 'Mật độ: Gọn' : 'Mật độ: Thoáng') + '</button>' +
       '<button type="button" id="wiki-dock-cmd-btn" class="wiki-role-btn">Tìm Ctrl+K</button>' +
+      '<a href="' + href('template-gallery.html') + '" class="wiki-role-btn">So sánh 6 mẫu</a>' +
       '<a href="' + href('pages/about-sitemap.html') + '" class="wiki-role-btn">Sitemap</a>' +
       (canOpenRbac ? '<a href="' + href('pages/rbac-matrix.html') + '" class="wiki-role-btn is-primary">Ma trận RBAC</a>' : '') +
       '<button type="button" id="wiki-dock-reset-btn" class="wiki-role-btn" title="Khôi phục bảng phân quyền và dữ liệu mẫu">Đặt lại dữ liệu mẫu</button>' +
@@ -1345,6 +1399,20 @@
     var tBtn = document.getElementById('wiki-dock-theme-btn');
     if (tBtn) tBtn.addEventListener('click', function () {
       toggleTheme();
+      renderRoleDock();
+    });
+
+    var dSel = document.getElementById('wiki-dock-tpl-select');
+    if (dSel) {
+      dSel.addEventListener('change', function (e) {
+        applyTemplate(e.target.value, { persist: true, toast: true });
+      });
+    }
+
+    var dBtn = document.getElementById('wiki-dock-density-btn');
+    if (dBtn) dBtn.addEventListener('click', function () {
+      var cur = document.documentElement.dataset.uiDensity === 'compact' ? 'compact' : 'comfortable';
+      applyDensity(cur === 'compact' ? 'comfortable' : 'compact');
       renderRoleDock();
     });
 
@@ -1426,12 +1494,664 @@
     syncResponsiveViewport();
     scheduleViewportSync();
   }, { passive: true });
+  // ===== BIOSPHERE UX 2.0: Tiến trình đọc, Mobile Tabbar, Back-to-Top, Density & Quick-Preview Drawer =====
+  var DENSITY_KEY = 'wiki_density_v1';
+  var drawerLastFocus = null;
+  var readProgressRaf = 0;
+
+  function applyDensity(mode) {
+    var next = mode === 'compact' ? 'compact' : 'comfortable';
+    document.documentElement.dataset.uiDensity = next;
+    try { localStorage.setItem(DENSITY_KEY, next); } catch (_) {}
+    return next;
+  }
+
+  function initDensity() {
+    var saved = 'comfortable';
+    try { saved = localStorage.getItem(DENSITY_KEY) || 'comfortable'; } catch (_) {}
+    applyDensity(saved);
+  }
+
+  function ensureReadProgress() {
+    var bar = document.getElementById('wiki-read-progress');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'wiki-read-progress';
+      bar.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(bar);
+    }
+    return bar;
+  }
+
+  function updateScrollExtras() {
+    var bar = document.getElementById('wiki-read-progress');
+    var topBtn = document.getElementById('wiki-back-top');
+    var scrollY = window.scrollY || document.documentElement.scrollTop || 0;
+    var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    var ratio = Math.min(1, Math.max(0, scrollY / maxScroll));
+    if (bar) bar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+    if (topBtn) topBtn.classList.toggle('is-visible', scrollY > 420);
+  }
+
+  function scheduleScrollExtras() {
+    if (readProgressRaf) return;
+    readProgressRaf = window.requestAnimationFrame(function () {
+      readProgressRaf = 0;
+      updateScrollExtras();
+    });
+  }
+
+  function ensureBackTop() {
+    var btn = document.getElementById('wiki-back-top');
+    if (btn) return btn;
+    btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'wiki-back-top';
+    btn.className = 'wiki-back-top';
+    btn.setAttribute('aria-label', 'Lên đầu trang');
+    btn.title = 'Lên đầu trang';
+    var ico = document.createElement('span');
+    ico.className = 'material-symbols-outlined';
+    ico.setAttribute('aria-hidden', 'true');
+    ico.textContent = 'arrow_upward';
+    btn.appendChild(ico);
+    btn.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+    document.body.appendChild(btn);
+    return btn;
+  }
+
+  function ensureMobileTabbar() {
+    if (document.getElementById('wiki-mobile-tabbar')) return;
+    var nav = document.createElement('nav');
+    nav.id = 'wiki-mobile-tabbar';
+    nav.className = 'wiki-mobile-tabbar';
+    nav.setAttribute('aria-label', 'Điều hướng nhanh di động');
+
+    var curRoute = (CTX.route || '').replace(/^\//, '');
+    var items = [
+      { label: 'Trang chủ', icon: 'home', route: 'index.html' },
+      { label: 'Khám phá', icon: 'travel_explore', route: 'pages/explore.html' },
+      { label: 'Bản đồ', icon: 'map', route: 'pages/map.html' },
+      { label: 'Ask AI', icon: 'forum', route: 'pages/ask.html' },
+      { label: 'Danh mục', icon: 'apps', action: 'mega' }
+    ];
+
+    items.forEach(function (it) {
+      var el;
+      if (it.action === 'mega') {
+        el = document.createElement('button');
+        el.type = 'button';
+        el.addEventListener('click', function () {
+          var trig = document.getElementById('wiki-mega-trigger');
+          if (trig) trig.click();
+          else openCommandPalette();
+        });
+      } else {
+        el = document.createElement('a');
+        el.href = href(it.route);
+        if (curRoute === it.route || (curRoute === '' && it.route === 'index.html')) {
+          el.setAttribute('aria-current', 'page');
+          el.classList.add('is-active');
+        }
+      }
+      el.classList.add('wiki-mtab-item');
+      var ic = document.createElement('span');
+      ic.className = 'material-symbols-outlined';
+      ic.setAttribute('aria-hidden', 'true');
+      ic.textContent = it.icon;
+      var lb = document.createElement('span');
+      lb.className = 'wiki-mtab-label';
+      lb.textContent = it.label;
+      el.appendChild(ic);
+      el.appendChild(lb);
+      nav.appendChild(el);
+    });
+    document.body.appendChild(nav);
+  }
+
+  function closeSpeciesDrawer() {
+    var backdrop = document.getElementById('wiki-species-drawer-backdrop');
+    var drawer = document.getElementById('wiki-species-drawer');
+    if (drawer) drawer.hidden = true;
+    if (backdrop) backdrop.hidden = true;
+    document.body.classList.remove('wiki-drawer-open');
+    if (drawerLastFocus && typeof drawerLastFocus.focus === 'function') {
+      try { drawerLastFocus.focus(); } catch (_) {}
+      drawerLastFocus = null;
+    }
+  }
+
+  function ensureSpeciesDrawer() {
+    var drawer = document.getElementById('wiki-species-drawer');
+    if (drawer) return drawer;
+    var backdrop = document.createElement('div');
+    backdrop.id = 'wiki-species-drawer-backdrop';
+    backdrop.className = 'wiki-drawer-backdrop';
+    backdrop.hidden = true;
+    backdrop.addEventListener('click', closeSpeciesDrawer);
+
+    drawer = document.createElement('aside');
+    drawer.id = 'wiki-species-drawer';
+    drawer.className = 'wiki-species-drawer';
+    drawer.setAttribute('role', 'dialog');
+    drawer.setAttribute('aria-modal', 'true');
+    drawer.setAttribute('aria-labelledby', 'wiki-drawer-title');
+    drawer.hidden = true;
+
+    document.body.appendChild(backdrop);
+    document.body.appendChild(drawer);
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && drawer && !drawer.hidden) {
+        closeSpeciesDrawer();
+      }
+    });
+    return drawer;
+  }
+
+  function openSpeciesDrawer(speciesId) {
+    var list = Array.isArray(window.WIKI_SPECIES) ? window.WIKI_SPECIES : [];
+    var sp = list.find(function (x) { return x.id === speciesId; });
+    if (!sp) {
+      location.href = href('pages/species.html') + '?id=' + encodeURIComponent(speciesId || '');
+      return;
+    }
+    drawerLastFocus = document.activeElement;
+    var drawer = ensureSpeciesDrawer();
+    var backdrop = document.getElementById('wiki-species-drawer-backdrop');
+    drawer.textContent = '';
+
+    var role = getCurrentRole();
+    var isSensitive = /^(VU|EN|CR)$/i.test(String(sp.iucn || ''));
+    var needMask = isSensitive && (role === 'guest' || role === 'member');
+    var inWatchlist = false;
+    if (window.WIKI_STORE && typeof window.WIKI_STORE.getState === 'function') {
+      var st = window.WIKI_STORE.getState();
+      inWatchlist = Array.isArray(st.watchlist) && st.watchlist.indexOf(sp.id) !== -1;
+    }
+
+    var head = document.createElement('div');
+    head.className = 'wiki-drawer-head';
+    var hWrap = document.createElement('div');
+    var kicker = document.createElement('span');
+    kicker.className = 'ds-badge ds-badge--mono';
+    kicker.textContent = (sp.groupLabel || sp.tag || 'Loài ĐBSCL') + ' · IUCN ' + (sp.iucn || 'NE');
+    var title = document.createElement('h2');
+    title.id = 'wiki-drawer-title';
+    title.textContent = sp.name;
+    var latin = document.createElement('p');
+    latin.className = 'wiki-drawer-latin';
+    latin.textContent = sp.latin || '';
+    hWrap.appendChild(kicker);
+    hWrap.appendChild(title);
+    hWrap.appendChild(latin);
+
+    var closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'wiki-drawer-close';
+    closeBtn.setAttribute('aria-label', 'Đóng ngăn xem nhanh');
+    closeBtn.textContent = '×';
+    closeBtn.addEventListener('click', closeSpeciesDrawer);
+    head.appendChild(hWrap);
+    head.appendChild(closeBtn);
+    drawer.appendChild(head);
+
+    var body = document.createElement('div');
+    body.className = 'wiki-drawer-body';
+
+    var media = document.createElement('div');
+    media.className = 'wiki-drawer-media';
+    if (sp.image) {
+      var img = document.createElement('img');
+      img.src = href(String(sp.image).replace(/^(\.\.\/)+/, ''));
+      img.alt = sp.name;
+      img.loading = 'eager';
+      media.appendChild(img);
+    } else if (window.WIKI_ART && typeof window.WIKI_ART.speciesSVG === 'function') {
+      media.innerHTML = window.WIKI_ART.speciesSVG(sp);
+    } else {
+      media.textContent = sp.name;
+    }
+    body.appendChild(media);
+
+    if (needMask) {
+      var warn = document.createElement('div');
+      warn.className = 'wiki-drawer-alert';
+      warn.textContent = 'Loài thuộc nhóm nguy cấp IUCN (' + sp.iucn + '): tọa độ công khai đã được làm mờ theo lưới 5×5 km để bảo vệ sinh cảnh.';
+      body.appendChild(warn);
+    }
+
+    var metaGrid = document.createElement('dl');
+    metaGrid.className = 'wiki-drawer-meta';
+    var pairs = [
+      ['Sinh cảnh', sp.habitat || 'Đồng bằng sông Cửu Long'],
+      ['Mùa vụ', Array.isArray(sp.seasons) ? sp.seasons.join(', ') : (sp.season || 'Quanh năm')],
+      ['Phân bố', Array.isArray(sp.provinces) ? sp.provinces.join(', ') : (sp.province || 'ĐBSCL')],
+      ['Vai trò sinh thái', sp.tag || 'Đa dạng sinh học']
+    ];
+    pairs.forEach(function (pair) {
+      var dt = document.createElement('dt');
+      dt.textContent = pair[0];
+      var dd = document.createElement('dd');
+      dd.textContent = pair[1];
+      metaGrid.appendChild(dt);
+      metaGrid.appendChild(dd);
+    });
+    body.appendChild(metaGrid);
+
+    var desc = document.createElement('p');
+    desc.className = 'wiki-drawer-desc';
+    desc.textContent = sp.summary || sp.desc || 'Hồ sơ loài đã được đối chiếu nguồn khoa học và kiểm duyệt 4 mắt trên hệ thống Biosphere Wiki ĐBSCL.';
+    body.appendChild(desc);
+
+    var actions = document.createElement('div');
+    actions.className = 'wiki-drawer-actions';
+
+    var fullLink = document.createElement('a');
+    fullLink.className = 'ds-btn';
+    fullLink.href = href('pages/species.html') + '?id=' + encodeURIComponent(sp.id);
+    fullLink.textContent = 'Mở hồ sơ đầy đủ 360°';
+    actions.appendChild(fullLink);
+
+    var watchBtn = document.createElement('button');
+    watchBtn.type = 'button';
+    watchBtn.className = 'ds-btn ds-btn-secondary';
+    watchBtn.textContent = inWatchlist ? 'Đã lưu Watchlist' : 'Lưu vào Watchlist';
+    watchBtn.addEventListener('click', function () {
+      if (window.WIKI_STORE && typeof window.WIKI_STORE.toggleWatchlist === 'function') {
+        var added = window.WIKI_STORE.toggleWatchlist(sp.id);
+        watchBtn.textContent = added ? 'Đã lưu Watchlist' : 'Lưu vào Watchlist';
+        showToast(added ? 'Đã thêm Watchlist' : 'Đã bỏ Watchlist', sp.name);
+      }
+    });
+    actions.appendChild(watchBtn);
+
+    var askLink = document.createElement('a');
+    askLink.className = 'ds-btn ds-btn-ghost';
+    askLink.href = href('pages/ask.html') + '?q=' + encodeURIComponent('Giới thiệu đặc điểm và phân bố của ' + sp.name);
+    askLink.textContent = 'Hỏi Ask Studio AI';
+    actions.appendChild(askLink);
+
+    body.appendChild(actions);
+    drawer.appendChild(body);
+
+    backdrop.hidden = false;
+    drawer.hidden = false;
+    document.body.classList.add('wiki-drawer-open');
+    closeBtn.focus();
+  }
+
   window.addEventListener('scroll', function () {
     if (megaOpen) positionMegaPanel();
     if (roleDockOpen) positionRoleDockBody();
+    scheduleScrollExtras();
   }, { passive: true });
 
+  // ===== BỘ CHUYỂN TRỰC TIẾP 6 GIAO DIỆN UI-UX (?tpl=<slug>&preview=1 + Popover + Dock) =====
+  var DEFAULT_TEMPLATE_SLUG = 'biosphere-default';
+  var TPL_STORAGE_KEY = 'wiki_template_v1';
+  var WIKI_TEMPLATES = [
+    { slug: 'biosphere-default', name: 'Biosphere UX 2.0 (Chuẩn 9 màu)', short: 'Chuẩn UX 2.0', branch: 'feat/wiki-168-pages-2026', darkFirst: false, desc: 'Editorial Interactive Atlas · Giấy ấm & xanh rừng tràm' },
+    { slug: 'botanical-editorial', name: '01 · Botanical Editorial Museum', short: '01 · Bảo tàng', branch: 'template/01-botanical-editorial', darkFirst: false, desc: 'Serif Newsreader · Kẻ đôi editorial · Vàng đồng' },
+    { slug: 'swiss-precision-atlas', name: '02 · Swiss Precision Data Atlas', short: '02 · Thụy Sĩ', branch: 'template/02-swiss-precision-atlas', darkFirst: false, desc: 'Góc sắc 2–4px · Xanh lam khoa học · Mono tabular' },
+    { slug: 'nocturne-field-observatory', name: '03 · Nocturne Field Observatory', short: '03 · Đêm Dark', branch: 'template/03-nocturne-field-observatory', darkFirst: true, desc: 'Dark-first thực địa đêm · Phát quang ngọc/lam' },
+    { slug: 'mekong-neo-brutalist', name: '04 · Mekong Field Zine Neo-Brutalist', short: '04 · Brutalist', branch: 'template/04-mekong-neo-brutalist', darkFirst: false, desc: 'Viền mực 2px · Bóng cứng offset · Vàng phù sa' },
+    { slug: 'soft-organic-glass', name: '05 · Soft Organic Biosphere Glass', short: '05 · Kính mờ', branch: 'template/05-soft-organic-glass', darkFirst: false, desc: 'Bo tròn hữu cơ · Nút pill · Kính mờ lam-lục' }
+  ];
+  window.WIKI_TEMPLATES = WIKI_TEMPLATES;
+
+  function findTemplate(slug) {
+    for (var i = 0; i < WIKI_TEMPLATES.length; i++) {
+      if (WIKI_TEMPLATES[i].slug === slug) return WIKI_TEMPLATES[i];
+    }
+    return WIKI_TEMPLATES[0];
+  }
+
+  function getUrlParam(name) {
+    try { return new URLSearchParams(window.location.search).get(name); } catch (_) { return null; }
+  }
+
+  function isTplPreviewMode() {
+    return getUrlParam('preview') === '1';
+  }
+
+  function ensureTemplatesPackCss() {
+    if (document.getElementById('wiki-templates-pack-css')) return;
+    var link = document.createElement('link');
+    link.id = 'wiki-templates-pack-css';
+    link.rel = 'stylesheet';
+    link.href = href('assets/styles/templates-pack.css');
+    document.head.appendChild(link);
+  }
+
+  function getCurrentTemplate() {
+    var fromUrl = getUrlParam('tpl');
+    if (fromUrl && findTemplate(fromUrl).slug === fromUrl) return fromUrl;
+    try {
+      var saved = localStorage.getItem(TPL_STORAGE_KEY);
+      if (saved && findTemplate(saved).slug === saved) return saved;
+    } catch (_) {}
+    return DEFAULT_TEMPLATE_SLUG;
+  }
+
+  function buildTemplateSelectOptions() {
+    var cur = getCurrentTemplate();
+    return WIKI_TEMPLATES.map(function (t) {
+      return '<option value="' + escapeHtml(t.slug) + '"' + (t.slug === cur ? ' selected' : '') + '>' + escapeHtml(t.name) + '</option>';
+    }).join('');
+  }
+
+  // Dựng cấu trúc Shell & điều hướng khác biệt hoàn toàn cho từng Template (DOM API an toàn XSS, idempotent)
+  function syncTemplateChrome(slug) {
+    if (!document.body) return;
+    var header = document.querySelector('body > header');
+
+    // Gỡ bỏ các thành phần layout cũ trước khi dựng cấu trúc mới
+    ['wiki-swiss-rail', 'wiki-hud-strip', 'wiki-zine-ticker', 'wiki-organic-cats'].forEach(function (id) {
+      var old = document.getElementById(id);
+      if (old) old.remove();
+    });
+    if (header) header.removeAttribute('data-masthead-issue');
+
+    // 01. Botanical Editorial: gắn nhãn ấn bản Masthead trên header
+    if (slug === 'botanical-editorial' && header) {
+      header.setAttribute('data-masthead-issue', 'SỐ ĐẶC BIỆT · ĐBSCL 2026');
+    }
+
+    // 02. Swiss Precision Atlas: dựng Sidebar trái 244px cố định trên desktop (>= 1024px)
+    if (slug === 'swiss-precision-atlas') {
+      var rail = document.createElement('aside');
+      rail.id = 'wiki-swiss-rail';
+      rail.className = 'wiki-swiss-rail';
+      rail.setAttribute('aria-label', 'Điều hướng trạm dữ liệu');
+
+      var brand = document.createElement('a');
+      brand.className = 'wiki-sr-brand';
+      brand.href = href('index.html');
+      var bTop = document.createElement('span');
+      bTop.className = 'wiki-sr-kicker';
+      bTop.textContent = 'SWISS DATA ATLAS';
+      var bName = document.createElement('strong');
+      bName.textContent = 'Biosphere ĐBSCL';
+      brand.appendChild(bTop);
+      brand.appendChild(bName);
+      rail.appendChild(brand);
+
+      var cmdBtn = document.createElement('button');
+      cmdBtn.type = 'button';
+      cmdBtn.className = 'wiki-sr-search';
+      cmdBtn.textContent = 'Tìm nhanh (Ctrl+K)';
+      cmdBtn.addEventListener('click', openCommandPalette);
+      rail.appendChild(cmdBtn);
+
+      var sections = [
+        {
+          title: '1. Người dùng',
+          links: [
+            ['Tổng quan dữ liệu', 'index.html', 'P01'],
+            ['Danh mục loài', 'pages/explore.html', 'P02'],
+            ['Bản đồ phân bố', 'pages/map.html', 'P07'],
+            ['Cây phân loại', 'pages/taxonomy.html', 'P06'],
+            ['Ask Studio AI', 'pages/ask.html', 'P14'],
+            ['Tải Dataset DwC', 'pages/dataset-download.html', 'P165']
+          ]
+        },
+        {
+          title: '2. Hệ thống',
+          links: [
+            ['Ma trận 41 vai trò', 'pages/rbac-matrix.html', 'P36'],
+            ['48 Bảng PG16', 'pages/schema-explorer.html', 'P155'],
+            ['30 Luật BR Lab', 'pages/br-compliance-lab.html', 'P156'],
+            ['YOLOv12 Benchmark', 'pages/ai-benchmark.html', 'P157'],
+            ['So sánh 6 mẫu', 'template-gallery.html', 'UI']
+          ]
+        }
+      ];
+
+      sections.forEach(function (sec) {
+        var grp = document.createElement('div');
+        grp.className = 'wiki-sr-group';
+        var h = document.createElement('div');
+        h.className = 'wiki-sr-head';
+        h.textContent = sec.title;
+        grp.appendChild(h);
+        var curRoute = (CTX.route || '').replace(/^\//, '');
+        sec.links.forEach(function (it) {
+          var a = document.createElement('a');
+          a.href = href(it[1]);
+          a.className = 'wiki-sr-link' + (curRoute === it[1] ? ' is-active' : '');
+          var lb = document.createElement('span');
+          lb.textContent = it[0];
+          var cd = document.createElement('code');
+          cd.textContent = it[2];
+          a.appendChild(lb);
+          a.appendChild(cd);
+          grp.appendChild(a);
+        });
+        rail.appendChild(grp);
+      });
+
+      var foot = document.createElement('div');
+      foot.className = 'wiki-sr-foot';
+      var rName = (window.WIKI_ROLES && window.WIKI_ROLES.getLabel) ? window.WIKI_ROLES.getLabel(getCurrentRole()) : getCurrentRole();
+      foot.textContent = 'Vai trò: ' + rName;
+      rail.appendChild(foot);
+
+      document.body.insertBefore(rail, document.body.firstChild);
+    }
+
+    // 03. Nocturne Field Observatory: thanh trạng thái HUD Telemetry dưới header
+    if (slug === 'nocturne-field-observatory' && header) {
+      var hud = document.createElement('div');
+      hud.id = 'wiki-hud-strip';
+      hud.className = 'wiki-hud-strip';
+      hud.setAttribute('aria-label', 'Trạng thái đài quan sát');
+      var hudItems = [
+        'OBSERVATORY HUD · LIVE',
+        'JETSON ORIN NANO · EXP-003 192 FPS',
+        'WGS84 · LƯỚI 5×5 KM',
+        'CHẾ ĐỘ ĐÊM THỰC ĐỊA'
+      ];
+      hudItems.forEach(function (txt) {
+        var sp = document.createElement('span');
+        sp.textContent = txt;
+        hud.appendChild(sp);
+      });
+      header.insertAdjacentElement('afterend', hud);
+    }
+
+    // 04. Mekong Neo-Brutalist: dải Zine Ticker vàng phù sa dưới header
+    if (slug === 'mekong-neo-brutalist' && header) {
+      var tick = document.createElement('div');
+      tick.id = 'wiki-zine-ticker';
+      tick.className = 'wiki-zine-ticker';
+      tick.setAttribute('aria-label', 'Thông tin nhanh thực địa');
+      var items = [
+        '★ SỔ TAY THỰC ĐỊA ĐBSCL 2026',
+        '● 149 TRANG HOẠT ĐỘNG',
+        '▲ 41 VAI TRÒ RBAC/ABAC',
+        '◆ DUYỆT 4 MẮT ĐỘC LẬP BR-06',
+        '■ TỌA ĐỘ SÁCH ĐỎ LÀM MỜ 5×5 KM'
+      ];
+      items.forEach(function (txt) {
+        var sp = document.createElement('span');
+        sp.textContent = txt;
+        tick.appendChild(sp);
+      });
+      header.insertAdjacentElement('afterend', tick);
+    }
+
+    // 05. Soft Organic Glass: dải 8 nút danh mục icon pill trên Hero trang chủ
+    if (slug === 'soft-organic-glass') {
+      var heroCopy = document.querySelector('.delta-copy');
+      if (heroCopy) {
+        var cats = document.createElement('nav');
+        cats.id = 'wiki-organic-cats';
+        cats.className = 'wiki-organic-cats';
+        cats.setAttribute('aria-label', 'Danh mục nhanh');
+        var catItems = [
+          ['travel_explore', 'Loài', 'pages/explore.html'],
+          ['map', 'Bản đồ', 'pages/map.html'],
+          ['forum', 'Ask AI', 'pages/ask.html'],
+          ['photo_camera', 'Camera', 'pages/identify.html'],
+          ['shield', 'Sách Đỏ', 'pages/redlist.html'],
+          ['eco', 'IPM', 'pages/ipm-advisor.html'],
+          ['dataset', 'Dataset', 'pages/dataset-download.html'],
+          ['school', 'Học tập', 'pages/learning-paths.html']
+        ];
+        catItems.forEach(function (it) {
+          var a = document.createElement('a');
+          a.href = href(it[2]);
+          a.className = 'wiki-ocat-pill';
+          var ic = document.createElement('span');
+          ic.className = 'material-symbols-outlined';
+          ic.setAttribute('aria-hidden', 'true');
+          ic.textContent = it[0];
+          var lb = document.createElement('span');
+          lb.textContent = it[1];
+          a.appendChild(ic);
+          a.appendChild(lb);
+          cats.appendChild(a);
+        });
+        heroCopy.appendChild(cats);
+      }
+    }
+  }
+
+  function applyTemplate(slug, opts) {
+    opts = opts || {};
+    var tpl = findTemplate(slug);
+    var root = document.documentElement;
+    if (tpl.slug === 'biosphere-default') {
+      root.removeAttribute('data-template');
+    } else {
+      root.setAttribute('data-template', tpl.slug);
+    }
+    window.WIKI_ACTIVE_TEMPLATE = tpl;
+    if (opts.persist) {
+      try { localStorage.setItem(TPL_STORAGE_KEY, tpl.slug); } catch (_) {}
+    }
+    if (opts.autoDark !== false) {
+      if (tpl.darkFirst) {
+        if (isTplPreviewMode()) {
+          root.classList.add('dark');
+          root.dataset.theme = 'dark';
+        } else {
+          applyTheme('dark');
+        }
+      } else if (isTplPreviewMode()) {
+        root.classList.remove('dark');
+        root.dataset.theme = 'light';
+      }
+    }
+    syncTemplateChrome(tpl.slug);
+    var dockSel = document.getElementById('wiki-dock-tpl-select');
+    if (dockSel && dockSel.value !== tpl.slug) dockSel.value = tpl.slug;
+    document.querySelectorAll('.wiki-tpl-opt[data-tpl-slug]').forEach(function (btn) {
+      btn.setAttribute('aria-pressed', String(btn.getAttribute('data-tpl-slug') === tpl.slug));
+    });
+    try {
+      window.dispatchEvent(new CustomEvent('wiki:templatechange', { detail: tpl }));
+    } catch (_) {}
+    if (opts.toast) {
+      showToast('Đã đổi giao diện', tpl.name);
+    }
+    return tpl;
+  }
+
+  function closeTemplatePopover() {
+    var pop = document.getElementById('wiki-tpl-popover');
+    var btn = document.getElementById('wiki-tpl-btn');
+    if (pop) pop.hidden = true;
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
+
+  function toggleTemplatePopover(anchorBtn) {
+    var pop = document.getElementById('wiki-tpl-popover');
+    if (!pop) {
+      pop = document.createElement('div');
+      pop.id = 'wiki-tpl-popover';
+      pop.className = 'wiki-tpl-popover';
+      pop.setAttribute('role', 'dialog');
+      pop.setAttribute('aria-label', 'Chọn nhanh 6 giao diện UI-UX');
+      pop.hidden = true;
+
+      var head = document.createElement('div');
+      head.className = 'wiki-tpl-pop-head';
+      var title = document.createElement('strong');
+      title.textContent = '6 Giao diện UI-UX (1-click)';
+      var closeX = document.createElement('button');
+      closeX.type = 'button';
+      closeX.className = 'wiki-tpl-pop-close';
+      closeX.setAttribute('aria-label', 'Đóng');
+      closeX.textContent = '×';
+      closeX.addEventListener('click', closeTemplatePopover);
+      head.appendChild(title);
+      head.appendChild(closeX);
+      pop.appendChild(head);
+
+      var list = document.createElement('div');
+      list.className = 'wiki-tpl-pop-list';
+      var cur = getCurrentTemplate();
+      WIKI_TEMPLATES.forEach(function (t) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'wiki-tpl-opt';
+        b.setAttribute('data-tpl-slug', t.slug);
+        b.setAttribute('aria-pressed', String(t.slug === cur));
+        var n = document.createElement('span');
+        n.className = 'wiki-tpl-opt-name';
+        n.textContent = t.name;
+        var d = document.createElement('span');
+        d.className = 'wiki-tpl-opt-desc';
+        d.textContent = t.desc;
+        b.appendChild(n);
+        b.appendChild(d);
+        b.addEventListener('click', function () {
+          applyTemplate(t.slug, { persist: true, toast: true });
+          closeTemplatePopover();
+        });
+        list.appendChild(b);
+      });
+      pop.appendChild(list);
+
+      var gal = document.createElement('a');
+      gal.className = 'ds-btn ds-btn-secondary ds-btn-sm wiki-tpl-gal-link';
+      gal.href = href('template-gallery.html');
+      gal.textContent = 'Mở Gallery so sánh 6 mẫu sống →';
+      pop.appendChild(gal);
+
+      document.body.appendChild(pop);
+      document.addEventListener('click', function (ev) {
+        if (!pop.hidden && !pop.contains(ev.target) && ev.target !== anchorBtn && !anchorBtn.contains(ev.target)) {
+          closeTemplatePopover();
+        }
+      });
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && !pop.hidden) closeTemplatePopover();
+      });
+    }
+    var willOpen = pop.hidden;
+    pop.hidden = !willOpen;
+    anchorBtn.setAttribute('aria-expanded', String(willOpen));
+    if (willOpen) {
+      var rect = anchorBtn.getBoundingClientRect();
+      var headerBottom = Math.max(52, rect.bottom + 8);
+      pop.style.top = headerBottom + 'px';
+      pop.style.right = Math.max(8, window.innerWidth - rect.right) + 'px';
+    }
+  }
+
+  // Nạp pack CSS & áp dụng template ngay khi script chạy để chống chớp màu
+  ensureTemplatesPackCss();
+  applyTemplate(getCurrentTemplate(), { persist: false, toast: false, autoDark: true });
+
   function refreshAll() {
+    initDensity();
+    ensureTemplatesPackCss();
+    applyTemplate(getCurrentTemplate(), { persist: false, toast: false, autoDark: isTplPreviewMode() });
     syncResponsiveViewport();
     if (enforceAccess()) return;
     renderHeaderNav();
@@ -1439,6 +2159,10 @@
     applyElementPermissions();
     renderRoleDock();
     observeMainTables();
+    ensureReadProgress();
+    ensureBackTop();
+    ensureMobileTabbar();
+    updateScrollExtras();
     if (cmdState.open) {
       var input = document.getElementById('wiki-cmd-input');
       renderCommandResults(input ? input.value : '');
@@ -1455,6 +2179,7 @@
   window.addEventListener('load', function () {
     syncResponsiveViewport();
     wrapLooseTables();
+    updateScrollExtras();
   });
 
   window.addEventListener('wiki:manifest-change', function () {
@@ -1471,10 +2196,16 @@
     getCurrentRole: getCurrentRole,
     toggleTheme: toggleTheme,
     setTheme: applyTheme,
+    setDensity: applyDensity,
+    getTemplate: getCurrentTemplate,
+    setTemplate: function (slug) { return applyTemplate(slug, { persist: true, toast: true }); },
+    templates: WIKI_TEMPLATES,
     getA11y: readA11yPrefs,
     setA11y: applyA11yPrefs,
     openCommandPalette: openCommandPalette,
     closeCommandPalette: closeCommandPalette,
+    openSpeciesDrawer: openSpeciesDrawer,
+    closeSpeciesDrawer: closeSpeciesDrawer,
     showToast: showToast,
     enforceAccess: enforceAccess,
     refresh: refreshAll,

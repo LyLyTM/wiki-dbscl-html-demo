@@ -1129,3 +1129,377 @@ html[data-vp-micro="1"] .wiki-cmd-dialog {
     padding-right: 8px !important;
   }
 }
+
+/* ===== BIOSPHERE UX 2.0 — Toàn cục 149 trang (Palette 9 màu bất biến) ===== */
+#wiki-read-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  z-index: 120;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  pointer-events: none;
+  background: linear-gradient(90deg, #0D6847, #188058 55%, #52A882);
+}
+
+/* Chế độ mật độ gọn (Compact Density) */
+html[data-ui-density="compact"] .ds-card,
+html[data-ui-density="compact"] .bento-card {
+  padding: clamp(10px, 1.1vw, 15px);
+}
+html[data-ui-density="compact"] main section {
+  padding-top: clamp(18px, 2.2vw, 32px);
+  padding-bottom: clamp(18px, 2.2vw, 32px);
+}
+
+/* Nút Trở Về Đầu Trang */
+.wiki-back-top {
+  position: fixed;
+  left: max(14px, env(safe-area-inset-left));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 75;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: 1px solid var(--border-strong);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(10px);
+  color: var(--primary-strong);
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  transform: translateY(10px) scale(0.94);
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 200ms cubic-bezier(0.16, 1, 0.3, 1), border-color 140ms ease;
+}
+.wiki-back-top.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+.wiki-back-top:hover { border-color: var(--primary); }
+.wiki-back-top:active { transform: scale(0.95); }
+.wiki-back-top:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 60%, transparent); outline-offset: 2px; }
+
+/* Mobile Bottom Navigation Bar — chỉ hiện ở di động dọc (300px–767px, height > 500px) */
+.wiki-mobile-tabbar {
+  display: none;
+}
+@media (max-width: 767px) and (min-height: 501px) and (min-width: 300px) {
+  body {
+    padding-bottom: calc(68px + env(safe-area-inset-bottom));
+  }
+  .wiki-mobile-tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 82;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+    padding: 6px max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -6px 24px color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+  .wiki-mtab-item {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 46px;
+    padding: 4px 2px;
+    border-radius: 12px;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.15;
+    cursor: pointer;
+    transition: color 140ms ease, background 140ms ease, transform 120ms ease;
+  }
+  .wiki-mtab-item .material-symbols-outlined { font-size: 20px; }
+  .wiki-mtab-item.is-active,
+  .wiki-mtab-item[aria-current="page"] {
+    color: var(--primary-strong);
+    background: var(--primary-soft);
+  }
+  .wiki-mtab-item:active { transform: scale(0.95); }
+  .wiki-mtab-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .wiki-mtab-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  .wiki-back-top {
+    bottom: calc(74px + env(safe-area-inset-bottom));
+    left: 12px;
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* Quick-Preview Drawer Hồ Sơ Loài */
+.wiki-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 108;
+  background: color-mix(in srgb, #161B19 52%, transparent);
+  backdrop-filter: blur(4px);
+}
+.wiki-species-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 110;
+  width: min(460px, 100vw);
+  background: var(--surface);
+  color: var(--ink);
+  border-left: 1px solid var(--border);
+  box-shadow: -16px 0 48px color-mix(in srgb, #161B19 22%, transparent);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  animation: wikiDrawerIn 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes wikiDrawerIn {
+  from { transform: translateX(24px); opacity: 0.7; }
+  to { transform: translateX(0); opacity: 1; }
+}
+.wiki-drawer-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.wiki-drawer-head h2 {
+  margin: 8px 0 2px;
+  font-family: var(--font-serif);
+  font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+  line-height: 1.2;
+  color: var(--ink);
+}
+.wiki-drawer-latin {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  color: var(--muted);
+  font-size: 0.96rem;
+}
+.wiki-drawer-close {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.wiki-drawer-close:hover { border-color: var(--primary); color: var(--primary-strong); }
+.wiki-drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.wiki-drawer-media {
+  aspect-ratio: 16 / 10;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  display: grid;
+  place-items: center;
+}
+.wiki-drawer-media img,
+.wiki-drawer-media svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wiki-drawer-alert {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--danger-border);
+  background: var(--danger-soft);
+  color: var(--ink);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+.wiki-drawer-meta {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.wiki-drawer-meta dt {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.wiki-drawer-meta dd {
+  margin: 2px 0 0;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+.wiki-drawer-desc {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.wiki-drawer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 6px;
+}
+body.wiki-drawer-open { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  #wiki-read-progress { display: none; }
+  .wiki-species-drawer { animation: none; }
+  .wiki-back-top { transition: none; }
+}
+@media print {
+  #wiki-read-progress,
+  #wiki-mobile-tabbar,
+  #wiki-back-top,
+  #wiki-species-drawer,
+  #wiki-species-drawer-backdrop,
+  #wiki-tpl-btn,
+  #wiki-tpl-popover {
+    display: none !important;
+  }
+}
+
+/* Nút & Popover đổi nhanh 6 Giao diện UI-UX (1-click trên toàn bộ 149 trang) */
+body > header .wiki-tpl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  min-width: 38px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--primary-strong);
+  cursor: pointer;
+  flex: none;
+  transition: border-color 140ms ease, background 140ms ease, transform 120ms ease;
+}
+body > header .wiki-tpl-btn:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+body > header .wiki-tpl-btn:active { transform: scale(0.95); }
+body > header .wiki-tpl-btn:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 2px; }
+@media (max-width: 340px) {
+  body > header .wiki-tpl-btn { display: none !important; }
+}
+.wiki-dock-tpl-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 6px;
+}
+.wiki-tpl-popover {
+  position: fixed;
+  z-index: 98;
+  width: min(320px, calc(100vw - 16px));
+  max-height: calc(100dvh - 80px);
+  overflow-y: auto;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 12px;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.wiki-tpl-popover[hidden] { display: none !important; }
+.wiki-tpl-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.88rem;
+  color: var(--primary-strong);
+}
+.wiki-tpl-pop-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.wiki-tpl-pop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.wiki-tpl-opt {
+  appearance: none;
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+.wiki-tpl-opt:hover { border-color: var(--primary); background: var(--primary-soft); }
+.wiki-tpl-opt[aria-pressed="true"] {
+  border-color: var(--primary-strong);
+  background: var(--primary-soft);
+  box-shadow: inset 3px 0 0 var(--primary-strong);
+}
+.wiki-tpl-opt-name { font-size: 0.84rem; font-weight: 700; color: var(--ink); }
+.wiki-tpl-opt-desc { font-size: 0.74rem; color: var(--muted); line-height: 1.3; }
+.wiki-tpl-gal-link {
+  width: 100%;
+  justify-content: center;
+  text-align: center;
+}

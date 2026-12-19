@@ -7,7 +7,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ALLOWED = {'#0d6847', '#188058', '#52a882', '#161b19', '#5a635e', '#faf6ed', '#ffffff', '#e5dfd2', '#c94040'}
-DOC_PAGES = {'biosphere-wiki-gui-spec.html'}
+DOC_PAGES = {'biosphere-wiki-gui-spec.html', 'template-gallery.html'}
 STITCH_LEGACY_PATHS = (
     'portfolio-landing',
     'auth-login/',

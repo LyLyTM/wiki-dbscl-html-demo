@@ -149,31 +149,44 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <p class="delta-kicker">Atlas đa dạng sinh học</p>
         <h1 id="cover-title">Thiên nhiên <em>Đồng bằng<br>sông Cửu Long</em></h1>
         <p class="delta-intro">Từ đồng lúa mùa nước nổi đến rừng ngập mặn, tìm hiểu các loài và những sinh cảnh đặc trưng của miền Tây.</p>
-        <form id="home-search-form" action="pages/advanced-search.html" method="get" role="search">
-          <span aria-hidden="true" class="material-symbols-outlined">search</span>
-          <input id="home-search-input" name="q" type="search" aria-label="Tìm theo tên loài, tên khoa học hoặc tỉnh" placeholder="Tên loài hoặc tỉnh…" maxlength="120">
-          <button type="submit" class="ds-btn">Tìm kiếm</button>
-        </form>
+        <div class="ux-search-box">
+          <form id="home-search-form" action="pages/advanced-search.html" method="get" role="search">
+            <span aria-hidden="true" class="material-symbols-outlined">search</span>
+            <input id="home-search-input" name="q" type="search" aria-label="Tìm theo tên loài, tên khoa học hoặc tỉnh" placeholder="Tìm loài, tên khoa học hoặc tỉnh (gõ không dấu)…" maxlength="120" autocomplete="off" aria-controls="home-live-results" aria-expanded="false">
+            <button type="submit" class="ds-btn">Tìm kiếm</button>
+          </form>
+          <div id="home-live-results" class="ux-live-dd" role="region" aria-label="Gợi ý tìm kiếm nhanh" hidden></div>
+        </div>
         <div class="delta-suggest">
           <span>Thử tìm</span>
           <a href="pages/advanced-search.html?q=sen">Sen hồng</a>
           <a href="pages/advanced-search.html?q=tram">Tràm</a>
           <a href="pages/advanced-search.html?q=ray+nau">Rầy nâu</a>
+          <a href="pages/advanced-search.html?q=nhen+soi">Nhện sói</a>
         </div>
-        <div class="delta-links">
-          <a href="pages/explore.html">Danh mục loài <span aria-hidden="true">↗</span></a>
-          <a href="pages/identify.html"><span class="material-symbols-outlined" aria-hidden="true">photo_camera</span> Nhận diện qua ảnh</a>
+        <div class="ux-hero-cta">
+          <a href="pages/explore.html" class="ds-btn">Khám phá danh mục loài</a>
+          <a href="pages/ask.html" class="ds-btn ds-btn-secondary">Hỏi đáp Ask Studio AI</a>
+          <a href="pages/identify.html" class="ds-btn ds-btn-ghost">Nhận diện qua ảnh</a>
         </div>
       </div>
-      <figure class="delta-photo">
-        <img fetchpriority="high" src="assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_2.png" alt="Sếu đầu đỏ giữa đồng cỏ ngập nước Tràm Chim">
-        <figcaption><a href="pages/redlist.html">
-          <small>Tràm Chim · Đồng Tháp</small>
-          <strong>Sếu đầu đỏ</strong>
-          <i>Grus antigone sharpii</i>
-          <span class="material-symbols-outlined" aria-hidden="true">north_east</span>
-        </a></figcaption>
-      </figure>
+      <div>
+        <figure class="delta-photo">
+          <img id="hero-spot-img" fetchpriority="high" src="assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_2.png" alt="Sếu đầu đỏ giữa đồng cỏ ngập nước Tràm Chim">
+          <figcaption><a id="hero-spot-link" href="pages/redlist.html">
+            <small id="hero-spot-loc">Tràm Chim · Đồng Tháp</small>
+            <strong id="hero-spot-name">Sếu đầu đỏ</strong>
+            <i id="hero-spot-latin">Grus antigone sharpii</i>
+            <span class="material-symbols-outlined" aria-hidden="true">north_east</span>
+          </a></figcaption>
+        </figure>
+        <div class="ux-spotlight-bar" role="tablist" aria-label="Chọn tiêu bản tiêu biểu">
+          <button type="button" class="ux-spot-btn" role="tab" aria-selected="true" data-spot="seu">Sếu đầu đỏ</button>
+          <button type="button" class="ux-spot-btn" role="tab" aria-selected="false" data-spot="nhen-soi">Nhện sói</button>
+          <button type="button" class="ux-spot-btn" role="tab" aria-selected="false" data-spot="tram">Tràm cừ</button>
+          <button type="button" class="ux-spot-btn" id="hero-spot-quick">Xem nhanh</button>
+        </div>
+      </div>
     </section>
 
     <!-- 3. Dải số liệu đồng bộ từ biodiversity-kg/stats.json -->
@@ -198,6 +211,39 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </section>
 
+
+    <!-- 3c. Bộ chọn hành trình theo 4 chân dung người dùng -->
+    <section id="persona-journeys" class="ux-persona-section border-b border-outline" aria-labelledby="persona-title">
+      <div class="max-w-[min(1360px,96vw)] mx-auto">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-md mb-lg">
+          <div class="flex flex-col gap-xs">
+            <span class="eyebrow">Lối vào theo nhu cầu</span>
+            <h2 id="persona-title" class="font-headline text-headline-lg text-on-surface">Bạn đang cần làm gì hôm nay?</h2>
+          </div>
+          <a href="pages/discover.html" class="ds-btn ds-btn-secondary ds-btn-sm">Xem tất cả công cụ →</a>
+        </div>
+        <div class="ux-persona-tabs" role="tablist" aria-label="Chọn nhóm người dùng">
+          <button type="button" class="ux-persona-tab" role="tab" aria-selected="true" data-persona-tab="public">Cộng đồng &amp; Nhà nông</button>
+          <button type="button" class="ux-persona-tab" role="tab" aria-selected="false" data-persona-tab="student">Học sinh · Sinh viên</button>
+          <button type="button" class="ux-persona-tab" role="tab" aria-selected="false" data-persona-tab="expert">Chuyên gia &amp; Biên tập</button>
+          <button type="button" class="ux-persona-tab" role="tab" aria-selected="false" data-persona-tab="institute">Viện &amp; Quản trị</button>
+        </div>
+        <div id="persona-cards" class="ux-persona-grid" role="tabpanel" aria-live="polite">
+          <a class="ux-persona-card" href="pages/ask.html">
+            <div><small>Trợ lý đa phương thức</small><h3>Ask Studio AI có trích dẫn</h3><p>Hỏi đáp tiếng Việt, chụp ảnh hoặc gửi video để nhận diện sâu hại kèm nguồn kiểm duyệt.</p></div>
+            <span class="ux-card-go">Mở Ask Studio →</span>
+          </a>
+          <a class="ux-persona-card" href="pages/ipm-advisor.html">
+            <div><small>Bảo vệ đồng lúa</small><h3>Cố vấn phòng trừ tổng hợp IPM</h3><p>Tra cứu phác đồ xử lý rầy nâu, đạo ôn và thiên địch có ích theo mùa vụ ĐBSCL.</p></div>
+            <span class="ux-card-go">Mở cố vấn IPM →</span>
+          </a>
+          <a class="ux-persona-card" href="pages/contribute.html">
+            <div><small>Khoa học công dân</small><h3>Gửi quan sát thực địa</h3><p>Đóng góp ảnh mẫu và vị trí; hệ thống tự làm mờ tọa độ loài quý hiếm theo lưới 5×5 km.</p></div>
+            <span class="ux-card-go">Gửi quan sát →</span>
+          </a>
+        </div>
+      </div>
+    </section>
 
     <section class="delta-paths" id="delta-paths">
       <div class="next-row">
@@ -243,19 +289,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-md" aria-live="polite">
           <div class="ds-kpi">
             <span id="live-obs-approved" class="ds-kpi-val">0</span>
-            <span class="ds-kpi-label">Quan sát ĐãDuyệt (BR-02)</span>
+            <span class="ds-kpi-label">Quan sát đã duyệt công khai</span>
           </div>
           <div class="ds-kpi">
             <span id="live-obs-pending" class="ds-kpi-val">0</span>
-            <span class="ds-kpi-label">Đang chờ duyệt 4 mắt (BR-06)</span>
+            <span class="ds-kpi-label">Đang chờ duyệt 4 mắt</span>
           </div>
           <div class="ds-kpi">
             <span id="live-watchlist-count" class="ds-kpi-val">0</span>
-            <span class="ds-kpi-label">Loài đang theo dõi (Watchlist)</span>
+            <span class="ds-kpi-label">Loài đang theo dõi</span>
           </div>
           <div class="ds-kpi">
             <span id="live-points-count" class="ds-kpi-val">0</span>
-            <span class="ds-kpi-label">Điểm Sổ cái (PointLedger)</span>
+            <span class="ds-kpi-label">Điểm thành tựu tích lũy</span>
           </div>
         </div>
       </div>
@@ -276,9 +322,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       <div class="bento-12 items-stretch">
         <div class="bento-span-6 ds-card flex flex-col gap-sm">
-          <div class="flex items-center justify-between gap-sm">
+          <div class="flex flex-wrap items-center justify-between gap-sm">
             <span class="font-body text-title-md text-on-surface font-semibold">Địa giới 2026 · Chọn địa phương</span>
             <span class="ds-badge ds-badge--mono">Natural Earth</span>
+          </div>
+          <div class="ux-filter-bar" aria-label="Chọn nhanh địa phương ĐBSCL">
+            <button type="button" class="ux-filter-chip" data-quick-prov="Đồng Tháp" aria-pressed="true">Đồng Tháp</button>
+            <button type="button" class="ux-filter-chip" data-quick-prov="An Giang" aria-pressed="false">An Giang</button>
+            <button type="button" class="ux-filter-chip" data-quick-prov="Cần Thơ" aria-pressed="false">Cần Thơ</button>
+            <button type="button" class="ux-filter-chip" data-quick-prov="Cà Mau" aria-pressed="false">Cà Mau</button>
           </div>
           <div id="home-mekong-map" class="sc-visual-frame"></div>
         </div>
@@ -415,15 +467,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- 6. Tiêu bản đại diện vùng châu thổ -->
     <section id="specimens" class="herbarium-grid border-y border-outline">
       <div class="max-w-[min(1360px,96vw)] mx-auto px-4 sm:px-xl py-2xl flex flex-col gap-xl">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-md">
-          <div class="flex flex-col gap-xs">
-            <span class="eyebrow">Bộ sưu tập tiêu bản</span>
-            <h2 class="font-headline text-headline-lg text-on-surface">Tiêu bản đại diện vùng châu thổ</h2>
+        <div class="flex flex-col gap-md">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-md">
+            <div class="flex flex-col gap-xs">
+              <span class="eyebrow">Bộ sưu tập tiêu bản</span>
+              <h2 class="font-headline text-headline-lg text-on-surface">Tiêu bản đại diện vùng châu thổ</h2>
+            </div>
+            <a href="pages/explore.html" class="font-body text-body-md text-primary-strong hover:underline">Xem toàn bộ danh mục loài đã duyệt →</a>
           </div>
-          <a href="pages/explore.html" class="font-body text-body-md text-primary-strong hover:underline">Xem toàn bộ danh mục loài ĐãDuyệt →</a>
+          <div class="ux-filter-bar" role="group" aria-label="Lọc tiêu bản theo nhóm">
+            <button type="button" class="ux-filter-chip" data-sp-filter="all" aria-pressed="true">Tất cả (8)</button>
+            <button type="button" class="ux-filter-chip" data-sp-filter="insect" aria-pressed="false">Côn trùng</button>
+            <button type="button" class="ux-filter-chip" data-sp-filter="plant" aria-pressed="false">Thực vật</button>
+            <button type="button" class="ux-filter-chip" data-sp-filter="enemy" aria-pressed="false">Thiên địch</button>
+            <button type="button" class="ux-filter-chip" data-sp-filter="redlist" aria-pressed="false">Sách Đỏ IUCN</button>
+          </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-lg">
+        <div id="home-specimen-grid" class="ux-specimen-grid">
           <a href="pages/species.html?id=ray-nau" class="group bg-surface-card border border-outline rounded-2xl p-md soft-card flex flex-col justify-between gap-md transition-all duration-200 hover:-translate-y-1 hover:border-primary">
             <div class="flex flex-col gap-sm">
               <div class="rounded-2xl overflow-hidden border border-outline bg-surface">
@@ -625,6 +686,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li><a href="pages/login.html" class="hover:text-primary-strong transition-colors">Đăng nhập</a></li>
               <li><a href="pages/sso-authorize.html" class="hover:text-primary-strong transition-colors">One-Login SSO</a></li>
+              <li><a href="template-gallery.html" class="hover:text-primary-strong transition-colors">So sánh 6 giao diện UI-UX</a></li>
               <li><a href="pages/themes-studio.html" class="hover:text-primary-strong transition-colors">Themes Studio</a></li>
               <li><a href="pages/system-status.html" class="hover:text-primary-strong transition-colors">Hạ tầng .100</a></li>
               <li><a href="pages/about-sitemap.html" class="hover:text-primary-strong transition-colors">Sơ đồ trang</a></li>
@@ -634,7 +696,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
 
       <div class="mt-xl pt-lg border-t border-outline flex flex-col sm:flex-row items-start sm:items-center justify-between gap-sm">
-        <span class="font-mono text-mono-sm text-on-surface-muted">2026 · MEKONG BIOSPHERE · ĐBSCL · 168 PAGES</span>
+        <span class="font-mono text-mono-sm text-on-surface-muted">2026 · MEKONG BIOSPHERE · ĐBSCL · 149 TRANG · 41 VAI TRÒ · 50 MÀN HÌNH</span>
         <span class="font-body text-label-sm text-on-surface-muted">Chuẩn dữ liệu Darwin Core · Giấy phép ảnh CC BY-NC 4.0</span>
       </div>
     </div>
@@ -706,10 +768,384 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }
       }
 
+      function foldVi(s) {
+        return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').trim();
+      }
+
+      // Live Instant Search Dropdown đặt ngoài #home-search-form để không ảnh hưởng nút submit
+      function initHeroLiveSearch() {
+        var input = document.getElementById('home-search-input');
+        var dd = document.getElementById('home-live-results');
+        if (!input || !dd) return;
+
+        function render(raw) {
+          var q = foldVi(raw);
+          if (!q || q.length < 2) {
+            dd.hidden = true;
+            input.setAttribute('aria-expanded', 'false');
+            dd.textContent = '';
+            return;
+          }
+          dd.textContent = '';
+          var species = (window.WIKI_SPECIES || []).filter(function (sp) {
+            return foldVi(sp.name + ' ' + sp.latin + ' ' + (sp.tag || '') + ' ' + (sp.habitat || '')).indexOf(q) !== -1;
+          }).slice(0, 5);
+          var provs = (window.WIKI_PROVINCES || []).filter(function (pv) {
+            return foldVi(pv.name + ' ' + (pv.ecosystem || '')).indexOf(q) !== -1;
+          }).slice(0, 3);
+          var pages = (window.WIKI_MANIFEST && window.WIKI_MANIFEST.Pages ? window.WIKI_MANIFEST.Pages : []).filter(function (p) {
+            return foldVi(p.title + ' ' + p.code).indexOf(q) !== -1;
+          }).slice(0, 3);
+
+          var total = species.length + provs.length + pages.length;
+          if (!total) {
+            var empty = document.createElement('div');
+            empty.className = 'ux-live-sec';
+            empty.textContent = 'Không thấy gợi ý khớp “' + raw + '” — nhấn Tìm kiếm để mở tra cứu nâng cao.';
+            dd.appendChild(empty);
+          } else {
+            if (species.length) {
+              var sHead = document.createElement('div');
+              sHead.className = 'ux-live-sec';
+              sHead.textContent = 'Loài ĐBSCL';
+              dd.appendChild(sHead);
+              species.forEach(function (sp) {
+                var a = document.createElement('a');
+                a.className = 'ux-live-item';
+                a.href = 'pages/species.html?id=' + encodeURIComponent(sp.id);
+                var left = document.createElement('div');
+                var st = document.createElement('strong');
+                st.textContent = sp.name;
+                var sm = document.createElement('small');
+                sm.textContent = (sp.latin || '') + ' · ' + (sp.tag || '');
+                left.appendChild(st);
+                left.appendChild(sm);
+                var tg = document.createElement('span');
+                tg.className = 'ux-live-tag';
+                tg.textContent = sp.iucn || 'LC';
+                a.appendChild(left);
+                a.appendChild(tg);
+                dd.appendChild(a);
+              });
+            }
+            if (provs.length) {
+              var pHead = document.createElement('div');
+              pHead.className = 'ux-live-sec';
+              pHead.textContent = 'Địa phương';
+              dd.appendChild(pHead);
+              provs.forEach(function (pv) {
+                var a = document.createElement('a');
+                a.className = 'ux-live-item';
+                a.href = 'pages/map.html?province=' + encodeURIComponent(pv.name);
+                var left = document.createElement('div');
+                var st = document.createElement('strong');
+                st.textContent = pv.name;
+                var sm = document.createElement('small');
+                sm.textContent = pv.ecosystem || 'ĐBSCL';
+                left.appendChild(st);
+                left.appendChild(sm);
+                var tg = document.createElement('span');
+                tg.className = 'ux-live-tag';
+                tg.textContent = 'Bản đồ';
+                a.appendChild(left);
+                a.appendChild(tg);
+                dd.appendChild(a);
+              });
+            }
+            if (pages.length) {
+              var pgHead = document.createElement('div');
+              pgHead.className = 'ux-live-sec';
+              pgHead.textContent = 'Công cụ & Trang';
+              dd.appendChild(pgHead);
+              pages.forEach(function (pg) {
+                var a = document.createElement('a');
+                a.className = 'ux-live-item';
+                a.href = pg.route;
+                var left = document.createElement('div');
+                var st = document.createElement('strong');
+                st.textContent = pg.title;
+                var sm = document.createElement('small');
+                sm.textContent = pg.menuGroup || '';
+                left.appendChild(st);
+                left.appendChild(sm);
+                var tg = document.createElement('span');
+                tg.className = 'ux-live-tag';
+                tg.textContent = pg.code;
+                a.appendChild(left);
+                a.appendChild(tg);
+                dd.appendChild(a);
+              });
+            }
+          }
+          dd.hidden = false;
+          input.setAttribute('aria-expanded', 'true');
+        }
+
+        input.addEventListener('input', function () { render(input.value); });
+        input.addEventListener('focus', function () { if (input.value.trim().length >= 2) render(input.value); });
+        input.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            dd.hidden = true;
+            input.setAttribute('aria-expanded', 'false');
+          }
+        });
+        document.addEventListener('click', function (e) {
+          if (!dd.contains(e.target) && e.target !== input) {
+            dd.hidden = true;
+            input.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+
+      // Spotlight Switcher trên Hero
+      function initHeroSpotlight() {
+        var spots = {
+          'seu': {
+            img: 'assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_2.png',
+            loc: 'Tràm Chim · Đồng Tháp',
+            name: 'Sếu đầu đỏ',
+            latin: 'Grus antigone sharpii',
+            href: 'pages/redlist.html',
+            drawerId: 'seu-dau-do'
+          },
+          'nhen-soi': {
+            img: 'assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_3.png',
+            loc: 'Cần Thơ · Đồng ruộng',
+            name: 'Nhện sói',
+            latin: 'Pardosa pseudoannulata',
+            href: 'pages/species.html?id=nhen-soi',
+            drawerId: 'nhen-soi'
+          },
+          'tram': {
+            img: 'assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_3.png',
+            loc: 'Trà Sư · U Minh',
+            name: 'Tràm cừ ĐBSCL',
+            latin: 'Melaleuca cajuputi',
+            href: 'pages/species.html?id=tram',
+            drawerId: 'tram'
+          }
+        };
+        var activeKey = 'seu';
+        var btns = document.querySelectorAll('.ux-spot-btn[data-spot]');
+        btns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var k = btn.getAttribute('data-spot');
+            var s = spots[k];
+            if (!s) return;
+            activeKey = k;
+            btns.forEach(function (b) { b.setAttribute('aria-selected', String(b === btn)); });
+            document.getElementById('hero-spot-img').src = s.img;
+            document.getElementById('hero-spot-img').alt = s.name;
+            document.getElementById('hero-spot-loc').textContent = s.loc;
+            document.getElementById('hero-spot-name').textContent = s.name;
+            document.getElementById('hero-spot-latin').textContent = s.latin;
+            document.getElementById('hero-spot-link').href = s.href;
+          });
+        });
+        var qBtn = document.getElementById('hero-spot-quick');
+        if (qBtn) {
+          qBtn.addEventListener('click', function () {
+            var s = spots[activeKey];
+            if (window.WIKI_SHELL && typeof window.WIKI_SHELL.openSpeciesDrawer === 'function') {
+              window.WIKI_SHELL.openSpeciesDrawer(s.drawerId);
+            } else {
+              location.href = s.href;
+            }
+          });
+        }
+      }
+
+      // Bộ chọn hành trình 4 chân dung người dùng
+      function initPersonaTabs() {
+        var wrap = document.getElementById('persona-cards');
+        if (!wrap) return;
+        var data = {
+          public: [
+            { tag: 'Trợ lý đa phương thức', title: 'Ask Studio AI có trích dẫn', desc: 'Hỏi đáp tiếng Việt, chụp ảnh hoặc gửi video để nhận diện sâu hại kèm nguồn kiểm duyệt.', href: 'pages/ask.html', cta: 'Mở Ask Studio →' },
+            { tag: 'Bảo vệ đồng lúa', title: 'Cố vấn phòng trừ tổng hợp IPM', desc: 'Tra cứu phác đồ xử lý rầy nâu, đạo ôn và thiên địch có ích theo mùa vụ ĐBSCL.', href: 'pages/ipm-advisor.html', cta: 'Mở cố vấn IPM →' },
+            { tag: 'Khoa học công dân', title: 'Gửi quan sát thực địa', desc: 'Đóng góp ảnh mẫu và vị trí; hệ thống tự làm mờ tọa độ loài quý hiếm theo lưới 5×5 km.', href: 'pages/contribute.html', cta: 'Gửi quan sát →' }
+          ],
+          student: [
+            { tag: 'Thực hành STEM', title: 'Lộ trình học & Thẻ ghi nhớ', desc: 'Ôn tập nhận diện loài theo mùa nước và luyện thẻ 2 mặt lưu tiến độ trên máy.', href: 'pages/learning-paths.html', cta: 'Mở lộ trình học →' },
+            { tag: 'Tương tác', title: 'Mini-game & Quiz 1000 câu', desc: 'Thử sức phân biệt côn trùng gây hại và thiên địch cùng bảng xếp hạng cộng đồng.', href: 'pages/quiz-1000.html', cta: 'Luyện Quiz ngay →' },
+            { tag: 'Thực địa', title: 'Lên kế hoạch chuyến khảo sát', desc: 'Chọn sinh cảnh miền Tây và đánh dấu danh sách chuẩn bị trước khi khởi hành.', href: 'pages/field-trips.html', cta: 'Mở kế hoạch →' }
+          ],
+          expert: [
+            { tag: 'Kiểm duyệt 4 mắt', title: 'Hàng đợi thẩm định độc lập', desc: 'Duyệt quan sát thực địa chống tự duyệt, ghi AuditLog bất biến và xử lý khiếu nại COI.', href: 'pages/review.html', cta: 'Mở hàng đợi →' },
+            { tag: 'Phân loại học', title: 'Cây phân loại & Đối chiếu Backbone', desc: 'Quản trị 7 bậc Giới–Loài, tên đồng nghĩa và đồng bộ danh pháp GBIF / COL / WFO.', href: 'pages/taxonomy.html', cta: 'Mở phân loại →' },
+            { tag: 'Tiêu bản số', title: 'Phòng tiêu bản Herbarium & Khóa định loại', desc: 'Tra cứu mẫu ép khô, đo kích thước tiêu bản và khóa lưỡng phân tương tác.', href: 'pages/herbarium.html', cta: 'Mở Herbarium →' }
+          ],
+          institute: [
+            { tag: 'Phân quyền RBAC/ABAC', title: 'Ma trận 41 vai trò (USER / SYSTEM)', desc: 'Cấu hình quyền 149 trang và 17 chức năng chi tiết theo phạm vi vùng và nhóm loài.', href: 'pages/rbac-matrix.html', cta: 'Mở ma trận RBAC →' },
+            { tag: 'Dữ liệu mở', title: 'Bộ dữ liệu Darwin Core & ETL 5×5 km', desc: 'Tạo gói dataset đã kiểm duyệt, kiểm kê chất lượng và nguồn gốc giấy phép CC.', href: 'pages/dataset-download.html', cta: 'Tải dataset →' },
+            { tag: 'AI & Hạ tầng', title: 'Benchmark YOLOv12 & AI Quota', desc: 'Theo dõi EXP-002/003 trên Jetson Orin Nano, ngân sách API và nhật ký Audit Log.', href: 'pages/ai-benchmark.html', cta: 'Xem benchmark →' }
+          ]
+        };
+        var tabs = document.querySelectorAll('.ux-persona-tab[data-persona-tab]');
+        tabs.forEach(function (tab) {
+          tab.addEventListener('click', function () {
+            var k = tab.getAttribute('data-persona-tab');
+            var cards = data[k] || data.public;
+            tabs.forEach(function (t) { t.setAttribute('aria-selected', String(t === tab)); });
+            wrap.textContent = '';
+            cards.forEach(function (c) {
+              var a = document.createElement('a');
+              a.className = 'ux-persona-card';
+              a.href = c.href;
+              var top = document.createElement('div');
+              var sm = document.createElement('small');
+              sm.textContent = c.tag;
+              var h3 = document.createElement('h3');
+              h3.textContent = c.title;
+              var p = document.createElement('p');
+              p.textContent = c.desc;
+              top.appendChild(sm);
+              top.appendChild(h3);
+              top.appendChild(p);
+              var go = document.createElement('span');
+              go.className = 'ux-card-go';
+              go.textContent = c.cta;
+              a.appendChild(top);
+              a.appendChild(go);
+              wrap.appendChild(a);
+            });
+          });
+        });
+      }
+
+      // Bộ sưu tập tiêu bản động với lọc chip + Quick-Preview Drawer + Watchlist
+      function initSpecimenShowcase() {
+        var grid = document.getElementById('home-specimen-grid');
+        if (!grid || !Array.isArray(window.WIKI_SPECIES) || !window.WIKI_SPECIES.length) return;
+        var activeFilter = 'all';
+
+        function matchFilter(sp, f) {
+          var txt = foldVi((sp.group || '') + ' ' + (sp.groupLabel || '') + ' ' + (sp.tag || '') + ' ' + (sp.role || ''));
+          if (f === 'insect') return txt.indexOf('con trung') !== -1 || txt.indexOf('insect') !== -1 || txt.indexOf('ray') !== -1 || txt.indexOf('sau') !== -1;
+          if (f === 'plant') return txt.indexOf('thuc vat') !== -1 || txt.indexOf('plant') !== -1 || txt.indexOf('cay') !== -1;
+          if (f === 'enemy') return txt.indexOf('thien dich') !== -1 || txt.indexOf('co ich') !== -1 || txt.indexOf('enemy') !== -1;
+          if (f === 'redlist') return /^(VU|EN|CR|NT)$/i.test(String(sp.iucn || ''));
+          return true;
+        }
+
+        function render() {
+          var st = (window.WIKI_STORE && window.WIKI_STORE.getState()) || { watchlist: [] };
+          var wl = st.watchlist || [];
+          var items = window.WIKI_SPECIES.filter(function (sp) { return matchFilter(sp, activeFilter); }).slice(0, 8);
+          grid.textContent = '';
+          if (!items.length) {
+            var empty = document.createElement('p');
+            empty.className = 'font-body text-body-md text-on-surface-muted';
+            empty.textContent = 'Chưa có loài khớp nhóm lọc này trong dữ liệu mẫu.';
+            grid.appendChild(empty);
+            return;
+          }
+          items.forEach(function (sp) {
+            var card = document.createElement('article');
+            card.className = 'ux-sp-card';
+
+            var media = document.createElement('a');
+            media.className = 'ux-sp-img';
+            media.href = 'pages/species.html?id=' + encodeURIComponent(sp.id);
+            if (sp.image) {
+              var img = document.createElement('img');
+              img.src = String(sp.image).replace(/^(\.\.\/)+/, '');
+              img.alt = sp.name;
+              img.loading = 'lazy';
+              media.appendChild(img);
+            } else if (window.WIKI_ART && typeof window.WIKI_ART.speciesSVG === 'function') {
+              media.innerHTML = window.WIKI_ART.speciesSVG(sp);
+            }
+            card.appendChild(media);
+
+            var head = document.createElement('div');
+            head.className = 'ux-sp-head';
+            var names = document.createElement('div');
+            var h3 = document.createElement('h3');
+            h3.textContent = sp.name;
+            var lat = document.createElement('p');
+            lat.className = 'ux-sp-latin';
+            lat.textContent = sp.latin || '';
+            names.appendChild(h3);
+            names.appendChild(lat);
+            var badge = document.createElement('span');
+            badge.className = 'ds-badge ds-badge--mono shrink-0';
+            badge.textContent = sp.iucn || 'LC';
+            head.appendChild(names);
+            head.appendChild(badge);
+            card.appendChild(head);
+
+            var meta = document.createElement('p');
+            meta.className = 'ux-sp-meta';
+            meta.textContent = (sp.tag || 'Sinh vật ĐBSCL') + ' · ' + (sp.habitat || 'ĐBSCL');
+            card.appendChild(meta);
+
+            var acts = document.createElement('div');
+            acts.className = 'ux-sp-actions';
+            var qBtn = document.createElement('button');
+            qBtn.type = 'button';
+            qBtn.className = 'ux-sp-btn';
+            qBtn.textContent = 'Xem nhanh';
+            qBtn.addEventListener('click', function () {
+              if (window.WIKI_SHELL && typeof window.WIKI_SHELL.openSpeciesDrawer === 'function') {
+                window.WIKI_SHELL.openSpeciesDrawer(sp.id);
+              }
+            });
+            var saved = wl.indexOf(sp.id) !== -1;
+            var wBtn = document.createElement('button');
+            wBtn.type = 'button';
+            wBtn.className = 'ux-sp-btn' + (saved ? ' is-saved' : '');
+            wBtn.textContent = saved ? 'Đã lưu' : 'Theo dõi';
+            wBtn.addEventListener('click', function () {
+              if (window.WIKI_STORE && typeof window.WIKI_STORE.toggleWatchlist === 'function') {
+                window.WIKI_STORE.toggleWatchlist(sp.id);
+                render();
+              }
+            });
+            var full = document.createElement('a');
+            full.className = 'ux-sp-btn is-primary';
+            full.href = 'pages/species.html?id=' + encodeURIComponent(sp.id);
+            full.textContent = 'Hồ sơ';
+            acts.appendChild(qBtn);
+            acts.appendChild(wBtn);
+            acts.appendChild(full);
+            card.appendChild(acts);
+            grid.appendChild(card);
+          });
+        }
+
+        var chips = document.querySelectorAll('.ux-filter-chip[data-sp-filter]');
+        chips.forEach(function (ch) {
+          ch.addEventListener('click', function () {
+            activeFilter = ch.getAttribute('data-sp-filter') || 'all';
+            chips.forEach(function (c) { c.setAttribute('aria-pressed', String(c === ch)); });
+            render();
+          });
+        });
+        window.addEventListener('wiki:storechange', render);
+        render();
+      }
+
+      function initQuickProvinceChips() {
+        var chips = document.querySelectorAll('.ux-filter-chip[data-quick-prov]');
+        chips.forEach(function (ch) {
+          ch.addEventListener('click', function () {
+            var pv = ch.getAttribute('data-quick-prov');
+            chips.forEach(function (c) { c.setAttribute('aria-pressed', String(c === ch)); });
+            renderProvincePanel(pv);
+          });
+        });
+      }
+
       document.addEventListener('DOMContentLoaded', function () {
         syncLiveWorkflow();
         var mapWrap = document.getElementById('home-mekong-map');
         if (mapWrap) window.MEKONG.mount(mapWrap, renderProvincePanel);
+        initHeroLiveSearch();
+        initHeroSpotlight();
+        initPersonaTabs();
+        initSpecimenShowcase();
+        initQuickProvinceChips();
       });
 
       window.addEventListener('wiki:storechange', syncLiveWorkflow);
