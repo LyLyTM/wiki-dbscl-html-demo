@@ -213,6 +213,87 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
 
     <!-- 3c. Bộ chọn hành trình theo 4 chân dung người dùng -->
+      <!-- 3d. Discovery Canvas kiểu Airbnb (Thanh lọc 3 ngăn + 9 icon danh mục + Lưới 4:5 nút ♥ + Bản đồ ĐBSCL) -->
+    <section id="specimens" class="hy-discovery border-b border-outline">
+      <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl py-xl flex flex-col gap-md">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-md">
+          <div class="flex flex-col gap-xs">
+            <span class="eyebrow">Khám phá trực quan · 05 Discovery × 00 Split Atlas</span>
+            <h2 class="font-headline text-headline-lg text-on-surface">Bộ sưu tập 36 loài ĐBSCL</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-sm">
+            <span id="hy-count" class="ds-badge ds-badge--mono">36 loài</span>
+            <a href="pages/explore.html" class="ds-btn ds-btn-secondary ds-btn-sm">Mở trang danh mục đầy đủ →</a>
+          </div>
+        </div>
+
+        <!-- Thanh lọc viên thuốc 3 ngăn kiểu Airbnb -->
+        <div class="hy-filter-pill" role="search" aria-label="Lọc nhanh bộ sưu tập loài">
+          <input id="hy-q" class="hy-fp-input" type="search" placeholder="Tìm tên loài, tên Latin hoặc sinh cảnh..." aria-label="Từ khóa lọc loài">
+          <select id="hy-prov" class="hy-fp-select" aria-label="Lọc theo tỉnh ĐBSCL">
+            <option value="all">Mọi tỉnh ĐBSCL</option>
+          </select>
+          <select id="hy-season" class="hy-fp-select" aria-label="Lọc theo mùa vụ">
+            <option value="all">Mọi mùa vụ</option>
+            <option value="Đông Xuân">Đông Xuân</option>
+            <option value="Hè Thu">Hè Thu</option>
+            <option value="Thu Đông">Thu Đông</option>
+          </select>
+          <button type="button" id="hy-reset" class="hy-fp-btn">Đặt lại</button>
+        </div>
+
+        <!-- Thanh 9 danh mục icon cuộn ngang -->
+        <nav id="hy-catbar" class="hy-catbar" aria-label="Danh mục sinh cảnh và nhóm loài">
+          <button type="button" class="hy-cat" data-sp-filter="all" aria-pressed="true"><span class="material-symbols-outlined" aria-hidden="true">apps</span><span>Tất cả</span></button>
+          <button type="button" class="hy-cat" data-sp-filter="tram" aria-pressed="false"><span class="material-symbols-outlined" aria-hidden="true">forest</span><span>Rừng tràm</span></button>
+          <button type="button" class="hy-cat" data-sp-filter="man" aria-pressed="false"><span class="material-symbols-outlined" aria-hidden="true">water</span><span>Ngập mặn</span></button>
+          <button type="button" class="hy-cat" data-sp-filter="lua" aria-pressed="false"><span class="material-symbols-outlined" aria-hidden="true">grass</span><span>Ruộng lúa</span></button>
+          <button type="button" class="hy-cat" data-sp-filter="redlist" aria-pressed="false"><span class="material-symbols-outlined" aria-hidden="true">shield</span><span>Sách Đỏ</span></button>
+          <button type="button" class="hy-cat" data-sp-filter="enemy" aria-pressed="false"><span class="material-symbols-outlined" aria-hidden="true">eco</span><span>Thiên địch</span></button>
+          <button type="button" class="hy-cat" data-sp-filter="insect" aria-pressed="false"><span class="material-symbols-outlined" aria-hidden="true">bug_report</span><span>Côn trùng</span></button>
+          <button type="button" class="hy-cat" data-sp-filter="plant" aria-pressed="false"><span class="material-symbols-outlined" aria-hidden="true">spa</span><span>Thực vật</span></button>
+          <button type="button" class="hy-cat" data-sp-filter="featured" aria-pressed="false"><span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span><span>Nổi bật</span></button>
+        </nav>
+
+        <!-- Lưới ảnh Discovery 4:5 có nút ♥ Watchlist (JS nạp đủ 36 loài; giữ 4 fallback tĩnh) -->
+        <div id="home-specimen-grid" class="hy-grid">
+          <a href="pages/species.html?id=ray-nau" class="hy-card-fallback">
+            <img src="assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_2.png" alt="Rầy nâu Nilaparvata lugens" loading="lazy">
+            <strong>Rầy nâu</strong><em>Nilaparvata lugens</em>
+          </a>
+          <a href="pages/species.html?id=nhen-soi" class="hy-card-fallback">
+            <img src="assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_3.png" alt="Nhện sói Pardosa pseudoannulata" loading="lazy">
+            <strong>Nhện sói</strong><em>Pardosa pseudoannulata</em>
+          </a>
+          <a href="pages/species.html?id=tram" class="hy-card-fallback">
+            <img src="assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_3.png" alt="Tràm cừ Melaleuca cajuputi" loading="lazy">
+            <strong>Tràm cừ ĐBSCL</strong><em>Melaleuca cajuputi</em>
+          </a>
+          <a href="pages/species.html?id=duoc-doi" class="hy-card-fallback">
+            <img src="assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_6.png" alt="Đước đôi Rhizophora apiculata" loading="lazy">
+            <strong>Đước đôi ngập mặn</strong><em>Rhizophora apiculata</em>
+          </a>
+        </div>
+
+        <div id="hy-more-wrap" class="flex justify-center pt-xs">
+          <button type="button" id="hy-toggle-all" class="ds-btn ds-btn-secondary">Xem tất cả 36 loài</button>
+        </div>
+
+        <!-- Khung bản đồ ĐBSCL 2026 chuyển đổi tức thì bởi nút nổi #hy-map-fab -->
+        <div id="hy-map-panel" class="hy-map-panel" hidden>
+          <div class="hy-map-grid">
+            <div id="hy-map-stage" class="hy-map-stage"></div>
+            <div class="hy-map-side">
+              <span class="eyebrow">Bản đồ phân bố tương tác</span>
+              <h3 id="hy-map-prov-name" class="font-headline text-headline-md text-on-surface">Chọn một vùng trên bản đồ</h3>
+              <p id="hy-map-prov-info" class="font-body text-body-md text-on-surface-muted">Bấm vào một tỉnh hoặc vùng sinh thái để xem danh sách loài tiêu biểu.</p>
+              <div id="hy-map-species" class="hy-map-species"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="persona-journeys" class="ux-persona-section border-b border-outline" aria-labelledby="persona-title">
       <div class="max-w-[min(1360px,96vw)] mx-auto">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-md mb-lg">
@@ -464,105 +545,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </section>
 
-    <!-- 6. Tiêu bản đại diện vùng châu thổ -->
-    <section id="specimens" class="herbarium-grid border-y border-outline">
-      <div class="max-w-[min(1360px,96vw)] mx-auto px-4 sm:px-xl py-2xl flex flex-col gap-xl">
-        <div class="flex flex-col gap-md">
-          <div class="flex flex-col md:flex-row md:items-end justify-between gap-md">
-            <div class="flex flex-col gap-xs">
-              <span class="eyebrow">Bộ sưu tập tiêu bản</span>
-              <h2 class="font-headline text-headline-lg text-on-surface">Tiêu bản đại diện vùng châu thổ</h2>
-            </div>
-            <a href="pages/explore.html" class="font-body text-body-md text-primary-strong hover:underline">Xem toàn bộ danh mục loài đã duyệt →</a>
-          </div>
-          <div class="ux-filter-bar" role="group" aria-label="Lọc tiêu bản theo nhóm">
-            <button type="button" class="ux-filter-chip" data-sp-filter="all" aria-pressed="true">Tất cả (8)</button>
-            <button type="button" class="ux-filter-chip" data-sp-filter="insect" aria-pressed="false">Côn trùng</button>
-            <button type="button" class="ux-filter-chip" data-sp-filter="plant" aria-pressed="false">Thực vật</button>
-            <button type="button" class="ux-filter-chip" data-sp-filter="enemy" aria-pressed="false">Thiên địch</button>
-            <button type="button" class="ux-filter-chip" data-sp-filter="redlist" aria-pressed="false">Sách Đỏ IUCN</button>
-          </div>
-        </div>
-
-        <div id="home-specimen-grid" class="ux-specimen-grid">
-          <a href="pages/species.html?id=ray-nau" class="group bg-surface-card border border-outline rounded-2xl p-md soft-card flex flex-col justify-between gap-md transition-all duration-200 hover:-translate-y-1 hover:border-primary">
-            <div class="flex flex-col gap-sm">
-              <div class="rounded-2xl overflow-hidden border border-outline bg-surface">
-                <img src="assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_2.png" alt="Rầy nâu Nilaparvata lugens" class="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105">
-              </div>
-              <div class="flex items-start justify-between gap-sm pt-xs">
-                <div>
-                  <h3 class="font-body text-title-lg text-on-surface font-semibold">Rầy nâu</h3>
-                  <p class="font-headline italic text-body-md text-on-surface-muted">Nilaparvata lugens</p>
-                </div>
-                <span class="ds-badge ds-badge--mono shrink-0">LC</span>
-              </div>
-            </div>
-            <div class="pt-sm border-t border-outline flex items-center justify-between font-body text-label-sm text-on-surface-muted">
-              <span>An Giang · Đồng Tháp</span>
-              <span class="text-primary-strong font-medium">2.480 hồ sơ</span>
-            </div>
-          </a>
-
-          <a href="pages/species.html?id=nhen-soi" class="group bg-surface-card border border-outline rounded-2xl p-md soft-card flex flex-col justify-between gap-md transition-all duration-200 hover:-translate-y-1 hover:border-primary">
-            <div class="flex flex-col gap-sm">
-              <div class="rounded-2xl overflow-hidden border border-outline bg-surface">
-                <img src="assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_3.png" alt="Nhện sói Pardosa pseudoannulata" class="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105">
-              </div>
-              <div class="flex items-start justify-between gap-sm pt-xs">
-                <div>
-                  <h3 class="font-body text-title-lg text-on-surface font-semibold">Nhện sói</h3>
-                  <p class="font-headline italic text-body-md text-on-surface-muted">Pardosa pseudoannulata</p>
-                </div>
-                <span class="ds-badge ds-badge--accent ds-badge--mono shrink-0">Thiên địch</span>
-              </div>
-            </div>
-            <div class="pt-sm border-t border-outline flex items-center justify-between font-body text-label-sm text-on-surface-muted">
-              <span>Cần Thơ · Hậu Giang</span>
-              <span class="text-primary-strong font-medium">1.310 hồ sơ</span>
-            </div>
-          </a>
-
-          <a href="pages/species.html?id=tram" class="group bg-surface-card border border-outline rounded-2xl p-md soft-card flex flex-col justify-between gap-md transition-all duration-200 hover:-translate-y-1 hover:border-primary">
-            <div class="flex flex-col gap-sm">
-              <div class="rounded-2xl overflow-hidden border border-outline bg-surface">
-                <img src="assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_3.png" alt="Tràm cừ Melaleuca cajuputi" class="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105">
-              </div>
-              <div class="flex items-start justify-between gap-sm pt-xs">
-                <div>
-                  <h3 class="font-body text-title-lg text-on-surface font-semibold">Tràm cừ ĐBSCL</h3>
-                  <p class="font-headline italic text-body-md text-on-surface-muted">Melaleuca cajuputi</p>
-                </div>
-                <span class="ds-badge ds-badge--mono shrink-0">LC</span>
-              </div>
-            </div>
-            <div class="pt-sm border-t border-outline flex items-center justify-between font-body text-label-sm text-on-surface-muted">
-              <span>Trà Sư · U Minh</span>
-              <span class="text-primary-strong font-medium">Rừng tràm phèn</span>
-            </div>
-          </a>
-
-          <a href="pages/species.html?id=duoc-doi" class="group bg-surface-card border border-outline rounded-2xl p-md soft-card flex flex-col justify-between gap-md transition-all duration-200 hover:-translate-y-1 hover:border-primary">
-            <div class="flex flex-col gap-sm">
-              <div class="rounded-2xl overflow-hidden border border-outline bg-surface">
-                <img src="assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_6.png" alt="Đước đôi Rhizophora apiculata" class="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105">
-              </div>
-              <div class="flex items-start justify-between gap-sm pt-xs">
-                <div>
-                  <h3 class="font-body text-title-lg text-on-surface font-semibold">Đước đôi ngập mặn</h3>
-                  <p class="font-headline italic text-body-md text-on-surface-muted">Rhizophora apiculata</p>
-                </div>
-                <span class="ds-badge ds-badge--mono shrink-0">LC</span>
-              </div>
-            </div>
-            <div class="pt-sm border-t border-outline flex items-center justify-between font-body text-label-sm text-on-surface-muted">
-              <span>Cà Mau · Bến Tre</span>
-              <span class="text-primary-strong font-medium">Ngập mặn</span>
-            </div>
-          </a>
-        </div>
-      </div>
-    </section>
+    <!-- 6. Điểm nối sang quy trình 4 mắt (khu #specimens đã đưa lên vị trí nổi bật Discovery Canvas phía trên) -->
 
     <!-- 7. Quy trình kiểm chứng 4 mắt BR-06 & CTA Đóng góp -->
     <section id="atlas-review" class="max-w-[min(1360px,96vw)] mx-auto px-4 sm:px-xl py-2xl grid grid-cols-1 lg:grid-cols-12 gap-2xl items-center">
@@ -629,6 +612,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </section>
   </main>
+
+  <!-- Nút nổi giữa đáy chuyển đổi Lưới ảnh ↔ Bản đồ ĐBSCL 2026 (từ 05 Discovery) -->
+  <button type="button" id="hy-map-fab" class="hy-map-fab" aria-pressed="false">
+    <span class="material-symbols-outlined" aria-hidden="true">map</span>
+    <span id="hy-map-fab-label">Hiện bản đồ ĐBSCL</span>
+  </button>
 
   <!-- 8. Footer sitemap -->
   <footer class="bg-surface border-t border-outline">
@@ -1014,108 +1003,201 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         });
       }
 
-      // Bộ sưu tập tiêu bản động với lọc chip + Quick-Preview Drawer + Watchlist
+      // Discovery Canvas hợp nhất 05 (Airbnb) × 00 (Split Atlas): 3-slot filter + 9 icon cats + lưới ảnh 4:5 nút ♥ + Bản đồ ĐBSCL
       function initSpecimenShowcase() {
         var grid = document.getElementById('home-specimen-grid');
         if (!grid || !Array.isArray(window.WIKI_SPECIES) || !window.WIKI_SPECIES.length) return;
+
+        var qInp = document.getElementById('hy-q');
+        var pvSel = document.getElementById('hy-prov');
+        var seSel = document.getElementById('hy-season');
+        var resetBtn = document.getElementById('hy-reset');
+        var countEl = document.getElementById('hy-count');
+        var toggleAllBtn = document.getElementById('hy-toggle-all');
+        var moreWrap = document.getElementById('hy-more-wrap');
+        var mapFab = document.getElementById('hy-map-fab');
+        var mapFabLabel = document.getElementById('hy-map-fab-label');
+        var mapPanel = document.getElementById('hy-map-panel');
+        var mapStage = document.getElementById('hy-map-stage');
+        var mapProvName = document.getElementById('hy-map-prov-name');
+        var mapProvInfo = document.getElementById('hy-map-prov-info');
+        var mapSpeciesWrap = document.getElementById('hy-map-species');
+
         var activeFilter = 'all';
+        var showAll = false;
+        var mapOpen = false;
+        var mapMounted = false;
+
+        // Nạp đủ 13 tỉnh ĐBSCL vào dropdown
+        if (pvSel && Array.isArray(window.WIKI_PROVINCES)) {
+          window.WIKI_PROVINCES.forEach(function (pv) {
+            var opt = document.createElement('option');
+            opt.value = pv.name;
+            opt.textContent = pv.name;
+            pvSel.appendChild(opt);
+          });
+        }
 
         function matchFilter(sp, f) {
-          var txt = foldVi((sp.group || '') + ' ' + (sp.groupLabel || '') + ' ' + (sp.tag || '') + ' ' + (sp.role || ''));
-          if (f === 'insect') return txt.indexOf('con trung') !== -1 || txt.indexOf('insect') !== -1 || txt.indexOf('ray') !== -1 || txt.indexOf('sau') !== -1;
-          if (f === 'plant') return txt.indexOf('thuc vat') !== -1 || txt.indexOf('plant') !== -1 || txt.indexOf('cay') !== -1;
-          if (f === 'enemy') return txt.indexOf('thien dich') !== -1 || txt.indexOf('co ich') !== -1 || txt.indexOf('enemy') !== -1;
+          var txt = foldVi((sp.group || '') + ' ' + (sp.groupLabel || '') + ' ' + (sp.tag || '') + ' ' + (sp.role || '') + ' ' + (sp.habitat || ''));
+          if (f === 'tram') return txt.indexOf('tram') !== -1;
+          if (f === 'man') return txt.indexOf('man') !== -1;
+          if (f === 'lua') return txt.indexOf('lua') !== -1;
           if (f === 'redlist') return /^(VU|EN|CR|NT)$/i.test(String(sp.iucn || ''));
+          if (f === 'enemy') return txt.indexOf('thien dich') !== -1 || txt.indexOf('co ich') !== -1;
+          if (f === 'insect') return sp.group === 'insect' || txt.indexOf('con trung') !== -1;
+          if (f === 'plant') return sp.group === 'plant' || txt.indexOf('thuc vat') !== -1;
+          if (f === 'featured') return !!sp.featured;
           return true;
         }
 
         function render() {
           var st = (window.WIKI_STORE && window.WIKI_STORE.getState()) || { watchlist: [] };
           var wl = st.watchlist || [];
-          var items = window.WIKI_SPECIES.filter(function (sp) { return matchFilter(sp, activeFilter); }).slice(0, 8);
+          var q = qInp ? foldVi(qInp.value) : '';
+          var pv = pvSel ? pvSel.value : 'all';
+          var se = seSel ? seSel.value : 'all';
+
+          var matched = window.WIKI_SPECIES.filter(function (sp) {
+            if (!matchFilter(sp, activeFilter)) return false;
+            if (pv !== 'all' && (!Array.isArray(sp.provinces) || sp.provinces.indexOf(pv) === -1)) return false;
+            if (se !== 'all' && (!Array.isArray(sp.seasons) || sp.seasons.indexOf(se) === -1)) return false;
+            if (q && foldVi(sp.name + ' ' + (sp.latin || '') + ' ' + (sp.habitat || '') + ' ' + (sp.tag || '')).indexOf(q) === -1) return false;
+            return true;
+          });
+
+          if (countEl) countEl.textContent = matched.length + ' / ' + window.WIKI_SPECIES.length + ' loài';
+          var items = showAll ? matched : matched.slice(0, 12);
+          if (moreWrap && toggleAllBtn) {
+            moreWrap.hidden = mapOpen || matched.length <= 12;
+            toggleAllBtn.textContent = showAll ? 'Thu gọn 12 loài' : 'Xem tất cả ' + matched.length + ' loài';
+          }
+
           grid.textContent = '';
           if (!items.length) {
             var empty = document.createElement('p');
-            empty.className = 'font-body text-body-md text-on-surface-muted';
-            empty.textContent = 'Chưa có loài khớp nhóm lọc này trong dữ liệu mẫu.';
+            empty.className = 'hy-empty';
+            empty.textContent = 'Không tìm thấy loài khớp bộ lọc — bấm “Đặt lại” để xem toàn bộ 36 loài.';
             grid.appendChild(empty);
             return;
           }
+
           items.forEach(function (sp) {
             var card = document.createElement('article');
-            card.className = 'ux-sp-card';
+            card.className = 'hy-card';
 
-            var media = document.createElement('a');
-            media.className = 'ux-sp-img';
-            media.href = 'pages/species.html?id=' + encodeURIComponent(sp.id);
-            if (sp.image) {
-              var img = document.createElement('img');
-              img.src = String(sp.image).replace(/^(\.\.\/)+/, '');
-              img.alt = sp.name;
-              img.loading = 'lazy';
-              media.appendChild(img);
-            } else if (window.WIKI_ART && typeof window.WIKI_ART.speciesSVG === 'function') {
-              media.innerHTML = window.WIKI_ART.speciesSVG(sp);
-            }
-            card.appendChild(media);
-
-            var head = document.createElement('div');
-            head.className = 'ux-sp-head';
-            var names = document.createElement('div');
-            var h3 = document.createElement('h3');
-            h3.textContent = sp.name;
-            var lat = document.createElement('p');
-            lat.className = 'ux-sp-latin';
-            lat.textContent = sp.latin || '';
-            names.appendChild(h3);
-            names.appendChild(lat);
-            var badge = document.createElement('span');
-            badge.className = 'ds-badge ds-badge--mono shrink-0';
-            badge.textContent = sp.iucn || 'LC';
-            head.appendChild(names);
-            head.appendChild(badge);
-            card.appendChild(head);
-
-            var meta = document.createElement('p');
-            meta.className = 'ux-sp-meta';
-            meta.textContent = (sp.tag || 'Sinh vật ĐBSCL') + ' · ' + (sp.habitat || 'ĐBSCL');
-            card.appendChild(meta);
-
-            var acts = document.createElement('div');
-            acts.className = 'ux-sp-actions';
-            var qBtn = document.createElement('button');
-            qBtn.type = 'button';
-            qBtn.className = 'ux-sp-btn';
-            qBtn.textContent = 'Xem nhanh';
-            qBtn.addEventListener('click', function () {
+            var media = document.createElement('div');
+            media.className = 'hy-media';
+            var img = document.createElement('img');
+            img.src = sp.image ? String(sp.image).replace(/^(\.\.\/)+/, '') : '';
+            img.alt = sp.name;
+            img.loading = 'lazy';
+            img.addEventListener('click', function () {
               if (window.WIKI_SHELL && typeof window.WIKI_SHELL.openSpeciesDrawer === 'function') {
                 window.WIKI_SHELL.openSpeciesDrawer(sp.id);
               }
             });
+            media.appendChild(img);
+
+            var badge = document.createElement('span');
+            badge.className = 'hy-iucn';
+            badge.textContent = sp.iucn || 'LC';
+            media.appendChild(badge);
+
             var saved = wl.indexOf(sp.id) !== -1;
-            var wBtn = document.createElement('button');
-            wBtn.type = 'button';
-            wBtn.className = 'ux-sp-btn' + (saved ? ' is-saved' : '');
-            wBtn.textContent = saved ? 'Đã lưu' : 'Theo dõi';
-            wBtn.addEventListener('click', function () {
+            var heart = document.createElement('button');
+            heart.type = 'button';
+            heart.className = 'hy-heart' + (saved ? ' is-saved' : '');
+            heart.setAttribute('aria-label', saved ? 'Bỏ theo dõi Watchlist' : 'Lưu vào Watchlist');
+            heart.setAttribute('aria-pressed', String(saved));
+            heart.textContent = saved ? '♥' : '♡';
+            heart.addEventListener('click', function (ev) {
+              ev.stopPropagation();
               if (window.WIKI_STORE && typeof window.WIKI_STORE.toggleWatchlist === 'function') {
                 window.WIKI_STORE.toggleWatchlist(sp.id);
                 render();
+                syncLiveWorkflow();
               }
             });
-            var full = document.createElement('a');
-            full.className = 'ux-sp-btn is-primary';
-            full.href = 'pages/species.html?id=' + encodeURIComponent(sp.id);
-            full.textContent = 'Hồ sơ';
-            acts.appendChild(qBtn);
-            acts.appendChild(wBtn);
-            acts.appendChild(full);
-            card.appendChild(acts);
+            media.appendChild(heart);
+            card.appendChild(media);
+
+            var body = document.createElement('div');
+            body.className = 'hy-body';
+            var nameBtn = document.createElement('button');
+            nameBtn.type = 'button';
+            nameBtn.className = 'hy-title-btn';
+            nameBtn.textContent = sp.name;
+            nameBtn.addEventListener('click', function () {
+              if (window.WIKI_SHELL && typeof window.WIKI_SHELL.openSpeciesDrawer === 'function') {
+                window.WIKI_SHELL.openSpeciesDrawer(sp.id);
+              }
+            });
+            body.appendChild(nameBtn);
+
+            var sub = document.createElement('p');
+            sub.className = 'hy-sub';
+            sub.textContent = (sp.latin || '') + ' · ' + (sp.habitat || 'ĐBSCL');
+            body.appendChild(sub);
+
+            var foot = document.createElement('div');
+            foot.className = 'hy-foot';
+            var rec = document.createElement('span');
+            rec.textContent = (sp.records || 0).toLocaleString('vi-VN') + ' ghi nhận';
+            var link = document.createElement('a');
+            link.href = 'pages/species.html?id=' + encodeURIComponent(sp.id);
+            link.textContent = 'Hồ sơ →';
+            foot.appendChild(rec);
+            foot.appendChild(link);
+            body.appendChild(foot);
+            card.appendChild(body);
             grid.appendChild(card);
           });
         }
 
-        var chips = document.querySelectorAll('.ux-filter-chip[data-sp-filter]');
+        function updateDiscoveryMapPanel(provName) {
+          var geo = window.MEKONG;
+          if (!geo || !mapProvName || !mapProvInfo || !mapSpeciesWrap) return;
+          var sources = geo.sources(provName);
+          var recs = (window.WIKI_PROVINCES || []).filter(function (item) { return sources.indexOf(item.name) !== -1; });
+          var spList = geo.species(provName);
+          mapProvName.textContent = geo.label(provName);
+          mapProvInfo.textContent = recs.map(function (r) { return r.ecosystem; }).join(' · ') + ' — ' + spList.length + ' loài tiêu biểu.';
+          mapSpeciesWrap.textContent = '';
+          spList.slice(0, 8).forEach(function (sp) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'sc-pillar-link';
+            btn.textContent = sp.name;
+            btn.addEventListener('click', function () {
+              if (window.WIKI_SHELL && typeof window.WIKI_SHELL.openSpeciesDrawer === 'function') {
+                window.WIKI_SHELL.openSpeciesDrawer(sp.id);
+              }
+            });
+            mapSpeciesWrap.appendChild(btn);
+          });
+        }
+
+        if (mapFab && mapPanel) {
+          mapFab.addEventListener('click', function () {
+            mapOpen = !mapOpen;
+            grid.hidden = mapOpen;
+            if (moreWrap) moreWrap.hidden = mapOpen;
+            mapPanel.hidden = !mapOpen;
+            mapFab.setAttribute('aria-pressed', String(mapOpen));
+            if (mapFabLabel) mapFabLabel.textContent = mapOpen ? 'Hiện lưới khám phá' : 'Hiện bản đồ ĐBSCL';
+            if (mapOpen && !mapMounted && mapStage && window.MEKONG && typeof window.MEKONG.mount === 'function') {
+              mapMounted = true;
+              window.MEKONG.mount(mapStage, updateDiscoveryMapPanel);
+            }
+            if (mapOpen) {
+              var sec = document.getElementById('specimens');
+              if (sec) sec.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+            }
+          });
+        }
+
+        var chips = document.querySelectorAll('#hy-catbar .hy-cat[data-sp-filter]');
         chips.forEach(function (ch) {
           ch.addEventListener('click', function () {
             activeFilter = ch.getAttribute('data-sp-filter') || 'all';
@@ -1123,6 +1205,25 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             render();
           });
         });
+        if (qInp) qInp.addEventListener('input', render);
+        if (pvSel) pvSel.addEventListener('change', render);
+        if (seSel) seSel.addEventListener('change', render);
+        if (resetBtn) {
+          resetBtn.addEventListener('click', function () {
+            if (qInp) qInp.value = '';
+            if (pvSel) pvSel.value = 'all';
+            if (seSel) seSel.value = 'all';
+            activeFilter = 'all';
+            chips.forEach(function (c) { c.setAttribute('aria-pressed', String(c.getAttribute('data-sp-filter') === 'all')); });
+            render();
+          });
+        }
+        if (toggleAllBtn) {
+          toggleAllBtn.addEventListener('click', function () {
+            showAll = !showAll;
+            render();
+          });
+        }
         window.addEventListener('wiki:storechange', render);
         render();
       }

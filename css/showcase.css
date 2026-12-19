@@ -579,3 +579,284 @@ html[data-vp-short="1"] .delta-photo {max-height:62dvh;min-height:0}
 @media (max-height: 500px) and (orientation: landscape) {
   .ux-live-dd { max-height: 200px; }
 }
+
+/* ===== HYBRID 05 × 00: Discovery Canvas kiểu Airbnb trong Split Atlas (100% Palette 9 màu) ===== */
+.delta-cover #home-search-form {
+  border-radius: 999px;
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--primary-strong) 10%, transparent);
+}
+.delta-photo {
+  border-radius: clamp(18px, 2vw, 26px);
+}
+.hy-discovery {
+  background: color-mix(in srgb, var(--surface) 55%, var(--bg));
+}
+.hy-filter-pill {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 0.9fr) auto;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 7px 7px 16px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-sm);
+  max-width: 960px;
+  width: 100%;
+}
+.hy-fp-input, .hy-fp-select {
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 8px 10px;
+  min-width: 0;
+  outline: none;
+}
+.hy-fp-select {
+  border-left: 1px solid var(--border);
+  cursor: pointer;
+}
+.hy-fp-btn {
+  appearance: none;
+  cursor: pointer;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--primary-strong);
+  color: #FFFFFF;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  transition: transform 120ms ease, background 140ms ease;
+}
+.hy-fp-btn:hover { background: var(--primary); }
+.hy-fp-btn:active { transform: scale(0.96); }
+@media (max-width: 760px) {
+  .hy-filter-pill {
+    grid-template-columns: 1fr;
+    border-radius: 18px;
+    padding: 10px;
+  }
+  .hy-fp-select {
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+}
+
+/* Thanh 9 danh mục icon cuộn ngang */
+.hy-catbar {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 2px 10px;
+  scrollbar-width: thin;
+}
+.hy-cat {
+  appearance: none;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 76px;
+  min-height: 60px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease, transform 120ms ease;
+}
+.hy-cat:hover {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--border);
+}
+.hy-cat[aria-pressed="true"] {
+  background: var(--surface);
+  border-color: var(--primary);
+  color: var(--primary-strong);
+  box-shadow: var(--shadow-sm);
+}
+.hy-cat:active { transform: scale(0.96); }
+.hy-cat:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 2px; }
+
+/* Lưới ảnh Discovery 4:5 có nút ♥ Watchlist */
+.hy-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: clamp(14px, 1.8vw, 22px);
+}
+.hy-card, .hy-card-fallback {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  text-decoration: none;
+  color: var(--ink);
+}
+.hy-card-fallback img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+}
+.hy-media {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.hy-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  cursor: pointer;
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.hy-media:hover img { transform: scale(1.04); }
+.hy-iucn {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, #FFFFFF 90%, transparent);
+  color: #0D6847;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  border: 1px solid color-mix(in srgb, #0D6847 18%, transparent);
+}
+.hy-heart {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, #161B19 14%, transparent);
+  background: color-mix(in srgb, #FFFFFF 88%, transparent);
+  color: #161B19;
+  font-size: 1.08rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 140ms ease, background 140ms ease, color 140ms ease;
+}
+.hy-heart:hover { transform: scale(1.08); }
+.hy-heart.is-saved {
+  background: #C94040;
+  border-color: #C94040;
+  color: #FFFFFF;
+}
+.hy-body { display: flex; flex-direction: column; gap: 2px; padding-inline: 2px; }
+.hy-title-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+}
+.hy-title-btn:hover { color: var(--primary-strong); }
+.hy-sub {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hy-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+  font-size: 0.78rem;
+  font-family: var(--font-mono);
+  color: var(--muted);
+}
+.hy-foot a {
+  color: var(--primary-strong);
+  font-weight: 700;
+  text-decoration: none;
+}
+.hy-foot a:hover { text-decoration: underline; }
+.hy-empty { grid-column: 1 / -1; text-align: center; padding: 32px 12px; color: var(--muted); }
+
+/* Bản đồ chuyển đổi trực tiếp */
+.hy-map-panel {
+  border-radius: 22px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: clamp(14px, 2vw, 24px);
+  box-shadow: var(--shadow-md);
+}
+.hy-map-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
+  gap: 20px;
+  align-items: center;
+}
+@media (max-width: 860px) { .hy-map-grid { grid-template-columns: 1fr; } }
+.hy-map-stage { min-height: 320px; display: grid; place-items: center; }
+.hy-map-stage svg { width: 100%; max-height: 460px; }
+.hy-map-side { display: flex; flex-direction: column; gap: 10px; }
+.hy-map-species { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* Nút nổi giữa đáy "Hiện bản đồ ĐBSCL" */
+.hy-map-fab {
+  position: fixed;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 78;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 22px;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, #FFFFFF 22%, transparent);
+  background: #161B19;
+  color: #FFFFFF;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 12px 30px color-mix(in srgb, #161B19 28%, transparent);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background 140ms ease;
+}
+.hy-map-fab:hover { background: #0D6847; transform: translateX(-50%) translateY(-2px); }
+.hy-map-fab:active { transform: translateX(-50%) scale(0.96); }
+.hy-map-fab .material-symbols-outlined { font-size: 19px; }
+
+@media (max-width: 767px) and (min-height: 501px) and (min-width: 300px) {
+  .hy-map-fab { bottom: calc(74px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 299px), (max-height: 500px) and (orientation: landscape) {
+  .hy-map-fab { display: none !important; }
+}
+html[data-home-engine="1"] .hy-map-fab { display: none !important; }
+@media print {
+  .hy-map-fab { display: none !important; }
+}

@@ -1793,7 +1793,7 @@
   var DEFAULT_TEMPLATE_SLUG = 'biosphere-default';
   var TPL_STORAGE_KEY = 'wiki_template_v1';
   var WIKI_TEMPLATES = [
-    { slug: 'biosphere-default', name: 'Biosphere UX 2.0 (Chuẩn 9 màu)', short: 'Chuẩn UX 2.0', branch: 'feat/wiki-168-pages-2026', darkFirst: false, desc: 'Editorial Interactive Atlas · Giấy ấm & xanh rừng tràm' },
+    { slug: 'biosphere-default', name: '00 · Split Atlas × Discovery Hybrid (Mặc định)', short: 'Hybrid 00×05', branch: 'template/06-split-discovery-hybrid', darkFirst: false, desc: 'Hợp nhất 00 Split Atlas + 05 Discovery kiểu Airbnb: Hero Spotlight, lọc 3 ngăn, 9 icon, lưới 4:5 nút ♥ & Hiện bản đồ' },
     { slug: 'botanical-editorial', name: '01 · Botanical Editorial Museum', short: '01 · Bảo tàng', branch: 'template/01-botanical-editorial', darkFirst: false, desc: 'Serif Newsreader · Kẻ đôi editorial · Vàng đồng' },
     { slug: 'swiss-precision-atlas', name: '02 · Swiss Precision Data Atlas', short: '02 · Thụy Sĩ', branch: 'template/02-swiss-precision-atlas', darkFirst: false, desc: 'Góc sắc 2–4px · Xanh lam khoa học · Mono tabular' },
     { slug: 'nocturne-field-observatory', name: '03 · Nocturne Field Observatory', short: '03 · Đêm Dark', branch: 'template/03-nocturne-field-observatory', darkFirst: true, desc: 'Dark-first thực địa đêm · Phát quang ngọc/lam' },
