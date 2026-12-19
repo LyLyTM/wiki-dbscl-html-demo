@@ -1270,17 +1270,24 @@ html[data-template="botanical-editorial"][data-theme="dark"] .ed-figure { backgr
 }
 .br-bento-top { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 18px; margin-bottom: 18px; }
 @media (max-width: 920px) { .br-bento-top { grid-template-columns: 1fr; } }
-.br-poster { background: #D99B26; color: #141615; border: 3px solid #141615; box-shadow: 7px 7px 0 #141615; padding: clamp(20px, 3vw, 38px); display: flex; flex-direction: column; gap: 14px; }
-.br-sticker { align-self: flex-start; background: #141615; color: #D99B26; font-family: var(--font-mono); font-size: 11px; font-weight: 800; padding: 5px 10px; transform: rotate(-2deg); }
-.br-hero-title { margin: 0; font-family: var(--font-sans) !important; font-size: clamp(2rem, 4.4vw, 3.6rem) !important; font-weight: 900; line-height: 0.98; color: #141615; }
+.br-poster { background: #D99B26; color: #141615; border: 3px solid #141615; box-shadow: 7px 7px 0 #141615; padding: clamp(14px, 3vw, 38px); display: flex; flex-direction: column; gap: 14px; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.br-sticker { align-self: flex-start; background: #141615; color: #D99B26; font-family: var(--font-mono); font-size: 11px; font-weight: 800; padding: 5px 10px; transform: rotate(-2deg); max-width: 100%; }
+.br-hero-title { margin: 0; font-family: var(--font-sans) !important; font-size: clamp(1.35rem, 4.4vw, 3.6rem) !important; font-weight: 900; line-height: 1.02; color: #141615; overflow-wrap: anywhere; }
 .br-hero-sub { margin: 0; font-size: 1rem; font-weight: 600; max-width: 48ch; }
-.br-search { display: flex; flex-wrap: wrap; gap: 8px; }
-.br-search input { flex: 1 1 200px; min-width: 0; padding: 11px 14px; border: 3px solid #141615; background: #FFFFFF; color: #141615; font: inherit; font-weight: 700; box-shadow: 4px 4px 0 #141615; }
-.br-search button { padding: 11px 18px; border: 3px solid #141615; background: #0E6B46; color: #FFFFFF; font-family: var(--font-mono); font-weight: 800; cursor: pointer; box-shadow: 4px 4px 0 #141615; }
+.br-search { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; max-width: 100%; }
+.br-search input { flex: 1 1 min(180px, 100%); min-width: 0; width: 100%; padding: 10px 12px; border: 3px solid #141615; background: #FFFFFF; color: #141615; font: inherit; font-weight: 700; box-shadow: 3px 3px 0 #141615; }
+.br-search button { padding: 10px 14px; border: 3px solid #141615; background: #0E6B46; color: #FFFFFF; font-family: var(--font-mono); font-weight: 800; cursor: pointer; box-shadow: 3px 3px 0 #141615; }
 .br-quick-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .br-pill-btn { display: inline-flex; padding: 8px 14px; border: 2px solid #141615; background: #FFFFFF; color: #141615; text-decoration: none; font-family: var(--font-mono); font-size: 11.5px; font-weight: 800; box-shadow: 3px 3px 0 #141615; }
 .br-pill-btn:hover { background: #141615; color: #D99B26; }
-.br-quiz { background: #141615; color: #FBF7EC; border: 3px solid #141615; box-shadow: 7px 7px 0 #0E6B46; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+.br-quiz { background: #141615; color: #FBF7EC; border: 3px solid #141615; box-shadow: 7px 7px 0 #0E6B46; padding: clamp(12px, 2vw, 20px); display: flex; flex-direction: column; gap: 12px; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+@media (max-width: 340px) {
+  .tpl-app--mekong-neo-brutalist { padding: 10px 8px 36px; overflow-x: clip; }
+  .br-poster, .br-quiz, .br-tile, .br-stamp { border-width: 2px; box-shadow: 3px 3px 0 #141615; padding: 10px; }
+  .br-sticker { transform: none; font-size: 10px; }
+  .br-search input, .br-search button { border-width: 2px; box-shadow: 2px 2px 0 #141615; width: 100%; }
+  .br-sec-title { font-size: 1rem; border-width: 2px; box-shadow: 2px 2px 0 #141615; }
+}
 .br-quiz-head { display: flex; justify-content: space-between; align-items: center; font-family: var(--font-mono); font-size: 12px; font-weight: 800; color: #D99B26; border-bottom: 2px solid #D99B26; padding-bottom: 8px; }
 .br-q-meta { font-family: var(--font-mono); font-size: 10.5px; color: #D99B26; margin-bottom: 6px; }
 .br-q-text { margin: 0 0 12px; font-size: 1.02rem; line-height: 1.4; color: #FFFFFF; }
