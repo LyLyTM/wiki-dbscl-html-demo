@@ -1,13 +1,14 @@
-# Biosphere Wiki ĐBSCL — Tài liệu tổng thể cho nhóm AI dev
+# Biosphere Wiki ĐBSCL — Tài liệu Tổng thể & Đặc tả GUI Chi tiết
 
-> Bao gồm toàn bộ Biosphere Wiki ĐBSCL đã thảo luận: tầm nhìn, lộ trình, hai nhánh USE và Giám Sát/Phân tích siêu dữ liệu, role Viện Nghiên cứu, kiến trúc/stack, AI ba nhánh, pháp lý Việt Nam, đối tác, checklist quốc tế hóa, vướng mắc, quyết định đã chốt, trạng thái triển khai, đặc tả GUI chi tiết và phân công nhóm AI dev phụ Ly Ly.
-> Ngày cập nhật: 17/12/2026 · Người lập: Ly Ly · Chủ thể vận hành giai đoạn 1: anh Trí · Trạng thái: tài liệu làm việc tổng hợp từ thảo luận và docs phân tích 01–24, chưa phải văn bản pháp lý hay chuẩn đã duyệt chính thức.
+> **Phiên bản chuẩn hóa:** 19/12/2026 (đồng bộ commit `ae78e6f` nhánh `feat/wiki-168-pages-2026`)
+> **Người lập:** Ly Ly · **Chủ thể vận hành giai đoạn 1:** anh Trí · **Phạm vi:** Toàn bộ tầm nhìn, lộ trình, hai nhánh `USE` và Giám Sát/Phân tích siêu dữ liệu, hệ thống **41 vai trò Viện Nghiên cứu** (`USER`: 29 · `SYSTEM`: 12), kiến trúc/stack, AI ba nhánh, pháp lý Việt Nam, đối tác, đặc tả **169 tệp HTML** (**149 trang hoạt động** + **20 trang redirect tương thích**), **Design System 9 màu**, **Ask Studio đa phương thức**, **Siêu Responsive 50 thể loại màn hình**, hợp đồng tương thích 4 mặt GUI và phân công nhóm AI dev.
+> **Trạng thái:** Tài liệu kỹ thuật tổng hợp làm việc từ thảo luận, docs phân tích 01–24 và kiểm chứng trực tiếp mã nguồn `wiki-dbscl-html-demo`; các mục pháp lý vẫn chờ luật sư rà soát trước vận hành chính thức.
 
 ## Mục lục tổng thể
 
-- Phần I — Tổng thể dự án: tầm nhìn, lộ trình ba giai đoạn, hai nhánh bắt buộc, role Viện Nghiên cứu, kiến trúc/stack và ADR, AI ba nhánh, pháp lý, đối tác, checklist quốc tế hóa, vướng mắc, quyết định đã chốt, trạng thái M0–M5.
-- Phần II — Đặc tả GUI chi tiết: bản đồ page, naming, contract tương thích, chuẩn GUI.
-- Phần III — Nhóm AI dev phụ Ly Ly cho toàn dự án: vai trò, quy trình, nghiệm thu.
+- **PHẦN I — Tổng thể Biosphere Wiki ĐBSCL:** tầm nhìn, lộ trình ba giai đoạn, hai nhánh `USE` + Giám Sát siêu dữ liệu, hệ 41 role Viện Nghiên cứu, kiến trúc/stack và ADR, AI ba nhánh, pháp lý Việt Nam, đối tác, checklist quốc tế hóa 9 bảng, vướng mắc, trạng thái triển khai tới 19/12/2026.
+- **PHẦN II — Đặc tả GUI chi tiết (19/12/2026):** nguồn chứng cứ, kiến trúc thông tin 2 tầng & bản đồ **149 trang hoạt động + 20 trang redirect**, phân quyền RBAC/ABAC 5 bảng & **41 vai trò**, hợp đồng Design System 9 màu / `WIKI_STORE` / `WIKI_ICONS` / `data.js`, đặc tả **Ask Studio** & các phân hệ trọng điểm, **Siêu Responsive 3 tầng & 50 thể loại màn hình**, quy ước đặt tên & tương thích 4 mặt GUI, checklist review & bộ công cụ kiểm chứng tự động.
+- **PHẦN III — Nhóm AI dev phụ Ly Ly cho toàn dự án:** vai trò, quy trình làm việc, tiêu chí nghiệm thu và nguồn chứng cứ tổng thể.
 
 ---
 
@@ -15,36 +16,36 @@
 
 ## I.1. Tầm nhìn, thương hiệu và nguyên tắc fork
 
-- **Tên thương hiệu chốt:** Biosphere Wiki ĐBSCL — wiki côn trùng và thực vật Đồng bằng sông Cửu Long, hướng tới nền tảng tri thức đa dạng sinh học có kiểm chứng, dữ liệu mở có điều kiện và AI hỗ trợ nhận diện, tra cứu, duyệt nội dung.
+- **Tên thương hiệu chốt:** **Biosphere Wiki ĐBSCL** — wiki côn trùng và thực vật Đồng bằng sông Cửu Long, hướng tới nền tảng tri thức đa dạng sinh học có kiểm chứng, dữ liệu mở có điều kiện và AI hỗ trợ nhận diện, tra cứu, duyệt nội dung.
 - **Fork riêng, main mới:** fork `LyLyTM/Biosphere-Wiki-DBSCL` là hướng đi riêng của Ly Ly, phát triển trên main mới của fork, **không gộp PR vào main gốc** `MinhTriTM/wiki_insect_plant_SongCuuLong-A`. PR prototype #804 sang repo gốc đã đóng để chuyển hướng fork riêng.
 - **Chủ thể vận hành giai đoạn 1:** anh Trí. Ly Ly tự chọn phương án kỹ thuật tốt nhất cho phần còn lại theo ủy quyền ngày 17/12/2026.
-- **Nghiên cứu trước, coding sau:** quy trình bắt buộc là fork về nghiên cứu toàn bộ trước — thay đổi gì, vì sao, giữ gì, bắt buộc tuân theo gì — lập quy tắc chuẩn phân tích thiết kế hệ thống, đến khi không còn gì có thể thêm mới bắt đầu coding toàn hệ thống. Các lát M0 đầu tiên chỉ làm khi cổng phân tích tương ứng đạt.
-- **Giữ nguyên từ hệ gốc:** chỉ xuất bản bản đã duyệt, duyệt bốn mắt, nguồn công khai bắt buộc, thuộc tính EAV, chuỗi cây trồng – sâu hại – thiên địch – bệnh, API cho Jetson, Darwin Core và định danh bền vững.
-- **Không đăng dữ liệu nhạy cảm:** tọa độ loài nhạy cảm, thông tin cá nhân, mã bí mật và khóa API không bao giờ lên GitHub hay API công khai.
+- **Nghiên cứu trước, coding sau:** quy trình bắt buộc là khảo sát toàn bộ trước — thay đổi gì, vì sao, giữ gì, bắt buộc tuân theo gì — lập quy tắc chuẩn phân tích thiết kế hệ thống, hoàn tất cổng phân tích mới triển khai code.
+- **Giữ nguyên từ hệ gốc:** chỉ xuất bản bản đã duyệt (`BR-02`), duyệt bốn mắt độc lập chống tự duyệt (`BR-06`), nguồn công khai bắt buộc, thuộc tính EAV, chuỗi cây trồng – sâu hại – thiên địch – bệnh, API cho Jetson Edge, Darwin Core và định danh bền vững.
+- **Không đăng dữ liệu nhạy cảm:** tọa độ loài nhạy cảm (`VU/EN/CR`), thông tin cá nhân, mã bí mật và khóa API không bao giờ đưa lên GitHub hay API công khai.
 
 ## I.2. Lộ trình ba giai đoạn
 
 | Giai đoạn | Phạm vi | Trọng tâm | Tiêu chí chuyển giai đoạn |
 |---|---|---|---|
-| 1 | Hoàn thiện toàn ĐBSCL | Dữ liệu côn trùng/thực vật 13 tỉnh thành ĐBSCL, duyệt chuyên gia, AI nhận diện, hai nhánh USE + Giám Sát chạy thật, hồ sơ hợp tác | Đạt ngưỡng số hoàn thiện ĐBSCL, M0–M5 nghiệm thu, dữ liệu có provenance/giấy phép rõ, siêu dữ liệu chứng minh người dùng thật, điều khoản được luật sư rà soát |
-| 2 | Mở quy mô toàn Việt Nam | Mở rộng vùng sinh thái, mạng trạm vùng, chuẩn quốc gia, dataset DOI, liên thông GBIF | Giai đoạn 1 vận hành ổn định, đội duyệt và hạ tầng chịu tải đa vùng, chuẩn dữ liệu/role mở rộng không phá vỡ ĐBSCL |
-| 3 | Các quốc gia xung quanh, từng bản cập nhật | Đa ngôn ngữ, đa quốc gia, hợp tác quốc tế, chuẩn khu vực/quốc tế | Mỗi nước mở theo bản cập nhật riêng khi có đối tác, dữ liệu nền, pháp lý và đội duyệt địa phương; không mở ồ ạt |
+| **1** | Hoàn thiện toàn ĐBSCL | Dữ liệu côn trùng/thực vật 13 tỉnh thành ĐBSCL (kèm ánh xạ 5 đơn vị NQ 202/2025 theo `BR-18`), duyệt chuyên gia, AI nhận diện, hai nhánh `USE` + Giám Sát chạy thật, hồ sơ hợp tác | Đạt ngưỡng số hoàn thiện ĐBSCL, M0–M5 nghiệm thu, dữ liệu có provenance/giấy phép rõ, siêu dữ liệu chứng minh người dùng thật, điều khoản được luật sư rà soát |
+| **2** | Mở quy mô toàn Việt Nam | Mở rộng vùng sinh thái, mạng trạm vùng, chuẩn quốc gia, dataset DOI, liên thông GBIF | Giai đoạn 1 vận hành ổn định, đội duyệt và hạ tầng chịu tải đa vùng, chuẩn dữ liệu/role mở rộng không phá vỡ ĐBSCL |
+| **3** | Các quốc gia xung quanh, từng bản cập nhật | Đa ngôn ngữ, đa quốc gia, hợp tác quốc tế, chuẩn khu vực/quốc tế | Mỗi nước mở theo bản cập nhật riêng khi có đối tác, dữ liệu nền, pháp lý và đội duyệt địa phương; không mở ồ ạt |
 
-Nguyên tắc chuyển giai đoạn: quyết định dựa trên bằng chứng siêu dữ liệu và nghiệm thu, không dựa trên cảm tính hay số trang đã dựng.
+Nguyên tắc chuyển giai đoạn: quyết định dựa trên **bằng chứng siêu dữ liệu và nghiệm thu**, không dựa trên cảm tính hay số lượng trang đã dựng.
 
 ## I.3. Hai nhánh bắt buộc từ giai đoạn 1
 
-Ngay từ giai đoạn 1, hệ thống gồm hai nhánh song song, không chờ giai đoạn sau mới bổ sung:
+Ngay từ giai đoạn 1, hệ thống vận hành song song hai nhánh độc lập nhưng liên thông qua outbox/event bus:
 
-### I.3.1. Nhánh USE
+### I.3.1. Nhánh `USE` (Trải nghiệm người dùng cuối)
 
-Trải nghiệm người dùng cuối: tra cứu loài, bản đồ phân bố, nhận diện ảnh, hỏi đáp RAG có trích dẫn, đóng góp quan sát, duyệt nội dung, cộng đồng và học tập. Đây là mặt tiền của Biosphere Wiki ĐBSCL.
+Tra cứu loài, hồ sơ EAV 360°, cây phân loại 7 bậc, bản đồ phân bố ĐBSCL 2026, nhận diện ảnh/video AI, hỏi đáp RAG có trích dẫn `[1][2]` (**Ask Studio**), diễn đàn định danh cộng đồng, đóng góp quan sát, kiểm duyệt 4 mắt, học tập/STEM và tải dataset Darwin Core.
 
-### I.3.2. Nhánh Giám Sát và Phân tích dữ liệu người dùng tạo siêu dữ liệu
+### I.3.2. Nhánh Giám Sát và Phân tích dữ liệu tạo siêu dữ liệu
 
-Thu thập và phân tích dữ liệu vận hành ở mức tối đa trong ranh giới đồng ý và pháp lý, tạo thành **siêu dữ liệu** phục vụ cải tiến sản phẩm, chất lượng dữ liệu, AI và quyết định mở rộng. Sáu nhóm siêu dữ liệu:
+Thu thập và phân tích dữ liệu vận hành trong ranh giới đồng ý và pháp lý để tạo **siêu dữ liệu** phục vụ cải tiến sản phẩm, chất lượng dữ liệu, AI và quyết định mở rộng:
 
-| Nhóm | Nội dung | Chỉ số ví dụ |
+| Nhóm siêu dữ liệu | Nội dung | Chỉ số ví dụ |
 |---|---|---|
 | 1. Hành vi sử dụng | Lượt xem, tìm kiếm, lọc, thời gian ở trang, luồng thao tác | Truy vấn không kết quả, trang thoát cao, tính năng dùng nhiều |
 | 2. Chất lượng dữ liệu | Provenance, giấy phép, độ đầy đủ trường, xung đột nguồn | Tỷ lệ bản ghi đủ nguồn, trường thiếu nhiều nhất |
@@ -53,57 +54,53 @@ Thu thập và phân tích dữ liệu vận hành ở mức tối đa trong ran
 | 5. Cộng đồng và đóng góp | Đóng góp theo vùng/trạm, uy tín, giữ chân người dùng | Đóng góp được duyệt, người đóng góp quay lại |
 | 6. Hệ thống và an toàn | Lỗi, hiệu năng, audit, sự cố bảo mật, truy cập nhạy cảm | Tỷ lệ lỗi API, thời gian phản hồi, cảnh báo audit |
 
-- **Luồng thu:** sự kiện từ USE và backend đi qua outbox/job queue, chuẩn hóa, ẩn danh/tổng hợp, lưu kho phân tích, hiển thị dashboard cho vai trò được phép.
-- **Ranh giới riêng tư:** chỉ thu khi có cơ sở đồng ý hoặc căn cứ pháp lý, tối thiểu hóa dữ liệu cá nhân, ẩn danh và tổng hợp khi phân tích, phân quyền chặt, audit mọi truy cập siêu dữ liệu nhạy cảm. Siêu dữ liệu mạnh nhất khi người dùng tin hệ thống.
+- **Luồng thu:** sự kiện từ nhánh `USE` và backend → Postgres outbox/job queue → chuẩn hóa, ẩn danh/tổng hợp → kho phân tích → dashboard cho vai trò được phép.
+- **Ranh giới riêng tư:** chỉ thu khi có cơ sở đồng ý hoặc căn cứ pháp lý; tối thiểu hóa dữ liệu cá nhân; ẩn danh và tổng hợp khi phân tích; kiểm toán mọi lượt truy cập siêu dữ liệu nhạy cảm.
 
-## I.4. Hệ thống role Viện Nghiên cứu làm trung tâm
+## I.4. Hệ thống role Viện Nghiên cứu làm trung tâm (41 vai trò · 2 nhánh)
 
-Role không thiết kế đơn giản theo kiểu admin/user, mà theo mô hình **Viện Nghiên cứu làm trung tâm**, để sau này viện tiếp nhận và phát triển dự án lên chuẩn quốc gia/quốc tế.
+Thay vì mô hình phẳng `admin/user`, Biosphere Wiki ĐBSCL chuẩn hóa hệ **41 vai trò** chia làm **2 nhánh chủ thể** (`USER` và `SYSTEM`) và ánh xạ tương thích ngược lên **5 bậc quyền lõi** (`guest`, `member`, `expert`, `admin`, `director`):
 
-- **Cơ cấu viện:** ban lãnh đạo, hội đồng khoa học, phòng nghiên cứu theo nhóm loài/vùng, phòng dữ liệu và siêu dữ liệu, phòng công nghệ và AI, ban duyệt và đạo đức dữ liệu, đào tạo cộng đồng, hợp tác quốc tế, kiểm toán độc lập.
-- **Bốn nhóm role:** công chúng/cộng đồng; khoa học; dữ liệu/hệ thống/giám sát gồm cả role máy; đối tác địa phương/quốc gia/quốc tế.
-- **Phân quyền RBAC + ABAC:** theo vai trò kết hợp thuộc tính vùng, nhóm loài, mức nhạy cảm tọa độ; ủy quyền có thời hạn, duyệt bốn mắt, khai báo xung đột lợi ích, audit log bất biến.
-- **Hội đồng đạo đức dữ liệu** tách riêng khỏi ban duyệt nội dung.
-- **Role máy AI:** AI chỉ đề xuất, không tự phê duyệt; mọi đề xuất ghi log kèm người chịu trách nhiệm.
-- **Chứng nhận chuyên gia theo nhóm loài**, nhiệm kỳ và kế nhiệm cho lãnh đạo khoa học.
-- **Ghi nhận đóng góp học thuật:** dataset DOI, trích dẫn, uy tín khoa học.
-- **Mạng trạm vùng:** tỉnh, trường, viện là nút mạng; trung tâm giữ chuẩn.
-- **Quỹ dữ liệu mở có điều kiện:** tầng công khai, tầng nghiên cứu đăng ký, tầng nhạy cảm cần hội đồng duyệt.
-- **Bàn giao tương lai:** mã nguồn, dữ liệu, tài liệu, Darwin Core, dataset DOI, hợp tác GBIF/iNaturalist/trường/viện, ghi nhận đóng góp, kế nhiệm theo nhiệm kỳ.
-- **Khoảng trống hiện tại:** role phẳng chưa có ABAC, Expert quá tải, Admin quá rộng, thiếu role đối tác và nhánh Giám Sát; nâng cấp qua ADR năm bước.
+- **Nhánh `USER` (29 vai trò con người · 6 phân nhóm):** Người dùng công cộng (2), Cộng đồng & giáo dục (4), Chuyên gia & biên tập (5), Điều hành viện nghiên cứu (6), Dữ liệu, siêu dữ liệu & an toàn (8), Đối tác (4). Tuân thủ kiểm duyệt 4 mắt độc lập (`BR-06`) và khai báo xung đột lợi ích (`COI`).
+- **Nhánh `SYSTEM` (12 vai trò máy/hệ thống · 3 phân nhóm):** AI xử lý (5), Tự động hóa vận hành (4), Giám sát & bảo vệ (3). Là *Service Principal* — **tuyệt đối cấm tự duyệt khoa học (`BR-06`)**; mọi đề xuất AI đều ghi log kèm người chịu trách nhiệm phê duyệt.
+- **Phân quyền RBAC + ABAC:** kết hợp vai trò với thuộc tính vùng/trạm ĐBSCL, nhóm loài, mức nhạy cảm tọa độ (`VU/EN/CR`); ủy quyền có thời hạn, hội đồng đạo đức dữ liệu tách khỏi ban duyệt nội dung, kiểm toán độc lập chỉ đọc trên Audit Log bất biến.
+- **Quỹ dữ liệu mở có điều kiện:** tầng công khai (`guest`), tầng nghiên cứu đăng ký (`member`/`expert`), tầng nhạy cảm cần hội đồng đạo đức dữ liệu duyệt.
+
+*(Bảng chi tiết đầy đủ 41 vai trò và 17 mã `PageFunctions` nằm ở **Mục II.2**.)*
 
 ## I.5. Kiến trúc và stack đã chốt
 
 | Lớp | Lựa chọn | Lý do |
 |---|---|---|
-| Backend | .NET 10, Clean Architecture | API, bảo mật, hiệu năng, hệ gốc đã có nền .NET |
-| AI/dữ liệu | Python | RAG, khai phá dữ liệu, training, pipeline dữ liệu lớn |
-| Worker hiệu năng | Rust | Tác vụ nặng, xử lý hàng đợi/media khi cần |
-| Cơ sở dữ liệu | PostgreSQL + PostGIS + pgvector | Quan hệ, không gian, vector embedding trong một hệ |
-| Frontend | Next.js + TypeScript + Tailwind + shadcn/ui | Đẹp, SEO trang loài render phía server, bảo mật cookie HttpOnly, CSP |
+| Backend | `.NET 10`, Clean Architecture | API, bảo mật, hiệu năng, hệ gốc đã có nền `.NET` |
+| AI / Dữ liệu | `Python` | RAG, khai phá dữ liệu, training YOLOv12, pipeline dữ liệu lớn |
+| Worker hiệu năng | `Rust` | Tác vụ nặng, xử lý hàng đợi/media khi cần |
+| Cơ sở dữ liệu | `PostgreSQL 16` + `PostGIS` + `pgvector` | Quan hệ, không gian địa lý và vector embedding trong một hệ |
+| Frontend chính (tương lai) | `Next.js` + `TypeScript` + `Tailwind` + `shadcn/ui` | SEO trang loài SSR/SSG, bảo mật cookie HttpOnly, CSP |
+| Mẫu giao diện nguồn (hiện hành) | `wiki-dbscl-html-demo` (HTML5 + CSS Fluid 9 màu + JS ES5/ES6 thuần) | **149 trang hoạt động** + **20 trang redirect**, chạy offline `file://`, kiểm định 50 thể loại màn hình |
 | Khai phá dữ liệu | Data mining + big data | Phân cụm, luật kết hợp, bất thường, mùa vụ, batch/streaming |
 
 ### ADR đã chốt
 
 - **IdP/OIDC:** tái dùng One Login có điều kiện giai đoạn 1, có đường thoát Keycloak; không tự xây IdP.
-- **Hàng đợi:** Postgres outbox + job queue giai đoạn 1, chưa đưa broker sớm.
-- **Schema nguồn sự thật:** SQL versioned là chuẩn, EF chỉ ánh xạ; không chạy song song hai nguồn migration.
-- **Vector:** một cột vector chuẩn cho mỗi miền, bỏ song song hai cột embedding chưa quyết.
-- **Role tối thiểu:** 12 role viện tối thiểu kèm ABAC.
-- **OpenAPI P0** và làm mờ tọa độ kèm test âm bắt buộc.
-- **Ma trận giấy phép:** bốn quyền riêng hiển thị/xuất bản/huấn luyện/thương mại; provenance chưa rõ thì chặn xuất bản, huấn luyện và xuất dữ liệu.
+- **Hàng đợi:** Postgres outbox + job queue giai đoạn 1, chưa đưa broker ngoài sớm.
+- **Schema nguồn sự thật:** SQL versioned là chuẩn (`48` bảng PG16 đã mô hình hóa), EF chỉ ánh xạ; không chạy song song hai nguồn migration.
+- **Vector:** một cột vector chuẩn cho mỗi miền, bỏ song song hai cột embedding.
+- **RBAC + ABAC 5 bảng:** `Pages`, `Roles`, `RolePages`, `UserRoles`, `PageFunctions` + hệ 41 vai trò 2 nhánh.
+- **OpenAPI P0 & làm mờ tọa độ 5×5 km** kèm test âm bắt buộc.
+- **Ma trận giấy phép 4 quyền:** hiển thị / xuất bản / huấn luyện / thương mại; provenance chưa rõ thì chặn xuất bản, huấn luyện và xuất dữ liệu.
 - **Strangler-fig:** thay từng lát có rollback, không viết lại toàn bộ một lần.
-- **CI đa stack:** .NET + Next.js + Python, ngân sách hiệu năng P0.
+- **CI đa stack:** `.NET` + `Next.js` + `Python`, ngân sách hiệu năng P0.
 
 ## I.6. AI ba nhánh
 
-1. **Mô hình local YOLO — ưu tiên trước:** chạy trên **Jetson Orin Nano 8GB có sẵn**. Cấu hình và training lại sau khi các phần khác xong và có thêm dữ liệu. Training dùng **Kaggle và Colab 200 CU/tháng**, chia tập chống rò rỉ theo vườn/lô/ngày, gold set theo nhóm loài, model card, đo trên Jetson thật. Mặc định mô hình nano/small, ONNX sang TensorRT FP16, INT8 chỉ khi hiệu chuẩn đạt, batch 1 tương tác, hàng đợi có lease/retry/DLQ, giám sát RAM/nhiệt/throttling.
-2. **API vision ngoài:** khi YOLO không nhận diện được hoặc confidence thấp, gọi API vision như Gemini, Meta.
-3. **LLM qua API:** hỏi đáp RAG có trích dẫn, tóm tắt, hỗ trợ biên tập/duyệt.
+1. **Mô hình local YOLO — ưu tiên trước:** chạy trên **Jetson Orin Nano 8GB có sẵn**. Tham chiếu benchmark **YOLOv12-Insect20**: Server `EXP-002` đạt `mAP@0.5 = 97.83%`, Edge Jetson `EXP-003` đạt `mAP@0.5 = 96.34% · 192 FPS`. Training dùng **Kaggle & Colab 200 CU/tháng**, chia tập chống rò rỉ theo vườn/lô/ngày, gold set theo nhóm loài, model card, xuất ONNX → TensorRT FP16 (INT8 khi hiệu chuẩn đạt), batch 1 tương tác, hàng đợi có lease/retry/DLQ, giám sát RAM/nhiệt/throttling.
+2. **API vision ngoài:** khi YOLO không nhận diện được hoặc confidence thấp, fallback sang API vision (Gemini, Meta...).
+3. **LLM qua API (RAG trích dẫn `BR-28`):** hỏi đáp đa phương thức trong **Ask Studio**, tóm tắt, hỗ trợ biên tập/duyệt kèm trích nguồn `[1][2]`.
 
-- **Router** chọn nhánh theo confidence, chi phí, độ trễ, riêng tư; fallback khi lỗi/hết quota; ghi log mô hình/phiên bản/kết quả vào siêu dữ liệu.
+- **Router AI (`sys_ai_router`):** chọn nhánh theo confidence, chi phí, độ trễ, riêng tư; ghi log mô hình/phiên bản/kết quả vào siêu dữ liệu.
 - **Ranh giới riêng tư:** không gửi tọa độ gốc, EXIF, danh tính người dùng ra API ngoài.
-- **Ngân sách:** trần **1 triệu đồng/tháng** giai đoạn học phần/bài tập lớn, chưa phải production; trần phụ theo tác vụ/ngày, cảnh báo 50/80/95%, cache theo hash ảnh, chạm trần thì fallback local/thủ công.
+- **Ngân sách:** trần **1 triệu đồng/tháng** giai đoạn học phần/bài tập lớn; cảnh báo **50/80/95%**, cache theo hash ảnh, chạm trần fallback local/thủ công.
 
 ## I.7. Pháp lý Việt Nam
 
@@ -111,376 +108,577 @@ Dự thảo điều khoản đã soạn, **cần luật sư rà soát trước v
 
 - Khung đối chiếu: bảo vệ dữ liệu cá nhân, an ninh mạng, thông tin trực tuyến, giao dịch điện tử, dữ liệu, sở hữu trí tuệ, đa dạng sinh học, trẻ em trên môi trường mạng.
 - Điều khoản sử dụng, chính sách riêng tư và đồng ý, giấy phép đóng góp/ảnh, quy tắc cộng đồng và kiểm duyệt.
-- Tọa độ loài nhạy cảm: tiêu chí pháp lý/IUCN/khai thác/sinh cảnh hẹp, ba tầng công khai, test âm trên API, bản đồ cluster, RAG, khai phá dữ liệu, EXIF, cache và log.
-- Gửi dữ liệu sang API AI ngoài: tối thiểu hóa, không tọa độ gốc/EXIF/danh tính, thông báo người dùng.
-- Vi phạm, khiếu nại, gỡ nội dung, tranh chấp bản quyền, giới hạn trách nhiệm, thay đổi điều khoản, luật áp dụng Việt Nam.
-- Checklist tuân thủ kỹ thuật và danh mục việc luật sư chốt trước mở đăng ký công khai.
+- Tọa độ loài nhạy cảm: tiêu chí pháp lý/IUCN (`VU/EN/CR`)/khai thác/sinh cảnh hẹp, làm mờ lưới **5×5 km**, test âm trên API, bản đồ cluster, RAG, khai phá dữ liệu, EXIF, cache và log.
+- Gửi dữ liệu sang API AI ngoài: tối thiểu hóa, không tọa độ gốc/EXIF/danh tính, thông báo minh bạch.
+- Vi phạm, khiếu nại, gỡ nội dung (SLA khiếu nại tọa độ nhạy cảm **24 giờ**), tranh chấp bản quyền, giới hạn trách nhiệm, luật áp dụng Việt Nam.
 
 ## I.8. Đối tác
 
-- **Chỉ liên hệ sau khi dự án giai đoạn 1 chạy thật:** hoàn thiện ĐBSCL vận hành thật, dữ liệu/duyệt có bằng chứng, siêu dữ liệu chứng minh người dùng thật, rồi mới gửi hồ sơ hợp tác. Có dự án rồi mới đạt được hợp tác.
-- Đối tượng: viện nghiên cứu, trường đại học, bộ/ngành, sở địa phương, tổ chức quốc tế như GBIF, iNaturalist, IUCN, WWF, FAO.
-- Gói đã chuẩn bị, **chưa gửi**: danh mục đối tác ba đợt ưu tiên, hồ sơ dự án một trang, mẫu email tiếng Việt/Anh, biến thể dữ liệu mở, checklist trước gửi, nhật ký liên hệ. Chỉ dùng kênh công khai cấp tổ chức, không bịa email cá nhân.
-- Điều kiện gửi: giai đoạn 1 chạy thật, mục bắt buộc đạt kèm bằng chứng, pháp lý được luật sư rà soát, hồ sơ dùng số thật, anh Trí duyệt danh sách người nhận.
+- **Chỉ liên hệ sau khi giai đoạn 1 chạy thật:** hoàn thiện ĐBSCL vận hành thật, dữ liệu/duyệt có bằng chứng, siêu dữ liệu chứng minh người dùng thật.
+- **Đối tượng:** viện nghiên cứu, trường đại học, bộ/ngành, sở địa phương, vườn quốc gia/khu bảo tồn, tổ chức quốc tế (GBIF, iNaturalist, IUCN, WWF, FAO).
+- **Gói đã chuẩn bị, chưa gửi:** danh mục đối tác 3 đợt ưu tiên, hồ sơ một trang, mẫu email Việt/Anh, biến thể dữ liệu mở, checklist trước gửi, nhật ký liên hệ. Chỉ dùng kênh công khai cấp tổ chức.
+- **Điều kiện gửi:** giai đoạn 1 chạy thật, mục bắt buộc đạt kèm bằng chứng, pháp lý qua luật sư rà soát, hồ sơ dùng số thật, anh Trí duyệt danh sách người nhận.
 
 ## I.9. Checklist quốc tế hóa chín bảng
 
-1. Dữ liệu/chuẩn: Darwin Core, GBIF IPT, dataset DOI, giấy phép, provenance, chất lượng.
-2. Kiến trúc/mã: Clean Architecture, OpenAPI, kiểm thử, CI/CD, OWASP, WCAG, hiệu năng.
-3. AI/khai phá: YOLO local, API vision ngoài, LLM RAG, đánh giá mô hình, thiên lệch, log mô hình.
-4. Hai nhánh USE + Giám Sát: sự kiện siêu dữ liệu, chỉ số, riêng tư, đồng ý.
-5. Role viện, duyệt, đạo đức dữ liệu, tọa độ nhạy cảm.
-6. Pháp lý Việt Nam/quốc tế: dữ liệu cá nhân, chuyển dữ liệu xuyên biên giới, sở hữu trí tuệ, điều khoản.
-7. Vận hành: observability, backup/restore, ứng phó sự cố, SLA.
-8. Quốc tế hóa: đa ngôn ngữ, múi giờ, đơn vị, tên khoa học, mở rộng nước lân cận.
-9. Hợp tác: hồ sơ giai đoạn 1, viện/bộ/tổ chức quốc tế, tiêu chí sẵn sàng.
-
-Mỗi mục có chuẩn tham chiếu, trạng thái, bằng chứng nghiệm thu và giai đoạn áp dụng trong doc 16.
+1. **Dữ liệu/chuẩn:** Darwin Core, GBIF IPT, dataset DOI, giấy phép 4 quyền, provenance, chất lượng.
+2. **Kiến trúc/mã:** Clean Architecture, OpenAPI, kiểm thử, CI/CD, OWASP, WCAG 2.2 AA, hiệu năng.
+3. **AI/khai phá:** YOLO local, API vision ngoài, LLM RAG, đánh giá mô hình, thiên lệch, log mô hình.
+4. **Hai nhánh `USE` + Giám Sát:** sự kiện siêu dữ liệu, chỉ số, riêng tư, đồng ý.
+5. **Role viện, duyệt 4 mắt, đạo đức dữ liệu, tọa độ nhạy cảm.**
+6. **Pháp lý Việt Nam/quốc tế:** dữ liệu cá nhân, chuyển dữ liệu xuyên biên giới, sở hữu trí tuệ.
+7. **Vận hành:** observability, backup/restore, ứng phó sự cố, SLA.
+8. **Quốc tế hóa:** đa ngôn ngữ, múi giờ, đơn vị, tên khoa học *italic*, mở rộng nước lân cận.
+9. **Hợp tác:** hồ sơ giai đoạn 1, viện/bộ/tổ chức quốc tế, tiêu chí sẵn sàng.
 
 ## I.10. Vướng mắc, điểm hỏng và tách nhỏ
 
-- **Vướng mắc lớn nhất:** chưa kiểm kê DB thật đầy đủ, giấy phép/provenance chưa đóng, cổ chai duyệt chuyên gia, một máy/một Postgres/một người giữ tri thức là điểm hỏng đơn, AI ba nhánh cần ngưỡng chất lượng/quota, hạ tầng YOLO local cần chốt vận hành.
-- **Điểm hỏng khi mở rộng:** ĐBSCL sang toàn quốc sang nước lân cận — dữ liệu, duyệt, pháp lý, ngôn ngữ, hạ tầng đều nhân theo vùng.
-- **Tách nhỏ M0 thành 10 mục** có đầu vào/đầu ra/nghiệm thu/phụ thuộc; đội duyệt tối thiểu 2 chuyên gia côn trùng + 2 thực vật + biên tập + steward/auditor, làn nhanh 3 ngày làm việc, làn sâu 7 ngày, khiếu nại tọa độ nhạy cảm 24 giờ.
-- **Quyết định đã chốt 17/12/2026:** Ly Ly tự chọn phương án tốt nhất, chủ thể anh Trí, Jetson Orin Nano 8GB, ngân sách API 1 triệu đồng/tháng, training Kaggle/Colab 200 CU/tháng, ADR mặc định thành chính thức, kiểm kê DB chỉ đọc không sửa DB gốc.
-- **Còn cần người chốt:** giấy phép mã fork đề xuất MIT, mở dataset GBIF/Hugging Face ở M5, luật sư rà soát điều khoản.
+- **Vướng mắc lớn nhất:** chưa kiểm kê DB thật đầy đủ, giấy phép/provenance chưa đóng hết, cổ chai duyệt chuyên gia, một máy/một Postgres/một người giữ tri thức là điểm hỏng đơn, AI ba nhánh cần ngưỡng chất lượng/quota thật.
+- **Điểm hỏng khi mở rộng:** ĐBSCL → toàn quốc → nước lân cận khiến dữ liệu, duyệt, pháp lý, ngôn ngữ và hạ tầng đều nhân theo vùng.
+- **Tách nhỏ M0 thành 10 mục** có đầu vào/đầu ra/nghiệm thu/phụ thuộc; đội duyệt tối thiểu 2 chuyên gia côn trùng + 2 thực vật + biên tập + steward/auditor; làn nhanh 3 ngày làm việc, làn sâu 7 ngày, khiếu nại tọa độ nhạy cảm 24 giờ.
+- **Quyết định đã chốt:** Ly Ly tự chọn phương án tốt nhất, chủ thể anh Trí, Jetson Orin Nano 8GB, ngân sách API 1 triệu đồng/tháng, training Kaggle/Colab 200 CU/tháng, ADR mặc định thành chính thức, kiểm kê DB chỉ đọc không sửa DB gốc.
+- **Còn cần người chốt:** giấy phép mã fork (đề xuất MIT), mở dataset GBIF/Hugging Face ở M5, luật sư rà soát điều khoản.
 
-## I.11. Trạng thái triển khai tới 17/12/2026
+## I.11. Trạng thái triển khai tới 19/12/2026
 
-- **Phân tích:** docs 01–24 trong fork, gồm lộ trình, role, ADR, kế hoạch giai đoạn 1, AI ba nhánh, pháp lý, đối tác, checklist, vướng mắc, quyết định, kiểm kê, giấy phép, tọa độ nhạy cảm, duyệt chuyên gia, ngưỡng nghiệm thu.
-- **Kiểm kê DB M0 chỉ đọc:** PostgreSQL 16.16, PostGIS 3.7.0, DB khoảng 203,8 MB; public 86 bảng/view, kg 12, kanban 2; Taxon 4.157, Species 1.310, Occurrence 9.001 chỉ 7 đã duyệt, Media 1.887. Occurrence/Species thiếu cột tầng nhạy cảm.
-- **Lỗi IsPrimary đã truy vết và sửa ở fork:** truy vấn luôn sắp xếp theo cột không tồn tại trong schema thật; fork dò cột một lần, cache, dựng SQL theo cột hiện có, kèm 3 test C#.
-- **Cổng tự động M0:** kiểm tra giấy phép/provenance và làm mờ tọa độ, 8 test đạt; khai phá dữ liệu 14 test đạt; frontend Next.js build 16 trang tĩnh đạt; CI đa stack đã thêm, cần xác nhận xanh trên GitHub.
-- **HTML demo:** https://lylytm.github.io/wiki-dbscl-html-demo/ đã nâng cấp thương hiệu Biosphere Wiki ĐBSCL, 18 loài thật, ba chế độ xem lưới/danh sách/bản đồ, dark mode, responsive; PR HTML #1 chờ anh duyệt, không tự merge.
-- **Kế hoạch M0–M5:** M0 nền móng, M1 đọc công khai + siêu dữ liệu tối thiểu, M2 đóng góp/duyệt, M3 AI, M4 khai phá dữ liệu lớn, M5 hoàn thiện ĐBSCL và diễn tập bàn giao viện. USE và Giám Sát song song từ M1.
-- **M0 còn lại:** role inventory_ro, baseline schema 0001 + checksum từng bảng, audit giấy phép SPDX, cột tầng nhạy cảm, spike OIDC, outbox/DLQ, diễn tập backup/restore.
-- **Server:** server 2 dự kiến giao Ly Ly toàn quyền làm server Biosphere Wiki ĐBSCL và dev; nền tảng Docker/.NET 10/Postgres+PostGIS triển khai qua Tailscale trước, giữ nguyên dữ liệu hiện có, không xóa gì khi chưa duyệt riêng.
+- **Phân tích & Backend (mốc 17/12):** hoàn tất docs 01–24 ở fork; kiểm kê DB M0 chỉ đọc (`PostgreSQL 16.16`, `PostGIS 3.7.0`, ~`203,8 MB`; `public` 86 bảng/view, `kg` 12, `kanban` 2; `Taxon 4.157`, `Species 1.310`, `Occurrence 9.001` mới 7 đã duyệt, `Media 1.887`); đã sửa lỗi `IsPrimary` kèm 3 test C#; cổng tự động giấy phép/tọa độ (8 test) và khai phá dữ liệu (14 test) đạt; Next.js prototype build 16 trang tĩnh đạt.
+- **Siêu Frontend HTML (`wiki-dbscl-html-demo` — mốc 19/12/2026, commit `ae78e6f`):**
+  - Mở rộng từ 16 trang ban đầu lên **169 tệp HTML** (**149 trang nội dung độc nhất** trong `WIKI_MANIFEST.Pages` + **20 trang chuyển hướng tương thích** `Redirects` sau đợt gộp trùng lặp).
+  - **19 tệp CSS** tuân thủ tuyệt đối **Palette 9 màu bất biến**, **28 tệp JS** (gồm lõi `wiki-store.js`, `roles.js`, `manifest.js`, `rbac-shell.js`, `ask-studio.js`, `data.js`, `illustrations.js`, `mekong-map.js`, `mekong-paths.js`).
+  - Chuẩn hóa **hệ 41 vai trò 2 nhánh** (`USER` 29 + `SYSTEM` 12) với phân nhóm 2 tầng trong Mega Menu và Ma trận RBAC `pages/rbac-matrix.html`.
+  - Mở rộng gấp 2–4× dữ liệu ĐBSCL và nâng cấp chức năng tương tác trên **12 trang trụ cột**.
+  - Sửa ổn định kích thước `#map-stage` SVG bản đồ ĐBSCL 2026 giữ chuẩn **100%** không nhảy sai số.
+  - Đại tu **`pages/ask.html` → Ask Studio** (chatbox đa phương thức kiểu Gemini Web, camera/video trích xuất Keyframes Zero Base64, RAG `[1][2]`, diễn đàn cộng đồng).
+  - Hoàn thiện **Kiến trúc Siêu Responsive 3 tầng** và bộ kiểm định **`tools/check_50_screens.py`** bao phủ **50 thể loại màn hình** (`240×240` Smartwatch → `7680×4320` 8K UHD, Ultrawide 32:9, Foldable, Vertical Kiosk, Cinema 2.39:1).
+- **M0 còn lại:** role `inventory_ro`, baseline schema `0001` + checksum từng bảng, audit giấy phép SPDX, cột tầng nhạy cảm trên `Occurrence`/`Species`, spike OIDC, outbox/DLQ, diễn tập backup/restore.
+- **Kế hoạch M0–M5:** M0 nền móng → M1 đọc công khai + siêu dữ liệu tối thiểu → M2 đóng góp/duyệt → M3 AI → M4 khai phá dữ liệu lớn → M5 hoàn thiện ĐBSCL & diễn tập bàn giao viện.
+- **Server 2:** triển khai Docker / `.NET 10` / `Postgres+PostGIS` qua Tailscale trước, giữ nguyên dữ liệu hiện có, không xóa gì khi chưa duyệt riêng.
 
 ---
 
-# PHẦN II — ĐẶC TẢ GUI CHI TIẾT
+# PHẦN II — ĐẶC TẢ GUI CHI TIẾT (CẬP NHẬT 19/12/2026)
 
-## 0. Nguồn chứng cứ đã đọc
+## II.0. Nguồn chứng cứ đã kiểm chứng
 
-| Nguồn | Nội dung đã kiểm chứng |
+| Nguồn | Quy mô & Nội dung đã kiểm chứng |
 |---|---|
-| Repo gốc `MinhTriTM/wiki_insect_plant_SongCuuLong-A`, bản clone local `src/Kb.Web/` | 81 file `.cshtml` (Views), 50 file controller (kể cả partial), 45 file Models, `wwwroot/css` 39 file, `wwwroot/js` 34 file, `Program.cs` route mặc định `{controller=Home}/{action=Index}/{id?}` |
-| `src/Kb.Domain/Constants/AuthConstants.cs` | 9 role chính thức: Guest, Viewer, Student, Dev, Chuyên Gia (Expert), Giảng Viên (Lecturer), Admin + 2 role máy Jetson/ApiDevice, System |
-| Repo GUI HTML `WIKI-DBSCL_HTML` | `index.html` + 15 page trong `pages/`, `css/` 5 file, `js/` 3 file, `docs/PAGE-FUNCTION-ROLE-MAP.md`, `docs/KIEN-TRUC-THONG-TIN.md` |
-| Demo tĩnh `wiki-dbscl-html-demo` (GitHub Pages) | Cùng cấu trúc 16 page HTML, thương hiệu Biosphere Wiki ĐBSCL |
-| Prototype Next.js `wiki-clean-arch-prototype/frontend` | 3 route: `/`, `/kham-pha`, `/loai/[id]` |
-| Trang live `https://wiki-dbscl.davucinst.me` | Rà soát nội dung 17/12/2026: trùng trang chủ `/` và `/Home/Explore`, facet mã thô, nhãn dính chữ, nhiều page hiện công khai nhưng cần đăng nhập. Page chỉ thấy trên live được ghi rõ "live". |
-
-**Nguyên tắc ghi chép:** page nào có file view/controller thì ghi route suy từ quy ước MVC; page alias cộng đồng ghi theo action thật trong `AtlasCommunityAliasController.cs` và `AtlasCommunityPagesController.cs`. Không bịa page không tồn tại.
+| Demo Siêu Frontend `wiki-dbscl-html-demo` (nhánh `feat/wiki-168-pages-2026`, commit `ae78e6f`) | **`index.html` + 168 tệp trong `pages/` = 169 tệp HTML** (149 trang hoạt động + 20 trang redirect tương thích), **`19` tệp CSS**, **`28` tệp JS**, **`7` tài liệu `docs/*.md`**, **`18` công cụ trong `tools/`** |
+| Repo gốc `MinhTriTM/wiki_insect_plant_SongCuuLong-A` (`src/Kb.Web/`, Repo A — ASP.NET Core MVC `.NET 10`) | 81 file `.cshtml`, 50 file controller (kể cả partial), 45 file Models, 39 CSS, 34 JS, `AuthConstants.cs` (9 role gốc: 7 người + 2 máy), 28 theme Atlas |
+| Repo B (ASP.NET Web Forms `.NET Framework 4.8.1`) | Bản đồ port trong `docs/PORT-TO-NET481.md` (`Site.Master`, `Default.aspx`, `Species/Details.aspx`, `Analytics/Map.aspx` ngoài `UpdatePanel`) |
+| Prototype Next.js (`wiki-clean-arch-prototype/frontend`) | Next.js 15 + React 19 + TypeScript + Tailwind 4; route tiếng Việt không dấu (`/`, `/kham-pha`, `/loai/[id]`), build 16 trang tĩnh |
+| Trang live `https://wiki-dbscl.davucinst.me` | Đã ghi nhận các điểm lệch cần sửa khi port (trùng `/` và `/Home/Explore`, facet mã thô, nhãn dính chữ "ĐãDuyệt", route cần đăng nhập chưa báo trước trên menu) |
 
 ---
 
-## 1. Bản đồ page GUI
+## II.1. Kiến trúc thông tin 2 tầng & Bản đồ toàn bộ 149 trang hoạt động + 20 redirect
 
-### 1.1. Nhóm lõi tra cứu (công khai, khách xem được)
+### II.1.1. Điều hướng Zero-Load Navigation (`js/rbac-shell.js`)
 
-| Route | Page (view) | Hiển thị / chức năng | Role | Dữ liệu vào → ra |
+Thanh điều hướng chính giữ gọn **5 lối tắt cấp 1** (`Tra cứu`, `Phân loại`, `Bản đồ`, `Hỏi đáp`, `Cộng đồng`) + **Mega Menu "Danh mục"** phân 2 tầng (`1. Người dùng` · `2. Hệ thống`, 8 nhóm con) + nút tìm kiếm nhanh **Command Palette (`Ctrl+K`)** + **Role/Persona Dock** chuyển đổi nhanh trong 41 vai trò (chỉ dùng để xem trước UI demo).
+
+| Phân hệ | Số nhóm | Số trang hoạt động | Các nhóm con |
+|---|---:|---:|---|
+| **1. Người dùng** | 5 | **111** | Tài khoản & Cá nhân (26), Tra cứu Sinh học (39), Chat & Trợ lý AI (3), Dataset & Dữ liệu mở (8), Đóng góp & Cộng đồng (35) |
+| **2. Hệ thống** | 3 | **38** | Hệ thống & Cấu hình (12), Dashboard & Portal (10), Giám sát, User & API (16) |
+| **Tổng cộng hoạt động** | **8** | **149** | Khớp 100% `WIKI_MANIFEST.Pages` (47 trang bật `showInNav: true`) |
+| **Trang gộp chuyển hướng** | — | **20** | Khớp 100% `WIKI_MANIFEST.Redirects` (meta refresh + JS redirect giữ tương thích ngược) |
+
+### II.1.2. Bản đồ đầy đủ 149 trang hoạt động (trích trực tiếp từ `js/manifest.js`)
+
+#### Phân hệ 1. Người dùng · 111 trang (5 nhóm)
+
+##### Tài khoản & Cá nhân (26 trang)
+
+| Mã | Route | Tiêu đề | Vai trò tối thiểu | Nav | Chức năng chính |
+|---|---|---|---|---|---|
+| `P37` | `pages/profile.html` | Hồ sơ thành viên & Đóng góp | `member` | Có | Nhật ký đóng góp cá nhân, trạng thái xác minh danh tính và phạm vi ABAC. |
+| `P38` | `pages/notifications.html` | Trung tâm cảnh báo & Thông báo | `member` | Có | Thông báo kết quả duyệt 4 mắt, cảnh báo dịch hại mùa vụ và hạn mức AI. |
+| `P19` | `pages/login.html` | Đăng nhập tài khoản | `guest` | Có | Đăng nhập bằng email/mật khẩu hoặc chuyển nhanh vai trò kiểm thử. |
+| `P20` | `pages/login-email-otp.html` | Đăng nhập Email OTP | `guest` | — | Xác thực đăng nhập nhanh bằng mã OTP 6 chữ số gửi qua email. |
+| `P21` | `pages/login-phone-otp.html` | Đăng nhập Số điện thoại OTP | `guest` | — | Xác thực đăng nhập bằng SMS OTP cho cộng tác viên thực địa. |
+| `P22` | `pages/register.html` | Đăng ký thành viên | `guest` | Có | Tạo tài khoản thành viên mới (mặc định cấp quyền thành viên tra cứu & đóng góp). |
+| `P23` | `pages/register-email-otp.html` | Đăng ký qua Email OTP | `guest` | — | Hoàn tất đăng ký tài khoản bằng xác thực email. |
+| `P24` | `pages/register-phone-otp.html` | Đăng ký qua SĐT OTP | `guest` | — | Hoàn tất đăng ký tài khoản bằng số điện thoại thực địa. |
+| `P25` | `pages/forgot-password.html` | Quên mật khẩu | `guest` | Có | Khôi phục quyền truy cập tài khoản. |
+| `P26` | `pages/forgot-email-otp.html` | Khôi phục mật khẩu Email OTP | `guest` | — | Xác nhận mã OTP khôi phục qua email. |
+| `P27` | `pages/forgot-phone-otp.html` | Khôi phục mật khẩu SĐT OTP | `guest` | — | Xác nhận mã OTP khôi phục qua tin nhắn SMS. |
+| `P44` | `pages/forgot-sent.html` | Đã gửi liên kết khôi phục | `guest` | — | Thông báo đã gửi hướng dẫn đặt lại mật khẩu an toàn. |
+| `P45` | `pages/verify-identity.html` | Xác minh danh tính · Bước 1 | `guest` | Có | Chọn vai trò học thuật/trạm vùng để nâng hạng cộng tác viên hoặc chuyên gia. |
+| `P46` | `pages/verify-identity-step2.html` | Xác minh danh tính · Bước 2 | `guest` | — | Tải minh chứng đơn vị công tác, công trình hoặc thẻ sinh viên/giảng viên. |
+| `P47` | `pages/verify-identity-step3.html` | Xác minh danh tính · Bước 3 | `guest` | — | Ký cam kết đạo đức dữ liệu, bảo vệ tọa độ nhạy cảm và khai báo COI. |
+| `P48` | `pages/verify-otp.html` | Xác minh mã OTP | `guest` | — | Nhập mã xác thực 6 chữ số chung cho các luồng đăng ký và đổi mật khẩu. |
+| `P60` | `pages/certificates.html` | Cấp chứng nhận đóng góp | `member` | — | Cấp mã chứng nhận KB-XXXXX (hiển thị 1 lần), khung in A4 và QR SVG xác thực. |
+| `P61` | `pages/certificate-verify.html` | Xác minh mã chứng nhận | `guest` | — | Kiểm chứng mã chứng nhận hợp lệ theo quy chuẩn bảo mật POST không lộ qua URL. |
+| `P63` | `pages/collections.html` | Bộ sưu tập & Tìm kiếm đã lưu | `guest` | — | Lưu trữ bộ lọc tìm kiếm cục bộ (tối đa 20 mục), xuất JSON và chia sẻ qua #fragment. |
+| `P64` | `pages/watchlist.html` | Danh sách theo dõi (Watchlist) | `guest` | — | Theo dõi tối đa 50 loài quan tâm trên thiết bị cục bộ, xuất JSON và chia sẻ liên kết. |
+| `P74` | `pages/sso-authorize.html` | Ủy quyền One-Login SSO (OIDC) | `guest` | — | Màn hình cấp quyền OAuth 2.1 + OIDC + PKCE S256 liên thông giữa Bản A và Bản B. |
+| `P75` | `pages/sessions-security.html` | Quản lý phiên & Bảo mật 2FA | `member` | — | Theo dõi UserSession theo thiết bị, thu hồi phiên từ xa và thiết lập Passkey/OTP. |
+| `P77` | `pages/account-settings.html` | Cài đặt tài khoản & Riêng tư | `member` | Có | Cấu hình hồ sơ cá nhân, bật/tắt công khai thành tựu và chính sách mật khẩu Argon2id. |
+| `P110` | `pages/collection-detail.html` | Chi tiết bộ sưu tập | `guest` | — | Sắp xếp và xuất các loài đã lưu trên thiết bị. |
+| `P111` | `pages/saved-searches.html` | Tìm kiếm đã lưu | `guest` | — | Mở lại các bộ lọc yêu thích. |
+| `P129` | `pages/onboarding.html` | Chào thành viên mới — 3 bước đầu | `guest` | — | Tài khoản, xác minh, quan sát đầu với tiến độ lưu trên trình duyệt. |
+
+##### Tra cứu Sinh học (39 trang)
+
+| Mã | Route | Tiêu đề | Vai trò tối thiểu | Nav | Chức năng chính |
+|---|---|---|---|---|---|
+| `P01` | `index.html` | Trang chủ | `guest` | — | Cổng giới thiệu kho tri thức sinh học ĐBSCL và tìm kiếm nhanh. |
+| `P02` | `pages/explore.html` | Danh mục loài | `guest` | Có | Khám phá, lọc và sắp xếp loài theo nhóm, sinh cảnh, mùa vụ và IUCN. |
+| `P03` | `pages/species.html` | Hồ sơ | `guest` | — | Định danh, hình thái, vòng đời, sinh thái, phân bố, tiêu bản, nghiên cứu và dữ liệu Darwin Core. |
+| `P05` | `pages/compare.html` | So sánh loài song song | `guest` | — | Đối chiếu trực tiếp đặc điểm hình thái, sinh cảnh và phân bố giữa hai loài. |
+| `P06` | `pages/taxonomy.html` | Cây phân loại học | `guest` | Có | Cây phân loại 7 bậc Giới → Loài kèm tên đồng nghĩa và bản đồ tư duy. |
+| `P07` | `pages/map.html` | Bản đồ ĐBSCL 2026 | `guest` | Có | Bản đồ điểm quan sát WGS84 (tự động làm mờ 5×5 km với loài nhạy cảm). |
+| `P08` | `pages/season.html` | Mùa vụ & Lịch sinh học | `guest` | — | Biến động quần thể sinh vật theo 4 mùa nước vùng ĐBSCL. |
+| `P09` | `pages/habitat.html` | Sinh cảnh đặc trưng ĐBSCL | `guest` | — | Rừng tràm, rừng ngập mặn, đồng lũ sâu và vùng lúa chuyên canh. |
+| `P10` | `pages/redlist.html` | Sách Đỏ & Bảo tồn IUCN | `guest` | Có | Danh mục loài quý hiếm nguy cấp (CR/EN/VU) cần bảo vệ tọa độ. |
+| `P11` | `pages/herbarium.html` | Thư viện Tiêu bản Herbarium | `guest` | — | Lưu trữ mẫu vật ép khô, tiêu bản số và hồ sơ nơi lưu giữ. |
+| `P12` | `pages/references.html` | Tài liệu & Khóa nhận dạng | `guest` | — | Kho 700+ tài liệu DOI chuẩn trích dẫn APA/BibTeX và khóa định loại. |
+| `P49` | `pages/genealogy.html` | Cây phát sinh loài (Genealogy) | `guest` | — | Cây phát sinh SVG tương tác theo độ sâu bậc phân loại và xuất chuẩn Newick. |
+| `P50` | `pages/knowledge-graph.html` | Đồ thị tri thức sinh học | `guest` | Có | Mạng quan hệ đa chiều GloBI (PREYS_ON, PARASITIZES, POLLINATES, HOST_OF) kèm độ tin cậy. |
+| `P54` | `pages/observations.html` | Nhật ký quan sát thực địa (SD-2) | `guest` | — | Tra cứu điểm xuất hiện chuẩn Occurrence SD-2 theo tỉnh, mùa nước và lập nháp thực địa. |
+| `P55` | `pages/observation-detail.html` | Chi tiết quan sát & Lưới 5×5 km | `guest` | — | Thông tin chi tiết bản ghi quan sát WGS84, tự động làm mờ 5×5 km cho loài Sách Đỏ. |
+| `P58` | `pages/herbarium-detail.html` | Chi tiết Tiêu bản Herbarium | `guest` | — | Hồ sơ tiêu bản ép khô chi tiết, nơi lưu giữ minh bạch và in nhãn mẫu vật. |
+| `P81` | `pages/diseases.html` | Bệnh lý & biện pháp phòng trừ | `guest` | Có | Bệnh lúa và cây ăn trái: tác nhân, bộ phận bị hại, vector truyền bệnh, phòng trừ IPM (FR-20–FR-23). |
+| `P82` | `pages/plants.html` | Cây trồng & thực vật | `guest` | Có | Cây trồng và cây bản địa ĐBSCL; chuỗi cây → sâu hại → thiên địch (FR-16–FR-19). |
+| `P83` | `pages/ecology-web.html` | Mạng liên kết sinh thái | `guest` | Có | Sơ đồ và bảng tương tác cây — sâu hại — thiên địch — thụ phấn, tra hai chiều (FR-13, FR-14). |
+| `P84` | `pages/media-library.html` | Thư viện ảnh mẫu vật | `guest` | — | Ảnh đã duyệt theo loài và nhóm sinh vật; tách bạch ảnh huấn luyện nhận diện (FR-29–FR-31). |
+| `P91` | `pages/version-history.html` | Lịch sử phiên bản | `member` | — | Diff từng trường qua các phiên bản hồ sơ và khôi phục thành nháp mới (FR-133). |
+| `P96` | `pages/discover.html` | Khám phá theo nhu cầu | `guest` | — | Tìm công cụ tra cứu, học tập và thực địa theo vai trò. |
+| `P97` | `pages/advanced-search.html` | Tìm kiếm nâng cao | `guest` | — | Lọc hồ sơ theo bộ, tỉnh, mùa và tình trạng bảo tồn. |
+| `P98` | `pages/plant-detail.html` | Hồ sơ cây trồng | `guest` | — | Tìm hiểu mùa vụ, phân bố và quan hệ sinh thái. |
+| `P100` | `pages/disease-detail.html` | Hồ sơ bệnh trên cây | `guest` | — | Tra cứu dấu hiệu nhận biết và tài liệu liên quan. |
+| `P102` | `pages/disease-compare.html` | So sánh bệnh trên cây | `guest` | — | Đối chiếu hai hồ sơ theo từng đặc điểm. |
+| `P120` | `pages/invasive.html` | Loài xâm lấn cần theo dõi | `guest` | — | Lục bình, ốc bươu vàng, cây lấn kênh rạch với mức độ ghi nhận. |
+| `P121` | `pages/pollinators.html` | Côn trùng thụ phấn & vườn thân thiện | `guest` | — | Ong mật nội, bướm vàng và cách giữ thụ phấn quanh vườn. |
+| `P122` | `pages/protected-areas.html` | Khu bảo tồn & vườn quốc gia | `guest` | — | Tràm Chim, U Minh Thượng, Đất Mũi, Lung Ngọc Hoàng, Phú Quốc. |
+| `P123` | `pages/dna-barcode.html` | Mã vạch DNA nhận diện loài | `guest` | — | Đối chiếu COI theo mã mẫu và cách đọc độ khớp trình tự. |
+| `P124` | `pages/sound-library.html` | Thư viện âm thanh đồng ruộng | `guest` | — | Nhận diện loài bằng tiếng: nhái bầu, dế mèn, ve sầu, chim nước. |
+| `P125` | `pages/synonyms.html` | Chỉ mục tên đồng nghĩa | `guest` | — | Tra tên khoa học cũ và tên thường gọi về hồ sơ chính. |
+| `P127` | `pages/specimen-qr.html` | Xác minh mẫu vật bằng mã | `guest` | — | Mở hồ sơ tiêu bản theo mã nhãn: người thu, ngày thu, nơi lưu. |
+| `P138` | `pages/natural-enemies.html` | Danh lục Thiên địch ruộng lúa | `guest` | — | 12 loài thiên địch chủ lực ĐBSCL, hiệu suất bắt mồi và cách bảo tồn bờ hoa. |
+| `P139` | `pages/salinity-climate.html` | Xâm nhập mặn, pH & Biến đổi khí hậu | `guest` | — | Bản đồ nhiệt SVG 13 tỉnh × 12 tháng độ mặn (‰) và chỉ thị pH đất phèn. |
+| `P140` | `pages/dichotomous-key.html` | Khóa lưỡng phân Tương tác | `guest` | — | Định danh loài từng bước theo đặc trưng hình thái EAV (6 chân vs 8 chân). |
+| `P141` | `pages/province-atlas.html` | Atlas loài ĐBSCL 2026 | `guest` | — | Đối chiếu địa giới 2026 với 13 tỉnh cũ, gồm 5 đơn vị vùng lõi và Tây Ninh liên kết. |
+| `P143` | `pages/specimen-scanner.html` | Kính hiển vi & Thước đo Tiêu bản | `guest` | — | Đo kích thước mm hình thái giải phẫu SVG kèm chú thích đặc trưng. |
+| `P144` | `pages/biodiversity-metrics.html` | Chỉ số Đa dạng Sinh học (Shannon/Simpson) | `guest` | — | Máy tính sống chỉ số Shannon H', Simpson D, Pielou J' và đường cong Rarefaction. |
+
+##### Chat & Trợ lý AI (3 trang)
+
+| Mã | Route | Tiêu đề | Vai trò tối thiểu | Nav | Chức năng chính |
+|---|---|---|---|---|---|
+| `P14` | `pages/ask.html` | Hỏi đáp AI có nguồn | `guest` | Có | Trợ lý hỏi đáp RAG tiếng Việt luôn đính kèm trích dẫn tài liệu kiểm duyệt. |
+| `P15` | `pages/identify.html` | Nhận diện ảnh AI | `guest` | Có | Nhận diện loài qua ảnh thực địa với mô hình YOLO Jetson & top-N độ tin cậy. |
+| `P136` | `pages/ipm-advisor.html` | Cố vấn Phòng trừ Tổng hợp IPM | `guest` | Có | Khuyến cáo IPM theo 10 cây ký chủ, ngưỡng gây hại và ưu tiên thiên địch. |
+
+##### Dataset & Dữ liệu mở (8 trang)
+
+| Mã | Route | Tiêu đề | Vai trò tối thiểu | Nav | Chức năng chính |
+|---|---|---|---|---|---|
+| `P16` | `pages/data.html` | Bộ dữ liệu Darwin Core | `guest` | Có | Quản lý gói phát hành DwC-A, GeoJSON, CSV kèm nguồn gốc provenance. |
+| `P17` | `pages/mining.html` | Khai phá dữ liệu sinh học | `guest` | Có | Phân cụm sinh thái, luật kết hợp sâu bệnh – thiên địch và cảnh báo bất thường. |
+| `P85` | `pages/stats-lab.html` | Phòng thống kê sinh học | `guest` | Có | Thống kê mô tả, quan hệ, tương quan Pearson và đám mây điểm (S-01–S-04). |
+| `P114` | `pages/import-data.html` | Nhập dữ liệu | `expert` | — | Ghép cột và kiểm tra dữ liệu mẫu trước khi nhập. |
+| `P115` | `pages/import-history.html` | Lịch sử nhập liệu | `expert` | — | Theo dõi từng đợt nhập và đối chiếu dòng lỗi. |
+| `P116` | `pages/dataset-detail.html` | Chi tiết bộ dữ liệu | `guest` | — | Xem phiên bản, giấy phép và nguồn dữ liệu. |
+| `P159` | `pages/etl-pipeline.html` | Đường ống ETL Dữ liệu Mở | `guest` | — | Luồng GBIF → Backbone C17 → PostgreSQL → Parquet → HuggingFace. |
+| `P165` | `pages/dataset-download.html` | Tải dataset theo loài | `guest` | Có | Chọn nhiều loài và tải gói ZIP hồ sơ công khai, quan sát và ảnh mẫu đã duyệt. |
+
+##### Đóng góp & Cộng đồng (35 trang)
+
+| Mã | Route | Tiêu đề | Vai trò tối thiểu | Nav | Chức năng chính |
+|---|---|---|---|---|---|
+| `P34` | `pages/contribute.html` | Gửi quan sát thực địa | `member` | Có | Gửi bản ghi quan sát, ảnh thực địa và tọa độ GPS vào hàng đợi kiểm duyệt. |
+| `P35` | `pages/species-edit.html` | Đề xuất chỉnh sửa hồ sơ loài | `member` | Có | Biên tập thuộc tính EAV, tên đồng nghĩa và bổ sung nguồn tham khảo DOI. |
+| `P28` | `pages/community.html` | Cộng đồng & Mạng trạm vùng | `guest` | Có | Kết nối nhà nghiên cứu, cộng tác viên thực địa và trạm quan trắc ĐBSCL. |
+| `P29` | `pages/events.html` | Sự kiện BioBlitz thực địa | `guest` | Có | Lịch trình khảo sát đa dạng sinh học cộng đồng tại các vườn quốc gia. |
+| `P30` | `pages/learn.html` | Học tập, Quiz & Thuật ngữ | `guest` | Có | Bài học tương tác, trắc nghiệm phân biệt loài và bảng thuật ngữ chuẩn. |
+| `P32` | `pages/news.html` | Tin tức mùa vụ & Dịch hại | `guest` | Có | Bản tin sinh thái theo mùa nước nổi và khuyến cáo phòng trừ tổng hợp IPM. |
+| `P59` | `pages/achievements.html` | Thành tựu & Bảng xếp hạng | `guest` | Có | 5 cấp bậc đóng góp tri thức, 3 huy hiệu lõi và bảng xếp hạng cộng tác viên công khai. |
+| `P62` | `pages/gratitude.html` | Trang tri ân cộng đồng | `guest` | — | Ghi nhận cột mốc đóng góp ĐãDuyệt và danh sách cộng tác viên công khai. |
+| `P65` | `pages/field-notebook.html` | Sổ tay thực địa Offline | `member` | Có | Ghi chép thực địa ngoại tuyến với bộ nhớ cục bộ, đánh dấu bookmark và hạn mức 50/ngày. |
+| `P66` | `pages/game.html` | Mini-game nhận diện loài | `guest` | — | Trò chơi trắc nghiệm nhận diện loài đã duyệt, tính chuỗi streak và giải thích khoa học. |
+| `P67` | `pages/quiz-1000.html` | Ngân hàng 1000 câu hỏi Quiz | `guest` | — | Luyện tập trắc nghiệm theo 10 nhóm chuyên đề sinh học – hệ thống – API Jetson. |
+| `P68` | `pages/editorial.html` | Tòa soạn Tạp chí Mekong | `guest` | — | Chuyên trang bài nghiên cứu khoa học ĐãDuyệt kèm trích dẫn ScholarlyArticle & DOI. |
+| `P69` | `pages/directory.html` | Danh bạ chuyên gia & 13 tỉnh | `guest` | — | Mạng lưới chuyên gia thẩm định, trạm thực địa 13 tỉnh ĐBSCL và tra cứu theo quyền. |
+| `P87` | `pages/guide.html` | Hướng dẫn sử dụng | `guest` | — | Tra cứu, chụp ảnh, gửi quan sát, duyệt 4 mắt và tải dữ liệu trong sáu mục ngắn. |
+| `P93` | `pages/taxon-edit.html` | Thêm & sửa nút phân loại | `member` | — | Thêm, sửa và di chuyển nút phân loại với kiểm tra trùng tên cùng cha (FR-02, FR-03, FR-06). |
+| `P95` | `pages/accessibility.html` | Tuyên bố trợ năng | `guest` | — | Phím tắt, cỡ chữ, giảm chuyển động và cách báo lỗi trợ năng. |
+| `P99` | `pages/plant-edit.html` | Biên tập cây trồng | `member` | — | Soạn, xem trước và gửi đề xuất về cây trồng. |
+| `P101` | `pages/disease-edit.html` | Biên tập hồ sơ bệnh | `member` | — | Lưu bản nháp và gửi đề xuất chỉnh sửa. |
+| `P103` | `pages/article-detail.html` | Đọc Tạp chí Mekong | `guest` | — | Đọc bài viết và xem nguồn tham khảo. |
+| `P104` | `pages/field-trips.html` | Chuyến khảo sát | `guest` | Có | Chọn hành trình khám phá các sinh cảnh miền Tây. |
+| `P105` | `pages/trip-planner.html` | Kế hoạch khảo sát | `guest` | — | Chuẩn bị lịch trình cho chuyến thực địa. |
+| `P106` | `pages/field-checklist.html` | Danh sách chuẩn bị | `guest` | — | Đánh dấu các việc cần làm trước khi khởi hành. |
+| `P107` | `pages/learning-paths.html` | Lộ trình học | `guest` | — | Chọn chủ đề và tiếp tục bài học. |
+| `P108` | `pages/flashcards.html` | Thẻ ghi nhớ | `guest` | — | Tự kiểm tra kiến thức bằng thẻ hai mặt. |
+| `P109` | `pages/practice-review.html` | Ôn tập | `guest` | — | Xem lại kết quả và luyện những thẻ còn khó. |
+| `P112` | `pages/event-detail.html` | Chi tiết sự kiện | `guest` | — | Xem lịch trình và đăng ký tham dự thử. |
+| `P113` | `pages/expert-profile.html` | Hồ sơ chuyên gia | `guest` | — | Tìm chuyên môn và công trình liên quan. |
+| `P128` | `pages/folk-knowledge.html` | Tri thức bản địa & tên gọi cộng đồng | `guest` | — | Tên Kinh/Khmer và kinh nghiệm mùa nước ghi nhận có nguồn. |
+| `P134` | `pages/privacy.html` | Chính sách quyền riêng tư | `guest` | — | Dữ liệu thu thập, mục đích, thời hạn lưu và quyền người dùng. |
+| `P135` | `pages/terms.html` | Điều khoản sử dụng | `guest` | — | Quy tắc truy cập, đóng góp, tọa độ nhạy cảm và tải dữ liệu. |
+| `P145` | `pages/citizen-missions.html` | Nhiệm vụ Khoa học Công dân | `guest` | — | Chiến dịch thu thập mẫu theo tuần, tiến độ mục tiêu và thưởng điểm sổ cái. |
+| `P147` | `pages/peer-discussion.html` | Diễn đàn Định danh Đồng thuận | `guest` | — | Thảo luận định danh loài, bỏ phiếu đồng thuận và đính kèm trích dẫn DOI. |
+| `P148` | `pages/research-grants.html` | Quỹ Tài trợ & Học bổng Sinh quyển | `guest` | — | Thông tin học bổng thực địa trẻ và tài trợ nút cảm biến Jetson. |
+| `P150` | `pages/school-curriculum.html` | Giáo án Sinh học STEM ĐBSCL | `guest` | — | Bài giảng STEM THCS/THPT kết hợp đồ thị tri thức và máy tính Shannon. |
+| `P152` | `pages/specimen-exchange.html` | Sàn Trao đổi Tiêu bản Viện/Trường | `guest` | — | Quản lý luân chuyển, cho mượn tiêu bản Herbarium giữa các đơn vị nghiên cứu. |
+
+#### Phân hệ 2. Hệ thống · 38 trang (3 nhóm)
+
+##### Hệ thống & Cấu hình (12 trang)
+
+| Mã | Route | Tiêu đề | Vai trò tối thiểu | Nav | Chức năng chính |
+|---|---|---|---|---|---|
+| `P36` | `pages/rbac-matrix.html` | Ma trận phân quyền RBAC + ABAC | `director` | Có | Cấu hình bảng RolePages, ABAC vùng/loài và quyền chức năng theo Viện trưởng. |
+| `S01` | `pages/403.html` | 403 · Không có quyền tải trang | `guest` | — | Từ chối tải trang theo mô hình Zero-Load Navigation khi Allowed = false. |
+| `S02` | `pages/404.html` | 404 · Không tìm thấy trang | `guest` | — | Đường dẫn hoặc mã tiêu bản không tồn tại trong kho dữ liệu. |
+| `S03` | `pages/offline.html` | Ngoại tuyến thực địa (PWA) | `guest` | — | Chế độ ghi nhận thực địa khi mất kết nối mạng tại vùng sâu ĐBSCL. |
+| `P78` | `pages/themes-studio.html` | Themes & Accessibility Studio | `guest` | Có | Tinh chỉnh trực tiếp Light/Dark Mode, tương phản cao, cỡ chữ 100–125% và ngôn ngữ. |
+| `P92` | `pages/backbone.html` | Đồng bộ GBIF · COL · WFO | `expert` | Có | Lịch đối chiếu tên khoa học với backbone quốc tế; cảnh báo lệch chuẩn, không tự ghi đè (FR-129, FR-130). |
+| `P94` | `pages/changelog.html` | Nhật ký cập nhật | `guest` | — | Lịch sử phiên bản giao diện và thay đổi theo từng đợt phát hành. |
+| `S04` | `pages/500.html` | 500 · Lỗi hệ thống | `guest` | — | Máy chủ gặp sự cố tạm thời; hướng dẫn thử lại và quay về trang chủ an toàn. |
+| `P133` | `pages/backup.html` | Sao lưu & khôi phục | `admin` | Có | Sao lưu hằng ngày, kiểm chứng mở thử và quy trình khôi phục (FR-52). |
+| `P155` | `pages/schema-explorer.html` | Khám phá 48 Bảng PostgreSQL 16 | `guest` | — | Trình khám phá 48 bảng A–I + UserRole và sơ đồ ERD SVG tương tác. |
+| `P156` | `pages/br-compliance-lab.html` | Phòng Thử nghiệm Luật BR-01..BR-30 | `guest` | — | Kiểm thử mô phỏng trực tiếp 30 luật nghiệp vụ BR-01..BR-30. |
+| `P164` | `pages/thesis-showcase.html` | Trình diễn Khóa luận & Bảo vệ IN4211 | `guest` | — | Tổng hợp kiến trúc 4 tầng, bộ câu hỏi bảo vệ và kịch bản demo 1-click. |
+
+##### Dashboard & Portal (10 trang)
+
+| Mã | Route | Tiêu đề | Vai trò tối thiểu | Nav | Chức năng chính |
+|---|---|---|---|---|---|
+| `P13` | `pages/atlas.html` | Sơ đồ Atlas hệ thống | `guest` | Có | Bản đồ toàn bộ chức năng khả dụng theo vai trò hiện tại (Dynamic Atlas). |
+| `P39` | `pages/review.html` | Kiểm duyệt 4 mắt (BR-06) | `expert` | Có | Hàng đợi thẩm định chuyên môn độc lập hai bước, chống tự duyệt. |
+| `P40` | `pages/conflict.html` | Xung đột lợi ích & Khiếu nại 24h | `expert` | Có | Xử lý khai báo COI, tranh chấp định danh và khiếu nại tọa độ nhạy cảm. |
+| `P33` | `pages/institute.html` | Cổng Viện Nghiên cứu | `guest` | Có | Cơ cấu tổ chức viện, hội đồng khoa học, đạo đức dữ liệu và lộ trình bàn giao. |
+| `P41` | `pages/portal.html` | Bảng điều khiển Quản trị | `admin` | Có | Tổng quan KPI vận hành, tiến độ kiểm duyệt SLA và giám sát hai nhánh USE/Monitor. |
+| `P88` | `pages/feedback-queue.html` | Hàng đợi góp ý & báo lỗi | `expert` | — | Xử lý góp ý, báo lỗi dữ liệu và đề xuất sửa (FR-109). |
+| `P89` | `pages/image-review.html` | Kiểm tra ảnh dataset | `expert` | — | Checklist 5 mục trước khi ảnh vào thư viện công khai (FR-61, FR-112). |
+| `P118` | `pages/scheduled-reports.html` | Lịch báo cáo | `admin` | — | Quản lý lịch và xem trước báo cáo định kỳ. |
+| `P119` | `pages/report-detail.html` | Chi tiết báo cáo | `admin` | — | Đọc thống kê và in báo cáo. |
+| `P154` | `pages/impact-report.html` | Báo cáo Tác động Thường niên | `guest` | — | Báo cáo tổng kết tác động sinh thái & giảm thuốc BVTV sẵn sàng in A4. |
+
+##### Giám sát, User & API (16 trang)
+
+| Mã | Route | Tiêu đề | Vai trò tối thiểu | Nav | Chức năng chính |
+|---|---|---|---|---|---|
+| `P18` | `pages/api-portal.html` | Cổng API & Tài liệu SDK | `guest` | Có | Đặc tả OpenAPI, ví dụ cURL/Python/C# .NET 10 và chuẩn kết nối Jetson. |
+| `P31` | `pages/stations.html` | Mạng lưới trạm & Cảm biến | `guest` | — | Trạng thái các trạm thực địa, bẫy đèn tự động và nút Jetson Orin Nano. |
+| `P42` | `pages/quota-ai.html` | Giám sát AI Quota & Chi phí | `admin` | Có | Kiểm soát ngân sách API 1 triệu/tháng, bộ định tuyến YOLO/Vision/LLM và cache. |
+| `P43` | `pages/audit-log.html` | Nhật ký kiểm toán Audit Log | `admin` | Có | Nhật ký bất biến toàn bộ thao tác phân quyền, phê duyệt và truy xuất nhạy cảm. |
+| `P71` | `pages/jetson-edge.html` | Bảng điều khiển Jetson Edge E1–E10 | `guest` | — | Giám sát thiết bị biên Jetson Orin Nano, đặc tả E1–E10, 15 mã lỗi và biểu đồ FPS/Latency. |
+| `P72` | `pages/jetson-api-keys.html` | Quản lý khóa Jetson API Key | `admin` | — | Cấp phát, xoay vòng và thu hồi khóa kb_live_... (SHA-256 + salt, 60 req/phút). |
+| `P76` | `pages/admin-moderation.html` | Trung tâm điều tiết & Khiếu nại | `admin` | Có | Quản lý lệnh chặn IP/Device/Key vượt rate-limit, gỡ ban và ghi nhận AuditLog. |
+| `P79` | `pages/system-status.html` | Trạng thái hạ tầng & SLA (.100) | `guest` | Có | Sức khỏe PostgreSQL 16 (48 bảng), SeaweedFS S3, RAG Sidecar và mốc độ trễ Baseline. |
+| `P90` | `pages/admin-users.html` | Quản trị người dùng | `admin` | Có | Danh sách tài khoản, vai trò và trạng thái; thu hồi quyền có hiệu lực ngay (FR-39). |
+| `P117` | `pages/api-logs.html` | Nhật ký API | `admin` | — | Lọc các lượt gọi API mô phỏng. |
+| `P126` | `pages/model-versions.html` | Phiên bản mô hình & ánh xạ nhãn | `expert` | — | YOLO theo phiên bản và bảng nhãn máy sang loài cho trạm Jetson (FR-44). |
+| `P130` | `pages/alerts.html` | Cảnh báo dịch hại theo mùa vụ | `guest` | Có | Vùng nóng vượt ngưỡng phòng trừ và theo dõi theo đơn vị. |
+| `P132` | `pages/data-quality.html` | Chất lượng dữ liệu trong kho | `expert` | — | Kiểm kê thiếu ảnh, trùng DOI, lệch backbone với lối xử lý trực tiếp. |
+| `P157` | `pages/ai-benchmark.html` | Benchmark YOLOv12-Insect20 (EXP-002/003) | `guest` | — | Đối chiếu Server 97.83% vs Jetson Orin Nano 96.34% (192 FPS) & Confusion Matrix. |
+| `P158` | `pages/rag-eval-security.html` | Kiểm thử An toàn & Đánh giá RAG | `guest` | — | Bộ test chống Prompt Injection, ảo giác và trích dẫn nguồn BR-28. |
+| `P163` | `pages/webhooks-integrations.html` | Webhook & Tích hợp GBIF / Zalo / Telegram | `admin` | — | Cấu hình webhook cảnh báo dịch hại và đồng bộ dữ liệu mở. |
+
+
+### II.1.3. Danh sách 20 trang gộp chuyển hướng tương thích (`WIKI_MANIFEST.Redirects`)
+
+Các trang trùng chức năng đã được gộp về trang trụ cột để giảm nhiễu điều hướng nhưng vẫn giữ tệp redirect HTML tương thích ngược cho bookmark và liên kết cũ:
+
+| Mã cũ | Đường dẫn tương thích | Mã đích | Trang đích | Anchor |
 |---|---|---|---|---|
-| `/` · `/Home/Index` | Trang chủ (`Home/Index.cshtml`, 395 dòng) | Hero "Chín cửa sông. Một bản đồ sự sống.", tìm kiếm nhanh, loài nổi bật, thống kê, mùa vụ | Khách | Query tìm kiếm → gợi ý loài; số liệu tổng hợp |
-| `/Home/Landing` | Landing (`Home/Landing.cshtml`) | Trang giới thiệu dài, kêu gọi tham gia | Khách | Tĩnh + số liệu |
-| `/Home/Explore` (live) | Khám phá (trùng vai trang chủ — điểm rối đã ghi nhận) | Lưới tính năng, lối vào các cụm | Khách | Tĩnh |
-| `/Species` | Khám phá loài (`Species/Index.cshtml`, 401 dòng) | Danh mục loài: facet nhóm/sinh cảnh/mùa/tỉnh, tìm kiếm, sắp xếp, card loài, phân trang | Khách (chỉ bản đã duyệt) | Filter query → danh sách card; giới hạn quét 500 loài trên live |
-| `/Species/Details/{id}` | Hồ sơ loài (`Species/Details.cshtml`, 475 dòng — view lớn nhất) | Dossier: tên Việt/Latin, phân loại, hình thái EAV, sinh thái, thiên địch, phân bố, media, tài liệu, trạng thái duyệt | Khách xem bản đã duyệt; biên tập thấy thêm nút sửa | id loài → hồ sơ đầy đủ; chỉ xuất bản bản đã duyệt, nguồn công khai bắt buộc |
-| `/Species/Compare` | So sánh hai loài (`Species/Compare.cshtml`) | Chọn 2 loài, bảng đối chiếu đặc điểm; gợi ý qua `CompareSuggest` | Khách | 2 id → bảng so sánh |
-| `/Species/Discover/*` | Khám phá theo nhóm/mùa/Sách Đỏ (`Species/Discover.cshtml`, actions Groups/GroupDetail/Seasons/RedList) | Trang chuyên đề theo nhóm sinh vật, mùa, loài nguy cấp | Khách | Slug nhóm/mùa → danh sách loài |
-| `/Taxonomy` | Cây phân loại (`Taxonomy/Index.cshtml` + `_Mindmap`) | Cây Giới→Loài, mindmap tương tác, tìm tên, breadcrumb; API con Children/Search/FlatList/Names | Khách xem; ghi tên đồng nghĩa/thường gọi cần quyền ghi | Node cha → cây con; tên → kết quả khớp |
-| `/Map` | Bản đồ phân bố (`Map/Index.cshtml`) | Bản đồ ĐBSCL, điểm ghi nhận, lớp tỉnh/mùa | Khách | Filter → điểm/heatmap; tọa độ loài nhạy cảm phải làm mờ |
-| `/Herbarium` · `/Herbarium/Details/{id}` | Mẫu vật herbarium | Trình xem mẫu vật, chi tiết mẫu, ảnh, nơi lưu trữ | Khách | id mẫu → chi tiết |
-| `/Genealogy` | Cây gia phả tương tác | Đồ thị quan hệ phân loại/gia phả, API Tree/Graph | Khách | Node → đồ thị |
-| `/Documents` | Kho tài liệu | Danh sách tài liệu, DOI, trích dẫn | Khách xem bản đã duyệt | Filter → bảng tài liệu |
-| `/Editorial` · `/Editorial/Details/{id}` | Tạp chí Mekong | Danh sách bài, đọc bài chi tiết | Khách | id bài → nội dung |
-| `/News` | Tin tức | Bài đăng và loài mới cập nhật | Khách | Danh sách tin |
-| `/Directory` | Thư mục trang | Mục lục toàn bộ page theo cụm, lọc theo quyền truy cập | Khách | Từ khóa → danh sách page |
-| `/Themes` (route `giao-dien`) | Thư viện giao diện Atlas | 28 theme (14 sáng, 14 tối, 4 nhóm accessibility), xem trước, chọn theme | Khách | Chọn theme → lưu lựa chọn, áp `data-atlas-theme` |
-| `/Home/About` · `/About` | Giới thiệu | Mục đích, phạm vi ĐBSCL | Khách | Tĩnh |
-| `/Home/Privacy` · `/Privacy` | Giới thiệu & quy chuẩn dữ liệu | Quy chuẩn dữ liệu, quyền riêng tư | Khách | Tĩnh |
-| `/Home/Terms` · `/Terms` | Điều khoản sử dụng | Điều khoản | Khách | Tĩnh |
-| `/Pwa/Offline` | Ngoại tuyến | Trang offline PWA, hướng dẫn hiện trường | Khách | Tĩnh, cache |
+| `P04` | `pages/species-360.html` | `P03` | `pages/species.html` | — |
+| `P51` | `pages/species-ecology.html` | `P03` | `pages/species.html` | `#sec-ecology` |
+| `P52` | `pages/species-lifestage.html` | `P03` | `pages/species.html` | `#sec-lifecycle` |
+| `P53` | `pages/taxonomic-backbone.html` | `P92` | `pages/backbone.html` | — |
+| `P56` | `pages/media-gallery.html` | `P84` | `pages/media-library.html` | — |
+| `P57` | `pages/dataset-builder.html` | `P16` | `pages/data.html` | — |
+| `P70` | `pages/chatbot-rag.html` | `P14` | `pages/ask.html` | — |
+| `P73` | `pages/documents.html` | `P12` | `pages/references.html` | — |
+| `P80` | `pages/about-sitemap.html` | `P13` | `pages/atlas.html` | — |
+| `P86` | `pages/glossary.html` | `P30` | `pages/learn.html` | — |
+| `P131` | `pages/multi-approve.html` | `P39` | `pages/review.html` | — |
+| `P137` | `pages/rice-calendar.html` | `P08` | `pages/season.html` | — |
+| `P142` | `pages/pest-outbreak-radar.html` | `P130` | `pages/alerts.html` | — |
+| `P146` | `pages/field-expeditions.html` | `P104` | `pages/field-trips.html` | — |
+| `P149` | `pages/farmer-portal.html` | `P136` | `pages/ipm-advisor.html` | — |
+| `P151` | `pages/leaderboard-seasons.html` | `P59` | `pages/achievements.html` | — |
+| `P153` | `pages/mentor-network.html` | `P69` | `pages/directory.html` | — |
+| `P160` | `pages/api-sandbox.html` | `P18` | `pages/api-portal.html` | — |
+| `P161` | `pages/data-quality-audit.html` | `P132` | `pages/data-quality.html` | — |
+| `P162` | `pages/storage-cdn.html` | `P133` | `pages/backup.html` | — |
 
-### 1.2. Nhóm AI và dữ liệu (công khai một phần)
+### II.1.4. Ánh xạ đối chiếu nhanh giữa HTML Demo, MVC Razor (Repo A), Web Forms (Repo B) và Next.js
 
-| Route | Page | Hiển thị / chức năng | Role | Dữ liệu vào → ra |
+| Trang chuẩn | HTML Demo (`wiki-dbscl-html-demo`) | MVC Razor (`.NET 10` — Repo A) | Web Forms (`4.8.1` — Repo B) | Next.js Fork |
 |---|---|---|---|---|
-| `/Ai/Recognize` | Nhận diện loài từ ảnh (`Ai/Recognize.cshtml`) | Tải ảnh, khung bounding box, top-N gợi ý + độ tin cậy | Khách dùng thử; ghi kho cần đóng góp + duyệt | Ảnh → gợi ý loài; không tự ghi kho |
-| `/Chat` | Hỏi đáp wiki (RAG) | Bong bóng chat, trả lời có trích nguồn | Role được phép theo `RagChatConstants.AllowedRoles` (cần đăng nhập) | Câu hỏi tiếng Việt → câu trả lời + citation |
-| `/Ai/DigitalTwin` | Bản sao số ĐBSCL | Mô hình số hệ sinh thái (trang mỏng 22 dòng) | Khách | Tĩnh/mô phỏng |
-| `/Ai/ModelRegistry` | Sổ đăng ký mô hình | Danh sách model version | Khách | Bảng model |
-| `/Ai/TrainingQueue` | Hàng đợi huấn luyện | Trạng thái job training | Khách xem | Bảng hàng đợi |
-| `/ApiPortal` (route `cong-api`) | Cổng API nhà nghiên cứu | Playground gọi API, ví dụ JS/Python/R, page size | Khách xem; key thật cần đăng ký | Tham số → JSON mẫu |
-| `/Knowledge/ApiDocs` | Tài liệu API | Endpoint, tham số | Khách | Tĩnh |
-| `/Knowledge/NotebookSdk` | Notebook & SDK | Hướng dẫn notebook/SDK | Khách | Tĩnh |
-| `/Knowledge/Provenance` | Nguồn gốc dữ liệu | Chuỗi provenance, giấy phép | Khách | Tĩnh |
-| `/Knowledge/DataQuality` | Chất lượng dữ liệu | Chỉ số chất lượng, độ đầy đủ | Khách | Số liệu |
-| `/Dataset` (route `du-lieu`) | Trình tạo bộ dữ liệu | Chọn tiêu chí, xem manifest, tải dataset chỉ ảnh đã duyệt | Khách xem; tải theo role | Tiêu chí → manifest/gói tải |
+| Trang chủ | `index.html` (`P01`) | `Views/Home/Index.cshtml` | `Default.aspx` | `/` |
+| Danh mục loài | `pages/explore.html` (`P02`) | `Views/Species/Index.cshtml` | `Species/Default.aspx` | `/kham-pha` |
+| Hồ sơ loài | `pages/species.html` (`P03`) | `Views/Species/Details.cshtml` | `Species/Details.aspx` | `/loai/[id]` |
+| Cây phân loại | `pages/taxonomy.html` (`P06`) | `Views/Taxonomy/Index.cshtml` | `Taxonomy/Tree.aspx` | `/phan-loai` |
+| Bản đồ phân bố | `pages/map.html` (`P07`) | `Views/Map/Index.cshtml` | `Analytics/Map.aspx` | `/ban-do` |
+| Nhận diện ảnh AI | `pages/identify.html` (`P15`) | `Views/Ai/Recognize.cshtml` | `Identify/Default.aspx` | `/nhan-dien` |
+| Hỏi đáp AI (Ask Studio) | `pages/ask.html` (`P14`) | `Views/Chat` / `Views/Ask/Index.cshtml` | `Ask/Default.aspx` | `/hoi-dap` |
+| Dữ liệu mở DwC | `pages/data.html` (`P16`) | `Views/Dataset` (`du-lieu`) | `Documents/Catalog.aspx` | `/du-lieu` |
+| Đóng góp | `pages/contribute.html` (`P34`) | `Views/Contribute/Create.cshtml` | `Contribute/Default.aspx` | `/dong-gop` |
+| Kiểm duyệt 4 mắt | `pages/review.html` (`P39`) | `Views/Review` | `Review/Queue.aspx` | `/kiem-duyet` |
+| Cộng đồng / Học tập / Tin tức | `community.html` / `learn.html` / `news.html` | `Views/Community` / `Learn` / `News` | `Community/` / `Help/` / `News/` | `/cong-dong` / `/hoc-tap` / `/tin-tuc` |
+| Đăng nhập / Portal / Ma trận RBAC | `login.html` / `portal.html` / `rbac-matrix.html` | `Account/Login` / `Portal` / `Admin` | `Account/Login.aspx` / `Admin/` | `/dang-nhap` / `/portal` / `/rbac` |
 
-### 1.3. Nhóm tài khoản và cá nhân (cần đăng nhập)
+---
 
-| Route | Page | Hiển thị / chức năng | Role | Dữ liệu vào → ra |
+## II.2. Phân quyền RBAC + ABAC 5 bảng & Hệ 41 Vai trò
+
+### II.2.1. Năm bậc quyền cốt lõi (tương thích ngược tuyệt đối với `WIKI_MANIFEST.RolePages`)
+
+| Bậc quyền (`id`) | Level | Trang được phép | Bị khóa | Quy định ABAC & Bảo vệ tọa độ |
+|---|---:|---:|---:|---|
+| `guest` | 0 | **116/149** | 33 | Chỉ xem `Đã duyệt` (`BR-02`); làm mờ tọa độ lưới **5×5 km** với loài IUCN `VU/EN/CR` |
+| `member` | 1 | **128/149** | 21 | Gửi quan sát nháp, sổ tay thực địa, chứng nhận, xuất DwC-A cơ bản; chưa duyệt bài người khác |
+| `expert` | 2 | **137/149** | 12 | Kiểm duyệt 4 mắt (`BR-06`), COI, Backbone `C17`, xem WGS84 gốc trong phạm vi ABAC được giao |
+| `admin` | 3 | **148/149** | 1 | Quản trị vận hành, AI Quota, Audit Log, API Keys Jetson, điều tiết; khóa mặc định duy nhất `P36` |
+| `director` | 4 | **149/149** | 0 | Toàn quyền và bật/tắt trực tiếp `RolePages` & `PageFunctions` tại `pages/rbac-matrix.html` |
+
+> **Lưu ý bảo mật:** Chuyển vai trò trong HTML demo chỉ lưu `localStorage` để xem trước UI. Khi port sang `.NET 10`, `Web Forms 4.8.1` hoặc `Next.js`, toàn bộ kiểm quyền phải thực thi ở server/policy (`HttpOnly cookie` + `OIDC PKCE`), tuyệt đối không tin phía trình duyệt.
+
+### II.2.2. Danh mục đầy đủ 41 vai trò chi tiết (`js/roles.js` — `ROLE_CATALOG`)
+
+#### Nhóm role `USER` — Mọi role là con người (29 vai trò · 6 phân nhóm)
+
+| Phân nhóm | Mã Persona (`id`) | Tên hiển thị | Bậc nền (`baseTier`) | Phạm vi / Mô tả |
 |---|---|---|---|---|
-| `/Account/Login` | Đăng nhập (259 dòng) | Email/mật khẩu, OTP email/SĐT, Google/Facebook, One Login | Khách | Thông tin đăng nhập → phiên cookie |
-| `/Account/Register` | Đăng ký | Tự đăng ký, mặc định Viewer | Khách | Hồ sơ → tài khoản chờ xác minh |
-| `/Account/VerifyEmail` | Xác minh email OTP | Nhập OTP, gửi lại | Khách vừa đăng ký | OTP → kích hoạt |
-| `/Account/ForgotPassword` · `/ResetPassword` | Quên/đặt lại mật khẩu | OTP + mật khẩu mới | Khách | OTP → đổi mật khẩu |
-| `/Account/ChangePassword` | Đổi mật khẩu | Form đổi khi đã đăng nhập | HumanRoles | Mật khẩu cũ/mới |
-| `/Account/Profile` | Hồ sơ cá nhân | Thông tin, role, đóng góp | HumanRoles | Hồ sơ người dùng |
-| `/Account/AccessDenied` | 403 | Thông báo không có quyền | Mọi người | Tĩnh |
-| `/Member/{id}` (`MemberProfile/Public`) | Hồ sơ công khai thành viên | Tên, thành tựu, đóng góp công khai | Khách nếu hồ sơ công khai | id → hồ sơ; không công khai → `NotPublic` |
-| `/MemberProfile/Edit` | Sửa hồ sơ công khai | Bật/tắt công khai, giới thiệu | HumanRoles | Form → hồ sơ |
-| `/Collections` | Bộ sưu tập & lịch sử xem | Loài đã lưu, watchlist, lịch sử | Khách xem khung; dữ liệu cá nhân cần đăng nhập | WatchlistAdd/Remove |
-| `/Notifications` | Trung tâm thông báo | Danh sách, đếm chưa đọc, đánh dấu đã đọc | HumanRoles | MarkRead/MarkAllRead |
-| `/Portal` | Cổng tổng quan | Lời chào theo tên, việc cần làm theo role | Khách thấy bản giới thiệu; đăng nhập thấy bàn làm việc | Role → danh sách tác vụ |
-| `/Achievements` · `/Leaderboard` · `/Achievements/Profile` | Thành tựu, xếp hạng, hồ sơ thành tựu công khai | Huy hiệu, điểm, bảng xếp hạng, bật/tắt hiển thị | Công khai một phần; SetVisibility cần đăng nhập | Điểm/huy hiệu |
-| `/Certificate` · `/Certificate/Verify` | Chứng nhận đóng góp, kiểm chứng | Cấp chứng nhận, tra mã kiểm chứng | Cấp: HumanRoles; kiểm chứng: khách | Mã → kết quả xác thực |
-| `/Gratitude` | Tri ân cộng đồng | Lời cảm ơn, tổng hợp đóng góp | Khách | Số liệu cộng đồng |
+| Người dùng công cộng | `guest` | **Khách** | `guest` | Tra cứu công khai, bản đồ tự làm mờ 5×5 km với loài nhạy cảm. |
+| Người dùng công cộng | `member` | **Thành viên** | `member` | Đóng góp quan sát, lưu bộ sưu tập, theo dõi loài. |
+| Cộng đồng & giáo dục | `field_contributor` | **Cộng tác viên đóng góp** | `member` | Ghi nhận mẫu thực địa theo trạm/vùng ABAC. |
+| Cộng đồng & giáo dục | `student` | **Học sinh/sinh viên** | `member` | Học tập, thực hành STEM, gửi quan sát có hướng dẫn. |
+| Cộng đồng & giáo dục | `teacher_coord` | **Giáo viên/điều phối trường** | `member` | Điều phối lớp học, xác nhận hoạt động ngoại khóa. |
+| Cộng đồng & giáo dục | `community_verifier` | **Người xác minh cộng đồng** | `member` | Đề xuất định danh sơ bộ, gắn cờ sai lệch, không duyệt xuất bản. |
+| Chuyên gia & biên tập | `entomologist` | **Chuyên gia côn trùng** | `expert` | Thẩm định 4 mắt nhóm Côn trùng & Chân khớp (ABAC nhóm loài). |
+| Chuyên gia & biên tập | `botanist` | **Chuyên gia thực vật** | `expert` | Thẩm định 4 mắt Thực vật & Tiêu bản Herbarium. |
+| Chuyên gia & biên tập | `pest_ipm_expert` | **Chuyên gia bệnh/hại/thiên địch** | `expert` | Thẩm định chuỗi cây trồng – bệnh hại – thiên địch & phác đồ IPM. |
+| Chuyên gia & biên tập | `science_editor` | **Biên tập khoa học** | `expert` | Chuẩn hóa hồ sơ loài, thuật ngữ, trích dẫn DOI & Tạp chí Mekong. |
+| Chuyên gia & biên tập | `taxonomy_curator` | **Quản trị phân loại** | `expert` | Quản trị cây phân loại 7 bậc, đồng danh & đối chiếu Backbone GBIF/COL/WFO. |
+| Điều hành viện nghiên cứu | `director` | **Viện trưởng** | `director` | Chủ thể vận hành tối cao, toàn quyền 149 trang & cấu hình Ma trận RBAC/ABAC. |
+| Điều hành viện nghiên cứu | `science_council` | **Hội đồng khoa học** | `expert` | Phê chuẩn tiêu chuẩn dữ liệu, định hướng khoa học & khai báo COI. |
+| Điều hành viện nghiên cứu | `ethics_council` | **Hội đồng đạo đức dữ liệu** | `admin` | Quyết định chính sách ẩn tọa độ Sách Đỏ, xử lý xung đột lợi ích & khiếu nại 24h. |
+| Điều hành viện nghiên cứu | `research_head` | **Trưởng phòng nghiên cứu** | `expert` | Điều phối chuyên môn theo phòng nhóm loài & kiểm soát chất lượng hồ sơ. |
+| Điều hành viện nghiên cứu | `station_head` | **Trưởng trạm vùng** | `expert` | Điều phối mạng trạm quan trắc địa phương ĐBSCL & BioBlitz. |
+| Điều hành viện nghiên cứu | `independent_auditor` | **Kiểm toán độc lập** | `admin` | Kiểm tra độc lập Audit Log bất biến, tuân thủ quy trình 4 mắt (chỉ đọc kiểm toán). |
+| Dữ liệu, siêu dữ liệu & an toàn | `data_admin` | **Quản trị dữ liệu** | `admin` | Quản lý kho dữ liệu sinh học, chất lượng bản ghi & phiên bản phát hành. |
+| Dữ liệu, siêu dữ liệu & an toàn | `data_steward` | **Data Steward** | `admin` | Quản trị vòng đời dữ liệu, provenance, giấy phép CC & xuất bản Darwin Core/GBIF. |
+| Dữ liệu, siêu dữ liệu & an toàn | `metadata_analyst` | **Phân tích siêu dữ liệu** | `admin` | Thống kê sinh học, phân tích xu hướng mùa vụ & báo cáo vận hành. |
+| Dữ liệu, siêu dữ liệu & an toàn | `privacy_officer` | **Privacy Officer** | `admin` | Bảo vệ dữ liệu cá nhân, ẩn danh hóa, xử lý yêu cầu quyền riêng tư. |
+| Dữ liệu, siêu dữ liệu & an toàn | `security_officer` | **Security Officer** | `admin` | Giám sát an toàn phiên, khóa API, sự cố bảo mật & bảo vệ tọa độ nhạy cảm. |
+| Dữ liệu, siêu dữ liệu & an toàn | `admin` | **Quản trị hệ thống** | `admin` | Quản lý tài khoản, cấu hình hạ tầng, sao lưu & khôi phục. |
+| Dữ liệu, siêu dữ liệu & an toàn | `ai_operator` | **AI Operator** | `admin` | Vận hành mô hình YOLOv12/Jetson, định tuyến AI Quota & đánh giá an toàn RAG. |
+| Dữ liệu, siêu dữ liệu & an toàn | `moderator` | **Moderator** | `admin` | Điều tiết cộng đồng, xử lý báo lỗi/vi phạm & gỡ chặn rate-limit. |
+| Đối tác | `partner_school_inst` | **Trường/viện** | `expert` | Hợp tác nghiên cứu, trao đổi tiêu bản Herbarium & đào tạo sinh viên. |
+| Đối tác | `partner_agency_reserve` | **Cơ quan/khu bảo tồn** | `expert` | Sở ngành, Vườn quốc gia, Khu bảo tồn thiên nhiên ĐBSCL. |
+| Đối tác | `partner_international` | **Tổ chức quốc tế** | `member` | Liên thông dữ liệu mở chuẩn quốc tế (GBIF, IUCN, FAO, WWF). |
+| Đối tác | `partner_sponsor` | **Nhà tài trợ** | `member` | Theo dõi báo cáo tác động sinh thái & học bổng, không can thiệp kiểm duyệt. |
 
-### 1.4. Nhóm đóng góp và duyệt (quyền ghi / chuyên gia)
+#### Nhóm role `SYSTEM` — Mọi role là máy/hệ thống (12 vai trò · 3 phân nhóm)
 
-| Route | Page | Hiển thị / chức năng | Role | Dữ liệu vào → ra |
+| Phân nhóm | Mã Persona (`id`) | Tên hiển thị | Bậc nền (`baseTier`) | Phạm vi / Mô tả |
 |---|---|---|---|---|
-| `/Contribute/Create` | Đóng góp loài | Form đề xuất loài/ghi nhận | HumanRoles | Form → bản nháp chờ duyệt |
-| `/Observations` · `/Create` · `/Details/{id}` | Quan sát hiện trường của tôi | Danh sách, gửi quan sát kèm ảnh/vị trí, chi tiết, xóa | HumanRoles | Ảnh + tọa độ + ghi chú → quan sát chờ duyệt |
-| `/FieldNotebook` | Sổ tay thực địa | Ghi chép cá nhân, tạo/xóa | HumanRoles | Ghi chép |
-| `/Species/Create` · `/Species/Edit/{id}` | Thêm/sửa loài (217 dòng + `_LifeStageForm` 144 dòng) | Form loài, đặc điểm EAV theo giai đoạn sống, gửi duyệt SubmitForReview, xóa | EditorRoles | Form → nháp/phiên bản chờ duyệt; không tự duyệt |
-| `/Review` | Hàng đợi duyệt | Danh sách chờ duyệt, Approve/Reject kèm lý do | Chuyên Gia, Giảng Viên, Admin | Quyết định → trạng thái + AuditLog; duyệt 4 mắt, chống tự duyệt |
-| `/Review/Observations` | Duyệt quan sát hiện trường | Duyệt/từ chối quan sát, ReviewObservation | Chuyên Gia, Giảng Viên, Admin | Quyết định duyệt |
-| `/Admin/Dashboard` | Dashboard vận hành | Chỉ số hệ thống, hàng đợi, lỗi | Admin, Dev, System | Số liệu vận hành |
-| `/Admin/RequestBan` | Yêu cầu khóa tài khoản | Xem xét, Revoke | Admin | Quyết định khóa |
-| `/AuditLog` | Nhật ký kiểm tra | Tra cứu hành động, ai làm gì khi nào | Admin | Filter → log bất biến |
+| AI xử lý | `sys_ai_vision` | **AI nhận diện** | `admin` | Suy luận YOLOv12/Jetson đề xuất top-N loài & độ tin cậy, không tự duyệt. |
+| AI xử lý | `sys_ai_precheck` | **AI kiểm duyệt sơ bộ** | `admin` | Phát hiện ảnh mờ/trùng, thiếu nguồn hoặc tọa độ bất thường trước khi vào hàng đợi 4 mắt. |
+| AI xử lý | `sys_ai_rag` | **RAG hỏi đáp** | `admin` | Truy xuất tri thức đã duyệt và trả lời tiếng Việt bắt buộc kèm trích dẫn nguồn (BR-28). |
+| AI xử lý | `sys_ai_mining` | **Khai phá dữ liệu** | `admin` | Phân cụm sinh thái, tìm luật kết hợp cây – sâu – thiên địch theo mùa nước. |
+| AI xử lý | `sys_ai_router` | **Router AI** | `admin` | Định tuyến thông minh Edge/Cloud, kiểm soát trần ngân sách & bộ nhớ đệm. |
+| Tự động hóa vận hành | `sys_queue_worker` | **Worker hàng đợi** | `admin` | Xử lý tác vụ nền bất đồng bộ (nén ảnh, đóng gói ZIP dataset, tạo thumbnail). |
+| Tự động hóa vận hành | `sys_gbif_sync` | **Đồng bộ dataset/GBIF** | `admin` | Đối chiếu định kỳ danh pháp GBIF/COL/WFO, chỉ cảnh báo lệch chuẩn, không tự ghi đè. |
+| Tự động hóa vận hành | `sys_auto_notify` | **Thông báo tự động** | `admin` | Phát cảnh báo dịch hại mùa vụ, kết quả duyệt 4 mắt & webhook Zalo/Telegram. |
+| Tự động hóa vận hành | `sys_auto_backup` | **Sao lưu tự động** | `admin` | Chụp bản sao lưu PostgreSQL/SeaweedFS định kỳ và kiểm chứng khôi phục thử. |
+| Giám sát & bảo vệ | `sys_health_monitor` | **Giám sát hệ thống** | `admin` | Thu thập chỉ số SLA, độ trễ DB/Sidecar, FPS và nhiệt độ trạm Jetson Edge. |
+| Giám sát & bảo vệ | `sys_anomaly_detector` | **Phát hiện bất thường** | `admin` | Phát hiện quét tọa độ Sách Đỏ, vượt rate-limit, prompt injection và tự kích hoạt bảo vệ. |
+| Giám sát & bảo vệ | `sys_integrity_guard` | **Kiểm tra toàn vẹn dữ liệu** | `admin` | Đối soát mã băm SHA-256 ảnh mẫu, chữ ký chuỗi Audit Log và ràng buộc khóa ngoại. |
 
-### 1.5. Nhóm cộng đồng, học tập và trang alias
 
-| Route | Page | Hiển thị / chức năng | Role |
-|---|---|---|---|
-| `/Community` | Cộng đồng (`Community/Index` + partial `_CommunityNav/_CommunityPost/_CommunityAside`) | Bảng tin bài đăng, cột phụ | Khách xem |
-| `/Learn` | Lộ trình học tập và quiz | Bài học, quiz nhận diện, Check đáp án | Khách |
-| `/Game` | Luyện tập nhận diện loài | Trò chơi đoán loài từ ảnh, Check | Khách |
-| Alias cộng đồng (`AtlasCommunityAliasController`, `AtlasCommunityPagesController`, view dùng chung `AtlasCommunityPages/Index.cshtml`) | Learn, Game, Achievements, Leaderboard, Members, Contribute, Review, Notifications, Login, Register, Settings, Theme, Contact, Missions, Classroom, Lesson, Forum, Events, Collection/CollectionDetails, Security, MyData, App | Trang đích thân thiện cho cụm cộng đồng; nhiều route là alias trỏ về page thật hoặc trang nội dung dùng chung một view với `AtlasCommunityPageViewModel` (Title động) | Khách (AllowAnonymous) — **điểm cần rà soát:** alias Review/Settings/MyData công khai về route nhưng nội dung thật phải tự khóa theo role |
+### II.2.3. 17 mã quyền chức năng chi tiết (`WIKI_MANIFEST.PageFunctions`)
 
-### 1.6. Partial dùng chung (không phải page độc lập)
-
-| Partial | Vai trò |
+| Mã quyền (`PageFunctions`) | Mô tả năng lực |
 |---|---|
-| `Shared/_Layout.cshtml` (462 dòng) | Khung chung: header nav, footer, nạp CSS/JS, theme, PWA, thông báo |
-| `Shared/_AtlasBreadcrumb.cshtml` | Breadcrumb Atlas |
-| `Shared/_AtlasArcEmptyState.cshtml` | Trạng thái rỗng |
-| `Shared/_AtlasArcSkeleton.cshtml` | Skeleton loading |
-| `Shared/_AtlasArcOverlays.cshtml` | Overlay/modal/toast |
-| `Shared/_ValidationScriptsPartial.cshtml` | Script validate form |
-| `Shared/Error.cshtml` | Trang lỗi hệ thống |
-| `Species/_AtlasFeatureList.cshtml` | Danh sách đặc điểm loài |
-| `Species/_LifeStageForm.cshtml` | Form đặc điểm theo giai đoạn sống |
-| `Taxonomy/_Mindmap.cshtml` | Mindmap phân loại |
-| `Community/_CommunityNav/_CommunityPost/_CommunityAside.cshtml` | Điều hướng, thẻ bài, cột phụ cộng đồng |
-
-### 1.7. GUI HTML tĩnh (repo WIKI-DBSCL_HTML + demo Biosphere)
-
-16 page, thương hiệu Biosphere Wiki ĐBSCL, nav 6 mục, dark mode, role demo chuyển ở góc dưới phải (chỉ xem trước hiển thị, không phải auth thật):
-
-| File | Page | Chức năng chính |
-|---|---|---|
-| `index.html` | Trang chủ | Hero tìm kiếm + gợi ý nhanh, sinh cảnh, quy trình duyệt 3 bước, KPI, loài nổi bật |
-| `pages/explore.html` | Khám phá loài | Lọc nhóm/sinh cảnh/mùa, sắp xếp, 3 view lưới/danh sách/bản đồ mô phỏng, đếm kết quả, trạng thái rỗng |
-| `pages/species.html?id=` | Hồ sơ loài động | Breadcrumb, thẻ thông tin, tab Tổng quan/Hình thái/Sinh thái/Tài liệu, loài liên quan |
-| `pages/taxonomy.html` | Phân loại | Cây phân loại |
-| `pages/map.html` | Bản đồ phân bố | 13 tỉnh, pin, điểm nóng |
-| `pages/identify.html` | Nhận diện ảnh | Dropzone, kết quả gợi ý, độ tin cậy |
-| `pages/ask.html` | Hỏi đáp AI | Chat RAG có trích nguồn |
-| `pages/data.html` | Dữ liệu mở | Dataset Darwin Core, bảng tải, provenance |
-| `pages/contribute.html` | Đóng góp | Form ghi nhận, quy trình duyệt |
-| `pages/community.html` | Cộng đồng | Xếp hạng, huy hiệu, sự kiện |
-| `pages/learn.html` | Học tập | Bài học, thuật ngữ |
-| `pages/news.html` | Tin tức | Tin mùa vụ, nghiên cứu |
-| `pages/portal.html` | Portal quản trị | Bàn làm việc theo role demo |
-| `pages/login.html` | Đăng nhập | Form đăng nhập demo |
-| `pages/profile.html` | Hồ sơ cá nhân | Hồ sơ, đóng góp |
-| `pages/atlas.html` | Sơ đồ Atlas | Sơ đồ 4 cụm: Tra cứu / AI & dữ liệu / Cộng đồng / Tài khoản |
-
-### 1.8. Prototype Next.js (hướng Biosphere fork)
-
-| Route | Page | Ghi chú |
-|---|---|---|
-| `/` | Trang chủ | Next.js 15 + React 19 + TypeScript + Tailwind 4, dark mode, SEO, CSP |
-| `/kham-pha` | Khám phá | Lọc, lưới/danh sách, tìm kiếm |
-| `/loai/[id]` | Hồ sơ loài | SSG 10 loài mẫu, slug tiếng Việt không dấu |
+| `F_VIEW_EXACT_GPS` | Hiển thị tọa độ gốc không làm mờ 5×5 km đối với loài thuộc Sách Đỏ IUCN (VU/EN/CR). |
+| `F_SUBMIT_OBSERVATION` | Tạo bản ghi quan sát kèm ảnh và tọa độ gửi vào hàng đợi kiểm duyệt 4 mắt. |
+| `F_EDIT_SPECIES` | Chỉnh sửa mô tả hình thái, sinh thái và bổ sung trích dẫn DOI dạng nháp. |
+| `F_APPROVE_4EYES` | Xác nhận xuất bản công khai (BR-02) hoặc từ chối kèm lý do bắt buộc. |
+| `F_RESOLVE_CONFLICT` | Chốt phương án giải quyết tranh chấp định danh hoặc ẩn khẩn cấp tọa độ. |
+| `F_EXPORT_DWC` | Tải bộ dữ liệu chuẩn GBIF kèm metadata nguồn gốc provenance và giấy phép CC. |
+| `F_MANAGE_QUOTA` | Cấu hình ngưỡng 50/80/95% ngân sách API và ưu tiên nhánh YOLO Jetson local. |
+| `F_EXPORT_AUDIT` | Kết xuất lịch sử phân quyền và kiểm duyệt phục vụ kiểm toán độc lập. |
+| `F_TOGGLE_RBAC` | Thay đổi quyền truy cập từng trang và chức năng theo thời gian thực. |
+| `F_GRANT_ROLE` | Phê duyệt nâng hạng chuyên gia theo vùng ĐBSCL, nhóm loài và hạn ủy quyền. |
+| `F_RECORD_BACKBONE` | Lưu trạng thái đối chiếu GBIF/COL/WFO và thực hiện MoveToGenus kèm kiểm tra 4 mắt. |
+| `F_UPLOAD_MEDIA` | Gửi metadata ảnh giải phẫu, âm thanh hoặc mô hình 3D vào hàng đợi duyệt. |
+| `F_ISSUE_CERTIFICATE` | Sinh mã chứng nhận đóng góp và thu hồi mã cũ trong một giao dịch. |
+| `F_SYNC_NOTEBOOK` | Đẩy ghi chú ngoại tuyến lên /api/v1/notebook theo hạn mức 50 bản/ngày. |
+| `F_ROTATE_JETSON_KEY` | Quản trị khóa kb_live_... (SHA-256 + salt, scope metadata:read, 60 req/phút). |
+| `F_MODERATE_BAN` | Xử lý hàng đợi rate-limit ban và ghi nhận AuditLog bất biến. |
+| `F_MANAGE_INFRA` | Xem chi tiết cấu hình server .100 PostgreSQL 16, SeaweedFS S3 và RAG Sidecar. |
 
 ---
 
-## 2. Cách ghi tên trong code GUI hiện có
+## II.3. Hợp đồng Design System 9 màu, 5 UI Skills, `WIKI_STORE`, `WIKI_ICONS` & Dữ liệu ĐBSCL
 
-### 2.1. Quy ước quan sát được (điểm nhất quán)
+### II.3.1. Palette 9 màu bất biến (`tools/check.py` kiểm tra tự động)
 
-| Hạng mục | Quy ước thực tế | Ví dụ kèm đường dẫn |
+Mọi tệp trong `css/*.css`, cấu hình `#tailwind-config` inline và ngay cả `biosphere-wiki-gui-spec.html` **chỉ được dùng đúng 9 mã HEX**:
+
+| Vai trò màu | Mã HEX | Ứng dụng chuẩn |
 |---|---|---|
-| Controller | PascalCase + hậu tố `Controller`; partial tách theo mảng bằng dấu chấm | `SpeciesController.Edit.cs`, `AccountController.Otp.cs`, `CollectionsController.Watchlist.cs` trong `src/Kb.Web/Controllers/` |
-| Action | PascalCase động từ/danh từ rõ nghĩa; cặp GET/POST trùng tên | `SubmitForReview`, `MarkAllRead`, `CompareSuggest`, `QuickSearch` |
-| View | Thư mục = tên controller, file = tên action; partial bắt đầu `_` | `Views/Species/Details.cshtml`, `Views/Shared/_AtlasBreadcrumb.cshtml` |
-| ViewModel | PascalCase + `ViewModel`; form dùng `Form`; query dùng `Query` | `SpeciesDossierViewModel`, `ContributeForm`, `ObservationForm`, `CatalogQuery`, `ExploreQuery` trong `src/Kb.Web/Models/` |
-| Role constant | PascalCase tiếng Anh cho khóa, giá trị hiển thị có thể tiếng Việt | `RoleNames.Expert = "Chuyên Gia"`, `RoleNames.Lecturer = "Giảng Viên"` (`Kb.Domain/Constants/AuthConstants.cs`) |
-| Nhóm quyền | Hằng số gộp đặt tên theo vai trò ghi/duyệt | `WriterRoles`, `EditorRoles`, `ReviewerRoles`, `HumanRoles`, `GroupManagerRoles` |
-| Route mặc định | `{controller=Home}/{action=Index}/{id?}` (`Program.cs`) | `/Species/Details/123` |
-| Route thân thiện | kebab-case tiếng Việt không dấu cho vài trang cổng | `giao-dien` (Themes), `du-lieu` (Dataset), `cong-api` (ApiPortal), `media` |
-| CSS file | Tiền tố `atlas-` + mảng, kebab-case | `wwwroot/css/atlas-tokens.css`, `atlas-explore.css`, `atlas-shell.css` |
-| CSS class | Tiền tố `atlas-`, kebab-case, BEM lỏng | `atlas-gw-card`, `atlas-a-card`, `atlas-collections-panel-head`, `atlas-hero-chip` |
-| CSS variable | `--atlas-` + tên token | `--atlas-bg`, `--atlas-accent`, `--atlas-border`, `--atlas-focus`, `--atlas-font-sans/serif/mono` |
-| Theme | Thuộc tính `data-atlas-theme`, id theme whitelist đồng bộ 3 nơi: `ThemeGalleryViewModel`, `atlas-theme.js`, `atlas-tokens.css`; mặc định `mekong-light` | 28 theme, 14 sáng/14 tối |
-| HTML id | kebab-case, thường tiền tố mảng | `atlas-explore-results`, `ai-recognize-form`, `api-playground-output`, `main-content` |
-| JS file | Tiền tố `atlas-` theo page/mảng; vài file theo tính năng | `atlas-shell.js`, `atlas-explore.js`, `atlas-theme.js`, `notifications-badge.js`, `taxonomy-mindmap-view.js` |
-| JS function | camelCase động từ rõ nghĩa | `applyTheme`, `readStoredTheme`, `fetchSpecies`, `showSkeleton`, `setupLayoutOffsets` |
-| Font | Be Vietnam Pro (sans), Newsreader (serif), JetBrains Mono | Nạp trong `Views/Shared/_Layout.cshtml` |
-| HTML tĩnh | File kebab-case tiếng Anh ngắn; token palette 9 màu, không thêm hex ngoài bảng | `pages/explore.html`, `css/tokens.css` (`--primary:#188058`, `--radius`, `--shell`) |
-| JS HTML tĩnh | camelCase ngắn | `cardHTML`, `setView`, `renderMap`, `syncToggle` trong `js/app.js` |
+| `primary-strong` | `#0D6847` | Tiêu đề nhấn, CTA chính hover, header bảng đậm, điểm nhấn sáng/tối |
+| `primary` | `#188058` | Màu thương hiệu Biosphere Wiki ĐBSCL, nút chính, trạng thái active |
+| `accent` | `#52A882` | Điểm nhấn viền, focus ring, primary ở Dark Mode, đồ thị sinh thái |
+| `ink` | `#161B19` | Chữ chính (Light Mode) / Nền sâu nhất (Dark Mode) |
+| `muted` | `#5A635E` | Chữ phụ, chú thích, nhãn thứ cấp |
+| `bg` / `surface` | `#FAF6ED` | Nền giấy ấm (Editorial Parchment — Light Mode) |
+| `surface-card` | `#FFFFFF` | Nền thẻ, modal, dropdown (Light Mode) / Chữ trắng trên nền đậm |
+| `border` / `outline` | `#E5DFD2` | Viền card, đường phân tách bảng |
+| `error` / `danger` | `#C94040` | Cảnh báo lỗi, IUCN nguy cấp, hành động thu hồi/khóa |
 
-### 2.2. Điểm lệch chuẩn cần biết trước khi sửa
+Mọi sắc độ trung gian và **Dark Mode 3 tầng** phải dẫn xuất bằng `color-mix(in srgb, ...)` và CSS custom properties, **không tự thêm hex thứ 10**.
 
-1. **Hai hệ CSS song song:** `design-system.css` + `site.css` + `catalog.css` + `auth-ui.css` (đời cũ) chạy cùng 20+ file `atlas-*.css` (đời Atlas). `_Layout.cshtml` nạp khoảng 15 stylesheet — thứ tự nạp quyết định thắng thua, sửa CSS phải kiểm tra cascade.
-2. **Hai file theme JS:** `theme.js` và `atlas-theme.js` cùng nạp trong layout; nguy cơ tranh trạng thái dark/light.
-3. **Class rút gọn khó đọc:** `atlas-a`, `atlas-a-card`, `atlas-a-link`, `atlas-gw-card` — `a` và `gw` không tự giải thích; người mới phải tra CSS mới hiểu.
-4. **Model không đồng nhất hậu tố:** `ApiPortal.cs`, `AtlasHome.cs`, `DatasetBuilder.cs`, `Herbarium.cs` nằm cùng thư mục Models với `*ViewModel.cs`; một số model lồng trong controller (`CommunityController.CommunityPost`, `NewsController.NewsItem`).
-5. **Route trộn ngôn ngữ:** `/Species`, `/Taxonomy` tiếng Anh; `giao-dien`, `du-lieu`, `cong-api` tiếng Việt; alias cộng đồng tiếng Anh (`/Forum`, `/Missions`). Chưa có quy tắc chọn ngôn ngữ route.
-6. **Nhãn trạng thái dính chữ trên live:** "ĐãDuyệt", "ĐãĐịnhDanh" — enum hiển thị thiếu khoảng trắng; facet hiện mã thô `dong_xuan,he_thu`.
-7. **Trùng trang chủ:** `/` và `/Home/Explore` cùng vai; nav từng có 10 mục, bản HTML đã rút còn 6.
-8. **Page công khai nhưng cần đăng nhập:** Chat, Observations, FieldNotebook, Contribute, Review, Profile hiện trong nav/thư mục nhưng bấm vào mới biết cần quyền — cần khóa/nhãn rõ ngay từ menu.
-9. **View rất lớn:** `Species/Details.cshtml` 475 dòng, `_Layout.cshtml` 462, `Species/Index.cshtml` 401, `Home/Index.cshtml` 395 — sửa một chỗ dễ vỡ chỗ khác, cần tách partial/component khi chạm vào.
-10. **Trang mỏng:** Ai/DigitalTwin, ModelRegistry, TrainingQueue, Knowledge/* chỉ 21–35 dòng — dễ thành trang "có cho đủ menu" nếu không có dữ liệu thật.
+### II.3.2. Bộ 5 UI Skills & Hệ Typography
+
+- **`taste-skill` & `impeccable`:** Layout editorial kết hợp Bento Grid 12 cột (`Lead + Supporting`), tránh card lồng card rập khuôn; thang khoảng cách bội số `4px`/`8px`; số liệu `tabular-nums`; tên khoa học Latin *italic*.
+- **`emil-design-eng` & `ui-skills`:** Vi tương tác `< 300ms` (`cubic-bezier(0.16, 1, 0.3, 1)`), nhấn `scale(0.97)`, spotlight hover `--mx/--my`, chỉ animate `transform`/`opacity`, tôn trọng `prefers-reduced-motion`.
+- **`web-design-guidelines`:** Skip link `#main-content`, focus ring rõ, vùng chạm `>= 44px`, DOM động dựng bằng `createElement`/`textContent` chống XSS.
+- **Typography:** `Newsreader` (Display/Headline biên tập), `Be Vietnam Pro` (UI/Body tiếng Việt chuẩn dấu), `JetBrains Mono` (mã phân loại, JSON, tọa độ, DOI).
+
+### II.3.3. Lõi State liên trang (`js/wiki-store.js` — `window.WIKI_STORE`)
+
+- Lưu tại `localStorage['wiki_dbscl_store_v3']`; tự phát `CustomEvent('wiki:storechange')` và tương thích `CustomEvent('wiki:rolechange')`.
+- **Luồng E2E thật trong trình duyệt:**
+  1. `P34 contribute.html` → nộp quan sát nháp (`Nhap`) hoặc gửi duyệt 4 mắt (`ChoDuyet1`) → `BR-02` ẩn với `guest`.
+  2. `P39 review.html` → thực thi **`BR-06`** (chặn tự duyệt nếu trùng `userId` hoặc trùng vòng 1–2) → chuyển `ChoDuyet1 → ChoDuyet2 → DaDuyet` → cộng `+10đ` idempotent vào `pointLedger` → ghi `AuditLog` & `Notification`.
+  3. `P54 observations.html` / `P55 observation-detail.html` / `P159 etl-pipeline.html` → tự làm mờ tọa độ lưới **5×5 km** cho loài IUCN `VU/EN/CR` khi vai trò là `guest`/`member`.
+  4. `P02` → `P64 watchlist.html` (tối đa 50 loài); `P03` → `P65 field-notebook.html`; `P72`/`P75`/`P76`/`P77` → quản trị API key Jetson, phiên, ban/gỡ ban, `AchievementsPublic` đều ghi `AuditLog`.
+
+### II.3.4. Đồ họa Vector Khoa học (`js/illustrations.js`) & Quy mô Dữ liệu (`js/data.js`)
+
+- **`window.WIKI_ICONS` (25 icon SVG, zero emoji thô):** `insect`, `plant`, `fungus`, `enemy`, `flame`, `microscope`, `shield`, `jetson`, `award`, `compass`, `leaf`, `droplet`, `mapPin`, `book`, `database`, `lock`, `check`, `alert`, `sparkles`, `radar`, `dna`, `camera`, `chart`, `users`, `search`.
+- **`window.WIKI_ART`:** Bản đồ Vector 13 tỉnh ĐBSCL (`mountInteractiveMekongMap`), Heatmap xâm nhập mặn 13×12 (`heatmapSVG`), Radar dịch hại (`radarSVG`), Ma trận nhầm lẫn YOLOv12 (`confusionMatrixSVG`), Đồ thị tri thức (`knowledgeGraphSVG`), Cây phát sinh (`phylogenyTreeSVG`), Ấn chứng nhận (`certificateSealSVG`).
+- **Quy mô dữ liệu mẫu xác thực trong `js/data.js`:**
+
+| Namespace | Số lượng | Nội dung chính |
+|---|---:|---|
+| `WIKI_SPECIES` | **36** | Hồ sơ loài ĐBSCL (đã mở rộng dữ liệu 2–4× trên các trang trụ cột) |
+| `WIKI_PROVINCES` | **13** | 13 tỉnh ĐBSCL kèm ánh xạ 5 đơn vị NQ 202/2025 (`BR-18`) |
+| `WIKI_OBSERVATIONS` | **24** | Bản ghi quan sát thực địa SD-2 (kèm tọa độ & trạng thái duyệt) |
+| `WIKI_MEDIA` / `WIKI_HERBARIUM` | **18 / 10** | Thư viện ảnh mẫu vật & tiêu bản ép khô Herbarium |
+| `WIKI_QUIZ_BANK` / `WIKI_EDITORIAL` | **30 / 10** | Câu hỏi trắc nghiệm mẫu & bài viết Tạp chí Mekong |
+| `WIKI_EXPERTS` / `WIKI_DOCUMENTS` | **12 / 14** | Hồ sơ chuyên gia & tài liệu khoa học DOI |
+| `WIKI_RAG_KB` / `WIKI_RAG_EVAL` | **14 / 4** | Kho tri thức RAG trích dẫn & bộ đánh giá an toàn RAG |
+| `WIKI_SCHEMA_TABLES` / `WIKI_BR_RULES` | **48 / 30** | 48 bảng PostgreSQL 16 (nhóm A–I + `UserRole`) & 30 luật nghiệp vụ `BR-01..BR-30` |
+| `WIKI_PROTECTED_AREAS` / `WIKI_NATURAL_ENEMIES` | **7 / 12** | 7 VQG/KBT ĐBSCL & 12 loài thiên địch ruộng lúa |
+| `WIKI_IPM_PROTOCOLS` / `WIKI_RICE_CALENDAR` | **10 / 3** | 10 phác đồ IPM cây ký chủ & lịch 3 vụ lúa ĐBSCL |
+| `WIKI_ETL_PIPELINE` / `WIKI_YOLO_BENCHMARK` | **5 bước / 6 mục** | Đường ống ETL 5×5 km & Benchmark EXP-002 (`97.83%`) vs Jetson EXP-003 (`96.34% · 192 FPS`) |
 
 ---
 
-## 3. Cần gì để tương thích tốt
+## II.4. Đặc tả các Phân hệ Tương tác Trọng điểm (Cập nhật 19/12/2026)
 
-### 3.1. Contract GUI ↔ backend
-
-- **Chỉ xuất bản bản đã duyệt** ra GUI công khai; bản nháp/chờ duyệt chỉ hiện cho người có quyền, kèm nhãn trạng thái tiếng Việt có khoảng trắng.
-- **Nguồn công khai bắt buộc** trên hồ sơ loài/tài liệu: GUI phải có chỗ hiển thị nguồn, giấy phép, provenance; thiếu nguồn thì không hiển thị như dữ liệu chính thức.
-- **Duyệt 4 mắt:** GUI duyệt phải chặn tự duyệt ngay ở giao diện (ẩn/disable nút với bài của chính mình) và backend kiểm tra lại; mọi quyết định kèm lý do, ghi AuditLog.
-- **Tọa độ nhạy cảm:** API/map/cluster/RAG phải làm mờ theo tầng nhạy cảm; GUI không bao giờ nhận tọa độ thô của loài nhạy cảm ở phía khách. Có test âm: kiểm tra rò rỉ qua khoảng cách chính xác, EXIF, cache, log.
-- **ViewModel là contract:** mỗi page một ViewModel rõ ràng; không đưa entity DB thẳng ra view; trường mới thêm vào cuối, không đổi tên trường đang dùng nếu chưa sửa mọi view/JS đọc nó.
-- **API công khai** (`api/v1`, `api/recognize`, `media`, `TaxonProfiles`, `SpeciesEcology`, `SpeciesConflicts`): GUI playground và trang ngoài dùng chung contract; đổi contract phải tăng version hoặc giữ tương thích ngược.
-- **Jetson/AI:** nhận diện trả top-N + độ tin cậy + model version; GUI hiển thị "gợi ý, cần chuyên gia xác nhận", không trình bày như kết luận. Role máy Jetson/System không đăng nhập tương tác.
-- **Form:** mọi POST có antiforgery token; validate hai phía; thông báo lỗi tiếng Việt gắn đúng trường; giữ lại dữ liệu đã nhập khi lỗi.
-
-### 3.2. Auth và role trên GUI
-
-- 9 role chính thức: Guest, Viewer, Student, Dev, Chuyên Gia, Giảng Viên, Admin, Jetson/ApiDevice, System. GUI chỉ hiển thị theo 7 role người; role máy không có giao diện.
-- Menu/thư mục phải ghi rõ page nào cần đăng nhập, page nào theo role; không để người dùng bấm vào mới gặp 403.
-- Chuyển role demo trong HTML tĩnh chỉ để xem trước; khi port thật, quyền kiểm tra ở controller/policy, không tin phía trình duyệt.
-- Phiên đăng nhập: cookie HttpOnly phía server; Next.js fork dùng OIDC PKCE + cookie HttpOnly + CSP, token không lộ ra JS.
-
-### 3.3. Responsive, dark mode, i18n, accessibility, SEO, hiệu năng
-
-- **Responsive:** kiểm tra tối thiểu desktop 1440×900 và mobile 390×844; không tràn ngang; header mobile 2 hàng không cắt chữ; card bo góc, lưới co giãn.
-- **Dark mode:** token màu đảo theo theme; tôn trọng `prefers-color-scheme` và lựa chọn thủ công; 28 theme Atlas phải đồng bộ whitelist JS/CSS/model; HTML tĩnh dùng `data-theme`.
-- **i18n tiếng Việt:** giao diện tiếng Việt là chính; thuật ngữ khoa học giữ Latin in nghiêng; facet/trạng thái dịch sang tiếng Việt có dấu, không hiện mã thô; chuẩn bị khóa dịch cho mở rộng đa ngôn ngữ sau này (`atlas-i18n.js` đã có).
-- **Accessibility:** skip link `#main-content`, focus ring `--atlas-focus`, tương phản đạt WCAG AA (nhóm theme accessibility), aria-label cho nút icon, trạng thái rỗng/skeleton có thông báo cho trình đọc màn hình, không dùng màu làm tín hiệu duy nhất.
-- **SEO:** title/meta description từng page, URL loài ổn định, dữ liệu cấu trúc cho hồ sơ loài, sitemap; Next.js render phía server cho trang loài.
-- **Hiệu năng:** ảnh có kích thước dự phòng tránh nhảy layout, lazy load ngoài màn hình, skeleton khi chờ, giới hạn quét danh mục có phân trang phía server, cache snapshot cho trang chủ/quick search (đã có `HomeSnapshotCache`, `QuickSearchSnapshotCache`).
-- **Trình duyệt/PWA:** manifest, favicon SVG, trang offline; kiểm tra Chrome/Edge/Safari mobile; JS tắt vẫn đọc được nội dung cốt lõi.
-
-### 3.4. Tương thích giữa ba mặt GUI
-
-| Mặt GUI | Vai trò | Quy tắc tương thích |
-|---|---|---|
-| MVC Razor (Wiki A) | Hệ thống thật hiện tại | Nguồn sự thật về page/role/dữ liệu; sửa GUI không đổi contract dữ liệu |
-| HTML tĩnh (demo Biosphere) | Mẫu thiết kế, xem nhanh | Cùng tên page/chức năng với MVC; dữ liệu mẫu ghi rõ là mẫu; không giả lập auth thật |
-| Next.js (fork Biosphere) | Hướng tương lai | Route tiếng Việt không dấu (`/kham-pha`, `/loai/[id]`); component tương ứng partial MVC; gọi API versioned, không đọc DB trực tiếp |
-
-Ánh xạ tên page chuẩn giữa ba mặt: Trang chủ, Khám phá loài, Hồ sơ loài, Phân loại, Bản đồ, Nhận diện ảnh, Hỏi đáp AI, Dữ liệu mở, Đóng góp, Cộng đồng, Học tập, Tin tức, Portal, Hồ sơ, Sơ đồ Atlas.
+1. **Ask Studio (`pages/ask.html`, `css/ask-studio.css`, `js/ask-studio.js`):**
+   - Giao diện **Chatbox đa phương thức kiểu Gemini Web** (`#gem-workspace`), hỗ trợ lưu trữ nhiều luồng hội thoại cục bộ (`localStorage['wiki_gemini_threads_v1']`).
+   - Hỏi đáp RAG tiếng Việt luôn kèm trích dẫn `[1][2]` và tuân thủ lọc nguồn đã duyệt (`BR-02`, `BR-28`).
+   - Tích hợp **Camera chụp trực tiếp**, **Quay & tải Video kèm trích xuất khung hình Keyframes (Zero Base64)** và bộ ảnh mẫu thực địa (Rầy nâu, Đạo ôn lúa, Nhện sói).
+   - Tích hợp **Diễn đàn Cộng đồng ĐBSCL** (`localStorage['wiki_ask_forum_v1']`), tự gắn nhãn người đăng theo persona hiện hành (`[USER]` / `[SYSTEM]`).
+2. **Bản đồ ĐBSCL 2026 (`pages/map.html`, `pages/province-atlas.html`, `css/atlas-map.css`, `js/mekong-map.js`, `js/mekong-paths.js`):**
+   - Khóa chuẩn kích thước khung **`#map-stage` SVG giữ nguyên tỷ lệ 100%** không nhảy sai số khi phóng to/đổi viewport.
+   - Chế độ xem 13 tỉnh cũ ↔ 5 đơn vị hành chính theo NQ 202/2025 (`BR-18`); tự làm mờ tọa độ loài nhạy cảm `VU/EN/CR` theo vai trò.
+3. **Mạng sinh thái & Đồ thị tri thức (`pages/ecology-web.html`, `pages/knowledge-graph.html`, `css/network.css`, `js/network.js`, `js/network-data.js`):**
+   - Trực quan hóa chuỗi cây trồng – sâu hại – thiên địch – bệnh hại và đồ thị tri thức Zoom/Pan (`#kg-svg-stage`).
+4. **Camera AI nhận diện thực địa (`pages/identify.html`, `css/camera.css`, `js/camera.js`):**
+   - Khung ngắm camera, tải ảnh mẫu, trả top-N loài kèm thanh độ tin cậy và cảnh báo "gợi ý AI, cần chuyên gia xác nhận".
+5. **Tải Dataset theo loài (`pages/dataset-download.html`, `css/dataset-download.css`, `js/dataset-download.js`):**
+   - Lọc theo nhóm loài/tỉnh/giấy phép, xuất manifest và tải gói Darwin Core / CSV / GeoJSON chỉ gồm bản ghi đã duyệt.
+6. **Ma trận phân quyền 41 vai trò (`pages/rbac-matrix.html`, `js/roles.js`, `js/manifest.js`):**
+   - Phân nhóm 2 tầng `USER` (29) / `SYSTEM` (12), bật/tắt trực tiếp `RolePages` & `PageFunctions` khi ở vai trò `director`, lưu ghi đè cục bộ `wiki_rbac_overrides_v1`.
 
 ---
 
-## 4. Chuẩn GUI đề xuất cho nhóm AI dev
+## II.5. Kiến trúc Siêu Responsive 3 Tầng & Ma trận 50 Thể loại Màn hình
 
-### 4.1. Cấu trúc thư mục chuẩn
+Chi tiết đầy đủ nằm tại `docs/RESPONSIVE-50-SCREENS.md`. Hệ thống bảo đảm **0 tràn ngang** từ **`240×240` Smartwatch** đến **`7680×4320` 8K UHD** qua 3 tầng:
 
-```text
-gui/
-  tokens/        # màu, chữ, khoảng cách, bo góc, bóng — một nguồn sự thật
-  components/    # header, footer, card loài, chip lọc, bảng, form, modal, toast, skeleton, empty-state
-  pages/         # mỗi page một thư mục: view + style + script + ghi chú contract
-  partials/      # breadcrumb, phân trang, trạng thái duyệt, nhãn role
-  assets/        # icon, ảnh mẫu, favicon
-  docs/          # đặc tả page, naming, checklist review
-```
+1. **Tầng 1 — Lõi CSS Fluid Full-Width (`css/fluid.css`, `css/stitch-bridge.css`, `css/tokens.css`, `css/base.css`):**
+   - `--shell: 100%`, gỡ khóa cứng `1280px`/`1360px`/`1440px` để nội dung chiếm `>= 85% innerWidth` từ `1920px` đến `7680px` (giữ dòng đọc `68ch–76ch`).
+   - Lưới card `repeat(auto-fit, minmax(min(100%, 260px), 1fr))` tự co về `1 cột` ở `240px–280px`, tăng lên `>= 4 cột` (1920px), `>= 6 cột` (3440px), `>= 10 cột` (5120px/7680px).
+   - Chế độ màn xoay ngang ngắn dẹt (`max-height: 500px` / `data-vp-short="1"`) và hỗ trợ `env(safe-area-inset-*)` cho tai thỏ / Dynamic Island.
+2. **Tầng 2 — 12 Stylesheet tính năng chuyên biệt:** `showcase.css`, `atlas-map.css`, `network.css`, `camera.css`, `dossier.css`, `dataset-download.css`, `food-web.css`, `auth.css`, `discovery.css`, `field-guide.css`, `journeys.css`, `reports.css` — loại bỏ `min-width`/`flex-basis` cứng, wrap toolbar/tab, giới hạn `max-height` theo `dvh`.
+3. **Tầng 3 — Cảm biến Viewport & Tự bọc bảng (`js/rbac-shell.js`):** `syncResponsiveViewport()` (`window.WIKI_RESPONSIVE`) gắn `data-vp-bucket`, `data-vp-orientation`, `data-vp-micro`, `data-vp-short`, `data-vp-ultra`, `data-vp-fold`, `data-vp-cinema`, biến `--vp-w/--vp-h/--vp-ratio`; `wrapLooseTables()` tự bọc mọi `<table>` chưa có khung cuộn bằng `.wiki-auto-table-wrap`.
 
-Với MVC hiện tại: giữ `Views/<Controller>/<Action>.cshtml`, partial `_TênPartial.cshtml`, CSS `atlas-<mảng>.css`, JS `atlas-<mảng>.js`. Với Next.js: `src/app/<route>/page.tsx`, component PascalCase trong `src/components/`.
+### 5 nhóm / 50 thể loại màn hình (`S01`–`S50` trong `tools/check_50_screens.py`)
 
-### 4.2. Naming convention chốt
+| Nhóm | Số màn | Mã | Dải độ phân giải tiêu biểu | Trọng tâm kiểm định |
+|---|---:|---|---|---|
+| 1. Vuông & Cổ điển | 9 | `S01`–`S09` | `240×240` (Smartwatch), `360×360` (Flip Cover), `720×720`, `1280×1024`, `1024×768`, `768×1024`, `2160×1440` | Co về 1 cột `<= 280px`, modal gọn, giữ bố cục cân đối tỷ lệ 1:1–3:2 |
+| 2. Widescreen | 12 | `S10`–`S21` | `1280×800`, `1440×900`, `1920×1080`, `2560×1440`, `3840×2160` (4K), `7680×4320` (8K) | Full-width fluid `>= 85%`, `#explore-grid` `>= 4 cột` (FHD) và `>= 10 cột` (8K) |
+| 3. Smartphone dài | 12 | `S22`–`S33` | `360×720` ↔ `720×360`, `390×844` ↔ `844×390`, `430×932`, `412×915`, `360×840` ↔ `840×360` | Chế độ `short-landscape`, tắt sticky che nội dung, tôn trọng `safe-area-inset` |
+| 4. Siêu rộng Ultrawide | 6 | `S34`–`S39` | `2560×1080`, `3440×1440` (21:9), `3840×1600`, `3840×1200`, `3840×1080`, `5120×1440` (32:9) | `>= 6 cột` (3440px), `>= 10 cột` (5120px), khống chế chiều cao media theo `dvh` |
+| 5. Đặc thù (Fold/Dọc/Cinema) | 11 | `S40`–`S50` | `280×653` (Fold Cover), `800×720`, `884×736`, `912×720`, `1080×1920` (9:16), `480×1120` (9:21), `1430×1000`–`2390×1000` (Cinema) | Ngưỡng phòng thủ `280px`, tránh cắt đôi bản lề Foldable, tỷ lệ chiếu điện ảnh 1.43–2.39:1 |
+
+**6 tiêu chí kiểm định tự động mỗi tổ hợp `(Trang, Màn hình)`:** (1) Zero Runtime & Local Asset Errors; (2) Zero Horizontal Overflow; (3) Header Integrity (`height <= max(120, 0.45 * innerHeight)`); (4) Shell Viewport Classification (`data-vp-bucket`); (5) Zero Uncontained Overflows cho button/form; (6) Full-Width Fluid (`>= 85%`) & Auto-Fill Card Grid.
+
+---
+
+## II.6. Quy ước đặt tên (Naming Convention) & Điểm lệch cần lưu ý khi port
 
 | Hạng mục | Chuẩn chốt | Ví dụ |
 |---|---|---|
-| Page/route công khai mới | kebab-case tiếng Việt không dấu | `/kham-pha`, `/ho-so-loai`, `/ban-do` |
-| Route cũ tiếng Anh | Giữ nguyên, thêm alias tiếng Việt khi sửa lớn | `/Species` ↔ `/kham-pha` |
-| Controller/Action C# | PascalCase, động từ rõ nghĩa | `SpeciesController.SubmitForReview` |
-| ViewModel/Form/Query | PascalCase + hậu tố đúng loại | `SpeciesDossierViewModel`, `ObservationForm`, `ExploreQuery` |
-| Component | PascalCase danh từ | `SpeciesCard`, `ReviewQueueTable`, `EmptyState` |
-| CSS class | `atlas-<khối>-<phần>-<biến thể>`, không viết tắt khó hiểu | `atlas-species-card-title` thay cho `atlas-a` |
-| CSS variable | `--atlas-<token>` | `--atlas-surface`, `--atlas-radius-card` |
-| HTML id | kebab-case, tiền tố mảng, duy nhất trong page | `explore-results`, `species-gallery` |
-| JS function/variable | camelCase động từ + đối tượng | `fetchSpeciesList`, `renderSpeciesCards`, `selectedHabitat` |
-| File CSS/JS | kebab-case theo mảng | `atlas-explore.css`, `atlas-review.js` |
-| Trạng thái hiển thị | Tiếng Việt có dấu, có khoảng trắng | "Đã duyệt", "Chờ duyệt", "Nháp" |
-| Facet | Nhãn tiếng Việt, mã nội bộ tách riêng | Hiển thị "Đông xuân", mã `dong_xuan` chỉ ở dữ liệu |
+| Page/route công khai mới (Next.js/MVC alias) | kebab-case tiếng Việt không dấu | `/kham-pha`, `/ho-so-loai`, `/ban-do`, `/hoi-dap` |
+| HTML demo file | kebab-case tiếng Anh ngắn | `pages/explore.html`, `pages/ask.html`, `pages/rbac-matrix.html` |
+| Controller / Action C# | PascalCase, động từ rõ nghĩa | `SpeciesController.SubmitForReview` |
+| ViewModel / Form / Query | PascalCase + hậu tố đúng loại | `SpeciesDossierViewModel`, `ObservationForm`, `ExploreQuery` |
+| Component (React/Razor) | PascalCase danh từ | `SpeciesCard`, `ReviewQueueTable`, `EmptyState` |
+| CSS class | Rõ nghĩa theo mảng (`ds-*`, `bento-*`, `atlas-*`, `gem-*`), không viết tắt mơ hồ | `.ds-card`, `.bento-12`, `.atlas-species-card-title` |
+| CSS variable | `--<token>` hoặc `--atlas-<token>` | `--primary`, `--shell`, `--vp-ratio` |
+| JS namespace / hàm | `WIKI_*` cho global; `camelCase` cho hàm | `window.WIKI_STORE`, `window.WIKI_ROLES`, `syncResponsiveViewport()` |
+| Trạng thái hiển thị & Facet | Tiếng Việt có dấu, có khoảng trắng; mã nội bộ tách riêng | "Đã duyệt", "Chờ duyệt vòng 1", "Đông xuân" (mã `dong_xuan`) |
 
-### 4.3. Component dùng chung bắt buộc dùng lại
-
-Header/nav 6 mục · Footer 4 cột · Card loài (ảnh, tên Việt, Latin, badge IUCN, chip sinh cảnh/mùa/tỉnh) · Chip lọc · Segmented control Lưới/Danh sách/Bản đồ · Breadcrumb · Nhãn trạng thái duyệt · Nhãn role/khóa đăng nhập · Skeleton · Empty state · Toast · Modal xác nhận · Bảng dữ liệu có sắp xếp/phân trang · Form field có lỗi tiếng Việt · Thanh độ tin cậy AI · Khối trích nguồn.
-
-### 4.4. Phân công vai trò AI dev
-
-| Vai | Việc chính | Sản phẩm bàn giao |
-|---|---|---|
-| UI Designer AI | Token, layout, card, theme, dark mode | File token + mẫu component + ảnh chụp desktop/mobile |
-| UX AI | Luồng page, nav, trạng thái rỗng/lỗi, nhãn tiếng Việt | Sơ đồ luồng + danh sách trạng thái từng page |
-| Frontend AI | Code view/component/JS theo contract | PR kèm test/check, không đổi contract dữ liệu |
-| QA Visual AI | Soi tràn ngang, vỡ layout, tương phản, responsive | Báo cáo ảnh chụp 1440 + 390, danh sách lỗi |
-| Accessibility AI | Focus, aria, tương phản, bàn phím, trình đọc màn hình | Checklist WCAG AA từng page |
-| Contract AI | Đối chiếu ViewModel/API/role với backend | Bảng contract page ↔ dữ liệu, test âm tọa độ nhạy cảm |
-
-Ly Ly điều phối, đối chiếu chéo và chốt trước khi giao anh Trí duyệt.
-
-### 4.5. Quy trình bàn giao / PR
-
-1. Nhận page từ bảng mục 1, ghi rõ route, role, dữ liệu vào/ra.
-2. Làm local trước, chụp desktop + mobile + dark mode.
-3. Tự chạy checklist mục 4.6, đính kèm kết quả vào PR.
-4. PR nhỏ theo page/component, mô tả: page nào, đổi gì, contract có đổi không, cách kiểm chứng.
-5. Không tự merge vào main của anh Trí; fork Biosphere theo hướng riêng, không gộp PR vào main gốc.
-6. Không đưa dữ liệu cá nhân, mã bí mật, tọa độ nhạy cảm thô vào code/demo.
-
-### 4.6. Checklist review GUI
-
-- [ ] Đúng page/route/role trong đặc tả; menu ghi rõ cần đăng nhập nếu có
-- [ ] Chỉ hiện dữ liệu đã duyệt cho khách; nhãn trạng thái tiếng Việt đúng chính tả
-- [ ] Nguồn/giấy phép/provenance hiển thị nơi cần
-- [ ] Tọa độ nhạy cảm đã mờ; không rò qua map, cluster, EXIF, log, cache
-- [ ] Responsive 1440×900 và 390×844 không tràn ngang, không cắt chữ
-- [ ] Dark mode và theme chọn tay hoạt động, tương phản AA
-- [ ] Focus bàn phím thấy rõ, aria-label đủ, skip link hoạt động
-- [ ] Trạng thái loading/rỗng/lỗi/thành công đều có giao diện
-- [ ] Form validate hai phía, lỗi tiếng Việt đúng trường, giữ dữ liệu khi lỗi
-- [ ] Naming đúng chuẩn mục 4.2; không thêm hex ngoài token; không thêm class viết tắt mới
-- [ ] Title/meta/SEO từng page; ảnh có alt và kích thước dự phòng
-- [ ] Không lỗi console; kiểm tra bằng công cụ check của repo (HTML: `tools/check.py`)
-
-### 4.7. Tiêu chí nghiệm thu từng page
-
-Một page đạt khi: đúng chức năng và role trong bảng mục 1; dữ liệu vào/ra khớp contract; qua đủ checklist 4.6; có ảnh chụp desktop/mobile/dark; QA Visual và Accessibility không còn lỗi chặn; Ly Ly đối chiếu và xác nhận trước khi báo anh Trí.
+**Điểm lệch từ hệ MVC gốc cần xử lý khi port:**
+1. Hai hệ CSS cũ/mới và hai file theme JS (`theme.js`, `atlas-theme.js`) chạy song song trong Repo A → hợp nhất về một nguồn token theo `css/tokens.css` & `css/fluid.css`.
+2. Nhãn trạng thái dính chữ ("ĐãDuyệt") và facet hiện mã thô (`dong_xuan,he_thu`) trên live → chuẩn hóa bộ từ điển nhãn tiếng Việt.
+3. Trang chủ trùng vai (`/`, `/Home/Explore`) → gom về 1 điểm vào chuẩn, giữ alias redirect như mô hình 20 redirect trong HTML demo.
+4. Trang yêu cầu đăng nhập cần hiện nhãn khóa/quyền ngay trên menu, không đợi bấm vào gặp 403.
 
 ---
 
-## 5. Phát hiện chính và việc nên làm trước
+## II.7. Checklist Review GUI & Bộ công cụ Kiểm chứng Tự động (`tools/`)
 
-1. Hệ GUI thật lớn: 81 view, khoảng 70 page/route người dùng, 28 theme — cần bản đồ page này làm chuẩn chung, tránh mỗi AI dev tự hiểu một kiểu.
-2. Rối nhất ở trang chủ trùng vai, nav nhiều mục, page cần đăng nhập không ghi rõ, facet mã thô, nhãn dính chữ.
-3. Hai hệ CSS và hai file theme JS chạy song song là rủi ro vỡ giao diện cao nhất khi nhiều người cùng sửa.
-4. Ưu tiên: chốt nav 6 mục + nhãn khóa đăng nhập, sửa nhãn trạng thái/facet tiếng Việt, hợp nhất token/theme về một nguồn, tách view lớn thành component, rồi mới thêm page mới.
-5. HTML demo và Next.js fork phải bám cùng tên page/contract với MVC để khi port không phải dịch lại.
+### Lệnh kiểm chứng chuẩn tại `H:\wiki\wiki-dbscl-html-demo`
 
-*Hết đặc tả. Bản HTML cùng nội dung: `biosphere-wiki-gui-spec.html`.*
+```powershell
+# 1. Kiểm tra tĩnh: palette 9 màu, link nội bộ, zero base64, sạch href="#", RBAC shell, viewport-fit=cover
+python tools/check.py
+
+# 2. Kiểm tra đồng bộ WIKI_MANIFEST (149 trang hoạt động + 20 redirect + 0 trang mồ côi)
+node tools/manifest_check.cjs
+
+# 3. Kiểm định siêu responsive: 20 trang đại diện × 50 thể loại màn hình = 1.000 tổ hợp
+python -B tools/check_50_screens.py
+
+# 4. Quét toàn diện 149 trang × 50 màn hình = 7.450 tổ hợp (trước phát hành lớn)
+python -B tools/check_50_screens.py --all-pages --full50
+
+# 5. Kiểm thử luồng E2E, giao diện thực địa, mạng sinh thái & smoke UI
+python -B tools/check_journeys.py
+python -B tools/smoke_ui.py
+python -B tools/check_field_ui.py
+python -B tools/check_network_download.py
+```
+
+### Checklist Review GUI trước khi tạo PR
+
+- [ ] Đúng mã trang, route và vai trò tối thiểu trong `js/manifest.js` (không tạo trang mồ côi).
+- [ ] Chỉ hiển thị bản ghi `Đã duyệt` cho `guest` (`BR-02`); làm mờ tọa độ `5×5 km` với loài IUCN `VU/EN/CR`.
+- [ ] Duyệt 4 mắt (`BR-06`) chặn tự duyệt ở cả UI và backend; mọi thao tác ghi `AuditLog`.
+- [ ] Tuân thủ tuyệt đối **Palette 9 màu bất biến** (không thêm mã HEX ngoài danh sách); Dark Mode 3 tầng đọc rõ WCAG AA.
+- [ ] Không dùng emoji hệ điều hành làm icon giao diện — dùng `window.WIKI_ICONS` SVG.
+- [ ] Zero Base64 ảnh/video nhúng trong HTML/localStorage; dùng đường dẫn asset hoặc Blob URL tạm.
+- [ ] Đạt `PASS` trên `tools/check.py`, `tools/manifest_check.cjs` và `tools/check_50_screens.py` (không tràn ngang `240px → 7680px`).
+- [ ] Focus bàn phím rõ, `skip-link`, `aria-label` đầy đủ, tôn trọng `prefers-reduced-motion`, không lỗi console.
+- [ ] Ghi rõ nguồn/giấy phép/provenance; hiển thị nhãn "gợi ý AI, cần chuyên gia xác nhận" ở mọi màn hình AI.
+- [ ] Không đưa dữ liệu cá nhân, khóa API hay tọa độ nhạy cảm thô lên Git.
 
 ---
 
@@ -490,39 +688,41 @@ Một page đạt khi: đúng chức năng và role trong bảng mục 1; dữ l
 
 | Vai | Phạm vi | Sản phẩm bàn giao |
 |---|---|---|
-| Điều phối Ly Ly | Kiến trúc, ưu tiên, đối chiếu, tổng hợp, quyết định kỹ thuật được ủy quyền | Kế hoạch, ADR, nghiệm thu cuối |
-| UI/UX | Page, luồng, component, responsive, dark mode | Thiết kế + checklist visual |
-| Frontend Next.js | Route, component, SEO, accessibility | Code + test + ảnh chụp desktop/mobile |
-| Backend .NET 10 | API, Clean Architecture, auth RBAC+ABAC, OpenAPI | Code + test + contract |
-| Dữ liệu/PostGIS | Schema SQL versioned, Darwin Core, provenance, giấy phép | Migration + kiểm kê + checksum |
-| AI/Python | YOLO Jetson, router API, RAG, khai phá dữ liệu | Model card, benchmark, log siêu dữ liệu |
-| Rust worker | Tác vụ nặng, hàng đợi, media | Code + benchmark + giới hạn tài nguyên |
-| Siêu dữ liệu/Giám Sát | Sự kiện, dashboard, riêng tư, audit | Chỉ số + test âm riêng tư |
-| QA/Bảo mật | Test âm tọa độ, OWASP, CI đa stack, backup/restore | Báo cáo kiểm thử có bằng chứng |
-| Pháp lý/nội dung | Điều khoản, giấy phép đóng góp, hồ sơ đối tác | Dự thảo chờ luật sư/anh duyệt |
+| Điều phối Ly Ly | Kiến trúc, ưu tiên, đối chiếu, quyết định kỹ thuật được ủy quyền | Kế hoạch, ADR, nghiệm thu cuối |
+| UI/UX & Design Engineering | Token 9 màu, Bento layout, `emil-design-eng`, responsive 50 màn hình, dark mode | Thiết kế + báo cáo `check_50_screens.py` |
+| Frontend (`HTML Demo` / `Next.js`) | 149 trang mẫu, Ask Studio, component, SEO, WCAG 2.2 AA | PR kèm test + ảnh chụp đa tỷ lệ |
+| Backend `.NET 10` / Web Forms `4.8.1` | Clean Architecture, RBAC+ABAC 41 vai trò, OpenAPI, port từ HTML Demo | Code + test âm phân quyền/tọa độ |
+| Dữ liệu / PostGIS | Schema SQL versioned (48 bảng), Darwin Core, provenance, giấy phép 4 quyền | Migration + kiểm kê + checksum |
+| AI / Python | YOLOv12 Jetson (`EXP-002`/`EXP-003`), router API, RAG `BR-28`, khai phá dữ liệu | Model card, benchmark, log siêu dữ liệu |
+| Rust worker | Tác vụ nặng, hàng đợi outbox, xử lý media | Code + benchmark + giới hạn tài nguyên |
+| Siêu dữ liệu / Giám Sát | Sự kiện 6 nhóm siêu dữ liệu, dashboard, riêng tư, audit bất biến | Chỉ số + test âm riêng tư |
+| QA / Bảo mật | Test âm tọa độ 5×5 km, OWASP, CI đa stack, backup/restore | Báo cáo kiểm thử có bằng chứng |
+| Pháp lý / Nội dung | Điều khoản, giấy phép đóng góp, hồ sơ đối tác | Dự thảo chờ luật sư/anh Trí duyệt |
 
 ## III.2. Quy trình làm việc
 
-1. Đọc tài liệu tổng thể này và doc phân tích liên quan trước khi code; chưa đủ phân tích thì không coding.
-2. Việc lớn tách nhỏ theo milestone M0–M5, mỗi lát có đầu vào, đầu ra, nghiệm thu, phụ thuộc.
-3. Làm toàn bộ trên máy local trước: clone, code, test, benchmark, kiểm chứng rồi mới push.
-4. Fork Biosphere là main riêng; không gộp PR vào main gốc, không tự merge PR của anh Trí.
-5. Mỗi PR ghi vấn đề, cách sửa, cách kiểm chứng, ảnh hưởng dữ liệu/pháp lý/siêu dữ liệu.
-6. Không đăng thông tin cá nhân, mã bí mật, khóa API, tọa độ nhạy cảm; mã bí mật chỉ tham chiếu tên biến môi trường.
-7. AI chỉ đề xuất trong duyệt nội dung; người chịu trách nhiệm phê duyệt và ghi audit.
+1. Đọc tài liệu tổng thể này cùng bộ `docs/*.md` liên quan trước khi code; chưa rõ contract thì không tự đoán.
+2. Việc lớn tách nhỏ theo milestone `M0–M5`, mỗi lát có đầu vào, đầu ra, nghiệm thu và phụ thuộc rõ ràng.
+3. Làm và kiểm chứng toàn bộ trên local trước (`check.py`, `manifest_check.cjs`, `check_50_screens.py`, unit/integration test) rồi mới push.
+4. Fork Biosphere là main riêng; không gộp PR vào main gốc `MinhTriTM/wiki_insect_plant_SongCuuLong-A`, không tự merge PR của anh Trí.
+5. Mỗi PR ghi rõ: trang/module nào thay đổi, contract có đổi không, ảnh hưởng dữ liệu/pháp lý/siêu dữ liệu và cách kiểm chứng.
+6. Không đăng thông tin cá nhân, mã bí mật, khóa API hay tọa độ nhạy cảm; mã bí mật chỉ tham chiếu biến môi trường.
+7. AI chỉ đề xuất trong quy trình khoa học; con người phê duyệt và hệ thống ghi `AuditLog`.
 
-## III.3. Nghiệm thu
+## III.3. Tiêu chí nghiệm thu
 
-- Code chạy được kèm test; GUI kiểm desktop 1440 và mobile 390, không tràn ngang, không lỗi console.
-- API có OpenAPI, test âm làm mờ tọa độ và phân quyền đạt.
-- Dữ liệu có provenance, giấy phép bốn quyền, checksum đối chiếu.
-- AI có model card, gold set, đo độ trễ/chi phí/confidence trên hạ tầng thật.
-- Siêu dữ liệu có sự kiện, chỉ số, ranh giới đồng ý/ẩn danh/audit.
-- Tài liệu cập nhật cùng code; trạng thái ghi ngày giờ Asia/Saigon.
+- **GUI:** Đạt `tools/check.py` (0 lỗi), `tools/manifest_check.cjs` (0 lỗi), `tools/check_50_screens.py` (0 lỗi tràn ngang từ `240×240` đến `7680×4320`, 0 lỗi console); Dark Mode 3 tầng và tiếng Việt chuẩn dấu.
+- **API & Bảo mật:** Có OpenAPI, test âm làm mờ tọa độ `5×5 km`, chống tự duyệt `BR-06` và phân quyền RBAC/ABAC đạt.
+- **Dữ liệu:** Provenance rõ, giấy phép 4 quyền, checksum đối chiếu đầy đủ.
+- **AI:** Có model card, gold set, đo độ trễ/chi phí/confidence trên Jetson thật.
+- **Siêu dữ liệu:** Đủ 6 nhóm sự kiện, ranh giới đồng ý/ẩn danh/audit.
+- **Tài liệu:** Đồng bộ `biosphere-wiki-gui-spec.md` ↔ `biosphere-wiki-gui-spec.html` cùng mã nguồn; ghi ngày theo `Asia/Saigon`.
 
 ## Nguồn chứng cứ tổng thể
 
-- Docs phân tích 01–24: `prototype/clean-architecture-nextjs/docs/phan-tich/` trong fork Biosphere Wiki ĐBSCL.
-- Thảo luận và quyết định anh Trí – Ly Ly ngày 17/12/2026, ghi trong bộ nhớ dự án.
-- HTML demo: https://lylytm.github.io/wiki-dbscl-html-demo/ và PR HTML #1.
-- Kiểm kê DB M0 chỉ đọc và sửa IsPrimary ở fork, doc 24.
+- Mã nguồn `wiki-dbscl-html-demo` (nhánh `feat/wiki-168-pages-2026`, commit `ae78e6f` ngày 19/12/2026): `js/manifest.js`, `js/roles.js`, `js/data.js`, `js/wiki-store.js`, `js/rbac-shell.js`, `js/ask-studio.js`, `css/fluid.css`, `css/stitch-bridge.css`, `css/ask-studio.css`, `tools/check.py`, `tools/check_50_screens.py`.
+- Tài liệu trong `docs/`: `docs/DESIGN-SYSTEM-CONTRACT.md`, `docs/KIEN-TRUC-THONG-TIN.md`, `docs/NGHIEM-THU-GUI.md`, `docs/PAGE-FUNCTION-ROLE-MAP.md`, `docs/PORT-TO-NET10.md`, `docs/PORT-TO-NET481.md`, `docs/RESPONSIVE-50-SCREENS.md`.
+- Docs phân tích 01–24 (`prototype/clean-architecture-nextjs/docs/phan-tich/`) và quyết định anh Trí – Ly Ly ngày 17/12/2026.
+- Demo trực tuyến: `https://lylytm.github.io/wiki-dbscl-html-demo/`.
+
+*Hết đặc tả. Bản HTML cùng nội dung & chuẩn Palette 9 màu: `biosphere-wiki-gui-spec.html`.*
