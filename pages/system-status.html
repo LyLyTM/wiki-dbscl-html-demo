@@ -148,6 +148,18 @@ globalThis.tailwind.config = {
             </p>
           </div>
         </section>
+
+        <section class="ds-card flex flex-col gap-3 min-w-0" aria-labelledby="arch-title">
+          <span class="ds-badge ds-badge--mono w-fit">KIẾN TRÚC ĐÍCH · MULTI-PLANE &amp; AUTONOMOUS</span>
+          <h2 id="arch-title" class="font-headline text-xl font-semibold text-on-surface">6 Plane: Zero-Load là lớp thực thi chính sách</h2>
+          <p class="text-sm text-on-surface-muted max-w-[78ch]">External/User, Security &amp; Governance, Data, Edge/Field (Jetson + offline thực địa), Data Governance (provenance, giấy phép, tọa độ nhạy cảm) và Control + Observability. Zero-Load Navigation Manifest là quyết định chính sách đã biên dịch cho từng phiên: không nút, không DOM, không bundle, API kiểm tra lại.</p>
+          <div class="wiki-grid-auto">
+            <div class="ds-card flex flex-col gap-1"><strong class="text-sm">Nấc 1 · Nền móng sạch</strong><span class="text-xs text-on-surface-muted">Modular monolith .NET 10, outbox PostgreSQL, OpenTelemetry, feature flag, admin tách scope.</span></div>
+            <div class="ds-card flex flex-col gap-1"><strong class="text-sm">Nấc 2 · Tách plane</strong><span class="text-xs text-on-surface-muted">NATS JetStream, OpenFGA ReBAC, GitOps/canary theo SLO, đồng bộ offline idempotent.</span></div>
+            <div class="ds-card flex flex-col gap-1"><strong class="text-sm">Nấc 3 · Tự trị có guardrail</strong><span class="text-xs text-on-surface-muted">Self-healing chỉ việc đảo ngược được, shadow traffic, chaos drill, xuất Darwin Core/GBIF.</span></div>
+          </div>
+          <p class="text-xs text-on-surface-muted">Tài liệu đầy đủ: <code class="font-mono">docs/KIEN-TRUC-MULTI-PLANE-SIEU-CAP.md</code> trong repo demo. Role máy chỉ đề xuất, không tự duyệt; tọa độ loài nhạy cảm được generalize trước khi công khai.</p>
+        </section>
       </div>
     </div>
   </main>
