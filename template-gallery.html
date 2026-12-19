@@ -183,7 +183,7 @@
     .stage {
       position: relative;
       width: 100%;
-      height: 440px;
+      height: 520px;
       background: var(--bg);
       overflow: hidden;
       display: flex;
@@ -274,44 +274,44 @@
       var TEMPLATES = [
         {
           slug: 'biosphere-default',
-          name: 'Biosphere UX 2.0 · Split Atlas',
+          name: '00 · Split Atlas (Mặc định UX 2.0)',
           branch: 'feat/wiki-168-pages-2026',
-          desc: 'Bố cục chuẩn 2 cột (Chữ trái · Spotlight phải), Persona Tabs, Live Search Dropdown & lưới thẻ 4:3 cân đối.',
+          desc: 'Bố cục chuẩn 2 cột + Live Search Dropdown + Hero Spotlight + 4 tab Chân dung + Quick-Preview Drawer.',
           colors: ['#0D6847', '#188058', '#52A882', '#161B19', '#FAF6ED', '#C94040']
         },
         {
           slug: 'botanical-editorial',
-          name: '01 · Tạp Chí Masthead Bảo Tàng',
+          name: '01 · Báo In 3 Cột · THE MEKONG NATURALIST',
           branch: 'template/01-botanical-editorial',
-          desc: 'LAYOUT: Masthead 2 tầng kẻ đôi · Hero 1 cột ảnh bìa 21:9 · Đẩy Tiêu bản lên trước Bản đồ · Thẻ ngang 2 cột.',
+          desc: 'KHÁC ~85%: Đầu báo Serif 3 phần, trang nhất 3 cột kẻ dọc, bài đinh có Drop Cap, thẻ Herbarium & phụ trương 4 cột.',
           colors: ['#1B5E3F', '#24734D', '#A86428', '#1A1F1B', '#F6F1E7', '#B33A3A']
         },
         {
           slug: 'swiss-precision-atlas',
-          name: '02 · Trạm Dữ Liệu Sidebar Trái',
+          name: '02 · App 3 Ngăn · Bảng 36 Loài + Inspector',
           branch: 'template/02-swiss-precision-atlas',
-          desc: 'LAYOUT: Sidebar trái 244px cố định · Ẩn ảnh Hero lớn · Đẩy Bản đồ & KPI lên đầu · Tiêu bản dạng Bảng dòng ngang.',
+          desc: 'KHÁC ~90%: Sidebar trái 244px + Bảng sống 36 loài (lọc/sort cột) + Ngăn Inspector phải xem chi tiết & Watchlist tức thì.',
           colors: ['#0B4F8C', '#1565A8', '#0E8A7D', '#111518', '#F4F6F9', '#C83232']
         },
         {
           slug: 'nocturne-field-observatory',
-          name: '03 · Đài Quan Sát Radar Đêm',
+          name: '03 · Radar Cockpit Đêm · 3 Cột + Bản Đồ Lớn',
           branch: 'template/03-nocturne-field-observatory',
-          desc: 'LAYOUT: Header nổi Glass Pill · Thanh HUD Telemetry · Đẩy số liệu sát Hero · Thẻ ảnh nền Filmstrip Overlay.',
+          desc: 'KHÁC ~90%: Màn hình radar đêm 3 cột (Signal Scanner · Bản đồ ĐBSCL 2026 phát quang · Telemetry) + dải Filmstrip đáy.',
           colors: ['#4ADEA8', '#1F9D6E', '#38BDF8', '#ECF3EE', '#0B1210', '#E05252']
         },
         {
           slug: 'mekong-neo-brutalist',
-          name: '04 · Poster Zine Đảo Chiều',
+          name: '04 · Poster Zine · Chơi Live Mini-Quiz + Tem',
           branch: 'template/04-mekong-neo-brutalist',
-          desc: 'LAYOUT: Header khối viền đen · Ticker vàng phù sa · Hero đảo Ảnh TRÁI / Chữ PHẢI · Thẻ đầu phóng to Span-2.',
+          desc: 'KHÁC ~90%: Nền dot-grid, Poster vàng rực, widget Mini-Quiz 30 câu chấm điểm sống ngay trang chủ & bộ tem tiêu bản.',
           colors: ['#0E6B46', '#158458', '#D99B26', '#141615', '#FBF7EC', '#D13B3B']
         },
         {
           slug: 'soft-organic-glass',
-          name: '05 · Search-First Đảo Kính Mờ',
+          name: '05 · Discovery kiểu Airbnb · Tim + Bản Đồ',
           branch: 'template/05-soft-organic-glass',
-          desc: 'LAYOUT: Header đảo nổi · Tìm kiếm viên thuốc giữa màn · 8 nút icon pill danh mục nhanh · Thẻ ảnh đứng Portrait 3:4.',
+          desc: 'KHÁC ~85%: Thanh tìm kiếm 3 ngăn, 9 icon cuộn ngang, lưới ảnh dọc 4:5 có nút ♥ lưu Watchlist & nút nổi Hiện bản đồ ĐBSCL.',
           colors: ['#0F6D66', '#168A7E', '#5BC0A8', '#10211E', '#F2F7F4', '#D04848']
         }
       ];
@@ -344,7 +344,7 @@
             st.classList.remove('is-mobile');
             var w = st.clientWidth || 600;
             var scale = Math.min(1, w / DESK_W);
-            var h = st.clientHeight || 440;
+            var h = st.clientHeight || 520;
             iframe.style.position = 'absolute';
             iframe.style.top = '0';
             iframe.style.left = '0';

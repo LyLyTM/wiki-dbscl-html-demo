@@ -2047,6 +2047,9 @@
       }
     }
     syncTemplateChrome(tpl.slug);
+    if (window.WIKI_TEMPLATE_ENGINES && typeof window.WIKI_TEMPLATE_ENGINES.mount === 'function') {
+      window.WIKI_TEMPLATE_ENGINES.mount(tpl.slug);
+    }
     var dockSel = document.getElementById('wiki-dock-tpl-select');
     if (dockSel && dockSel.value !== tpl.slug) dockSel.value = tpl.slug;
     document.querySelectorAll('.wiki-tpl-opt[data-tpl-slug]').forEach(function (btn) {
