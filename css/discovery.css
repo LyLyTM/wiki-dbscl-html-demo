@@ -1,20 +1,22 @@
 .discover-paths {display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:16px;margin:28px 0 48px}
-.discover-paths a {position:relative;isolation:isolate;display:flex;align-items:end;background:#161B19;color:#FFFFFF;border-radius:var(--radius);overflow:hidden;min-height:clamp(180px,19vw,280px);padding:24px;font:600 clamp(1.6rem,2.5vw,2.25rem)/1.1 var(--font-serif)}
+.discover-paths > * {min-width:0}
+.discover-paths a {position:relative;isolation:isolate;display:flex;align-items:end;background:#161B19;color:#FFFFFF;border-radius:var(--radius);overflow:hidden;min-height:clamp(180px,19vw,280px);padding:24px;font:600 clamp(1.25rem,2.5vw,2.25rem)/1.1 var(--font-serif);overflow-wrap:anywhere}
 .discover-paths img,.discover-paths a::before {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
 .discover-paths a::before {content:"";z-index:-1;background:linear-gradient(transparent 22%,color-mix(in srgb,#161B19 84%,transparent))}
 .discover-paths img,.species-hit,.directory-results a {transition:transform .24s var(--ease-out),background-color .16s ease}
 .directory-head {margin-bottom:20px}
 .directory-head h2 {margin-right:auto}
-.directory-head .ds-input {max-width:390px}
+.directory-head .ds-input {max-width:min(390px,100%);width:100%}
 #directory-groups {gap:8px}
 #directory-groups button {min-height:44px}
 p#result-count {color:var(--muted);margin:22px 0;font-size:.9rem}
-.directory-results {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,365px),1fr));column-gap:26px;align-items:stretch}
-.directory-results a {display:flex;gap:14px;border-top:1px solid var(--border);padding:22px 6px}
+.directory-results {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));column-gap:26px;align-items:stretch}
+.directory-results a {display:flex;gap:14px;border-top:1px solid var(--border);padding:22px 6px;min-width:0;overflow-wrap:anywhere}
 .directory-results a span,.directory-results a small,.species-hit small {color:var(--primary-strong)}
 .directory-results a small {margin-left:auto;font-family:var(--font-mono)}
 .directory-results p,.species-hit p {font-size:.9rem;line-height:1.65;color:var(--muted);margin-top:6px}
-.species-finder {display:grid;grid-template-columns:minmax(240px,302px) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start;margin-top:32px}
+.species-finder {display:grid;grid-template-columns:minmax(min(240px,100%),302px) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start;margin-top:32px;min-width:0}
+.species-finder > * {min-width:0}
 #search-controls,#save-form {display:grid;gap:14px;padding:22px;background:var(--surface);border-radius:var(--radius);border:1px solid var(--border)}
 #search-controls .next-row {justify-content:space-between}
 #search-controls h2 {font-size:1.65rem}
@@ -22,7 +24,7 @@ p#result-count {color:var(--muted);margin:22px 0;font-size:.9rem}
 #search-controls :is(select,input), #save-form input {font-size:1rem;min-height:44px}
 #save-dialog {margin:auto;width:min(92vw,430px);background:var(--surface);color:var(--ink);border-radius:var(--radius);padding:0}
 #save-dialog::backdrop {background:color-mix(in srgb,#161B19 60%,transparent)}
-.species-finder .next-grid {grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr))}
+.species-finder .next-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr))}
 .species-hit {border-radius:var(--radius);overflow:hidden;background:var(--surface);border:1px solid var(--border)}
 .species-hit img {width:100%;height:165px;object-fit:cover}
 .species-hit div {padding:18px}
@@ -44,3 +46,34 @@ p#result-count {color:var(--muted);margin:22px 0;font-size:.9rem}
 .taxon-plate em {font:italic 1.8rem var(--font-serif)}
 .directory-results a small {white-space:nowrap;flex:none}
 .directory-results a > div {min-width:0}
+
+/* Màn hình nhỏ dưới 380px (240px–360px, Fold cover): bộ lọc chuyển 1 cột dễ thao tác */
+@media(max-width:380px) {
+  #search-controls {grid-template-columns:minmax(0,1fr);padding:12px;gap:10px}
+  #search-controls h2 {font-size:1.3rem}
+  #search-controls :is(select,input), #save-form input {min-height:40px;font-size:.9rem}
+  #save-form {padding:12px;gap:10px}
+  .discover-paths {gap:10px;margin:16px 0 28px}
+  .discover-paths a {min-height:104px;padding:12px;font-size:1.18rem}
+  .species-hit div {padding:12px}
+  .species-hit img,.species-hit .taxon-plate {height:136px}
+  .taxon-plate em {font-size:1.35rem}
+}
+@media(max-width:340px) {
+  .directory-results a {flex-wrap:wrap;gap:8px;padding:14px 4px}
+  .directory-results a small {margin-left:0}
+}
+
+/* Màn hình xoay ngang ngắn dẹt */
+@media(max-height:500px) {
+  .discover-paths a {min-height:clamp(104px,34dvh,170px);padding:14px}
+  .species-hit img,.species-hit .taxon-plate {height:132px}
+}
+
+/* Màn hình rộng & Ultrawide / 4K / 8K: bung tự do lấp đầy bề ngang */
+@media(min-width:1500px) {
+  .discover-paths {grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+}
+@media(min-width:2100px) {
+  .species-finder {grid-template-columns:minmax(280px,340px) minmax(0,1fr)}
+}

@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="vi"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Hỏi đáp AI có nguồn (RAG) · Biosphere Wiki ĐBSCL</title>
+  <title>Trợ lý Chat AI Đa Phương Thức, Camera/Video &amp; Diễn đàn · Biosphere Wiki ĐBSCL</title>
   <link rel="stylesheet" href="../css/fluid.css">
   <link rel="stylesheet" href="../assets/styles/4f4e3e60.css">
   <link rel="stylesheet" href="../assets/fonts/fonts.css">
@@ -71,15 +71,7 @@ globalThis.tailwind.config = {
       transitionDuration: {
         'state-change': '150ms',
         'surface-enter': '240ms',
-      },
-      transitionDelay: {
-        'state-change': '0ms',
-        'surface-enter': '0ms',
-      },
-      transitionTimingFunction: {
-        'state-change': 'ease-out',
-        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
-      },
+      }
     },
   },
 };
@@ -104,6 +96,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     }
   </style>
   <link rel="stylesheet" href="../css/camera.css">
+  <link rel="stylesheet" href="../css/ask-studio.css">
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
 
@@ -140,316 +133,525 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </header>
 
   <main id="ai-qa" data-default-mode="ask" class="flex-1 pb-2xl" tabindex="-1">
-    <!-- Page Header -->
+    <!-- Page Header gọn gàng theo chuẩn AI Studio -->
     <section class="border-b border-outline bg-surface-card/60">
-      <div class="max-w-[1360px] mx-auto px-4 sm:px-xl py-lg flex flex-col lg:flex-row lg:items-end justify-between gap-lg">
-        <div class="flex flex-col gap-xs">
+      <div class="max-w-[1360px] mx-auto px-4 sm:px-xl py-md flex flex-col lg:flex-row lg:items-center justify-between gap-md">
+        <div class="flex flex-col gap-0.5 min-w-0">
           <nav aria-label="Breadcrumb" class="flex items-center gap-xs font-body text-label-sm text-on-surface-muted">
             <a href="../index.html" class="hover:text-primary-strong">Trang chủ</a>
             <span aria-hidden="true">›</span>
-            <span class="text-on-surface font-medium">Hỏi đáp Tri thức RAG có nguồn</span>
+            <span class="text-on-surface font-medium">Biosphere Gemini AI · Camera/Video &amp; Diễn đàn</span>
           </nav>
-          <h1 class="font-headline text-headline-lg text-on-surface">
-            Hỏi đáp Tri thức Sinh học ĐBSCL (RAG Có Trích dẫn)
+          <h1 class="font-headline text-headline-md sm:text-headline-lg text-on-surface">
+            Không gian Chat AI Đa Phương Thức &amp; Diễn đàn Định danh ĐBSCL
           </h1>
-          <p class="font-body text-body-md text-on-surface-muted text-balance">
-            Tra cứu giải đáp học thuật gắn nguồn DOI, quy trình IPM và kết hợp nhận diện ảnh AI theo khóa định loại hình thái học
-          </p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-sm shrink-0">
-          <a href="identify.html" class="inline-flex items-center gap-xs px-md py-xs min-h-10 rounded bg-surface-card border border-outline text-on-surface hover:border-primary font-body text-label-lg transition-colors">
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">center_focus_strong</span>
-            <span>Trang Nhận diện ảnh AI</span>
+        <div class="flex flex-wrap items-center gap-xs shrink-0">
+          <a href="identify.html" class="inline-flex items-center gap-xs px-md py-xs min-h-9 rounded-full bg-surface-card border border-outline text-on-surface hover:border-primary font-body text-label-sm transition-colors">
+            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">center_focus_strong</span>
+            <span>Nhận diện chuyên sâu</span>
           </a>
-          <a href="contribute.html" data-rbac-page="P34" class="inline-flex items-center gap-xs px-md py-xs min-h-10 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg transition-colors">
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_a_photo</span>
-            <span>Gửi quan sát thực địa</span>
-          </a>
-          <a href="review.html" data-rbac-page="P39" class="inline-flex items-center gap-xs px-md py-xs min-h-10 rounded bg-surface-card border border-outline text-on-surface hover:border-primary font-body text-label-lg transition-colors">
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">fact_check</span>
-            <span>Kiểm duyệt 4 mắt</span>
+          <a href="contribute.html" data-rbac-page="P34" class="inline-flex items-center gap-xs px-md py-xs min-h-9 rounded-full bg-primary text-on-primary hover:bg-primary-strong font-body text-label-sm transition-colors">
+            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">add_a_photo</span>
+            <span>Gửi mẫu 4 mắt</span>
           </a>
         </div>
       </div>
     </section>
 
-    <div class="max-w-[1360px] mx-auto px-4 sm:px-xl py-lg flex flex-col gap-lg">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-xl py-md flex flex-col gap-lg">
 
-      <!-- Thanh chuyển chế độ Hỏi đáp RAG / Nhận diện ảnh AI -->
-      <div class="flex flex-wrap items-center justify-between gap-md border-b border-outline pb-sm">
-        <div class="flex flex-wrap items-center gap-xs" role="tablist" aria-label="Chế độ làm việc AI">
-          <button type="button" role="tab" aria-selected="true" data-mode="ask" class="ai-mode-tab px-lg py-xs rounded-full bg-primary text-on-primary font-body text-label-lg transition-colors">Hỏi đáp</button>
-          <button type="button" role="tab" aria-selected="false" data-mode="identify" class="ai-mode-tab px-lg py-xs rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary font-body text-label-lg transition-colors">Nhận diện</button>
-          <button type="button" role="tab" aria-selected="false" data-mode="both" class="ai-mode-tab px-lg py-xs rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary font-body text-label-lg transition-colors">Xem cả hai</button>
+      <!-- Thanh chuyển 4 chế độ: Chat AI (Gemini) · Camera & Video AI · Diễn đàn Cộng đồng · Xem tất cả -->
+      <div class="flex flex-wrap items-center justify-between gap-sm border-b border-outline pb-sm">
+        <div class="flex flex-wrap items-center gap-xs" role="tablist" aria-label="Chế độ làm việc AI và Diễn đàn">
+          <button type="button" role="tab" aria-selected="true" data-mode="ask" class="ai-mode-tab inline-flex items-center gap-xs px-md py-xs rounded-full bg-primary text-on-primary font-body text-label-lg transition-colors">
+            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">auto_awesome</span>
+            <span>Chat AI (Gemini)</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-mode="identify" class="ai-mode-tab inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary font-body text-label-lg transition-colors">
+            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">videocam</span>
+            <span>Camera &amp; Video AI</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-mode="forum" class="ai-mode-tab inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary font-body text-label-lg transition-colors">
+            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">forum</span>
+            <span>Diễn đàn</span>
+            <span id="forum-tab-count" class="px-xs py-0.5 rounded-full bg-surface border border-outline font-mono text-mono-sm text-primary-strong">4</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-mode="both" class="ai-mode-tab inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary font-body text-label-lg transition-colors">
+            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">dashboard_customize</span>
+            <span>Xem tất cả</span>
+          </button>
         </div>
-        <span class="font-mono text-mono-sm text-primary-strong">100% trích dẫn đối chiếu kho loài BR-02</span>
+        <span class="font-mono text-mono-sm text-primary-strong">RAG có nguồn DOI (BR-28) · Hỗ trợ Ảnh &amp; Video Keyframes</span>
       </div>
 
-      <!-- 1. Hỏi đáp Tri thức có nguồn (Mặc định mở trên ask.html) -->
-      <section id="panel-ai-ask" class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-start">
+      <!-- ===================================================================
+           1. CHATBOX ĐA PHƯƠNG THỨC CHUẨN GEMINI WEB (#panel-ai-ask)
+           =================================================================== -->
+      <section id="panel-ai-ask" aria-label="Không gian trò chuyện Biosphere Gemini AI">
+        <div id="gem-workspace" class="gem-workspace">
 
-        <!-- Left 8 cols: Verified Q&A Feed with Inline Citations -->
-        <div id="qa-feed-list" class="lg:col-span-8 min-w-0 flex flex-col gap-md">
-          <div class="flex flex-wrap items-center justify-between gap-sm">
-            <div class="flex flex-wrap items-center gap-xs">
-              <button type="button" data-qa-filter="all" class="qa-filter-btn px-md py-xs rounded-full bg-primary text-on-primary font-body text-label-sm">Tất cả</button>
-              <button type="button" data-qa-filter="Côn trùng" class="qa-filter-btn px-md py-xs rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary font-body text-label-sm">Côn trùng &amp; IPM</button>
-              <button type="button" data-qa-filter="IUCN" class="qa-filter-btn px-md py-xs rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary font-body text-label-sm">Bảo tồn IUCN</button>
-              <button type="button" data-qa-filter="Bệnh lý" class="qa-filter-btn px-md py-xs rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary font-body text-label-sm">Bệnh lý cây trồng</button>
-            </div>
-            <span class="font-mono text-mono-sm text-on-surface-muted">100% câu trả lời gắn nguồn DOI / Viện Lúa</span>
-          </div>
-
-          <!-- Q&A Card 1 -->
-          <article class="qa-card bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-md soft-card" data-topic="Côn trùng học &amp; IPM">
-            <div class="flex flex-wrap items-center justify-between gap-sm">
-              <span class="px-xs py-0.5 rounded bg-primary/10 text-primary-strong font-body text-label-sm">Côn trùng học &amp; IPM</span>
-              <span class="font-mono text-mono-sm text-on-surface-muted">QA-2026-0418 · 14/03/2026</span>
-            </div>
-            <h2 class="font-headline text-title-lg text-on-surface">
-              Cách phân biệt rầy nâu (<em class="italic">Nilaparvata lugens</em>) và rầy lưng trắng (<em class="italic">Sogatella furcifera</em>) ở tuổi 3–4 trên ruộng lúa Đông Xuân?
-            </h2>
-            <p class="font-body text-body-md text-on-surface text-pretty">
-              Ở giai đoạn ấu trùng tuổi 3–4, rầy nâu có màu nâu sẫm đồng nhất với vệt trắng mờ hình chữ V ngược ở đốt ngực; trong khi rầy lưng trắng có dải sọc trắng chạy dọc rõ nét giữa lưng ngực và bụng, kèm các đốm đen hai bên hông <a href="species.html?id=ray-nau" class="font-mono text-mono-sm text-primary-strong underline">[1]</a>. Khi mật độ rầy nâu dưới 1.500 con/m² và có sự hiện diện của nhện sói (<em class="italic">Pardosa pseudoannulata</em>) tỷ lệ ≥ 1:5, khuyến cáo không phun thuốc hóa học phổ rộng để bảo tồn thiên địch <a href="references.html" class="font-mono text-mono-sm text-primary-strong underline">[2]</a>.
-            </p>
-            <div class="pt-sm border-t border-outline flex flex-wrap items-center justify-between gap-sm">
-              <span class="font-body text-label-sm text-on-surface-muted">Trả lời &amp; Thẩm định: <strong class="text-on-surface font-medium">TS. Nguyễn Văn An</strong> (Viện Lúa ĐBSCL)</span>
-              <div class="flex flex-wrap items-center gap-sm font-mono text-mono-sm text-primary-strong">
-                <a href="species.html?id=ray-nau" class="hover:underline">[1] Hồ sơ Rầy nâu</a>
-                <a href="references.html" class="hover:underline">[2] Quy trình IPM 2025</a>
-              </div>
-            </div>
-          </article>
-
-          <!-- Q&A Card 2 -->
-          <article class="qa-card bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-md soft-card" data-topic="Bảo tồn IUCN VU">
-            <div class="flex flex-wrap items-center justify-between gap-sm">
-              <span class="px-xs py-0.5 rounded bg-error text-on-error font-body text-label-sm">Bảo tồn IUCN VU</span>
-              <span class="font-mono text-mono-sm text-on-surface-muted">QA-2026-0412 · 09/03/2026</span>
-            </div>
-            <h2 class="font-headline text-title-lg text-on-surface">
-              Vì sao tọa độ quan sát Sếu đầu đỏ tại Tràm Chim bị làm mờ bán kính 5 km đối với tài khoản Khách?
-            </h2>
-            <p class="font-body text-body-md text-on-surface text-pretty">
-              Sếu đầu đỏ phương Đông (<em class="italic">Grus antigone sharpii</em>) thuộc nhóm Sắp nguy cấp (IUCN VU) với số lượng cá thể về Tràm Chim còn hạn chế. Theo chính sách kiểm soát truy cập theo thuộc tính (ABAC) của hệ thống, mọi tọa độ GPS gốc của loài nhóm VU/EN/CR được tự động làm tròn và phủ vùng đệm 5 km khi hiển thị cho Khách hoặc Thành viên phổ thông nhằm phòng tránh săn bắt trái phép <a href="map.html" class="font-mono text-mono-sm text-primary-strong underline">[1]</a> <a href="references.html" class="font-mono text-mono-sm text-primary-strong underline">[2]</a>.
-            </p>
-            <div class="pt-sm border-t border-outline flex flex-wrap items-center justify-between gap-sm">
-              <span class="font-body text-label-sm text-on-surface-muted">Trả lời &amp; Thẩm định: <strong class="text-on-surface font-medium">TS. Lê Thị Minh</strong> (Ban Bảo tồn ĐBSCL)</span>
-              <div class="flex flex-wrap items-center gap-sm font-mono text-mono-sm text-primary-strong">
-                <a href="map.html" class="hover:underline">[1] Bản đồ Atlas</a>
-                <a href="references.html" class="hover:underline">[2] Quy chế ABAC ĐBSCL</a>
-              </div>
-            </div>
-          </article>
-
-          <!-- Q&A Card 3 -->
-          <article class="qa-card bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-md soft-card" data-topic="Bệnh lý cây trồng">
-            <div class="flex flex-wrap items-center justify-between gap-sm">
-              <span class="px-xs py-0.5 rounded bg-primary/10 text-primary-strong font-body text-label-sm">Bệnh lý cây trồng</span>
-              <span class="font-mono text-mono-sm text-on-surface-muted">QA-2026-0398 · 02/03/2026</span>
-            </div>
-            <h2 class="font-headline text-title-lg text-on-surface">
-              Dấu hiệu nhận biết sớm bệnh Đạo ôn lá (<em class="italic">Pyricularia oryzae</em>) trong điều kiện sương đêm vụ Đông Xuân?
-            </h2>
-            <p class="font-body text-body-md text-on-surface text-pretty">
-              Vết bệnh điển hình ban đầu là chấm nhỏ xanh lục nhạt sau chuyển sang hình thoi hai đầu nhọn, tâm xám tro và viền nâu đỏ <a href="species.html?id=dao-on" class="font-mono text-mono-sm text-primary-strong underline">[1]</a>. Khi phát hiện mật độ vết bệnh mới tăng sau đợt sương lạnh kéo dài, cần ngừng bón phân đạm đơn và giữ mực nước ổn định trên ruộng <a href="references.html" class="font-mono text-mono-sm text-primary-strong underline">[2]</a>.
-            </p>
-            <div class="pt-sm border-t border-outline flex flex-wrap items-center justify-between gap-sm">
-              <span class="font-body text-label-sm text-on-surface-muted">Trả lời &amp; Thẩm định: <strong class="text-on-surface font-medium">PGS.TS. Phạm Hữu Tài</strong> (ĐH Cần Thơ)</span>
-              <div class="flex flex-wrap items-center gap-sm font-mono text-mono-sm text-primary-strong">
-                <a href="species.html?id=dao-on" class="hover:underline">[1] Hồ sơ Đạo ôn</a>
-                <a href="references.html" class="hover:underline">[2] Tài liệu bệnh hại lúa</a>
-              </div>
-            </div>
-          </article>
-        </div>
-
-        <!-- Right 4 cols: Ask Question Form -->
-        <aside class="lg:col-span-4 min-w-0 bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-md soft-card">
-          <h2 class="font-headline text-headline-md text-on-surface">Đặt câu hỏi cho Chuyên gia</h2>
-          <p class="font-body text-body-md text-on-surface-muted">
-            Câu hỏi sẽ được đối chiếu với kho tài liệu Darwin Core, trả lời tức thì bằng RAG và gán chuyên gia phản biện theo nhóm loài.
-          </p>
-
-          <div class="flex flex-col gap-xs">
-            <span class="font-body text-label-sm font-medium text-on-surface">Gợi ý câu hỏi nhanh:</span>
-            <div class="flex flex-wrap gap-xs">
-              <button type="button" data-prompt="Vai trò của nhện sói trong kiểm soát rầy nâu trên ruộng lúa An Giang?" class="qa-quick-prompt px-sm py-xs rounded-full bg-surface border border-outline hover:border-primary font-body text-label-sm text-on-surface text-left transition-colors">Nhện sói diệt rầy nâu</button>
-              <button type="button" data-prompt="Sinh thái và phân bố cây Đước đôi tại rừng ngập mặn Cà Mau?" class="qa-quick-prompt px-sm py-xs rounded-full bg-surface border border-outline hover:border-primary font-body text-label-sm text-on-surface text-left transition-colors">Đước đôi Cà Mau</button>
-              <button type="button" data-prompt="Lúa mùa nổi thích nghi với mùa nước nổi như thế nào?" class="qa-quick-prompt px-sm py-xs rounded-full bg-surface border border-outline hover:border-primary font-body text-label-sm text-on-surface text-left transition-colors">Lúa mùa nổi ĐBSCL</button>
-            </div>
-          </div>
-
-          <form id="qa-ask-form" class="flex flex-col gap-md">
-            <div class="flex flex-col gap-xs">
-              <label for="qa-topic" class="font-body text-label-sm font-medium text-on-surface">Nhóm sinh vật liên quan</label>
-              <select id="qa-topic" class="px-md py-xs min-h-10 rounded border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                <option>Côn trùng &amp; Sâu hại lúa</option>
-                <option>Thiên địch có ích</option>
-                <option>Thực vật ngập mặn &amp; Đất ngập nước</option>
-                <option>Nấm &amp; Bệnh lý cây trồng</option>
-              </select>
-            </div>
-
-            <div class="flex flex-col gap-xs">
-              <label for="qa-question" class="font-body text-label-sm font-medium text-on-surface">Nội dung câu hỏi</label>
-              <textarea id="qa-question" rows="4" placeholder="Mô tả triệu chứng, tên loài, địa điểm tỉnh và giai đoạn sinh trưởng..." class="p-md rounded border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"></textarea>
-            </div>
-
-            <button id="qa-submit-btn" type="button" class="inline-flex items-center justify-center gap-xs px-lg py-xs min-h-10 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg transition-colors">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
-              <span>Gửi câu hỏi có nguồn</span>
+          <!-- Sidebar Lịch sử Hội thoại kiểu Gemini Web -->
+          <aside id="gem-sidebar" class="gem-sidebar is-mobile-hidden" aria-label="Lịch sử cuộc trò chuyện">
+            <button type="button" id="gem-new-chat" class="gem-new-btn">
+              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">add</span>
+              <span>Cuộc trò chuyện mới</span>
             </button>
-          </form>
-        </aside>
 
+            <div class="flex items-center justify-between px-xs">
+              <span class="font-mono text-mono-sm text-on-surface-muted">GẦN ĐÂY</span>
+              <button type="button" id="gem-export-md" class="font-mono text-mono-sm text-primary-strong hover:underline">Xuất .md</button>
+            </div>
+
+            <div id="gem-thread-list" class="gem-thread-list"></div>
+
+            <div class="pt-sm border-t border-outline flex flex-col gap-xs font-body text-label-sm text-on-surface-muted">
+              <div class="flex items-center gap-xs text-primary-strong font-medium">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">verified_user</span>
+                <span>Chính sách Tri thức BR-02</span>
+              </div>
+              <p>Mọi câu trả lời đều đối chiếu kho loài đã duyệt 4 mắt; AI không tự xuất bản hồ sơ khoa học (BR-06).</p>
+            </div>
+          </aside>
+
+          <!-- Khung Chat Chính + Floating Omnibox -->
+          <div class="gem-main">
+            <!-- Topbar của Chatbox -->
+            <div class="gem-topbar">
+              <div class="flex flex-wrap items-center gap-xs min-w-0">
+                <button type="button" id="gem-toggle-sidebar" class="gem-tool-btn" aria-label="Đóng mở thanh lịch sử hội thoại">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dock_to_right</span>
+                  <span class="hidden sm:inline">Lịch sử</span>
+                </button>
+                <div class="gem-model-pill">
+                  <span class="material-symbols-outlined text-[17px] text-primary-strong" aria-hidden="true">auto_awesome</span>
+                  <label for="gem-model-select" class="sr-only">Chọn chế độ mô hình AI</label>
+                  <select id="gem-model-select" class="gem-model-select">
+                    <option value="gemini-rag">Biosphere Gemini · RAG + DOI</option>
+                    <option value="gemini-vision">YOLOv12 · Phân tích Ảnh &amp; Video</option>
+                    <option value="gemini-ipm">Cố vấn IPM Đồng ruộng</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-xs">
+                <span class="font-mono text-mono-sm text-on-surface-muted hidden md:inline">Đính kèm trực tiếp: Ảnh · Video · Camera</span>
+              </div>
+            </div>
+
+            <!-- Vùng hiển thị Màn hình chào hoặc Luồng tin nhắn -->
+            <div id="gem-canvas" class="gem-canvas">
+              <!-- Empty State kiểu Gemini Web -->
+              <div id="gem-welcome" class="gem-welcome">
+                <div class="flex flex-col gap-xs">
+                  <h2 class="gem-greeting-title">Xin chào, hôm nay chúng ta khảo sát gì ở ĐBSCL?</h2>
+                  <p class="gem-greeting-sub">
+                    Hỏi đáp học thuật gắn nguồn DOI, chụp ảnh / quay hoặc tải lên đoạn video thực địa để trích xuất khung hình nhận diện loài, hoặc chuyển thẳng câu hỏi ra Diễn đàn chuyên gia.
+                  </p>
+                </div>
+
+                <div class="gem-starter-grid">
+                  <button type="button" class="gem-starter-card" data-gem-starter="Phân tích đoạn video thực địa này và đánh giá tương quan Rầy nâu – Nhện sói trên ruộng lúa." data-gem-sample="video">
+                    <span class="gem-starter-icon"><span class="material-symbols-outlined text-[19px]" aria-hidden="true">movie</span></span>
+                    <div>
+                      <strong class="font-body text-title-md text-on-surface block mb-1">Phân tích Video thực địa mẫu</strong>
+                      <span class="font-body text-label-sm text-on-surface-muted">Tự trích xuất 4 khung hình Keyframes &amp; chấm điểm YOLOv12</span>
+                    </div>
+                  </button>
+
+                  <button type="button" class="gem-starter-card" data-gem-starter="Nhận diện mẫu ảnh lá lúa này và đề xuất phác đồ quản lý bệnh Đạo ôn vụ Đông Xuân." data-gem-sample="blast">
+                    <span class="gem-starter-icon"><span class="material-symbols-outlined text-[19px]" aria-hidden="true">coronavirus</span></span>
+                    <div>
+                      <strong class="font-body text-title-md text-on-surface block mb-1">Chẩn đoán ảnh Bệnh Đạo ôn</strong>
+                      <span class="font-body text-label-sm text-on-surface-muted">Đính kèm ảnh lá lúa mẫu &amp; tra cứu ngưỡng phòng trừ IPM</span>
+                    </div>
+                  </button>
+
+                  <button type="button" class="gem-starter-card" data-gem-starter="Cách dùng đàn Kiến vàng phòng trừ bệnh Vàng lá Greening trên cây có múi ở Vĩnh Long, Cần Thơ?">
+                    <span class="gem-starter-icon"><span class="material-symbols-outlined text-[19px]" aria-hidden="true">pest_control</span></span>
+                    <div>
+                      <strong class="font-body text-title-md text-on-surface block mb-1">Kiến vàng trị Vàng lá Greening</strong>
+                      <span class="font-body text-label-sm text-on-surface-muted">Đối chiếu chuỗi cây ăn trái – vector rầy chổng cánh – thiên địch</span>
+                    </div>
+                  </button>
+
+                  <button type="button" class="gem-starter-card" data-gem-starter="Vì sao tọa độ Sếu đầu đỏ tại VQG Tràm Chim và Cá tra dầu bị làm mờ lưới 5×5 km?">
+                    <span class="gem-starter-icon"><span class="material-symbols-outlined text-[19px]" aria-hidden="true">shield_lock</span></span>
+                    <div>
+                      <strong class="font-body text-title-md text-on-surface block mb-1">Bảo vệ tọa độ Sách Đỏ 5×5 km</strong>
+                      <span class="font-body text-label-sm text-on-surface-muted">Giải thích cơ chế ABAC và luật bảo tồn loài nguy cấp IUCN</span>
+                    </div>
+                  </button>
+
+                  <button type="button" class="gem-starter-card" data-gem-starter="Sầu riêng Ri6 chịu được độ mặn tối đa bao nhiêu phần ngàn trong mùa khô xâm nhập mặn?">
+                    <span class="gem-starter-icon"><span class="material-symbols-outlined text-[19px]" aria-hidden="true">water_drop</span></span>
+                    <div>
+                      <strong class="font-body text-title-md text-on-surface block mb-1">Ngưỡng chịu mặn Sầu riêng Ri6</strong>
+                      <span class="font-body text-label-sm text-on-surface-muted">Tra cứu dữ liệu xâm nhập mặn 13 tỉnh và cảnh báo tưới ngọt</span>
+                    </div>
+                  </button>
+
+                  <button type="button" class="gem-starter-card" data-gem-starter="Đối chiếu địa giới hành chính ĐBSCL 2026 theo Nghị quyết 202 gồm những đơn vị vùng lõi nào?">
+                    <span class="gem-starter-icon"><span class="material-symbols-outlined text-[19px]" aria-hidden="true">map</span></span>
+                    <div>
+                      <strong class="font-body text-title-md text-on-surface block mb-1">Địa giới Atlas ĐBSCL 2026</strong>
+                      <span class="font-body text-label-sm text-on-surface-muted">5 đơn vị vùng lõi, Tây Ninh liên kết và 13 tỉnh thành lịch sử</span>
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Luồng tin nhắn sống -->
+              <div id="gem-messages" class="gem-messages" role="log" aria-live="polite" hidden></div>
+            </div>
+
+            <!-- Hộp nhập đa phương thức Omnibox chuẩn Gemini Web -->
+            <div class="gem-composer-wrap">
+              <div class="gem-omnibox">
+                <!-- Khay xem trước Ảnh / Video đính kèm -->
+                <div id="gem-attach-tray" class="gem-attach-tray" hidden></div>
+
+                <label for="gem-input" class="sr-only">Nhập câu hỏi cho Biosphere Gemini AI</label>
+                <textarea id="gem-input" class="gem-input" rows="1" maxlength="1500" placeholder="Hỏi bất kỳ điều gì về sinh vật ĐBSCL, hoặc đính kèm Ảnh / Video thực địa…"></textarea>
+
+                <input id="gem-image-input" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+                <input id="gem-video-input" type="file" accept="video/mp4,video/webm,video/quicktime,video/*" hidden>
+
+                <div class="gem-toolbar">
+                  <div class="gem-tools-left">
+                    <button type="button" id="gem-open-cam-modal" class="gem-tool-btn" title="Mở Camera chụp ảnh hoặc quay video trực tiếp">
+                      <span class="material-symbols-outlined text-[18px] text-primary-strong" aria-hidden="true">photo_camera</span>
+                      <span>Camera / Quay video</span>
+                    </button>
+                    <button type="button" id="gem-upload-image-btn" class="gem-tool-btn" title="Tải ảnh từ thiết bị">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_photo_alternate</span>
+                      <span>Tải ảnh</span>
+                    </button>
+                    <button type="button" id="gem-upload-video-btn" class="gem-tool-btn" title="Tải tệp video thực địa (MP4/WebM/MOV)">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">video_library</span>
+                      <span>Tải video</span>
+                    </button>
+                    <button type="button" id="gem-sample-video-btn" class="gem-tool-btn" title="Nạp nhanh luồng video mẫu 4 khung hình">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">smart_display</span>
+                      <span>Video mẫu</span>
+                    </button>
+                  </div>
+
+                  <div class="gem-tools-right">
+                    <button type="button" id="gem-send-btn" class="gem-send-btn">
+                      <span>Gửi</span>
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_upward</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
       </section>
 
-      <!-- 2. Nhận diện Tiêu bản bằng Ảnh AI (Ẩn mặc định trên ask.html, mở khi chuyển tab) -->
-      <section id="panel-ai-identify" hidden class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-stretch">
+      <!-- ===================================================================
+           2. STUDIO CAMERA CHỤP ẢNH & PHÂN TÍCH VIDEO (#panel-ai-identify)
+           Giữ nguyên 100% ID của camera.js + Mở rộng Phòng Phân tích Video
+           =================================================================== -->
+      <section id="panel-ai-identify" hidden class="flex flex-col gap-lg">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-stretch">
 
-        <!-- Left 5 cols: Upload & Sample Specimen Selector -->
-        <div class="lg:col-span-5 min-w-0 bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-md soft-card">
-          <div class="flex items-center justify-between gap-sm">
-            <h2 class="font-headline text-headline-md text-on-surface">Ảnh thực địa</h2>
-            <span id="camera-state" class="font-mono text-mono-sm text-primary-strong">Ảnh mẫu</span>
-          </div>
-          <div id="camera-box">
-            <div class="viewfinder">
-              <img id="ai-preview-img" src="../assets/stitch/p10_nh_n_di_n_nh_ai_h_i_p_c_ngu_n_hoi_dap_biosphere_wiki_bscl/image_2.png" alt="Ảnh mẫu minh họa">
-              <video id="camera-feed" muted playsinline autoplay hidden aria-label="Hình ảnh trực tiếp từ camera"></video>
-              <div class="camera-frame" aria-hidden="true"></div>
+          <!-- Cột trái 5 cols: Khung chụp ảnh chuẩn camera.js -->
+          <div class="lg:col-span-5 min-w-0 bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-md soft-card">
+            <div class="flex items-center justify-between gap-sm">
+              <h2 class="font-headline text-headline-md text-on-surface">Chụp &amp; Tải Ảnh Thực Địa</h2>
+              <span id="camera-state" class="font-mono text-mono-sm text-primary-strong">Ảnh mẫu</span>
             </div>
-            <div class="camera-actions" role="group" aria-label="Chụp và gửi ảnh">
-              <button id="camera-open" type="button" class="solid"><span aria-hidden="true" class="material-symbols-outlined">photo_camera</span><span>Chụp bằng camera</span></button>
-              <button id="camera-pick" type="button"><span aria-hidden="true" class="material-symbols-outlined">image</span>Chọn ảnh</button>
-              <button id="camera-snap" type="button" class="solid" hidden><span aria-hidden="true" class="material-symbols-outlined">camera</span>Chụp ảnh</button>
-              <button id="camera-close" type="button" hidden>Hủy</button>
-              <button id="camera-send" type="button" class="solid" hidden><span aria-hidden="true" class="material-symbols-outlined">send</span>Gửi ảnh nhận diện</button>
-              <button id="camera-cancel" type="button" hidden>Dừng chờ kết quả</button>
+            <div id="camera-box">
+              <div class="viewfinder">
+                <img id="ai-preview-img" src="../assets/stitch/p10_nh_n_di_n_nh_ai_h_i_p_c_ngu_n_hoi_dap_biosphere_wiki_bscl/image_2.png" alt="Ảnh mẫu minh họa">
+                <video id="camera-feed" muted playsinline autoplay hidden aria-label="Hình ảnh trực tiếp từ camera"></video>
+                <div class="camera-frame" aria-hidden="true"></div>
+              </div>
+              <div class="camera-actions" role="group" aria-label="Chụp và gửi ảnh">
+                <button id="camera-open" type="button" class="solid"><span aria-hidden="true" class="material-symbols-outlined">photo_camera</span><span>Chụp bằng camera</span></button>
+                <button id="camera-pick" type="button"><span aria-hidden="true" class="material-symbols-outlined">image</span>Chọn ảnh</button>
+                <button id="camera-snap" type="button" class="solid" hidden><span aria-hidden="true" class="material-symbols-outlined">camera</span>Chụp ảnh</button>
+                <button id="camera-close" type="button" hidden>Hủy</button>
+                <button id="camera-send" type="button" class="solid" hidden><span aria-hidden="true" class="material-symbols-outlined">send</span>Gửi ảnh nhận diện</button>
+                <button id="camera-cancel" type="button" hidden>Dừng chờ kết quả</button>
+              </div>
+              <input id="ai-upload-input" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+              <input id="camera-native" type="file" accept="image/*" capture="environment" hidden>
+              <p id="ai-upload-filename" role="status">JPG, PNG hoặc WebP · Tối đa 8 MB</p>
+              <button id="camera-fallback" type="button" hidden>Thử ứng dụng camera của thiết bị</button>
+              <p id="camera-destination" hidden></p>
             </div>
-            <input id="ai-upload-input" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-            <input id="camera-native" type="file" accept="image/*" capture="environment" hidden>
-            <p id="ai-upload-filename" role="status">JPG, PNG hoặc WebP · Tối đa 8 MB</p>
-            <button id="camera-fallback" type="button" hidden>Thử ứng dụng camera của thiết bị</button>
-            <p id="camera-destination" hidden></p>
-          </div>
-          <div class="flex flex-col gap-xs">
-            <span class="font-body text-label-sm font-medium text-on-surface">Thử với ảnh mẫu</span>
-            <div class="grid grid-cols-3 gap-xs">
-              <button type="button" data-sample="bph" class="sample-btn p-xs rounded border border-primary bg-primary/10 text-left transition-colors">
-                <img src="../assets/stitch/p10_nh_n_di_n_nh_ai_h_i_p_c_ngu_n_hoi_dap_biosphere_wiki_bscl/image_2.png" alt="Rầy nâu" class="w-full h-14 object-cover rounded mb-1">
-                <span class="font-body text-label-sm font-medium text-primary-strong block truncate">Rầy nâu</span>
-              </button>
-              <button type="button" data-sample="blast" class="sample-btn p-xs rounded border border-outline bg-surface hover:border-primary text-left transition-colors">
-                <img src="../assets/stitch/p10_nh_n_di_n_nh_ai_h_i_p_c_ngu_n_hoi_dap_biosphere_wiki_bscl/image_3.png" alt="Đạo ôn lúa" class="w-full h-14 object-cover rounded mb-1">
-                <span class="font-body text-label-sm text-on-surface block truncate">Đạo ôn lúa</span>
-              </button>
-              <button type="button" data-sample="spider" class="sample-btn p-xs rounded border border-outline bg-surface hover:border-primary text-left transition-colors">
-                <img src="../assets/stitch/p10_nh_n_di_n_nh_ai_h_i_p_c_ngu_n_hoi_dap_biosphere_wiki_bscl/image_4.png" alt="Nhện sói" class="w-full h-14 object-cover rounded mb-1">
-                <span class="font-body text-label-sm text-on-surface block truncate">Nhện sói</span>
-              </button>
+            <div class="flex flex-col gap-xs">
+              <span class="font-body text-label-sm font-medium text-on-surface">Thử với ảnh mẫu</span>
+              <div class="grid grid-cols-3 gap-xs">
+                <button type="button" data-sample="bph" class="sample-btn p-xs rounded border border-primary bg-primary/10 text-left transition-colors">
+                  <img src="../assets/stitch/p10_nh_n_di_n_nh_ai_h_i_p_c_ngu_n_hoi_dap_biosphere_wiki_bscl/image_2.png" alt="Rầy nâu" class="w-full h-14 object-cover rounded mb-1">
+                  <span class="font-body text-label-sm font-medium text-primary-strong block truncate">Rầy nâu</span>
+                </button>
+                <button type="button" data-sample="blast" class="sample-btn p-xs rounded border border-outline bg-surface hover:border-primary text-left transition-colors">
+                  <img src="../assets/stitch/p10_nh_n_di_n_nh_ai_h_i_p_c_ngu_n_hoi_dap_biosphere_wiki_bscl/image_3.png" alt="Đạo ôn lúa" class="w-full h-14 object-cover rounded mb-1">
+                  <span class="font-body text-label-sm text-on-surface block truncate">Đạo ôn lúa</span>
+                </button>
+                <button type="button" data-sample="spider" class="sample-btn p-xs rounded border border-outline bg-surface hover:border-primary text-left transition-colors">
+                  <img src="../assets/stitch/p10_nh_n_di_n_nh_ai_h_i_p_c_ngu_n_hoi_dap_biosphere_wiki_bscl/image_4.png" alt="Nhện sói" class="w-full h-14 object-cover rounded mb-1">
+                  <span class="font-body text-label-sm text-on-surface block truncate">Nhện sói</span>
+                </button>
+              </div>
             </div>
-          </div>
-        </div>
-
-        <!-- Right 7 cols: Top-3 AI Confidence & Morphological Match -->
-        <div id="camera-result" hidden aria-live="polite" tabindex="-1" class="lg:col-span-7 min-w-0 bg-surface-card border border-outline rounded-lg p-lg soft-card"></div>
-        <div id="sample-result" class="lg:col-span-7 min-w-0 bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-md soft-card">
-          <div class="flex flex-wrap items-center justify-between gap-sm">
-            <div>
-              <h2 class="font-headline text-headline-md text-on-surface">Kết quả minh họa (Top 3)</h2>
-              <p class="font-body text-label-sm text-on-surface-muted">Dữ liệu mô phỏng cho ảnh mẫu ĐBSCL</p>
-            </div>
-            <span class="px-sm py-xs rounded bg-primary/10 text-primary-strong font-mono text-mono-sm">Độ tin cậy cao</span>
           </div>
 
-          <div class="p-md rounded-lg bg-surface border border-primary flex flex-col gap-sm">
-            <div class="flex flex-wrap items-start justify-between gap-md">
+          <!-- Cột phải 7 cols: Kết quả Top-3 AI -->
+          <div id="camera-result" hidden aria-live="polite" tabindex="-1" class="lg:col-span-7 min-w-0 bg-surface-card border border-outline rounded-lg p-lg soft-card"></div>
+          <div id="sample-result" class="lg:col-span-7 min-w-0 bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-md soft-card">
+            <div class="flex flex-wrap items-center justify-between gap-sm">
               <div>
-                <div class="flex items-center gap-xs">
-                  <span class="px-xs py-0.5 rounded bg-primary/10 text-primary-strong font-mono text-mono-sm">Top 1</span>
-                  <h3 id="ai-top1-name" class="font-headline text-headline-md text-on-surface">Rầy nâu</h3>
+                <h2 class="font-headline text-headline-md text-on-surface">Kết quả minh họa (Top 3)</h2>
+                <p class="font-body text-label-sm text-on-surface-muted">Dữ liệu mô phỏng cho ảnh mẫu ĐBSCL</p>
+              </div>
+              <span class="px-sm py-xs rounded bg-primary/10 text-primary-strong font-mono text-mono-sm">Độ tin cậy cao</span>
+            </div>
+
+            <div class="p-md rounded-lg bg-surface border border-primary flex flex-col gap-sm">
+              <div class="flex flex-wrap items-start justify-between gap-md">
+                <div>
+                  <div class="flex items-center gap-xs">
+                    <span class="px-xs py-0.5 rounded bg-primary/10 text-primary-strong font-mono text-mono-sm">Top 1</span>
+                    <h3 id="ai-top1-name" class="font-headline text-headline-md text-on-surface">Rầy nâu</h3>
+                  </div>
+                  <p id="ai-top1-sci" class="font-headline italic text-body-lg text-on-surface-muted">Nilaparvata lugens (Stål, 1854)</p>
                 </div>
-                <p id="ai-top1-sci" class="font-headline italic text-body-lg text-on-surface-muted">Nilaparvata lugens (Stål, 1854)</p>
+                <div class="text-right">
+                  <span id="ai-top1-score" class="font-mono text-headline-md text-primary-strong tabular-nums">96,4%</span>
+                  <span class="font-body text-label-sm text-on-surface-muted block">Khớp hình thái học</span>
+                </div>
               </div>
-              <div class="text-right">
-                <span id="ai-top1-score" class="font-mono text-headline-md text-primary-strong tabular-nums">96,4%</span>
-                <span class="font-body text-label-sm text-on-surface-muted block">Khớp hình thái học</span>
+
+              <div class="h-2.5 w-full rounded-full bg-surface-card border border-outline overflow-hidden">
+                <div id="ai-top1-bar" class="h-full bg-primary-strong w-[96%] rounded-full"></div>
+              </div>
+
+              <p id="ai-top1-note" class="font-body text-body-md text-on-surface">
+                Đặc điểm nhận diện: Cánh trước màu nâu đồng nhất không có đốm đen ở đỉnh clavus; gai chày sau phát triển rõ, phân biệt với rầy lưng trắng (Sogatella furcifera).
+              </p>
+
+              <div class="flex flex-wrap items-center justify-between gap-sm pt-xs border-t border-outline">
+                <span id="ai-top1-id" class="font-mono text-mono-sm text-on-surface-muted">TaxonID: DBSCL-TX-00142 · Hemiptera › Delphacidae</span>
+                <div class="flex items-center gap-md">
+                  <a id="ai-top1-species-link" href="species.html?id=ray-nau" class="font-body text-label-lg font-medium text-on-surface hover:text-primary-strong hover:underline">Hồ sơ</a>
+                </div>
               </div>
             </div>
 
-            <div class="h-2.5 w-full rounded-full bg-surface-card border border-outline overflow-hidden">
-              <div id="ai-top1-bar" class="h-full bg-primary-strong w-[96%] rounded-full"></div>
-            </div>
-
-            <p id="ai-top1-note" class="font-body text-body-md text-on-surface">
-              Đặc điểm nhận diện: Cánh trước màu nâu đồng nhất không có đốm đen ở đỉnh clavus; gai chày sau phát triển rõ, phân biệt với rầy lưng trắng (Sogatella furcifera).
-            </p>
-
-            <div class="flex flex-wrap items-center justify-between gap-sm pt-xs border-t border-outline">
-              <span id="ai-top1-id" class="font-mono text-mono-sm text-on-surface-muted">TaxonID: DBSCL-TX-00142 · Hemiptera › Delphacidae</span>
-              <div class="flex items-center gap-md">
-                <a id="ai-top1-species-link" href="species.html?id=ray-nau" class="font-body text-label-lg font-medium text-on-surface hover:text-primary-strong hover:underline">Hồ sơ</a>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+              <div class="p-md rounded border border-outline bg-surface flex flex-col gap-xs">
+                <div class="flex items-center justify-between gap-xs">
+                  <span id="ai-top2-name" class="font-body text-title-md text-on-surface">Rầy nâu nhỏ</span>
+                  <span id="ai-top2-score" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">2,8%</span>
+                </div>
+                <p id="ai-top2-sci" class="font-headline italic text-label-sm text-on-surface-muted">Nilaparvata bakeri</p>
+                <div class="h-1.5 w-full rounded-full bg-surface-card border border-outline overflow-hidden">
+                  <div id="ai-top2-bar" class="h-full bg-accent w-[8%] rounded-full"></div>
+                </div>
               </div>
-            </div>
-          </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
-            <div class="p-md rounded border border-outline bg-surface flex flex-col gap-xs">
-              <div class="flex items-center justify-between gap-xs">
-                <span id="ai-top2-name" class="font-body text-title-md text-on-surface">Rầy nâu nhỏ</span>
-                <span id="ai-top2-score" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">2,8%</span>
-              </div>
-              <p id="ai-top2-sci" class="font-headline italic text-label-sm text-on-surface-muted">Nilaparvata bakeri</p>
-              <div class="h-1.5 w-full rounded-full bg-surface-card border border-outline overflow-hidden">
-                <div id="ai-top2-bar" class="h-full bg-accent w-[8%] rounded-full"></div>
-              </div>
-            </div>
-
-            <div class="p-md rounded border border-outline bg-surface flex flex-col gap-xs">
-              <div class="flex items-center justify-between gap-xs">
-                <span id="ai-top3-name" class="font-body text-title-md text-on-surface">Rầy lưng trắng</span>
-                <span id="ai-top3-score" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">0,8%</span>
-              </div>
-              <p id="ai-top3-sci" class="font-headline italic text-label-sm text-on-surface-muted">Sogatella furcifera</p>
-              <div class="h-1.5 w-full rounded-full bg-surface-card border border-outline overflow-hidden">
-                <div id="ai-top3-bar" class="h-full bg-accent w-[4%] rounded-full"></div>
+              <div class="p-md rounded border border-outline bg-surface flex flex-col gap-xs">
+                <div class="flex items-center justify-between gap-xs">
+                  <span id="ai-top3-name" class="font-body text-title-md text-on-surface">Rầy lưng trắng</span>
+                  <span id="ai-top3-score" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">0,8%</span>
+                </div>
+                <p id="ai-top3-sci" class="font-headline italic text-label-sm text-on-surface-muted">Sogatella furcifera</p>
+                <div class="h-1.5 w-full rounded-full bg-surface-card border border-outline overflow-hidden">
+                  <div id="ai-top3-bar" class="h-full bg-accent w-[4%] rounded-full"></div>
+                </div>
               </div>
             </div>
           </div>
         </div>
+
+        <!-- Khối mới: Quay & Tải lên Video Thực địa (Trích xuất 4 Keyframes tự động) -->
+        <div id="video-lab-box" class="bg-surface-card border border-outline rounded-xl p-lg flex flex-col gap-md soft-card">
+          <div class="flex flex-wrap items-center justify-between gap-md">
+            <div class="flex flex-col gap-0.5">
+              <span class="font-mono text-mono-sm text-primary-strong">MULTIMODAL VIDEO LAB · YOLOv12 KEYFRAME SCANNER</span>
+              <h2 class="font-headline text-headline-md text-on-surface">Quay hoặc Tải lên Video Thực địa (MP4 / WebM / MOV)</h2>
+              <p class="font-body text-body-md text-on-surface-muted">Tự động cắt 4 khung hình đại diện từ clip côn trùng đang di chuyển hoặc triệu chứng trên ruộng, chấm điểm nhận diện và gửi sang Chat AI hoặc Diễn đàn.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-xs">
+              <input id="vlab-file-input" type="file" accept="video/mp4,video/webm,video/quicktime,video/*" hidden>
+              <button type="button" id="vlab-record-btn" class="inline-flex items-center gap-xs px-md py-xs min-h-10 rounded-full bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">videocam</span>
+                <span>Quay Video bằng Camera</span>
+              </button>
+              <button type="button" id="vlab-upload-btn" class="inline-flex items-center gap-xs px-md py-xs min-h-10 rounded-full bg-surface border border-outline hover:border-primary font-body text-label-lg text-on-surface">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">upload_file</span>
+                <span>Tải Video lên</span>
+              </button>
+              <button type="button" id="vlab-sample-btn" class="inline-flex items-center gap-xs px-md py-xs min-h-10 rounded-full bg-surface border border-outline hover:border-primary font-body text-label-lg text-primary-strong">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">smart_display</span>
+                <span>Chạy Video mẫu bẫy đèn</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="vlab-result-host" class="rounded-lg border border-outline bg-surface p-md font-body text-body-md text-on-surface-muted">
+            Chưa chọn video. Hãy bấm <strong>Quay Video bằng Camera</strong>, <strong>Tải Video lên</strong> (tối đa 60 MB) hoặc <strong>Chạy Video mẫu bẫy đèn</strong> để xem dải 4 khung hình trích xuất.
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           3. DIỄN ĐÀN THẢO LUẬN CỘNG ĐỒNG & CHUYÊN GIA (#panel-ai-forum)
+           =================================================================== -->
+      <section id="panel-ai-forum" hidden class="flex flex-col gap-lg" aria-label="Diễn đàn thảo luận sinh học và định danh cộng đồng">
+
+        <!-- Thanh tiêu đề & nút Tạo bài thảo luận -->
+        <div class="bg-surface-card border border-outline rounded-xl p-lg flex flex-col gap-md soft-card">
+          <div class="flex flex-wrap items-center justify-between gap-md">
+            <div class="flex flex-col gap-xs">
+              <div class="flex flex-wrap items-center gap-xs">
+                <span class="px-sm py-0.5 rounded-full bg-primary/10 text-primary-strong font-mono text-mono-sm">COMMUNITY &amp; EXPERT FORUM</span>
+                <span id="forum-kpi-total" class="font-mono text-mono-sm text-on-surface-muted">4 chủ đề</span>
+                <span aria-hidden="true">·</span>
+                <span id="forum-kpi-verified" class="font-mono text-mono-sm text-primary-strong">3 đã xác nhận</span>
+              </div>
+              <h2 class="font-headline text-headline-md text-on-surface">Diễn đàn Định danh Đồng thuận &amp; Kinh nghiệm Thực địa ĐBSCL</h2>
+              <p class="font-body text-body-md text-on-surface-muted">Đăng ảnh/video mẫu vật khó phân biệt, nhận phản biện kèm DOI từ chuyên gia Viện/Trường hoặc chuyển bất kỳ chủ đề nào sang Gemini Chat AI.</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-xs">
+              <button type="button" id="forum-open-compose-btn" class="inline-flex items-center gap-xs px-lg py-xs min-h-10 rounded-full bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">post_add</span>
+                <span>Tạo bài thảo luận mới</span>
+              </button>
+              <a href="peer-discussion.html" class="inline-flex items-center gap-xs px-md py-xs min-h-10 rounded-full bg-surface border border-outline hover:border-primary font-body text-label-sm text-on-surface">
+                <span>Hội đồng định danh P147 →</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Form tạo chủ đề mới (hỗ trợ đính kèm Ảnh / Video / Camera trực tiếp) -->
+          <div id="forum-compose-box" hidden class="rounded-xl border border-primary bg-surface p-md sm:p-lg flex flex-col gap-md">
+            <h3 class="font-headline text-title-lg text-on-surface">Đăng chủ đề thảo luận mới lên Diễn đàn</h3>
+            <form id="forum-compose-form" class="flex flex-col gap-md">
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-sm">
+                <div class="md:col-span-1 flex flex-col gap-xs">
+                  <label for="forum-category-input" class="font-body text-label-sm font-medium text-on-surface">Chuyên mục</label>
+                  <select id="forum-category-input" class="px-md py-xs min-h-10 rounded-lg border border-outline bg-surface-card text-on-surface font-body text-body-md">
+                    <option value="Nhờ định danh Ảnh/Video">Nhờ định danh Ảnh/Video</option>
+                    <option value="Côn trùng &amp; IPM">Côn trùng &amp; IPM</option>
+                    <option value="Bệnh lý cây trồng">Bệnh lý cây trồng</option>
+                    <option value="Bảo tồn &amp; Sinh thái">Bảo tồn &amp; Sinh thái</option>
+                  </select>
+                </div>
+                <div class="md:col-span-1 flex flex-col gap-xs">
+                  <label for="forum-province-input" class="font-body text-label-sm font-medium text-on-surface">Địa bàn ghi nhận</label>
+                  <select id="forum-province-input" class="px-md py-xs min-h-10 rounded-lg border border-outline bg-surface-card text-on-surface font-body text-body-md">
+                    <option>TP. Cần Thơ</option>
+                    <option>An Giang</option>
+                    <option>Đồng Tháp</option>
+                    <option>Vĩnh Long</option>
+                    <option>Cà Mau</option>
+                    <option>Tây Ninh (Liên kết)</option>
+                  </select>
+                </div>
+                <div class="md:col-span-1 flex flex-col gap-xs">
+                  <label for="forum-doi-input" class="font-body text-label-sm font-medium text-on-surface">Mã DOI tham khảo (tùy chọn)</label>
+                  <input id="forum-doi-input" type="text" maxlength="120" placeholder="vd: 10.1016/j.cropro.2025..." class="px-md py-xs min-h-10 rounded-lg border border-outline bg-surface-card text-on-surface font-mono text-mono-md">
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-xs">
+                <label for="forum-title-input" class="font-body text-label-sm font-medium text-on-surface">Tiêu đề thảo luận</label>
+                <input id="forum-title-input" type="text" required maxlength="160" placeholder="Tóm tắt loài cần định danh, triệu chứng hoặc câu hỏi thực địa…" class="px-md py-xs min-h-10 rounded-lg border border-outline bg-surface-card text-on-surface font-body text-body-md">
+              </div>
+
+              <div class="flex flex-col gap-xs">
+                <label for="forum-body-input" class="font-body text-label-sm font-medium text-on-surface">Nội dung chi tiết &amp; sinh cảnh</label>
+                <textarea id="forum-body-input" rows="3" required maxlength="1500" placeholder="Mô tả cây ký chủ, giai đoạn mùa vụ, mật độ quan sát được…" class="p-md rounded-lg border border-outline bg-surface-card text-on-surface font-body text-body-md"></textarea>
+              </div>
+
+              <div id="forum-pending-media" hidden></div>
+
+              <div class="flex flex-wrap items-center justify-between gap-sm">
+                <div class="flex flex-wrap items-center gap-xs">
+                  <input id="forum-media-input" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime,video/*" hidden>
+                  <button type="button" id="forum-cam-media-btn" class="gem-tool-btn">
+                    <span class="material-symbols-outlined text-[17px] text-primary-strong" aria-hidden="true">photo_camera</span>
+                    <span>Chụp ảnh / Quay video</span>
+                  </button>
+                  <button type="button" id="forum-pick-media-btn" class="gem-tool-btn">
+                    <span class="material-symbols-outlined text-[17px]" aria-hidden="true">attach_file</span>
+                    <span>Đính kèm Ảnh hoặc Video</span>
+                  </button>
+                </div>
+
+                <button type="submit" class="inline-flex items-center gap-xs px-lg py-xs min-h-10 rounded-full bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
+                  <span>Đăng chủ đề thảo luận</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Bộ lọc chuyên mục, Tìm kiếm & Sắp xếp -->
+          <div class="flex flex-wrap items-center justify-between gap-sm pt-sm border-t border-outline">
+            <div class="flex flex-wrap items-center gap-xs" role="group" aria-label="Lọc chuyên mục diễn đàn">
+              <button type="button" data-forum-cat="all" aria-pressed="true" class="px-md py-xs rounded-full bg-primary text-on-primary font-body text-label-sm transition-colors">Tất cả</button>
+              <button type="button" data-forum-cat="Nhờ định danh Ảnh/Video" aria-pressed="false" class="px-md py-xs rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary font-body text-label-sm transition-colors">Nhờ định danh Ảnh/Video</button>
+              <button type="button" data-forum-cat="Côn trùng &amp; IPM" aria-pressed="false" class="px-md py-xs rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary font-body text-label-sm transition-colors">Côn trùng &amp; IPM</button>
+              <button type="button" data-forum-cat="Bệnh lý cây trồng" aria-pressed="false" class="px-md py-xs rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary font-body text-label-sm transition-colors">Bệnh lý cây trồng</button>
+              <button type="button" data-forum-cat="Bảo tồn &amp; Sinh thái" aria-pressed="false" class="px-md py-xs rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary font-body text-label-sm transition-colors">Bảo tồn &amp; Sinh thái</button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-xs flex-1 sm:flex-initial min-w-[220px]">
+              <label for="forum-search" class="sr-only">Tìm kiếm chủ đề diễn đàn</label>
+              <input id="forum-search" type="search" placeholder="Tìm loài, tỉnh, từ khóa…" class="flex-1 min-w-[140px] px-md py-xs min-h-9 rounded-full bg-surface border border-outline font-body text-body-md text-on-surface">
+              <label for="forum-sort" class="sr-only">Sắp xếp chủ đề</label>
+              <select id="forum-sort" class="px-md py-xs min-h-9 rounded-full bg-surface border border-outline font-body text-label-sm text-on-surface">
+                <option value="newest">Mới nhất</option>
+                <option value="votes">Nhiều đồng thuận</option>
+                <option value="replies">Sôi nổi nhất</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lưới thẻ Chủ đề Diễn đàn tự động lấp đầy toàn màn hình -->
+        <div id="forum-threads-grid" class="forum-threads-grid"></div>
 
       </section>
 
     </div>
-  
-    <!-- Liên kết chéo ngữ nghĩa Đợt 2 (Design System .bento-card / .ds-*) -->
+
+    <!-- Liên kết chéo ngữ nghĩa -->
     <section data-bento-crossnav="1" aria-label="Liên kết phân hệ liên quan" class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl mt-xl">
       <div class="bento-card flex flex-col gap-md">
         <div class="flex flex-col gap-xs">
-          <span class="ds-badge ds-badge--accent self-start">Hệ sinh thái AI & Tri thức có nguồn</span>
-          <h2 class="font-headline text-headline-md text-on-surface text-balance">Mở rộng tra cứu RAG, Tài liệu DOI & Đồ thị tri thức</h2>
-          <p class="font-body text-body-md text-on-surface-muted max-w-[74ch]">Chuyển tiếp trực tiếp sang Trợ lý RAG đa chế độ, Tòa soạn khoa học hoặc Đồ thị quan hệ GloBI.</p>
+          <span class="ds-badge ds-badge--accent self-start">Hệ sinh thái AI &amp; Tri thức có nguồn</span>
+          <h2 class="font-headline text-headline-md text-on-surface text-balance">Mở rộng tra cứu Cố vấn IPM, Tài liệu DOI &amp; Đồ thị tri thức</h2>
+          <p class="font-body text-body-md text-on-surface-muted max-w-[74ch]">Chuyển tiếp trực tiếp sang Cố vấn Phòng trừ Tổng hợp IPM, Tòa soạn khoa học hoặc Đồ thị quan hệ GloBI.</p>
         </div>
         <div class="bento-grid">
           <article class="bento-card justify-between min-w-0">
             <div class="flex flex-col gap-xs">
-              <span class="ds-badge ds-badge--mono self-start">P70 · Chatbot RAG</span>
-              <p class="font-body text-body-md text-on-surface-muted">Hỏi đáp RAG đa chế độ trích dẫn nguồn nội bộ ĐãDuyệt & fallback an toàn.</p>
+              <span class="ds-badge ds-badge--mono self-start">P136 · Cố vấn IPM</span>
+              <p class="font-body text-body-md text-on-surface-muted">Khuyến cáo phòng trừ tổng hợp cho 10 cây trồng chủ lực ĐBSCL ưu tiên thiên địch.</p>
             </div>
             <div class="pt-sm border-t border-outline">
-              <a href="chatbot-rag.html" class="ds-btn ds-btn-secondary ds-btn-sm">Mở Chatbot RAG →</a>
+              <a href="ipm-advisor.html" class="ds-btn ds-btn-secondary ds-btn-sm">Mở Cố vấn IPM →</a>
             </div>
           </article>
           <article class="bento-card justify-between min-w-0">
             <div class="flex flex-col gap-xs">
-              <span class="ds-badge ds-badge--mono self-start">P73 · Thư viện DOI</span>
+              <span class="ds-badge ds-badge--mono self-start">P12 · Thư viện DOI</span>
               <p class="font-body text-body-md text-on-surface-muted">Tra cứu văn bản quy phạm, tài liệu tham khảo chuẩn APA/BibTeX (BR-28).</p>
             </div>
             <div class="pt-sm border-t border-outline">
-              <a href="documents.html" class="ds-btn ds-btn-secondary ds-btn-sm">Xem thư viện tài liệu →</a>
+              <a href="references.html" class="ds-btn ds-btn-secondary ds-btn-sm">Xem thư viện tài liệu →</a>
             </div>
           </article>
           <article class="bento-card justify-between min-w-0">
@@ -474,6 +676,64 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </section>
   </main>
+
+  <!-- Modal Studio Camera Đa năng: Chụp Ảnh & Quay Video trực tiếp cho Chat AI / Diễn đàn -->
+  <div id="gem-cam-modal" class="gem-modal-backdrop" hidden>
+    <div class="gem-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="gem-cam-modal-title">
+      <div class="flex flex-wrap items-center justify-between gap-sm border-b border-outline pb-sm">
+        <div class="flex items-center gap-xs">
+          <span class="material-symbols-outlined text-[20px] text-primary-strong" aria-hidden="true">videocam</span>
+          <h2 id="gem-cam-modal-title" class="font-headline text-title-lg text-on-surface">Camera Thực Địa — Chụp Ảnh &amp; Quay Video</h2>
+        </div>
+        <button type="button" id="gem-cam-close-btn" class="gem-tool-btn">Đóng</button>
+      </div>
+
+      <div class="gem-cam-stage">
+        <video id="gem-cam-live" muted playsinline autoplay></video>
+        <video id="gem-cam-preview-video" controls playsinline hidden></video>
+        <img id="gem-cam-preview-img" alt="Ảnh vừa chụp từ camera" hidden>
+        <span id="gem-cam-rec-badge" class="gem-rec-badge" hidden>● REC 00:00</span>
+      </div>
+
+      <p id="gem-cam-status" role="status" class="font-body text-label-sm text-on-surface-muted">
+        Đang chuẩn bị khung ngắm Camera…
+      </p>
+
+      <input id="gem-cam-file-fallback" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime,video/*" hidden>
+
+      <div class="flex flex-wrap items-center justify-between gap-xs">
+        <div class="flex flex-wrap items-center gap-xs">
+          <button type="button" id="gem-cam-snap-btn" class="gem-send-btn">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">photo_camera</span>
+            <span>Chụp ảnh</span>
+          </button>
+          <button type="button" id="gem-cam-rec-btn" class="gem-tool-btn">
+            <span class="material-symbols-outlined text-[18px] text-error" aria-hidden="true">fiber_manual_record</span>
+            <span>Quay video (15s)</span>
+          </button>
+          <button type="button" id="gem-cam-stop-btn" class="gem-tool-btn" hidden>
+            <span class="material-symbols-outlined text-[18px] text-error" aria-hidden="true">stop_circle</span>
+            <span>Dừng quay</span>
+          </button>
+          <button type="button" id="gem-cam-use-btn" class="gem-send-btn" hidden>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+            <span>Sử dụng tệp này</span>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-xs">
+          <button type="button" id="gem-cam-pick-fallback-btn" class="gem-tool-btn">
+            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">folder_open</span>
+            <span>Chọn Ảnh/Video từ máy</span>
+          </button>
+          <button type="button" id="gem-cam-sim-video-btn" class="gem-tool-btn">
+            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">smart_display</span>
+            <span>Nạp Video mẫu</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Shell Footer -->
   <footer class="bg-surface border-t border-outline">
@@ -506,7 +766,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <h3 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li><a href="identify.html" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
-              <li><a href="ask.html" class="hover:text-primary-strong">Hỏi đáp có nguồn</a></li>
+              <li><a href="ask.html" class="hover:text-primary-strong">Chat AI &amp; Diễn đàn</a></li>
               <li><a href="data.html" class="hover:text-primary-strong">Dữ liệu Darwin Core</a></li>
               <li><a href="api-portal.html" class="hover:text-primary-strong">Cổng API &amp; SDK</a></li>
             </ul>
@@ -546,4 +806,5 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <script src="../js/app.js"></script>
   <script src="../js/ai-community.js"></script>
   <script src="../js/camera.js"></script>
+  <script src="../js/ask-studio.js"></script>
 </body></html>

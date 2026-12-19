@@ -248,6 +248,11 @@
       });
     }
 
+    function computeResponsivePageSize() {
+      var w = window.innerWidth || document.documentElement.clientWidth || 1024;
+      return w >= 2200 ? 36 : (w >= 1440 ? 24 : 12);
+    }
+
     var state = {
       query: getQueryParam('q') || '',
       group: getQueryParam('group') || 'all',
@@ -260,7 +265,7 @@
       sort: 'popular',
       view: 'grid',
       page: 1,
-      pageSize: 12
+      pageSize: computeResponsivePageSize()
     };
 
     var qHab = getQueryParam('habitat');
@@ -808,6 +813,19 @@
         downloadTextFile('danh-muc-loai-dbscl.csv', '\ufeff' + header + body, 'text/csv;charset=utf-8');
       });
     }
+
+    var exploreResizeRaf = 0;
+    window.addEventListener('resize', function () {
+      if (exploreResizeRaf) return;
+      exploreResizeRaf = window.requestAnimationFrame(function () {
+        exploreResizeRaf = 0;
+        var nextSize = computeResponsivePageSize();
+        if (nextSize !== state.pageSize) {
+          state.pageSize = nextSize;
+          updateAll();
+        }
+      });
+    }, { passive: true });
 
     updateAll();
   }
@@ -1840,7 +1858,7 @@
         (scope(area) ? '' : '?province=' + encodeURIComponent(geo.unit(area)));
       updateInspector();
       filterMapRows();
-      if (recenter) center();
+      if (recenter && zoom > 100) center();
     }
 
     function drawMode(isLegacy, selected) {
@@ -1902,19 +1920,26 @@
     const zIn = document.getElementById('map-zoom-in');
     function resizeMap(value) {
       zoom = Math.max(100, Math.min(300, value));
-      stage.style.width = viewport.clientWidth * zoom / 100 + 'px';
+      const zoomed = zoom > 100;
+      viewport.classList.toggle('is-zoomed', zoomed);
+      stage.style.width = zoom + '%';
       zoomLabel.textContent = zoom + '%';
       zOut.disabled = zoom === 100;
       zIn.disabled = zoom === 300;
-      center();
+      if (zoomed) {
+        center();
+      } else {
+        viewport.scrollLeft = 0;
+        viewport.scrollTop = 0;
+      }
     }
     zOut.onclick = () => resizeMap(zoom - 25);
     zIn.onclick = () => resizeMap(zoom + 25);
     zoomLabel.onclick = () => resizeMap(100);
-    new ResizeObserver(() => resizeMap(zoom)).observe(viewport);
     const requested = getQueryParam('province');
     const legacy = getQueryParam('view') === 'legacy';
     drawMode(legacy, legacy ? requested : geo.unit(requested) || requested);
+    resizeMap(100);
 
     var exportGeo = document.getElementById('map-export-geojson');
     var exportCsv = document.getElementById('map-export-csv');

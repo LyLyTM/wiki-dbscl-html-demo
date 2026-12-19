@@ -2,6 +2,8 @@
   container-type:inline-size;
   display:block;
   width:100%;
+  max-width:100%;
+  min-width:0;
   color:var(--primary-strong);
   border:1px solid var(--border);
   border-radius:var(--radius);
@@ -30,5 +32,27 @@
  :is(.rice-web,.sc-visual-frame[data-svg]) svg.web-plate.web-mobile {display:block}
  .web-plate .web-name {font-size:16px}
  .web-plate .web-latin {font-size:13px}
+}
+
+/* Khung lưới thức ăn siêu hẹp (240px–320px): co gọn nhãn và bo góc */
+@container(max-width:320px){
+ .web-plate .web-name {font-size:14px}
+ .web-plate .web-core .web-name {font-size:18px}
+ .web-plate .web-latin {font-size:12px}
+ .web-plate .web-rel {font-size:12px;stroke-width:4px}
+}
+@media(max-width:340px){
+ .sc-visual-frame[data-svg="knowledge-graph"],.rice-web {border-radius:var(--radius-sm)}
+}
+
+/* Màn hình xoay ngang ngắn dẹt: khống chế chiều cao sơ đồ lưới thức ăn */
+@media(max-height:500px){
+ :is(.rice-web,.sc-visual-frame[data-svg]) svg.web-plate {max-height:min(64dvh,360px);width:100%;height:auto}
+}
+html[data-vp-short="1"] :is(.rice-web,.sc-visual-frame[data-svg]) svg.web-plate {max-height:min(64dvh,360px)}
+
+/* Màn hình Ultrawide & Cinema: giữ tỉ lệ sơ đồ không kéo quá cao */
+@media(min-aspect-ratio:21/10) and (min-width:1400px){
+ .rice-web svg.web-plate {max-height:min(74dvh,680px)}
 }
 

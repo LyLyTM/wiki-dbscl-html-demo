@@ -1,9 +1,10 @@
-#dataset-download {display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,32%);align-items:start;gap:24px;color:var(--ink)}
+#dataset-download {display:grid;grid-template-columns:minmax(0,1fr) minmax(min(300px,100%),min(380px,28vw));align-items:start;gap:24px;color:var(--ink);min-width:0;width:100%}
+#dataset-download > * {min-width:0}
 #dataset-download :is(button,input,select,label) {cursor:pointer}
 #dataset-download :is(button,input,select):focus-visible {outline:3px solid var(--accent);outline-offset:2px}
 #dataset-download button:disabled {opacity:.55;cursor:default}
 #dataset-download input[type=checkbox] {color:var(--primary);border-radius:5px;flex-shrink:0;width:18px;height:18px}
-.pack-filters,#pack-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:12px}
+.pack-filters,#pack-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:12px}
 .pack-filters label {display:grid;gap:6px;font-size:.88rem;font-weight:600}
 .pack-filters :is(input,select) {width:100%;border:1px solid var(--border);border-radius:12px;background-color:var(--surface);padding:12px;color:var(--ink)}
 .pack-select {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.9rem}
@@ -13,20 +14,52 @@
 #pack-list label:hover,#pack-list label:has(:checked) {border-color:var(--primary)}
 #pack-list label:has(:checked) {background:var(--primary-soft)}
 #pack-list label :is(img,span) {display:grid;place-items:center;width:54px;height:62px;flex-shrink:0;object-fit:cover;background:var(--accent-soft);color:var(--primary-strong);border-radius:10px}
-#pack-list label div {display:grid;font-size:.98rem;overflow-wrap:anywhere;gap:4px}
+#pack-list label div {display:grid;font-size:.98rem;overflow-wrap:anywhere;gap:4px;min-width:0}
 #pack-list i {color:var(--muted);font:italic 1.05rem/1.2 var(--font-serif)}
 #pack-list small {color:var(--muted);font-size:.78rem}
-.pack-summary {display:grid;gap:14px;padding:22px;background:var(--surface);border:1px solid var(--border);border-radius:18px;position:sticky;top:84px}
+.pack-summary {display:grid;gap:14px;padding:22px;background:var(--surface);border:1px solid var(--border);border-radius:18px;position:sticky;top:84px;min-width:0;overflow-wrap:anywhere}
 #pack-total {font-weight:600;color:var(--primary-strong)}
 #pack-selected {display:flex;flex-wrap:wrap;gap:6px;max-height:160px;overflow:auto}
-#pack-selected button {background:var(--primary-soft);color:var(--primary-strong);padding:7px 10px;font-size:.83rem;border-radius:10px}
+#pack-selected button {background:var(--primary-soft);color:var(--primary-strong);padding:7px 10px;font-size:.83rem;border-radius:10px;max-width:100%;overflow-wrap:anywhere}
 .pack-summary legend {font-weight:600;margin-bottom:10px}
 .pack-summary fieldset {display:grid;gap:12px;font-size:.9rem}
 .pack-note,#pack-status,#pack-empty {color:var(--muted);font-size:.87rem;line-height:1.55}
-#pack-zip {border-radius:12px;background:var(--primary);color:white;min-height:48px}
+#pack-zip {border-radius:12px;background:var(--primary);color:white;min-height:48px;max-width:100%;white-space:normal}
 @media(max-width:800px){
  #dataset-download {grid-template-columns:minmax(0,1fr)}
  .pack-summary {position:static;grid-row:1;padding:14px;gap:8px}
  #pack-selected {max-height:74px}
  #dataset-download .pack-summary fieldset {gap:7px}
+}
+
+/* Màn hình nhỏ dưới 360px (240×240, 280×653, 360×360): thu gọn thẻ loài và ảnh để không ép chữ */
+@media(max-width:360px){
+ #dataset-download {gap:14px}
+ .pack-filters,#pack-list {grid-template-columns:minmax(0,1fr);gap:8px}
+ .pack-filters :is(input,select) {padding:9px 10px;font-size:.86rem}
+ .pack-select {font-size:.82rem;gap:6px}
+ .pack-select button {min-height:38px}
+ #pack-list label:not([hidden]) {gap:8px;padding:10px;border-radius:12px}
+ #pack-list label :is(img,span) {width:42px;height:48px;border-radius:8px}
+ #pack-list label div {font-size:.88rem;gap:2px}
+ #pack-list i {font-size:.92rem}
+ .pack-summary {padding:12px;gap:10px;border-radius:14px}
+ #pack-selected button {padding:5px 8px;font-size:.78rem}
+ #pack-zip {min-height:42px;font-size:.88rem;padding-inline:10px}
+}
+
+/* Màn hình xoay ngang ngắn dẹt: tắt sticky khối tóm tắt gói tải */
+@media(max-height:500px){
+ .pack-summary {position:static;padding:14px;gap:10px}
+ #pack-selected {max-height:96px}
+}
+html[data-vp-short="1"] .pack-summary {position:static}
+
+/* Màn hình rộng, Ultrawide & Super-Ultrawide / 4K / 8K: nhường tối đa chiều ngang cho lưới gói loài bung 4–12+ cột */
+@media(min-width:1280px){
+ #dataset-download {grid-template-columns:minmax(0,1fr) minmax(300px,min(380px,26vw));gap:28px}
+}
+@media(min-width:2100px){
+ #dataset-download {gap:32px}
+ #pack-list {gap:16px}
 }

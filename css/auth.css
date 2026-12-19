@@ -6,7 +6,9 @@
   grid-template-columns:minmax(min(360px,100%),44%) 1fr;
   min-height:calc(100dvh - clamp(60px,4.8vw,76px));
   width:100%;
+  min-width:0;
 }
+.auth-shell > *{min-width:0;max-width:100%}
 @media (max-width:58rem){
   .auth-shell{grid-template-columns:1fr}
 }
@@ -36,7 +38,7 @@
 }
 .auth-logo-plate img{width:clamp(108px,9.5vw,168px);height:auto}
 .auth-visual h1{
-  font-size:clamp(28px,2.6vw + 6px,50px);line-height:1.12;color:#FAF6ED;margin:0 0 14px;
+  font-size:clamp(1.35rem,2.6vw + 0.35rem,3.125rem);line-height:1.12;color:#FAF6ED;margin:0 0 14px;overflow-wrap:anywhere;
 }
 .auth-visual .auth-sub{
   color:color-mix(in srgb,#FAF6ED 88%,transparent);
@@ -96,7 +98,7 @@
 }
 
 .auth-head{margin-bottom:clamp(18px,1.8vw,24px)}
-.auth-head h2{font-size:clamp(24px,2vw + 4px,36px);margin:0 0 6px}
+.auth-head h2{font-size:clamp(1.2rem,2vw + 0.25rem,2.25rem);margin:0 0 6px;overflow-wrap:anywhere}
 .auth-head p{margin:0;color:var(--muted);font-size:.94rem}
 
 /* Segmented sub-mode (Email / OTP SĐT) */
@@ -263,3 +265,49 @@
   gap:clamp(10px,1.2vw,16px);
 }
 .auth-two-col .input-wrap select{padding-left:38px;padding-right:10px;font-size:.9rem}
+
+/* Màn hình nhỏ dưới 360px (240×240, 280×653, 360×360): co gọn đệm, OTP và stepper an toàn */
+@media (max-width:360px){
+  .auth-visual,.auth-stage{padding:12px;gap:14px}
+  .auth-card{padding:14px 12px;border-radius:var(--radius-md);max-width:100%}
+  .auth-logo-plate{padding:8px 12px;margin-bottom:12px;border-radius:12px}
+  .auth-logo-plate img{width:clamp(76px,28vw,112px)}
+  .auth-hl-card{grid-template-columns:30px minmax(0,1fr);gap:8px;padding:10px;border-radius:12px}
+  .auth-hl-icon{width:30px;height:30px}
+  .auth-switcher{padding:3px;margin-bottom:14px}
+  .auth-switcher a{font-size:.78rem;padding:7px 6px;min-width:0;overflow-wrap:anywhere}
+  .auth-subtabs{width:100%}
+  .auth-subtab{flex:1 1 auto;font-size:.78rem;padding:6px 8px;text-align:center}
+  .input-wrap input,.input-wrap select{min-height:40px;padding:9px 12px 9px 36px;font-size:.88rem;border-radius:10px}
+  .input-wrap input.has-toggle{padding-right:40px}
+  .input-icon{left:10px}
+  .auth-steps{grid-template-columns:1fr;gap:6px;margin-bottom:14px}
+  .auth-step{white-space:normal;padding:8px;font-size:.76rem;min-width:0;overflow-wrap:anywhere}
+  .otp-grid{gap:4px}
+  .otp-box{height:40px;font-size:1rem;padding:0;border-radius:8px;min-width:0}
+  .pw-meter{padding:10px}
+  .sso-grid{grid-template-columns:repeat(auto-fit,minmax(min(6.5rem,100%),1fr))}
+  .sso-btn{min-height:38px;font-size:.8rem;padding:6px 8px;white-space:normal}
+}
+
+/* Màn hình siêu hẹp 240px–280px */
+@media (max-width:280px){
+  .auth-visual,.auth-stage,.auth-card{padding:10px}
+  .auth-hl-card,.sso-grid{grid-template-columns:1fr}
+  .otp-grid{gap:3px}
+  .otp-box{height:36px;font-size:.92rem}
+}
+
+/* Màn hình xoay ngang ngắn dẹt: bỏ min-height ép chiều cao màn hình */
+@media (max-height:500px){
+  .auth-shell{min-height:auto}
+  .auth-visual,.auth-stage{padding:16px clamp(14px,3vw,32px)}
+  .auth-card{padding:18px}
+}
+html[data-vp-short="1"] .auth-shell{min-height:auto}
+
+/* Màn hình Ultrawide & 4K/8K: cân đối tỉ lệ split-screen */
+@media (min-width:2100px){
+  .auth-shell{grid-template-columns:minmax(480px,42%) 1fr}
+  .auth-card{width:min(100%,620px)}
+}

@@ -1,5 +1,6 @@
 #panel-ai-identify [hidden] {display:none!important}
-#camera-box {display:grid;gap:12px;font:400 .87rem/1.5 var(--font-sans);color:var(--muted);overflow-wrap:anywhere}
+#panel-ai-identify > div {min-width:0;max-width:100%}
+#camera-box {display:grid;gap:12px;font:400 .87rem/1.5 var(--font-sans);color:var(--muted);overflow-wrap:anywhere;min-width:0;max-width:100%}
 .viewfinder {position:relative;overflow:hidden;border-radius:14px;background:#161B19}
 .viewfinder :is(img,video) {width:100%;height:clamp(220px,31vh,330px);object-fit:contain}
 #camera-box:not(.custom) img {object-fit:cover}
@@ -30,7 +31,7 @@
 @media(max-width:520px){#panel-ai-identify > div{padding:14px}.camera-actions button{flex-basis:100%!important}}
 
 
-#camera-result,#sample-result {align-self:start}
+#camera-result,#sample-result {align-self:start;min-width:0;max-width:100%}
 #camera-result a {display:block;margin-top:8px;color:var(--primary-strong);font-weight:600}
 #ai-qa .ai-mode-tab {min-height:40px}
 @media(max-width:640px) {
@@ -43,6 +44,30 @@
   #camera-box {scroll-margin-top:80px}
   #camera-result {scroll-margin-top:80px}
 }
+
+/* Màn hình rất nhỏ dưới 380px (240px–360px, Fold cover): cho phép tab xuống dòng tránh tràn ngang */
+@media(max-width:380px) {
+  #ai-qa [role="tablist"] {flex-wrap:wrap;gap:4px}
+  #ai-qa .ai-mode-tab {flex:1 1 min(120px,100%);min-height:36px;padding:6px 8px;font-size:.76rem;white-space:normal;text-align:center}
+  #panel-ai-identify > div {padding:10px}
+  #camera-box {gap:8px}
+  #camera-box button {min-height:40px;padding:7px 10px;font-size:.82rem;white-space:normal;max-width:100%}
+  .camera-frame {inset:8px}
+  .viewfinder :is(img,video) {height:clamp(150px,48vw,240px)}
+  #camera-result article {padding:12px;margin:12px 0}
+  #camera-result h2 {font-size:clamp(1.15rem,5.5vw,1.45rem)}
+}
+@media(max-width:300px) {
+  #camera-result strong {float:none;display:inline-block;margin:0 0 4px}
+}
+
+/* Màn hình xoay ngang ngắn dẹt (max-height <= 480px/500px): thu gọn khung ngắm camera */
+@media(max-height:480px), (max-height:500px) and (orientation:landscape) {
+  .viewfinder :is(img,video) {height:clamp(140px,44dvh,240px)}
+  #camera-box button {min-height:38px;padding:6px 10px}
+}
+html[data-vp-short="1"] .viewfinder :is(img,video) {height:clamp(140px,44dvh,240px)}
+
 @media(prefers-reduced-motion:reduce) {
   #camera-box button {transition:none}
   #camera-box button:active {transform:none}

@@ -6,8 +6,8 @@
 .fg-flow { display:flex; flex-direction:column; gap:18px; min-width:0; overflow-wrap:anywhere; }
 .fg-flow label, .fg-pair label { display:grid; gap:8px; font-size:.9rem; font-weight:500; min-width:0; }
 .fg-flow :is(input,select,textarea), .fg-pair select { font: inherit; font-weight:400; min-width:0; width:100%; }
-.fg-switch { max-width:22rem; }
-.fg-latin { font: italic clamp(1.4rem,2.3vw,2.1rem)/1.2 var(--font-serif); color:var(--primary-strong); }
+.fg-switch { max-width:min(22rem,100%); width:100%; }
+.fg-latin { font: italic clamp(1.1rem,2.3vw,2.1rem)/1.2 var(--font-serif); color:var(--primary-strong); }
 .fg-figure { position:relative; overflow:hidden; border-radius:var(--radius-md); margin:0; background:var(--primary-soft); }
 .fg-figure img { object-fit:cover; width:100%; aspect-ratio:3/2; height:auto; }
 .fg-figure figcaption { position:absolute; bottom:14px; left:14px; right:14px; width:fit-content; max-width:calc(100% - 28px); background:var(--surface); color:var(--ink); font-size:.82rem; padding:.6rem .8rem; border-radius:9px; }
@@ -22,8 +22,8 @@
 #fg-comparison > div + div { border-top:1px solid var(--border); }
 #fg-comparison dt { color:var(--muted); font-size:.9rem; }
 #fg-comparison > div:first-child dd { color:var(--primary-strong); font-weight:600; }
-#fg-story { max-width:1080px; margin-inline:auto; }
-.wiki-next #fg-story h1 { font-size:clamp(2rem,4.1vw,3.75rem); line-height:1.1; text-wrap:balance; }
+#fg-story { width:100%; max-width:100%; margin-inline:auto; }
+.wiki-next #fg-story h1 { font-size:clamp(1.4rem,4.1vw,3.75rem); line-height:1.1; text-wrap:balance; overflow-wrap:anywhere; }
 #fg-story img { aspect-ratio: 3/1; }
 .fg-story-body { width:min(100%,76ch); margin:1.5rem auto; }
 #fg-reference { padding:16px; border-left:3px solid var(--accent); background:var(--primary-soft); }
@@ -57,4 +57,33 @@
 }
 :is(#main-plants,#main-diseases) .taxon-card .art .material-symbols-outlined {
   font-size:32px !important;
+}
+
+/* Màn hình nhỏ dưới 360px (240px–360px, Fold cover): chuyển bảng thông số sang 1 cột */
+@media(max-width:360px) {
+  .fg-split { gap:16px; }
+  .fg-line { margin-top:20px; padding-top:16px; }
+  .fg-facts > div { grid-template-columns:minmax(0,1fr); gap:4px; padding-block:10px; }
+  .fg-figure figcaption { bottom:8px; left:8px; right:8px; max-width:calc(100% - 16px); font-size:.76rem; padding:.45rem .65rem; }
+  .fg-pair { margin:16px 0 12px; gap:10px; }
+  #fg-reference { padding:12px; }
+}
+
+/* Màn hình siêu hẹp dưới 340px: bảng so sánh bệnh chuyển về 1 cột thoáng */
+@media(max-width:340px) {
+  #fg-comparison > div { grid-template-columns:minmax(0,1fr); gap:6px; padding:12px 0; font-size:.86rem; }
+  :is(#main-plants,#main-diseases) .taxon-card .art { padding:12px 14px; min-height:68px; }
+}
+
+/* Màn hình xoay ngang ngắn dẹt: tắt sticky xem trước và khống chế chiều cao ảnh */
+@media(max-height:500px) {
+  .fg-preview { position:static; }
+  .fg-figure img { max-height:56dvh; }
+  #fg-story img { max-height:52dvh; }
+}
+html[data-vp-short="1"] .fg-preview { position:static; }
+
+/* Màn hình Ultrawide & 4K/8K: giữ full-width tổng thể và giãn thoáng khoảng cột */
+@media(min-width:2100px) {
+  .fg-split { gap:clamp(36px,4vw,84px); }
 }

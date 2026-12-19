@@ -48,7 +48,7 @@
   const initial = nodes.has(request) ? request : 'ray-nau';
   let seed = initial, scene = Object.keys(scenes).find(k=>scenes[k][seed]) || 'rice';
   let hops = 1, zoom = 100, selected, visible, links;
-  let narrow = stage.clientWidth < 580;
+  let narrow = stage.getBoundingClientRect().width < 580;
   const trail = [seed];
   const types = new Set(Object.keys(categories));
   const pair = e => [e.source,e.target];
@@ -312,7 +312,7 @@
     $('kg-zoom-label').textContent=zoom+'%';
     const svg=stage.querySelector('svg');
     if (!svg) return;
-    svg.style.width=stage.clientWidth*zoom/100+'px';
+    svg.style.width=zoom+'%';
     stage.scrollLeft=(stage.scrollWidth-stage.clientWidth)/2;
     stage.scrollTop=(stage.scrollHeight-stage.clientHeight)/2;
   }
@@ -362,10 +362,11 @@
   stage.onlostpointercapture=()=>{drag=null;};
   render();
   new ResizeObserver(()=>{
-    if (narrow !== (stage.clientWidth < 580)) {
-      narrow=!narrow;
+    const nextNarrow = stage.getBoundingClientRect().width < 580;
+    if (narrow !== nextNarrow) {
+      narrow = nextNarrow;
       draw(graph());
       inspect(selected);
-    } else resize(zoom);
+    }
   }).observe(stage);
 })();

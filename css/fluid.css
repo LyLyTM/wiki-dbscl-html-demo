@@ -1,31 +1,97 @@
-/* Fluid auto-fit & Bento Grid: cột card tự tính theo container, an toàn mọi màn hình 280px–7680px */
-:where(.grid){display:grid;gap:clamp(12px,2vw,24px);
-  grid-template-columns:repeat(auto-fit,minmax(min(clamp(13.5rem,22vw,19rem),100%),1fr))}
-.grid-wide{grid-template-columns:repeat(auto-fit,minmax(min(22rem,100%),1fr))}
-.split{display:grid;gap:var(--space);grid-template-columns:repeat(auto-fit,minmax(min(24rem,100%),1fr));align-items:center}
+/* Fluid auto-fit, Bento Grid & Kiến trúc Full-Screen Siêu Responsive 5 nhóm tỷ lệ / 50 màn hình (240px–7680px) */
+
+/* Bảo vệ chống tràn ngang toàn cục cho main & footer mà không phá các khung cuộn/SVG có chủ đích */
+main,footer{min-width:0;max-width:100%}
+:is(main,footer) :where(section,article,aside,form,figure,blockquote,details,summary,h1,h2,h3,h4,p,li,dd,dt,pre,code){
+  min-width:0;
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
+:is(main,footer) :where(.grid,.grid-wide,.split,.stack,.row,.bento-grid,.bento-12,.bento-grid-4,.wiki-grid-auto,.wiki-grid-dense,.next-grid,.ds-split-sidebar,.flex) > :not(.atlas-viewport):not(#kg-svg-stage):not(.mindmap-grid):not(.branch-panel):not(table):not(svg):not(canvas){
+  min-width:0;
+}
+:is(main,footer) :where(.overflow-x-auto,.table-wrap,.ds-table-wrap,.wiki-auto-table-wrap,.rp-scroll,.mindmap-grid){
+  max-width:100%;
+  min-width:0;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-x:contain;
+}
+/* SVG có viewBox nằm ngoài vùng cuộn chủ đích tự co giãn theo khung chứa */
+main :not(.overflow-x-auto):not(.table-wrap):not(.ds-table-wrap):not(.wiki-auto-table-wrap):not(.rp-scroll):not(.atlas-viewport):not(#kg-svg-stage):not(.mindmap-grid) > svg[viewBox]{
+  min-width:0!important;
+  max-width:100%;
+  height:auto;
+}
+
+/* Gỡ khóa cứng chiều rộng khung vỏ (1360px/1440px/1280px/...) để co giãn 100% toàn màn hình */
+:is(.max-w-\[1360px\],.max-w-\[1440px\],.max-w-\[1280px\],.max-w-\[1200px\],.max-w-\[1080px\],.max-w-\[1040px\],.max-w-\[min\(1440px\,96vw\)\],.max-w-\[min\(1360px\,96vw\)\],.max-w-7xl,.max-w-6xl){
+  width:100%!important;
+  max-width:100%!important;
+}
+@media (min-width:1536px){
+  :is(body > header > div,main > section > .max-w-\[1360px\],main > section > .max-w-\[min\(1440px\,96vw\)\],main > .max-w-\[1360px\],main > .max-w-\[min\(1440px\,96vw\)\],footer > .max-w-\[min\(1440px\,96vw\)\],footer > .max-w-\[1360px\]){
+    padding-inline:clamp(24px,2.2vw,56px);
+  }
+}
+
+/* Lưới card auto-fit mở khóa hoàn toàn số cột: 1 cột ở 240px -> 2 -> 3 -> 4 -> 5 -> 6 -> 10 -> 20+ cột ở 8K */
+:where(.grid),.grid-auto-fit{
+  display:grid;
+  gap:clamp(12px,1.5vw,24px);
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));
+}
+.grid-wide{grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}
+.split{display:grid;gap:var(--space);grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));align-items:center}
 .stack{display:grid;gap:clamp(10px,1.6vw,18px)}
 .row{display:flex;flex-wrap:wrap;gap:clamp(8px,1.4vw,16px);align-items:center}
-.media{aspect-ratio:16/10;border-radius:var(--radius);overflow:hidden;position:relative}
+.media{aspect-ratio:16/10;border-radius:var(--radius);overflow:hidden;position:relative;max-width:100%}
 .media.tall{aspect-ratio:4/5}.media.wide{aspect-ratio:21/9}
-.table-wrap,.ds-table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface)}
-table{border-collapse:collapse;width:100%;min-width:34rem}
-th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--border)}
+
+/* Ghi đè các lưới card cố định số cột của Tailwind trong main để lấp đầy toàn màn hình */
+#explore-grid,
+#redlist-grid,
+#herbarium-grid,
+main .grid.grid-auto-fit,
+main .grid:is(.md\:grid-cols-3,.lg\:grid-cols-3,.xl\:grid-cols-3,.lg\:grid-cols-4,.xl\:grid-cols-4,.md\:grid-cols-4,.sm\:grid-cols-3):not(.lg\:grid-cols-12):not(.xl\:grid-cols-12):not(.grid-cols-12):not(.lg\:grid-cols-6):not(.lg\:grid-cols-5){
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))!important;
+}
+main .grid:is(.sm\:grid-cols-4,.lg\:grid-cols-5,.lg\:grid-cols-6):not(.lg\:grid-cols-12):not(.xl\:grid-cols-12):not(.grid-cols-12):not([data-otp-grid]){
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr))!important;
+}
+
+/* Khung bảng dữ liệu an toàn + tự bọc bảng chưa có wrapper (.wiki-auto-table-wrap) */
+.table-wrap,.ds-table-wrap,.wiki-auto-table-wrap{
+  display:block;
+  width:100%;
+  max-width:100%;
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-x:contain;
+  border:1px solid var(--border);
+  border-radius:var(--radius-md);
+  background:var(--surface);
+}
+table{border-collapse:collapse;width:100%;min-width:min(34rem,100%)}
+:is(.table-wrap,.ds-table-wrap,.wiki-auto-table-wrap,.overflow-x-auto,.rp-scroll) > table{
+  min-width:clamp(18rem,100%,34rem);
+}
+th,td{padding:clamp(8px,1vw,12px) clamp(9px,1.2vw,14px);text-align:left;border-bottom:1px solid var(--border)}
 th{color:var(--primary-strong)}
 
-/* Bento Grid System (ui-skills + taste-skill: 12-col Lead+Supporting & Auto-fit) */
+/* Bento Grid System (12-col Lead+Supporting & Auto-fit mở khóa full màn hình) */
 .bento-grid{
   display:grid;
-  gap:clamp(12px,1.8vw,22px);
-  grid-template-columns:repeat(auto-fit,minmax(min(clamp(15rem,24vw,20rem),100%),1fr));
+  gap:clamp(12px,1.5vw,22px);
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));
   grid-auto-flow:dense;
 }
 .bento-12{
   display:grid;
-  gap:clamp(12px,1.8vw,22px);
+  gap:clamp(12px,1.6vw,22px);
   grid-template-columns:repeat(12,minmax(0,1fr));
   grid-auto-flow:dense;
 }
-.bento-12 > *{min-width:0}
+.bento-12 > *{min-width:0;max-width:100%}
 .bento-lead{grid-column:span 7;grid-row:span 2;min-width:0}
 .bento-tile{grid-column:span 5;min-width:0;position:relative}
 .bento-span-3{grid-column:span 3;min-width:0}
@@ -37,35 +103,119 @@ th{color:var(--primary-strong)}
 .bento-span-12{grid-column:span 12;min-width:0}
 .bento-grid-4{
   display:grid;
-  gap:clamp(12px,1.6vw,20px);
-  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:clamp(12px,1.5vw,20px);
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));
   grid-auto-flow:dense;
 }
 .bento-span-2{grid-column:span 2;min-width:0}
 .bento-row-2{grid-row:span 2}
 @media (max-width:64rem){
-  .bento-grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}
   .bento-lead,.bento-tile,.bento-span-7,.bento-span-8{grid-column:span 12;grid-row:auto}
   .bento-span-3,.bento-span-4,.bento-span-5,.bento-span-6{grid-column:span 6}
 }
 @media (max-width:40rem){
-  .bento-grid-4,.bento-12{grid-template-columns:1fr}
+  .bento-12{grid-template-columns:minmax(0,1fr)}
   .bento-lead,.bento-tile,.bento-span-2,.bento-span-3,.bento-span-4,.bento-span-5,.bento-span-6,.bento-span-7,.bento-span-8,.bento-span-12{grid-column:span 1;grid-row:auto}
   .bento-row-2{grid-row:span 1}
 }
 
+/* Khung chứa toàn màn hình 100% */
 .wiki-container,.wiki-shell-container{
-  width:100%;max-width:min(1440px,96vw);margin-inline:auto;padding-inline:clamp(16px,2.2vw,32px);
+  width:100%!important;
+  max-width:100%!important;
+  margin-inline:auto;
+  padding-inline:clamp(12px,2.2vw,48px);
 }
 .wiki-grid-auto{
-  display:grid;gap:clamp(12px,1.8vw,24px);
-  grid-template-columns:repeat(auto-fit,minmax(min(clamp(15rem,22vw,20rem),100%),1fr));
+  display:grid;gap:clamp(12px,1.5vw,24px);
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));
 }
 .wiki-grid-dense{
-  display:grid;gap:clamp(10px,1.4vw,18px);
-  grid-template-columns:repeat(auto-fit,minmax(min(13rem,100%),1fr));
+  display:grid;gap:clamp(10px,1.3vw,18px);
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));
 }
 
+/* Container queries cho thẻ card co gọn theo khung chứa cục bộ */
 @container (max-width:34rem){.card,.ds-card,.bento-card{padding:14px}}
+@container (max-width:20rem){.card,.ds-card,.bento-card{padding:10px}}
 .cards-zone{container-type:inline-size}
-@media (max-height:30rem) and (orientation:landscape){.hero,.sc-hero{min-height:auto;padding-block:28px}}
+
+/* ===== 1. Nhóm Vuông & Cổ điển (1:1, 5:4, 4:3, 3:2) & Foldable mở (10:9, 6:5, 7.6:6) ===== */
+@media (min-aspect-ratio:4/5) and (max-aspect-ratio:4/3) and (min-width:600px) and (max-width:1080px){
+  .bento-12{gap:clamp(12px,1.6vw,18px)}
+  .bento-lead,.bento-tile{grid-column:span 6;grid-row:auto}
+  .bento-span-3,.bento-span-4,.bento-span-5,.bento-span-6,.bento-span-7,.bento-span-8{grid-column:span 6}
+  .media{aspect-ratio:4/3}
+  .media.wide{aspect-ratio:16/9}
+}
+html[data-vp-fold="1"] .bento-lead,
+html[data-vp-fold="1"] .bento-tile,
+html[data-vp-bucket="foldable"] .bento-lead,
+html[data-vp-bucket="foldable"] .bento-tile{grid-column:span 6;grid-row:auto}
+html[data-vp-fold="1"] .media,
+html[data-vp-bucket="foldable"] .media{aspect-ratio:4/3}
+
+/* ===== 2 & 3. Màn hình ngắn dẹt xoay ngang (800×480, 720×360, 844×390, 915×412, 840×360) ===== */
+@media (max-height:500px) and (orientation:landscape){
+  .hero,.sc-hero{min-height:auto;padding-block:clamp(14px,3dvh,24px)}
+  .media{max-height:58dvh}
+  .wiki-container,.wiki-shell-container{
+    padding-inline:max(12px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-right,0px));
+  }
+}
+html[data-vp-short="1"] .hero,
+html[data-vp-short="1"] .sc-hero{min-height:auto;padding-block:clamp(14px,3dvh,24px)}
+html[data-vp-short="1"] .media{max-height:58dvh}
+
+/* ===== 4. Siêu phân giải 8K UHD (7680×4320): thẻ card thoáng mắt nhưng vẫn đạt 20+ cột, giữ nguyên bố cục Sidebar+Content ===== */
+@media (min-width:6000px){
+  :where(.grid){grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}
+  .grid-auto-fit,.bento-grid,.bento-grid-4,.wiki-grid-auto,
+  #explore-grid,#redlist-grid,#herbarium-grid,
+  main .grid:is(.md\:grid-cols-3,.lg\:grid-cols-3,.xl\:grid-cols-3,.lg\:grid-cols-4,.xl\:grid-cols-4,.md\:grid-cols-4,.sm\:grid-cols-3):not(.lg\:grid-cols-12):not(.xl\:grid-cols-12):not(.grid-cols-12):not(.lg\:grid-cols-6):not(.lg\:grid-cols-5){
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))!important;
+  }
+  main .grid:is(.sm\:grid-cols-4,.lg\:grid-cols-5,.lg\:grid-cols-6):not(.lg\:grid-cols-12):not(.xl\:grid-cols-12):not(.grid-cols-12):not([data-otp-grid]){
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))!important;
+  }
+}
+
+/* ===== 5. Vertical Kiosk / Shorts (9:16 1080×1920, 9:21 480×1120) ===== */
+@media (max-aspect-ratio:10/16) and (min-width:480px){
+  .stack{gap:clamp(14px,1.8dvh,24px)}
+  main :is(aside,nav)[class*="sticky"]{position:static!important;top:auto!important}
+}
+html[data-vp-bucket="vertical"] main :is(aside,nav)[class*="sticky"]{position:static!important;top:auto!important}
+
+/* ===== Màn hình siêu nhỏ (Fold Cover 280×653, Smartwatch 240×240) ===== */
+@media (max-width:360px){
+  th,td{padding:7px 8px;font-size:.82rem}
+  :is(.table-wrap,.ds-table-wrap,.wiki-auto-table-wrap,.overflow-x-auto,.rp-scroll) > table{
+    min-width:min(28rem,max(100%,16rem));
+  }
+}
+@media (max-width:340px){
+  .wiki-container,.wiki-shell-container{padding-inline:10px}
+  :where(.grid),.grid-auto-fit,.grid-wide,.split,.bento-grid,.bento-12,.bento-grid-4,.wiki-grid-auto,.wiki-grid-dense{
+    grid-template-columns:minmax(0,1fr);
+    gap:10px;
+  }
+  .row{gap:8px}
+}
+html[data-vp-micro="1"] .wiki-container,
+html[data-vp-micro="1"] .wiki-shell-container{padding-inline:10px}
+html[data-vp-micro="1"] :where(.grid),
+html[data-vp-micro="1"] .grid-auto-fit,
+html[data-vp-micro="1"] .grid-wide,
+html[data-vp-micro="1"] .split,
+html[data-vp-micro="1"] .bento-grid,
+html[data-vp-micro="1"] .bento-12,
+html[data-vp-micro="1"] .bento-grid-4,
+html[data-vp-micro="1"] .wiki-grid-auto,
+html[data-vp-micro="1"] .wiki-grid-dense{
+  grid-template-columns:minmax(0,1fr);
+  gap:10px;
+}
+@media (max-width:280px){
+  .wiki-container,.wiki-shell-container{padding-inline:8px}
+}

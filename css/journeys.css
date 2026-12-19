@@ -1,7 +1,7 @@
 .journey { overflow-wrap:anywhere; color:var(--ink); }
 .journey :is(h1,h2,h3,p) { margin:0; }
 .journey .j-head { display:flex; flex-wrap:wrap; gap:24px; justify-content:space-between; align-items:end; margin-bottom:32px; }
-.j-head > div { flex:1 1 30rem; }
+.j-head > div { flex:1 1 min(30rem,100%); min-width:0; }
 .journey .j-head h1 { margin:20px 0 12px; max-width:23ch; }
 .journey .j-head .next-lead { max-width:62ch; }
 .journey .j-stack { display:flex; flex-direction:column; align-items:stretch; gap:16px; min-width:0; }
@@ -10,26 +10,26 @@
 .journey label { display:grid; gap:8px; font-size:.95rem; font-weight:500; min-width:0; max-width:100%; }
 .journey label :is(select,textarea,input) { font-weight:400; width:100%; min-width:0; }
 .journey .j-toolbar { align-items:end; margin-bottom:24px; }
-.journey .j-toolbar label { flex:1 1 14rem; }
+.journey .j-toolbar label { flex:1 1 min(14rem,100%); min-width:0; }
 .journey .j-cover { width:100%; height:clamp(184px,22vw,340px); border-radius:var(--radius); object-fit:cover; }
 .journey .j-item { padding:18px 0; border-bottom:1px solid var(--border); }
-.journey .j-item>div:first-child { flex:1 1 220px; }
+.journey .j-item>div:first-child { flex:1 1 min(220px,100%); min-width:0; }
 .journey .j-item img { width:88px; aspect-ratio:1; object-fit:cover; border-radius:var(--radius-md); }
 .journey .j-check { display:flex; gap:16px; align-items:center; cursor:pointer; min-height:60px; border-bottom:1px solid var(--border); }
 .journey .j-check input { width:22px; height:22px; accent-color:var(--primary); }
 .journey .j-check:has(:checked) { color:var(--muted); text-decoration:line-through; }
 .journey .j-flow { display:flex; gap:20px; align-items:center; padding:24px 0; border-top:1px solid var(--border); flex-wrap:wrap; }
-.journey .j-flow img { width:clamp(176px,26vw,308px); height:174px; object-fit:cover; border-radius:var(--radius-md); }
-.journey .j-flow>div { flex:1 1 320px; }
+.journey .j-flow img { width:min(clamp(176px,26vw,308px),100%); height:174px; object-fit:cover; border-radius:var(--radius-md); }
+.journey .j-flow>div { flex:1 1 min(320px,100%); min-width:0; }
 .journey .j-flow .next-row { margin-top:16px; }
 .journey .j-stack > .ds-btn { align-self:start; margin-top:auto; }
 .journey progress { display:block; accent-color:var(--primary); width:100%; height:10px; }
 .journey .j-note, .journey #j-alert:not(:empty) { padding:20px; background:var(--primary-soft); border-radius:var(--radius-md); margin-bottom:20px; }
-.journey .j-quiz { max-width:880px; margin:auto; padding:clamp(20px,4vw,56px); gap:24px; }
-.journey .j-quiz h2 { line-height:1.24; font-size:clamp(1.6rem,3vw,2.5rem); }
+.journey .j-quiz { max-width:880px; margin:auto; padding:clamp(16px,4vw,56px); gap:24px; }
+.journey .j-quiz h2 { line-height:1.24; font-size:clamp(1.25rem,3vw,2.5rem); }
 .journey .j-quiz [hidden] { display:none; }
 .journey .j-quiz .j-note { margin:0; animation:j-show 200ms var(--ease-out); }
-.journey .j-metric { font:600 clamp(3rem,7vw,6rem)/1 var(--font-serif); color:var(--primary-strong); }
+.journey .j-metric { font:600 clamp(2rem,7vw,6rem)/1 var(--font-serif); color:var(--primary-strong); }
 .journey .ds-btn { max-width:100%; white-space:normal; }
 @keyframes j-show { from { transform:translateY(6px); opacity:.4; } }
 @media (prefers-reduced-motion:reduce) { .journey .j-quiz .j-note { animation:none; } }
@@ -47,3 +47,22 @@
 .journey progress::-moz-progress-bar { background:var(--primary); }
 .journey :is(.ds-input,.ds-btn,.ds-select) { min-height:44px; }
 .journey .ds-input[type=date] { border:1px solid var(--border); border-radius:12px; color:var(--ink); background:var(--surface); }
+
+/* Màn hình nhỏ dưới 360px (240px–360px, Fold cover): thu gọn đệm và chiều cao ảnh */
+@media (max-width:360px) {
+  .journey .j-head { gap:12px; margin-bottom:18px; }
+  .journey .j-head h1 { margin:10px 0 8px; max-width:100%; }
+  .journey .j-cover { height:clamp(130px,44vw,200px); }
+  .journey .j-quiz { padding:14px 12px; gap:14px; }
+  .journey .j-note, .journey #j-alert:not(:empty) { padding:12px; }
+  .journey .j-flow { gap:12px; padding:14px 0; }
+  .journey .j-flow img { height:140px; }
+  .journey .j-item { padding:12px 0; }
+  .journey .j-check { gap:10px; min-height:48px; }
+}
+
+/* Màn hình xoay ngang ngắn dẹt */
+@media (max-height:500px) {
+  .journey .j-cover { height:clamp(120px,42dvh,210px); }
+  .journey .j-quiz { padding:16px; gap:14px; }
+}

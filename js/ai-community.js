@@ -198,22 +198,30 @@
       });
     }
 
-    // Chuyển đổi chế độ tab: 'identify' | 'ask' | 'both'
+    // Chuyển đổi chế độ tab: 'identify' | 'ask' | 'forum' | 'both'
     var modeButtons = Array.prototype.slice.call(root.querySelectorAll('.ai-mode-tab'));
     var panelIdentify = document.getElementById('panel-ai-identify');
     var panelAsk = document.getElementById('panel-ai-ask');
+    var panelForum = document.getElementById('panel-ai-forum');
 
     function applyMode(mode) {
       if (!panelIdentify || !panelAsk) return;
       if (mode === 'identify') {
         panelIdentify.hidden = false;
         panelAsk.hidden = true;
+        if (panelForum) panelForum.hidden = true;
       } else if (mode === 'ask') {
         panelIdentify.hidden = true;
         panelAsk.hidden = false;
+        if (panelForum) panelForum.hidden = true;
+      } else if (mode === 'forum' && panelForum) {
+        panelIdentify.hidden = true;
+        panelAsk.hidden = true;
+        panelForum.hidden = false;
       } else {
         panelIdentify.hidden = false;
         panelAsk.hidden = false;
+        if (panelForum) panelForum.hidden = false;
       }
       var targetBtn = modeButtons.find(function (b) { return b.dataset.mode === mode; });
       if (targetBtn) {
@@ -224,7 +232,12 @@
           ['bg-surface-card', 'border', 'border-outline', 'text-on-surface-muted']
         );
       }
+      try {
+        window.dispatchEvent(new CustomEvent('wiki:ai-mode-change', { detail: { mode: mode } }));
+      } catch (_) {}
     }
+
+    window.WIKI_AI_SWITCH_MODE = applyMode;
 
     var defaultMode = root.dataset.defaultMode || 'identify';
     if (modeButtons.length) {

@@ -20,46 +20,127 @@
     const query = $('directory-q');
     const groups = $('directory-groups');
     const all = 'Tất cả';
+    const domains = (Array.isArray(WIKI_MANIFEST.MENU_DOMAINS) && WIKI_MANIFEST.MENU_DOMAINS.length)
+      ? WIKI_MANIFEST.MENU_DOMAINS
+      : [{ id: 'user', label: '1. Người dùng', groups: WIKI_MANIFEST.MENU_GROUPS }];
+    let selectedDomain = 'all';
     let selected = all;
     let showExtra = false;
-    for (const group of [all,...WIKI_MANIFEST.MENU_GROUPS]) {
-      const button = node('button',group,'ds-chip');
-      button.dataset.group = group;
-      button.onclick = () => { selected = group; render(); };
-      groups.append(button);
+
+    // Tạo hàng lọc 2 Phân hệ (1. Người dùng / 2. Hệ thống) phía trên hàng lọc 8 nhóm con
+    let domainBar = $('directory-domains');
+    if (!domainBar) {
+      domainBar = node('div', null, 'next-row');
+      domainBar.id = 'directory-domains';
+      domainBar.setAttribute('role', 'group');
+      domainBar.setAttribute('aria-label', 'Chọn phân hệ');
+      domainBar.style.marginBottom = '10px';
+      domainBar.style.gap = '8px';
+      groups.before(domainBar);
     }
-    const extraToggle = node('button','Hiện trang chuyên sâu','ds-chip');
-    extraToggle.dataset.extraToggle = '1';
-    extraToggle.onclick = () => { showExtra = !showExtra; render(); };
-    groups.append(extraToggle);
+
+    function renderDomainButtons() {
+      domainBar.replaceChildren();
+      const domainChoices = [{ id: 'all', label: 'Tất cả phân hệ' }, ...domains.map(d => ({ id: d.id, label: d.label }))];
+      for (const dom of domainChoices) {
+        const button = node('button', dom.label, 'ds-chip');
+        button.type = 'button';
+        button.dataset.domain = dom.id;
+        button.setAttribute('aria-pressed', String(selectedDomain === dom.id));
+        button.onclick = () => {
+          selectedDomain = dom.id;
+          // Đặt lại nhóm con về Tất cả nếu nhóm đang chọn không thuộc phân hệ mới
+          if (selected !== all && selectedDomain !== 'all') {
+            const activeDom = domains.find(d => d.id === selectedDomain);
+            if (!activeDom || !activeDom.groups.includes(selected)) selected = all;
+          }
+          render();
+        };
+        domainBar.append(button);
+      }
+    }
+
+    function renderGroupButtons() {
+      groups.replaceChildren();
+      const visibleGroupNames = selectedDomain === 'all'
+        ? WIKI_MANIFEST.MENU_GROUPS
+        : ((domains.find(d => d.id === selectedDomain) || {}).groups || []);
+
+      for (const group of [all, ...visibleGroupNames]) {
+        const button = node('button', group === all ? 'Tất cả nhóm' : group, 'ds-chip');
+        button.type = 'button';
+        button.dataset.group = group;
+        button.setAttribute('aria-pressed', String(selected === group));
+        button.onclick = () => { selected = group; render(); };
+        groups.append(button);
+      }
+      const extraToggle = node('button', showExtra ? 'Chỉ hiện mục chính' : 'Hiện trang chuyên sâu', 'ds-chip');
+      extraToggle.type = 'button';
+      extraToggle.dataset.extraToggle = '1';
+      extraToggle.setAttribute('aria-pressed', String(showExtra));
+      extraToggle.onclick = () => { showExtra = !showExtra; render(); };
+      groups.append(extraToggle);
+    }
+
+    function getDomainLabel(p) {
+      if (p.domainLabel) return p.domainLabel;
+      if (typeof WIKI_MANIFEST.getDomainForGroup === 'function') {
+        const dom = WIKI_MANIFEST.getDomainForGroup(p.menuGroup);
+        if (dom) return dom.label;
+      }
+      return '1. Người dùng';
+    }
+
+    function getDomainId(p) {
+      if (p.domain) return p.domain;
+      if (typeof WIKI_MANIFEST.getDomainForGroup === 'function') {
+        const dom = WIKI_MANIFEST.getDomainForGroup(p.menuGroup);
+        if (dom) return dom.id;
+      }
+      return 'user';
+    }
+
     function render() {
       const role = WIKI_SHELL.getCurrentRole();
       const hasQuery = fold(query.value).length > 0;
-      const pages = WIKI_MANIFEST.getManifestForRole(role).allowedPages.filter(p =>
-        (showExtra || hasQuery || p.showInNav) && WIKI_MANIFEST.MENU_GROUPS.includes(p.menuGroup) && p.code !== 'P96' && (selected === all || selected === p.menuGroup)
-        && match([p.title,p.description,p.menuGroup,p.code].join(' '),query.value));
-      for (const button of groups.children) {
-        if (button.dataset.extraToggle) button.setAttribute('aria-pressed', String(showExtra));
-        else button.setAttribute('aria-pressed', String(button.dataset.group === selected));
-      }
-      extraToggle.textContent = showExtra ? 'Chỉ hiện mục chính' : 'Hiện trang chuyên sâu';
-      $('result-count').textContent = pages.length + (showExtra || hasQuery ? ' trang · ' : ' mục chính · ') + WIKI_ROLES.getLabel(role);
+      const pages = WIKI_MANIFEST.getManifestForRole(role).allowedPages.filter(p => {
+        const domId = getDomainId(p);
+        const domLabel = getDomainLabel(p);
+        return (showExtra || hasQuery || p.showInNav)
+          && WIKI_MANIFEST.MENU_GROUPS.includes(p.menuGroup)
+          && p.code !== 'P96'
+          && (selectedDomain === 'all' || domId === selectedDomain)
+          && (selected === all || selected === p.menuGroup)
+          && match([p.title, p.description, p.menuGroup, domLabel, p.code].join(' '), query.value);
+      });
+
+      renderDomainButtons();
+      renderGroupButtons();
+
+      const activeDomainObj = domains.find(d => d.id === selectedDomain);
+      const scopeLabel = activeDomainObj ? (' · ' + activeDomainObj.label) : '';
+      $('result-count').textContent = pages.length + (showExtra || hasQuery ? ' trang' : ' mục chính') + scopeLabel + ' · ' + WIKI_ROLES.getLabel(role);
       results.replaceChildren();
       for (const p of pages) {
         const link = node('a');
         link.href = WIKI_SHELL.href(p.route);
-        const icon = node('span',p.icon,'material-symbols-outlined');
-        icon.setAttribute('aria-hidden','true');
+        const icon = node('span', p.icon, 'material-symbols-outlined');
+        icon.setAttribute('aria-hidden', 'true');
         const label = node('div');
-        label.append(node('strong',p.title),node('p',p.description));
-        link.append(icon,label,node('small',p.code));
+        const tag = node('div', getDomainLabel(p) + ' · ' + p.menuGroup);
+        tag.style.fontSize = '0.78rem';
+        tag.style.fontWeight = '600';
+        tag.style.color = 'var(--primary-strong)';
+        tag.style.marginTop = '2px';
+        label.append(node('strong', p.title), tag, node('p', p.description));
+        link.append(icon, label, node('small', p.code));
         results.append(link);
       }
-      if (!pages.length) empty(() => { query.value = ''; selected = all; showExtra = false; render(); });
+      if (!pages.length) empty(() => { query.value = ''; selectedDomain = 'all'; selected = all; showExtra = false; render(); });
     }
-    query.addEventListener('input',render);
-    window.addEventListener('wiki:role-change',render);
-    window.addEventListener('wiki:manifest-change',render);
+    query.addEventListener('input', render);
+    window.addEventListener('wiki:role-change', render);
+    window.addEventListener('wiki:manifest-change', render);
     render();
     return;
   }

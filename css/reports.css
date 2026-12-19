@@ -19,25 +19,57 @@
 .rp-page label.rp-file-label:focus-within { box-shadow:var(--focus-ring) }
 .rp-drop input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer }
 .rp-tools { display:flex; flex-wrap:wrap; gap:16px; align-items:end }
-.rp-tools label { flex:1 1 180px }
+.rp-tools label { flex:1 1 min(180px,100%); min-width:0 }
 .rp-metrics { display:flex; gap:clamp(12px,3vw,48px); flex-wrap:wrap; border-block:1px solid var(--border-strong); padding:20px 0 }
-.rp-metrics div { flex:1 1 140px }
+.rp-metrics div { flex:1 1 min(140px,100%); min-width:0 }
 .rp-metrics dt { font-size:.85rem; color:var(--muted) }
-.rp-metrics dd { font:500 clamp(1.7rem,3.5vw,2.6rem)/1.15 var(--font-serif); color:var(--primary-strong); font-variant-numeric:tabular-nums; margin:10px 0 0 }
-.rp-scroll { border:1px solid var(--border); border-radius:var(--radius); background:var(--surface); overflow:auto; max-height:32rem; min-width:0 }
+.rp-metrics dd { font:500 clamp(1.35rem,3.5vw,2.6rem)/1.15 var(--font-serif); color:var(--primary-strong); font-variant-numeric:tabular-nums; margin:10px 0 0 }
+.rp-scroll { width:100%; max-width:100%; border:1px solid var(--border); border-radius:var(--radius); background:var(--surface); overflow:auto; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; max-height:32rem; min-width:0 }
 .rp-scroll table { min-width:620px; text-align:left; overflow-wrap:break-word; table-layout:auto; font-variant-numeric:tabular-nums }
 .rp-scroll th { position:sticky; top:0; text-align:left; background:var(--surface-2) }
 .rp-scroll td { max-width:24rem; overflow-wrap:anywhere }
 .rp-page summary { padding-block:12px; font-weight:500; cursor:pointer }
 .rp-page :is(details,.rp-job) { border-top:1px solid var(--border); padding-block:12px }
 .rp-page details[open] > * + *, .rp-job > * + * { margin-top:12px }
-.rp-plot { display:grid; gap:14px; padding:var(--space); border-radius:var(--radius); background:var(--primary-soft) }
-.rp-plot > div { display:grid; align-items:center; grid-template-columns:minmax(90px,16%) 1fr 3ch; gap:12px; font-size:.9rem }
+.rp-plot { display:grid; gap:14px; padding:var(--space); border-radius:var(--radius); background:var(--primary-soft); min-width:0 }
+.rp-plot > div { display:grid; align-items:center; grid-template-columns:minmax(min(90px,100%),16%) 1fr 3ch; gap:12px; font-size:.9rem; min-width:0 }
 .rp-plot span { height:12px; border-radius:4px; background:var(--primary-strong); print-color-adjust:exact }
 @media(max-width:840px) {
  .rp-split { grid-template-columns:minmax(0,1fr); gap:12px }
- .rp-metrics div { flex-basis:27% }
- .rp-tools label { flex-basis:140px }
+ .rp-metrics div { flex-basis:min(27%,100%) }
+ .rp-tools label { flex-basis:min(140px,100%) }
+}
+
+/* Màn hình nhỏ dưới 360px (240px–360px, Fold cover): co gọn khối báo cáo và giữ cuộn ngang an toàn cho bảng */
+@media(max-width:360px) {
+ .rp-page { gap:14px }
+ .rp-metrics { gap:10px; padding:12px 0 }
+ .rp-metrics div { flex:1 1 min(110px,100%) }
+ .rp-metrics dd { font-size:clamp(1.25rem,6vw,1.75rem); margin-top:4px }
+ .rp-drop { padding:14px 12px; gap:10px; border-radius:var(--radius-md) }
+ .rp-drop .material-symbols-outlined { font-size:34px }
+ .rp-note { padding:12px 0 }
+ .rp-scroll { max-height:24rem; border-radius:var(--radius-sm) }
+ .rp-scroll table { min-width:480px; font-size:.82rem }
+ .rp-plot { padding:12px; gap:10px }
+}
+
+/* Màn hình siêu hẹp dưới 340px: biểu đồ thanh chuyển về 1 cột tránh ép nhãn */
+@media(max-width:340px) {
+ .rp-plot > div { grid-template-columns:minmax(0,1fr); gap:6px; font-size:.84rem }
+}
+
+/* Màn hình xoay ngang ngắn dẹt */
+@media(max-height:500px) {
+ .rp-scroll { max-height:min(64dvh,22rem) }
+ .rp-drop { padding:14px }
+}
+html[data-vp-short="1"] .rp-scroll { max-height:min(64dvh,22rem) }
+
+/* Màn hình Ultrawide & 4K/8K */
+@media(min-width:2100px) {
+ .rp-split { grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) }
+ .rp-scroll { max-height:40rem }
 }
 @media print {
  .rp-tools, body:has(.rp-page) :is(header,footer,.no-print) { display:none!important }

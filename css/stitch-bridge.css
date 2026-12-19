@@ -1,4 +1,4 @@
-/* Cầu nối CSS 9 màu & Design System cho toàn bộ 83 trang Biosphere Wiki ĐBSCL
+/* Cầu nối CSS 9 màu, Design System, Full-Screen Auto-Fill & Siêu Responsive 50 màn hình cho 149 trang Biosphere Wiki ĐBSCL
    Quy tắc bất biến: chỉ dùng 9 màu gốc và color-mix(in srgb, ...), tuyệt đối không dùng hex ngoài bảng. */
 
 :root {
@@ -32,7 +32,15 @@
   --radius-md: clamp(12px, 1.2vw, 16px);
   --radius-lg: clamp(18px, 1.8vw, 26px);
   --space: clamp(16px, 2.2vw, 36px);
-  --shell: min(1440px, 96vw);
+  --shell: 100%;
+  --shell-pad: clamp(12px, 2.2vw, 48px);
+  --header-h: 68px;
+  --measure: 68ch;
+  --card-pad: clamp(14px, 2vw, 24px);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.22, 1.28, 0.36, 1);
   --dur-fast: 140ms;
@@ -83,10 +91,19 @@ html[data-a11y-motion="reduce"] *::after {
   scroll-behavior: auto !important;
 }
 
-/* Quy tắc nền tảng bắt buộc */
+/* Quy tắc nền tảng bắt buộc & Safe-Area tai thỏ đa thiết bị */
 [hidden] { display: none !important; }
-html { scroll-behavior: smooth; overflow-x: clip; }
+html { scroll-behavior: smooth; overflow-x: clip; text-size-adjust: 100%; -webkit-text-size-adjust: 100%; }
 body { overflow-x: clip; text-rendering: optimizeLegibility; }
+body > header {
+  padding-top: var(--safe-top);
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+}
+body > footer {
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+}
 .skip { position: absolute; left: -999px; top: auto; }
 .skip:focus {
   position: fixed; left: 16px; top: 16px; z-index: 120;
@@ -107,7 +124,7 @@ body { overflow-x: clip; text-rendering: optimizeLegibility; }
   color: var(--ink);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  padding: clamp(16px, 2vw, 24px);
+  padding: clamp(14px, 1.8vw, 24px);
   box-shadow: var(--shadow-sm);
   transition: transform var(--dur-med) var(--ease-out), box-shadow var(--dur-med) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
 }
@@ -130,12 +147,12 @@ body { overflow-x: clip; text-rendering: optimizeLegibility; }
 
 .ds-kpi {
   display: flex; flex-direction: column; gap: 4px;
-  padding: clamp(14px, 1.6vw, 20px);
+  padding: clamp(12px, 1.5vw, 20px);
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
 }
 .ds-kpi-val {
   font-family: var(--font-mono); font-variant-numeric: tabular-nums;
-  font-size: clamp(1.45rem, 1.9vw, 2.1rem); font-weight: 700; color: var(--primary-strong); line-height: 1.1;
+  font-size: clamp(1.35rem, 1.8vw, 2.1rem); font-weight: 700; color: var(--primary-strong); line-height: 1.1;
 }
 .ds-kpi-label { font-size: .84rem; color: var(--muted); }
 
@@ -215,13 +232,14 @@ body { overflow-x: clip; text-rendering: optimizeLegibility; }
 .ds-modal-backdrop, .ds-drawer-backdrop {
   position: fixed; inset: 0; z-index: 90;
   background: color-mix(in srgb, #161B19 56%, transparent); backdrop-filter: blur(4px);
-  display: flex; align-items: center; justify-content: center; padding: 16px;
+  display: flex; align-items: center; justify-content: center;
+  padding: max(12px, var(--safe-top)) max(12px, var(--safe-right)) max(12px, var(--safe-bottom)) max(12px, var(--safe-left));
 }
 .ds-drawer-backdrop { justify-content: flex-end; padding: 0; }
 .ds-modal {
-  width: min(620px, 100%); max-height: 88dvh; overflow-y: auto;
+  width: min(620px, calc(100vw - 16px)); max-height: calc(100dvh - 24px); overflow-y: auto;
   background: var(--surface); color: var(--ink); border: 1px solid var(--border);
-  border-radius: 20px; padding: clamp(20px, 2.6vw, 30px); box-shadow: var(--shadow-lg);
+  border-radius: 20px; padding: clamp(16px, 2.4vw, 30px); box-shadow: var(--shadow-lg);
 }
 .ds-drawer {
   width: min(460px, 100vw); height: 100dvh; overflow-y: auto;
@@ -247,7 +265,7 @@ body { overflow-x: clip; text-rendering: optimizeLegibility; }
 .ds-heatmap-cell rect { transition: opacity 140ms ease; }
 .ds-heatmap-cell:hover rect { opacity: 0.86; stroke: var(--ink); stroke-width: 1.4; }
 .ds-empty {
-  text-align: center; padding: clamp(28px, 4vw, 48px) 20px; border-radius: var(--radius);
+  text-align: center; padding: clamp(24px, 3.6vw, 48px) 20px; border-radius: var(--radius);
   border: 1.5px dashed var(--border-strong); background: var(--surface-2); color: var(--muted);
   display: grid; gap: 10px; justify-items: center;
 }
@@ -256,11 +274,11 @@ body { overflow-x: clip; text-rendering: optimizeLegibility; }
   border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2);
   font-family: var(--font-mono); font-size: .74rem; font-weight: 600; color: var(--ink);
 }
-.ds-split-sidebar { display: grid; gap: clamp(16px, 2.4vw, 32px); grid-template-columns: minmax(min(260px, 100%), 290px) minmax(0, 1fr); align-items: start; }
+.ds-split-sidebar { display: grid; gap: clamp(16px, 2.2vw, 32px); grid-template-columns: minmax(min(260px, 100%), 290px) minmax(0, 1fr); align-items: start; }
 @media (max-width: 60rem) { .ds-split-sidebar { grid-template-columns: 1fr; } }
 .ds-graph-stage {
   position: relative; overflow: hidden; border-radius: var(--radius);
-  border: 1px solid var(--border); background: var(--surface); min-height: clamp(320px, 42vh, 520px);
+  border: 1px solid var(--border); background: var(--surface); min-height: clamp(300px, 42vh, 520px);
   background-image:
     linear-gradient(to right, color-mix(in srgb, var(--border) 42%, transparent) 1px, transparent 1px),
     linear-gradient(to bottom, color-mix(in srgb, var(--border) 42%, transparent) 1px, transparent 1px);
@@ -270,7 +288,7 @@ body { overflow-x: clip; text-rendering: optimizeLegibility; }
   position: relative; border-radius: var(--radius-lg); background: var(--surface); color: var(--ink);
   border: 2px solid var(--primary-strong);
   box-shadow: 0 0 0 6px var(--surface), 0 0 0 7px color-mix(in srgb, var(--primary) 35%, transparent), var(--shadow-lg);
-  padding: clamp(24px, 4vw, 52px);
+  padding: clamp(20px, 3.6vw, 52px);
 }
 .ds-quiz-option {
   width: 100%; text-align: left; display: flex; align-items: flex-start; gap: 12px;
@@ -281,8 +299,8 @@ body { overflow-x: clip; text-rendering: optimizeLegibility; }
 .ds-quiz-option:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); transform: translateY(-1px); }
 .ds-quiz-option.is-correct { border-color: var(--primary-strong); background: var(--primary-soft); color: var(--primary-strong); font-weight: 600; }
 .ds-quiz-option.is-wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
-.ds-chat-shell { display: grid; grid-template-rows: 1fr auto; min-height: clamp(420px, 56vh, 620px); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
-.ds-chat-feed { padding: clamp(16px, 2vw, 24px); overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+.ds-chat-shell { display: grid; grid-template-rows: 1fr auto; min-height: clamp(380px, 56vh, 620px); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+.ds-chat-feed { padding: clamp(14px, 2vw, 24px); overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
 .ds-chat-msg { max-width: min(82%, 680px); padding: 14px 18px; border-radius: 18px; border: 1px solid var(--border); background: var(--surface-2); }
 .ds-chat-msg.is-user { align-self: flex-end; background: var(--primary-soft); border-color: color-mix(in srgb, var(--primary) 30%, transparent); }
 .ds-chat-msg.is-refused { border-color: var(--danger-border); background: var(--danger-soft); }
@@ -394,7 +412,7 @@ html.dark ::-webkit-scrollbar-track, html[data-theme="dark"] ::-webkit-scrollbar
 html.dark ::-webkit-scrollbar-thumb, html[data-theme="dark"] ::-webkit-scrollbar-thumb { background: color-mix(in srgb, #52A882 42%, #161B19); border-radius: 9999px; border: 2px solid #161B19; }
 html.dark ::-webkit-scrollbar-thumb:hover, html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: #52A882; }
 
-/* ===== Thanh công cụ Header: Mega Menu & Nút Theme ===== */
+/* ===== Thanh công cụ Header: Mega Menu 2 Phân hệ & Nút Theme ===== */
 .wiki-nav-dynamic { display: flex; align-items: center; gap: clamp(8px, 1vw, 16px); flex-wrap: nowrap; min-width: 0; }
 .wiki-nav-link {
   display: inline-flex; align-items: center; gap: 5px;
@@ -418,30 +436,102 @@ html.dark ::-webkit-scrollbar-thumb:hover, html[data-theme="dark"] ::-webkit-scr
 }
 .wiki-mega-trigger:active { transform: scale(0.97); }
 .wiki-mega-panel {
-  position: fixed; top: 72px; left: 50%; transform: translateX(-50%);
-  width: min(1200px, 95vw); max-height: min(78vh, 680px); overflow-y: auto; z-index: 70;
+  position: fixed; top: calc(var(--header-h, 68px) + var(--safe-top) + 4px); left: 50%; transform: translateX(-50%);
+  width: min(96vw, 2400px); max-height: min(80dvh, calc(100dvh - var(--header-h, 68px) - 20px));
+  overflow-y: auto; z-index: 70;
   background: var(--surface); color: var(--ink); border: 1px solid var(--border);
-  border-radius: 18px; padding: 20px; box-shadow: var(--shadow-lg);
-  animation: dsSpringIn .2s var(--ease-spring) both;
+  border-radius: 18px; padding: clamp(12px, 1.8vw, 22px); box-shadow: var(--shadow-lg);
+  animation: atlasMenu .18s var(--ease-out); overscroll-behavior: contain;
 }
 .wiki-mega-head {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  gap: 12px; padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid var(--border);
+  gap: 10px 14px; padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid var(--border);
 }
 .wiki-mega-filter {
-  min-width: min(260px, 100%); padding: 7px 12px; border-radius: 10px;
+  min-width: min(240px, 100%); max-width: 100%; padding: 7px 12px; border-radius: 10px;
   border: 1px solid var(--border); background: var(--surface-2); color: var(--ink); font-size: 13px;
 }
+
+/* Thanh chuyển nhanh & phân khu 2 Phân hệ Mega Menu (1. Người dùng & 2. Hệ thống) */
+.wiki-mega-domains {
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  padding: 4px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border);
+  max-width: 100%;
+}
+.wiki-mega-domains button,
+.wiki-mega-domain-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  min-height: 36px; padding: 6px 12px; border-radius: 9px;
+  border: 1px solid transparent; background: transparent; color: var(--muted);
+  font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  white-space: nowrap; max-width: 100%;
+  transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-spring);
+}
+.wiki-mega-domains button:hover,
+.wiki-mega-domain-btn:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+}
+.wiki-mega-domains button:active,
+.wiki-mega-domain-btn:active { transform: scale(0.97); }
+.wiki-mega-domains button[aria-pressed="true"],
+.wiki-mega-domains button[aria-selected="true"],
+.wiki-mega-domains button.is-active,
+.wiki-mega-domain-btn[aria-pressed="true"],
+.wiki-mega-domain-btn[aria-selected="true"],
+.wiki-mega-domain-btn.is-active {
+  background: var(--primary); color: #FFFFFF; border-color: var(--primary); box-shadow: var(--shadow-sm);
+}
+html.dark .wiki-mega-domains button[aria-pressed="true"],
+html.dark .wiki-mega-domains button[aria-selected="true"],
+html.dark .wiki-mega-domains button.is-active,
+html[data-theme="dark"] .wiki-mega-domains button[aria-pressed="true"],
+html[data-theme="dark"] .wiki-mega-domains button[aria-selected="true"],
+html[data-theme="dark"] .wiki-mega-domains button.is-active,
+html.dark .wiki-mega-domain-btn[aria-pressed="true"],
+html.dark .wiki-mega-domain-btn[aria-selected="true"],
+html.dark .wiki-mega-domain-btn.is-active,
+html[data-theme="dark"] .wiki-mega-domain-btn[aria-pressed="true"],
+html[data-theme="dark"] .wiki-mega-domain-btn[aria-selected="true"],
+html[data-theme="dark"] .wiki-mega-domain-btn.is-active {
+  background: #52A882; color: #161B19; border-color: #52A882;
+}
+.wiki-mega-domain-section {
+  display: flex; flex-direction: column; gap: 12px; min-width: 0; max-width: 100%;
+}
+.wiki-mega-domain-section + .wiki-mega-domain-section {
+  margin-top: 18px; padding-top: 18px; border-top: 1.5px solid var(--border);
+}
+.wiki-mega-domain-heading {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 12px; border-radius: 12px;
+  background: var(--primary-soft);
+  border: 1px solid color-mix(in srgb, var(--primary) 28%, var(--border));
+  color: var(--primary-strong);
+  font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+  letter-spacing: 0.05em; text-transform: uppercase; line-height: 1.35;
+}
+.wiki-mega-domain-section[data-domain="system"] .wiki-mega-domain-heading {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--border));
+}
+.wiki-mega-domain-heading .material-symbols-outlined { font-size: 16px; line-height: 1; flex-shrink: 0; }
+#wiki-mega-grid:has(> .wiki-mega-domain-section),
+.wiki-mega-grid:has(> .wiki-mega-domain-section) {
+  display: flex; flex-direction: column; gap: 0;
+}
+
 .wiki-mega-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); }
-.wiki-mega-group { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 4px; }
+.wiki-mega-group { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .wiki-mega-group-title {
   font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
   color: var(--primary-strong); padding: 2px 6px 6px; border-bottom: 1px solid var(--border);
-  margin-bottom: 4px; font-family: "JetBrains Mono", monospace;
+  margin-bottom: 4px; font-family: "JetBrains Mono", monospace; overflow-wrap: anywhere;
 }
 .wiki-mega-item {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   padding: 5px 8px; border-radius: 8px; color: var(--ink); font-size: 12.5px; text-decoration: none;
+  min-width: 0; overflow-wrap: anywhere;
   transition: background-color 140ms ease-out, color 140ms ease-out;
 }
 .wiki-mega-item:hover, .wiki-mega-item[aria-current="page"] { background: var(--primary-soft); color: var(--primary-strong); }
@@ -471,11 +561,11 @@ html.dark ::-webkit-scrollbar-thumb:hover, html[data-theme="dark"] ::-webkit-scr
   font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 600; vertical-align: middle;
 }
 
-/* ===== Role Switcher Dock (Góc dưới phải — gọn nhẹ, bán trong suốt, không đè CTA) ===== */
-footer { padding-bottom: 68px; }
+/* ===== Role Switcher Dock (Góc dưới phải — gọn nhẹ, bán trong suốt, hỗ trợ Safe-Area & USER/SYSTEM) ===== */
+footer { padding-bottom: max(68px, calc(56px + var(--safe-bottom))); }
 .wiki-role-dock {
-  position: fixed; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 80;
-  max-width: min(92vw, 316px);
+  position: fixed; right: max(12px, var(--safe-right)); bottom: max(12px, var(--safe-bottom)); z-index: 80;
+  max-width: min(calc(100vw - 16px), 336px);
   background: color-mix(in srgb, var(--surface) 88%, transparent);
   backdrop-filter: blur(12px) saturate(140%);
   -webkit-backdrop-filter: blur(12px) saturate(140%);
@@ -492,11 +582,12 @@ footer { padding-bottom: 68px; }
 .wiki-role-dock summary {
   list-style: none; display: flex; align-items: center; justify-content: space-between;
   gap: 8px; padding: 7px 12px; font-weight: 600; cursor: pointer; user-select: none; min-height: 36px;
+  max-width: 100%; overflow: hidden;
 }
 .wiki-role-dock summary::-webkit-details-marker { display: none; }
-.wiki-role-dock-body { padding: 10px 12px 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
-.wiki-role-select { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--ink); font: inherit; font-weight: 500; }
-.wiki-role-meta { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 12px; line-height: 1.45; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
+.wiki-role-dock-body { padding: 10px 12px 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; max-height: min(72dvh, 480px); overflow-y: auto; }
+.wiki-role-select { width: 100%; max-width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--ink); font: inherit; font-weight: 500; }
+.wiki-role-meta { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 12px; line-height: 1.45; color: var(--muted); display: flex; flex-direction: column; gap: 3px; overflow-wrap: anywhere; }
 .wiki-role-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .wiki-role-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 6px 10px;
@@ -512,10 +603,11 @@ footer { padding-bottom: 68px; }
 .wiki-cmd-backdrop {
   position: fixed; inset: 0; z-index: 95;
   background: color-mix(in srgb, #161B19 56%, transparent); backdrop-filter: blur(4px);
-  display: flex; align-items: flex-start; justify-content: center; padding: clamp(24px, 8vh, 84px) 16px 24px;
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: max(clamp(16px, 7vh, 80px), var(--safe-top)) max(12px, var(--safe-right)) max(16px, var(--safe-bottom)) max(12px, var(--safe-left));
 }
 .wiki-cmd-dialog {
-  width: min(700px, 100%); max-height: min(78vh, 640px);
+  width: min(700px, calc(100vw - 16px)); max-height: min(78dvh, calc(100dvh - 24px));
   background: var(--surface); color: var(--ink); border: 1px solid var(--border);
   border-radius: 16px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; overflow: hidden;
   animation: dsSpringIn .2s var(--ease-spring) both;
@@ -535,7 +627,13 @@ footer { padding-bottom: 68px; }
 .wiki-cmd-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--border); background: var(--surface-2); font-size: 12px; color: var(--muted); }
 
 /* ===== Toast thông báo RBAC / ABAC ===== */
-.wiki-toast-stack { position: fixed; left: 16px; bottom: 16px; z-index: 98; display: flex; flex-direction: column; gap: 8px; max-width: min(92vw, 380px); }
+.wiki-toast-stack {
+  position: fixed;
+  left: max(12px, var(--safe-left));
+  bottom: max(12px, var(--safe-bottom));
+  z-index: 98; display: flex; flex-direction: column; gap: 8px;
+  max-width: min(calc(100vw - 24px), 380px);
+}
 .wiki-toast {
   background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-left: 4px solid var(--primary);
   border-radius: 12px; padding: 12px 14px; box-shadow: var(--shadow); font-size: 13px; line-height: 1.45;
@@ -547,7 +645,7 @@ footer { padding-bottom: 68px; }
   .wiki-role-dock, .wiki-cmd-backdrop, .wiki-mega-panel, .wiki-toast-stack, .no-print { display: none !important; }
 }
 
-/* Page mới v2.4: phản hồi nhấn vật lý (emil-design-eng) + trạng thái lọc */
+/* Phản hồi nhấn vật lý (emil-design-eng) + trạng thái lọc */
 .ui-press{
   transition:transform 160ms var(--ease-out),background-color 160ms var(--ease-out),border-color 160ms var(--ease-out),opacity 160ms var(--ease-out);
 }
@@ -559,27 +657,34 @@ footer { padding-bottom: 68px; }
 .taxon-card .art .material-symbols-outlined,.media-item .art .material-symbols-outlined{font-size:3.25rem!important;line-height:1}
 @media (max-width:540px){
   header a[href$="register.html"]{display:none!important}
-  header a[href$="index.html"]>span{display:none!important}
+  body > header > div:first-child > a[href$="index.html"] > span{display:none!important}
 }
 .taxon-card:hover{transform:translateY(-2px);border-color:var(--primary)}
 @media (prefers-reduced-motion:reduce){
   .ui-press,.taxon-card{transition:opacity 80ms linear!important;transform:none!important}
 }
 
-/* Atlas, carnets et espaces de travail */
-.wiki-next { width: min(92%,1280px); margin-inline:auto; padding-block:clamp(24px,4vw,64px); color:var(--ink); overflow-wrap:anywhere; }
-.wiki-next :is(h1,h2,h3) { font-family:var(--font-serif); font-weight:600; line-height:1.12; text-wrap:balance; }
-.wiki-next h1 { font-size:clamp(2.25rem,5vw,4rem); letter-spacing:-.03em; margin-block:12px; }
-.wiki-next h2 { font-size:clamp(1.65rem,3vw,2.35rem); }
-.wiki-next h3 { font-size:1.45rem; }
+/* Atlas, sổ tay thực địa & không gian làm việc (.wiki-next) — Full-Screen 100% */
+.wiki-next {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-inline: auto;
+  padding-inline: clamp(12px, 2.2vw, 48px);
+  padding-block: clamp(18px, 3.4vw, 56px);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.wiki-next :is(h1,h2,h3) { font-family:var(--font-serif); font-weight:600; line-height:1.12; text-wrap:balance; overflow-wrap:anywhere; }
+.wiki-next h1 { font-size:clamp(1.38rem, 4.4vw, 3.85rem); letter-spacing:-.025em; margin-block:10px; }
+.wiki-next h2 { font-size:clamp(1.16rem, 2.6vw, 2.3rem); }
+.wiki-next h3 { font-size:clamp(1rem, 1.7vw, 1.45rem); }
 .next-kicker { font:500 .78rem/1.5 var(--font-mono); letter-spacing:.065em; color:var(--primary-strong); text-transform:uppercase; }
-.next-lead { font-size:clamp(1rem,1.5vw,1.125rem); line-height:1.65; max-width:64ch; color:var(--muted); }
-.next-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); gap:20px; }
+.next-lead { font-size:clamp(.92rem, 1.3vw, 1.125rem); line-height:1.65; max-width:min(var(--measure, 68ch), 100%); color:var(--muted); }
+.next-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:clamp(12px, 1.5vw, 22px); }
 .next-row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
 .wiki-next :is(input,select,textarea) { max-width:100%; min-width:0; }
-.wiki-next [hidden], body > header [hidden], .wiki-mega-item[hidden], .wiki-mega-group[hidden] { display:none!important; }
+.wiki-next [hidden], body > header [hidden], .wiki-mega-item[hidden], .wiki-mega-group[hidden], .wiki-mega-domain-section[hidden] { display:none!important; }
 body > header .wiki-nav-dynamic { display:flex; }
-.wiki-mega-panel { animation:atlasMenu .18s var(--ease-out); overscroll-behavior:contain; }
 @keyframes atlasMenu { from { opacity:0; translate:0 -6px; } }
 html { scroll-padding-top:90px; }
 body > header :is(.wiki-mega-trigger,.wiki-theme-btn,.wiki-nav-link,[data-open-cmd]) { min-height:44px; }
@@ -593,7 +698,7 @@ body :focus-visible { outline:3px solid var(--primary-strong); outline-offset:3p
 }
 @media(max-width:920px) {
   body > header a[href$="register.html"],body > header [data-open-cmd],body > header .wiki-theme-label { display:none!important; }
-  .wiki-mega-panel { padding:14px; max-height:calc(100dvh - 92px); }
+  .wiki-mega-panel { padding:14px; max-height:calc(100dvh - 88px); }
   .wiki-mega-head > div:last-child {width:100%;}
   .wiki-mega-head .wiki-mega-filter {width:100%;min-width:0;flex:1 1 100%;font-size:16px;}
   .wiki-mega-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));}
@@ -604,7 +709,7 @@ body :focus-visible { outline:3px solid var(--primary-strong); outline-offset:3p
   body > header .wiki-role-dock-body {position:fixed; top:72px; right:4vw; width:min(92vw,340px); max-height:calc(100dvh - 90px); overflow:auto; background:var(--surface); border-radius:16px; box-shadow:var(--shadow-lg);}
 }
 @media(max-width:720px) {
-  body > header a[href$="index.html"]>span {display:none!important;}
+  body > header > div:first-child > a[href$="index.html"] > span {display:none!important;}
   body > header a[href$="login.html"] {padding-inline:4px!important; font-size:13px;}
   body > header .wiki-theme-btn {width:44px;padding:0;justify-content:center;}
   body > header .wiki-mega-trigger {padding:0 8px;gap:4px;}
@@ -630,7 +735,12 @@ body > header .wiki-role-dock summary {min-height:44px}
 @media(max-width:920px){body > header .wiki-mega-panel {left:50%;right:auto;transform:translateX(-50%)}}
 html.dark .ds-btn:not(.ds-btn-secondary,.ds-btn-ghost,.ds-btn-danger) {background:#0D6847;color:#FFFFFF}
 html.dark .ds-chip[aria-pressed="true"] {color:#161B19;background:#52A882}
-#related-tools { display:flex;flex-wrap:wrap;gap:12px;width:min(92%,1280px);margin:24px auto 44px; }
+#related-tools {
+  display:flex; flex-wrap:wrap; gap:12px;
+  width:100% !important; max-width:100% !important;
+  padding-inline:clamp(12px, 2.2vw, 48px);
+  margin:24px auto 44px;
+}
 #related-tools a {white-space:normal}
 @media(max-width:920px) {
   #wiki-role-dock summary > span:first-child::before {content:"manage_accounts";font:24px/1 "Material Symbols Outlined";color:var(--primary-strong)}
@@ -640,7 +750,7 @@ html.dark .ds-chip[aria-pressed="true"] {color:#161B19;background:#52A882}
 }
 @media print {#related-tools,body > header {display:none!important}}
 
-/* A translated label must be able to wrap before its panel grows. */
+/* Nhãn tiếng Việt và khối con tự xuống dòng trước khi đẩy rộng khung chứa */
 main :is(.ds-badge,.wiki-abac-badge,.ds-btn) { max-width:100%;white-space:normal;overflow-wrap:anywhere; }
 main .ds-card.flex > div {min-width:0;max-width:100%}
 main .ds-card.flex > img[class*="md:w-"] {min-width:0;max-width:100%}
@@ -655,4 +765,367 @@ main .ds-card.flex > img[class*="md:w-"] {min-width:0;max-width:100%}
   main [data-view-btn] {padding-inline:5px;min-height:44px}
   main .ds-btn {line-height:1.45;text-align:center}
   main .ds-badge {line-height:1.5}
+}
+
+/* ============================================================================
+   GỠ KHÓA KHUNG VỎ FULL-SCREEN 100% & LƯỚI CARD AUTO-FILL TOÀN MÀN HÌNH
+   ============================================================================ */
+:is(.max-w-\[1360px\], .max-w-\[1440px\], .max-w-\[1280px\], .max-w-\[1200px\], .max-w-\[1080px\], .max-w-\[1040px\], .max-w-\[min\(1440px\,96vw\)\], .max-w-\[min\(1360px\,96vw\)\], .max-w-7xl, .max-w-6xl) {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+@media (min-width: 1536px) {
+  :is(body > header > div, main > section > .max-w-\[1360px\], main > section > .max-w-\[min\(1440px\,96vw\)\], main > .max-w-\[1360px\], main > .max-w-\[min\(1440px\,96vw\)\], footer > .max-w-\[min\(1440px\,96vw\)\], footer > .max-w-\[1360px\]) {
+    padding-inline: clamp(24px, 2.2vw, 56px);
+  }
+}
+
+/* ============================================================================
+   HỆ THỐNG SIÊU RESPONSIVE 5 NHÓM TỶ LỆ / 50 THỂ LOẠI MÀN HÌNH (240px – 7680px)
+   Hỗ trợ đồng thời @media/@container thuần và cờ html[data-vp-*] từ rbac-shell.js
+   ============================================================================ */
+
+/* --- 1. Nhóm Vuông & Cổ điển (1:1, 5:4, 4:3, 3:2) & Foldable mở (10:9, 6:5, 7.6:6) --- */
+@media (min-aspect-ratio: 4/5) and (max-aspect-ratio: 4/3) and (min-width: 600px) {
+  :root { --measure: 64ch; }
+}
+@media (min-aspect-ratio: 4/5) and (max-aspect-ratio: 4/3) and (min-width: 720px) and (max-width: 1080px) {
+  .ds-split-sidebar {
+    grid-template-columns: minmax(210px, 245px) minmax(0, 1fr);
+    gap: 18px;
+  }
+}
+html[data-vp-fold="1"] .ds-split-sidebar,
+html[data-vp-bucket="foldable"] .ds-split-sidebar {
+  grid-template-columns: minmax(210px, 245px) minmax(0, 1fr);
+  gap: 18px;
+}
+
+/* --- 2. Nhóm Vertical Kiosk / Shorts (9:16 1080×1920, 9:21 480×1120) --- */
+@media (max-aspect-ratio: 10/16) and (min-width: 480px) {
+  :root { --measure: 68ch; }
+  .wiki-next { padding-block: clamp(22px, 2.6dvh, 48px); }
+  .ds-split-sidebar { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+}
+html[data-vp-bucket="vertical"] .ds-split-sidebar { grid-template-columns: minmax(0, 1fr); }
+
+/* --- 3. Nhóm Ultrawide (21:9, 24:10), Cinema (1.43–2.39:1), Super-Ultrawide (32:10, 32:9) & 4K/8K --- */
+@media (min-width: 2000px), (min-aspect-ratio: 21/10) and (min-width: 1900px) {
+  :root { --measure: 72ch; }
+  .wiki-mega-grid { grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr)); }
+  .wiki-next p, .lead, .next-lead { max-width: min(var(--measure, 72ch), 100%); }
+  .ds-graph-stage, .ds-chat-shell { max-height: 76dvh; }
+}
+@media (min-aspect-ratio: 28/10) and (min-width: 3000px) {
+  :root { --measure: 74ch; }
+  .ds-split-sidebar { grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); gap: 36px; }
+}
+/* 8K UHD (7680×4320): chữ tỷ lệ khoáng đạt, card giãn đều 20+ cột */
+@media (min-width: 6000px) {
+  :root { --measure: 76ch; }
+  html:not([data-kb-text-size]):not([data-a11y-scale]) { font-size: clamp(18px, 0.28vw, 24px); }
+  .next-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); }
+}
+
+/* --- 4. Chế độ Màn hình ngắn dẹt (800×480, 720×360, 844×390, 915×412, 840×360) --- */
+@media (max-height: 500px) and (orientation: landscape) {
+  :root { --header-h: 50px; }
+  html { scroll-padding-top: 60px; }
+  body > header > div:first-child { height: 50px !important; }
+  body > header > div:first-child > a[href$="index.html"] img { width: 28px; height: 28px; }
+  body > header :is(.wiki-mega-trigger, .wiki-theme-btn, .wiki-nav-link, [data-open-cmd]) { min-height: 36px; }
+  body > header .wiki-role-dock summary { min-height: 36px; height: 36px; }
+  .wiki-next { padding-block: clamp(14px, 3dvh, 28px); }
+  .ds-graph-stage { min-height: min(260px, 62dvh); }
+  .ds-chat-shell { min-height: min(300px, 68dvh); }
+  .ds-empty { padding-block: 18px; }
+  .wiki-mega-panel {
+    top: 56px;
+    max-height: calc(100dvh - 64px);
+    padding: 12px;
+  }
+  body > header .wiki-role-dock-body {
+    top: 56px;
+    max-height: calc(100dvh - 64px);
+  }
+  .ds-modal-backdrop { padding: 8px; }
+  .ds-modal { max-height: calc(100dvh - 16px); padding: 14px 16px; }
+  .wiki-cmd-backdrop { padding: 8px; }
+  .wiki-cmd-dialog { max-height: calc(100dvh - 16px); }
+  .wiki-role-dock:not(header .wiki-role-dock) { bottom: max(6px, var(--safe-bottom)); }
+  .wiki-role-dock summary { min-height: 32px; padding: 4px 10px; }
+}
+html[data-vp-short="1"] { --header-h: 50px; scroll-padding-top: 60px; }
+html[data-vp-short="1"] body > header > div:first-child { height: 50px !important; }
+html[data-vp-short="1"] body > header :is(.wiki-mega-trigger, .wiki-theme-btn, .wiki-nav-link, [data-open-cmd]) { min-height: 36px; }
+html[data-vp-short="1"] body > header .wiki-role-dock summary { min-height: 36px; height: 36px; }
+html[data-vp-short="1"] .ds-graph-stage { min-height: min(260px, 62dvh); }
+html[data-vp-short="1"] .ds-chat-shell { min-height: min(300px, 68dvh); }
+html[data-vp-short="1"] .wiki-mega-panel { top: 56px; max-height: calc(100dvh - 64px); padding: 12px; }
+html[data-vp-short="1"] body > header .wiki-role-dock-body { top: 56px; max-height: calc(100dvh - 64px); }
+html[data-vp-short="1"] .ds-modal,
+html[data-vp-short="1"] .wiki-cmd-dialog { max-height: calc(100dvh - 16px); }
+
+/* --- 5. Smartphone hẹp (<= 480px): giữ header thoáng & tab phân hệ Mega Menu tự wrap --- */
+@media (max-width: 480px) {
+  body > header > div:first-child > div:last-child > a[href="audit-log.html"],
+  body > header > div:first-child > div:last-child > span:not(.wiki-role-dock):not(#wiki-role-dock),
+  body > header > div:first-child > div:last-child > a[href$="index.html"] > span:not(.material-symbols-outlined),
+  body > header > div:first-child > div:last-child > button:not(#wiki-theme-btn):not([data-open-cmd]) > span:not(.material-symbols-outlined) {
+    display: none !important;
+  }
+  .wiki-mega-domains { width: 100%; justify-content: flex-start; }
+  .wiki-mega-domains button,
+  .wiki-mega-domain-btn { flex: 1 1 auto; white-space: normal; text-align: center; }
+}
+
+/* --- 6. Màn hình siêu nhỏ <= 340px (Fold Cover 280×653 & Smartwatch 240×240) --- */
+@media (max-width: 340px) {
+  :root {
+    --shell: 100%;
+    --shell-pad: 10px;
+    --header-h: 50px;
+    --card-pad: 10px;
+  }
+  /* Header siêu gọn: đảm bảo scrollWidth <= 240 trên 100% 149 trang */
+  body > header > div:first-child {
+    height: var(--header-h, 50px) !important;
+    min-height: 46px;
+    padding-inline: 8px !important;
+    gap: 4px !important;
+    max-width: 100% !important;
+    width: 100%;
+  }
+  body > header > div:first-child > a[href$="index.html"] img {
+    width: 28px !important;
+    height: 28px !important;
+  }
+  body > header .wiki-mega-trigger {
+    min-height: 36px;
+    height: 36px;
+    padding: 0 7px;
+    gap: 3px;
+    font-size: 12px;
+    border-radius: 8px;
+  }
+  body > header .wiki-theme-btn {
+    width: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 8px;
+  }
+  body > header .wiki-role-dock summary {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0;
+  }
+  body > header #wiki-role-dock summary > span:first-child::before { font-size: 20px; }
+  /* Ẩn các link/nút phụ ở cụm phải header (toàn bộ chức năng có ngay trong Menu & Role Dock) */
+  body > header > div:first-child > div:last-child > a:not([href$="index.html"]),
+  body > header > div:first-child > div:last-child > button:not(#wiki-theme-btn):not([data-open-cmd]),
+  body > header > div:first-child > div:last-child > span:not(.wiki-role-dock):not(#wiki-role-dock) {
+    display: none !important;
+  }
+
+  /* Typography co gọn an toàn, không tràn chữ ở 240px–340px */
+  main h1, .wiki-next h1, .text-display-lg, .text-display-lg-mobile {
+    font-size: clamp(1.3rem, 7.2vw, 1.7rem) !important;
+    line-height: 1.18 !important;
+    overflow-wrap: anywhere;
+  }
+  main h2, .wiki-next h2, .text-headline-lg, .text-headline-lg-mobile {
+    font-size: clamp(1.1rem, 5.6vw, 1.38rem) !important;
+    line-height: 1.24 !important;
+    overflow-wrap: anywhere;
+  }
+  main h3, .wiki-next h3, .text-headline-md {
+    font-size: clamp(0.96rem, 4.6vw, 1.15rem) !important;
+    line-height: 1.3 !important;
+    overflow-wrap: anywhere;
+  }
+
+  /* Nén padding container/card & gỡ min-width cứng ngoài khung cuộn ngang */
+  .wiki-next { padding-inline: 10px; padding-block: 14px; }
+  #related-tools { padding-inline: 10px; margin: 16px auto 28px; gap: 8px; }
+  .ds-card, .bento-card, .ds-kpi, .ds-certificate-frame { padding: 10px 12px; }
+  .ds-certificate-frame {
+    box-shadow: 0 0 0 3px var(--surface), 0 0 0 4px color-mix(in srgb, var(--primary) 35%, transparent), var(--shadow-sm);
+  }
+  :is(main, footer) :is(.px-xl, .px-2xl, .px-3xl, .px-8) {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+  :is(main, footer) :is(.p-xl, .p-2xl, .p-lg) { padding: 12px !important; }
+  :is(main, footer) :not(.overflow-x-auto):not(.table-wrap):not(.ds-table-wrap):not(.wiki-auto-table-wrap):not(.rp-scroll):not(table):not(tr) > .whitespace-nowrap {
+    white-space: normal !important;
+  }
+  main :not(.overflow-x-auto):not(.table-wrap):not(.ds-table-wrap):not(.wiki-auto-table-wrap):not(.rp-scroll) > :is([class*="min-w-[2"], [class*="min-w-[3"]) {
+    min-width: 0 !important;
+    max-width: 100%;
+  }
+  main :is(input, select, textarea, label)[class*="min-w-["] {
+    min-width: 0 !important;
+    max-width: 100%;
+    width: 100%;
+  }
+
+  /* Nút, chip, tab, segmented tự wrap mượt mà không tràn */
+  .ds-btn {
+    padding: 7px 10px;
+    min-height: 36px;
+    font-size: 0.82rem;
+    white-space: normal;
+    max-width: 100%;
+  }
+  .ds-chip {
+    padding: 5px 10px;
+    min-height: 34px;
+    font-size: 0.78rem;
+    white-space: normal;
+    max-width: 100%;
+  }
+  .ds-tabs { gap: 2px 10px; }
+  .ds-tab { min-height: 38px; padding: 6px 2px; font-size: 0.84rem; white-space: normal; }
+  .ds-segmented { max-width: 100%; width: 100%; }
+  .ds-seg-btn { padding: 5px 8px; font-size: 0.78rem; white-space: normal; flex: 1 1 auto; justify-content: center; }
+  .ds-chat-msg { max-width: 96%; padding: 10px 12px; }
+  .ds-timeline { padding-left: 16px; }
+  .ds-timeline-item::before { left: -22px; }
+
+  /* Overlay, Mega Menu 2 Phân hệ, Modal, Command Palette, Role Dock Body & Toast gọn trong 100vw - 12px */
+  .wiki-mega-panel {
+    top: calc(var(--header-h, 50px) + 4px);
+    width: min(calc(100vw - 12px), 1200px);
+    max-height: calc(100dvh - 60px);
+    padding: 10px;
+    border-radius: 12px;
+  }
+  .wiki-mega-head { gap: 8px; padding-bottom: 8px; margin-bottom: 10px; }
+  .wiki-mega-domains { gap: 4px; padding: 3px; }
+  .wiki-mega-domains button,
+  .wiki-mega-domain-btn { min-height: 32px; padding: 4px 8px; font-size: 11.5px; }
+  .wiki-mega-domain-heading { padding: 6px 8px; font-size: 10.5px; }
+  .wiki-mega-group { padding: 8px; }
+  .wiki-mega-item { padding: 6px; font-size: 12px; min-height: 38px; }
+  .ds-modal-backdrop { padding: 6px; }
+  .ds-modal {
+    width: min(calc(100vw - 12px), 620px);
+    max-height: calc(100dvh - 16px);
+    padding: 12px;
+    border-radius: 14px;
+  }
+  .wiki-cmd-backdrop { padding: 6px; }
+  .wiki-cmd-dialog {
+    width: min(calc(100vw - 12px), 700px);
+    max-height: calc(100dvh - 16px);
+    border-radius: 12px;
+  }
+  .wiki-cmd-head { padding: 8px 10px; gap: 6px; }
+  .wiki-cmd-input { font-size: 13.5px; }
+  .wiki-cmd-foot { padding: 8px 10px; font-size: 11px; }
+  body > header .wiki-role-dock-body,
+  .wiki-role-dock-body {
+    top: calc(var(--header-h, 50px) + 4px);
+    right: 6px;
+    width: min(calc(100vw - 12px), 340px);
+    max-width: calc(100vw - 12px);
+    max-height: calc(100dvh - 60px);
+    padding: 10px;
+    border-radius: 12px;
+  }
+  .wiki-toast-stack {
+    left: 6px;
+    right: 6px;
+    bottom: max(6px, var(--safe-bottom));
+    max-width: calc(100vw - 12px);
+  }
+}
+
+/* Hỗ trợ đồng bộ cờ JS html[data-vp-micro="1"] */
+html[data-vp-micro="1"] body > header > div:first-child {
+  height: var(--header-h, 50px) !important;
+  padding-inline: 8px !important;
+  gap: 4px !important;
+  max-width: 100% !important;
+  width: 100%;
+}
+html[data-vp-micro="1"] body > header > div:first-child > div:last-child > a:not([href$="index.html"]),
+html[data-vp-micro="1"] body > header > div:first-child > div:last-child > button:not(#wiki-theme-btn):not([data-open-cmd]),
+html[data-vp-micro="1"] body > header > div:first-child > div:last-child > span:not(.wiki-role-dock):not(#wiki-role-dock) {
+  display: none !important;
+}
+html[data-vp-micro="1"] .wiki-mega-panel {
+  width: min(calc(100vw - 12px), 1200px);
+  max-height: calc(100dvh - 60px);
+}
+html[data-vp-micro="1"] .ds-modal,
+html[data-vp-micro="1"] .wiki-cmd-dialog {
+  width: min(calc(100vw - 12px), 700px);
+  max-height: calc(100dvh - 16px);
+}
+
+/* --- 7. Cực nhỏ <= 300px & <= 280px (Fold Cover 280×653 & Smartwatch 240×240) --- */
+@media (max-width: 300px) {
+  /* Bẻ các lưới 2–4 cột Tailwind về 1 cột an toàn (giữ nguyên 6 ô OTP) */
+  :is(main, footer) .grid-cols-2:not([data-otp-grid]),
+  :is(main, footer) .grid-cols-3:not([data-otp-grid]),
+  :is(main, footer) .grid-cols-4:not([data-otp-grid]) {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 10px !important;
+  }
+  main .divide-x > :not([hidden]) ~ :not([hidden]) {
+    border-left-width: 0 !important;
+  }
+  [data-otp-grid], #verify-otp-grid {
+    gap: 3px !important;
+  }
+  [data-otp-grid] input, #verify-otp-grid input {
+    min-width: 0 !important;
+    width: 100% !important;
+    padding: 0 !important;
+    font-size: 0.95rem !important;
+  }
+}
+@media (max-width: 280px) {
+  :root {
+    --header-h: 46px;
+    --shell-pad: 8px;
+  }
+  body > header > div:first-child {
+    height: 46px !important;
+    padding-inline: 6px !important;
+    gap: 3px !important;
+  }
+  body > header > div:first-child > a[href$="index.html"] img {
+    width: 26px !important;
+    height: 26px !important;
+  }
+  body > header .wiki-mega-trigger {
+    min-height: 34px;
+    height: 34px;
+    padding: 0 6px;
+    font-size: 11.5px;
+  }
+  body > header .wiki-theme-btn,
+  body > header .wiki-role-dock summary {
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+    min-height: 34px;
+  }
+  .wiki-mega-panel,
+  body > header .wiki-role-dock-body {
+    top: 50px;
+    max-height: calc(100dvh - 56px);
+  }
+  .wiki-next, #related-tools { padding-inline: 8px; }
+  .ds-card, .bento-card, .ds-kpi { padding: 9px 10px; }
+  :is(main, footer) :is(.px-4, .px-md, .px-lg, .px-xl, .px-2xl, .px-3xl) {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
 }
