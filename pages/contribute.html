@@ -179,7 +179,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
             <div class="flex flex-col gap-xs">
               <label for="obs-species" class="font-body text-label-sm font-medium text-on-surface">Loài dự kiến (Tên Việt / Khoa học)</label>
-              <input id="obs-species" type="text" value="Rầy nâu (Nilaparvata lugens)" class="px-md py-xs min-h-10 rounded border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <p id="obs-species-hint" class="wiki-field-hint">Bắt buộc. Ghi tên Việt kèm tên khoa học nếu biết, ví dụ Rầy nâu (Nilaparvata lugens).</p>
+              <input id="obs-species" type="text" required aria-required="true" aria-describedby="obs-species-hint" autocomplete="off" value="Rầy nâu (Nilaparvata lugens)" class="px-md py-xs min-h-10 rounded border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             </div>
             <div class="flex flex-col gap-xs">
               <label for="obs-stage" class="font-body text-label-sm font-medium text-on-surface">Giai đoạn sinh trưởng</label>
@@ -206,7 +207,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <label class="p-md rounded-lg border-2 border-dashed border-outline bg-surface hover:border-primary flex items-center justify-center gap-xs cursor-pointer transition-colors">
                 <span class="material-symbols-outlined text-[20px] text-primary-strong" aria-hidden="true">add_a_photo</span>
                 <span class="font-body text-label-lg text-on-surface">Thêm ảnh cận cảnh cánh / chân</span>
-                <input id="obs-photo-input" type="file" accept="image/*" class="sr-only">
+                <input id="obs-photo-input" type="file" accept="image/*" class="sr-only" aria-label="Thêm ảnh cận cảnh cánh hoặc chân">
               </label>
             </div>
           </div>
@@ -221,7 +222,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
             <div class="flex flex-col gap-xs">
               <label for="obs-date" class="font-body text-label-sm font-medium text-on-surface">Thời điểm ghi nhận</label>
-              <input id="obs-date" type="date" value="2026-03-14" class="px-md py-xs min-h-10 rounded border border-outline bg-surface text-on-surface font-mono text-mono-md focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <input id="obs-date" type="date" required aria-required="true" value="2026-03-14" class="px-md py-xs min-h-10 rounded border border-outline bg-surface text-on-surface font-mono text-mono-md focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             </div>
           </div>
 
@@ -254,14 +255,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="grid grid-cols-2 gap-sm">
             <div class="flex flex-col gap-xs">
               <label for="obs-lat" class="font-body text-label-sm text-on-surface-muted">Vĩ độ (Latitude)</label>
-              <input id="obs-lat" type="text" value="10.4218" class="px-sm py-xs min-h-10 rounded border border-outline bg-surface font-mono text-mono-md text-on-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <input id="obs-lat" type="text" inputmode="decimal" required aria-required="true" aria-describedby="obs-coord-hint" value="10.4218" class="px-sm py-xs min-h-10 rounded border border-outline bg-surface font-mono text-mono-md text-on-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             </div>
             <div class="flex flex-col gap-xs">
               <label for="obs-lng" class="font-body text-label-sm text-on-surface-muted">Kinh độ (Longitude)</label>
-              <input id="obs-lng" type="text" value="105.1245" class="px-sm py-xs min-h-10 rounded border border-outline bg-surface font-mono text-mono-md text-on-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <input id="obs-lng" type="text" inputmode="decimal" required aria-required="true" aria-describedby="obs-coord-hint" value="105.1245" class="px-sm py-xs min-h-10 rounded border border-outline bg-surface font-mono text-mono-md text-on-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             </div>
           </div>
 
+          <p id="obs-coord-hint" class="wiki-field-hint">Tọa độ WGS84 dạng thập phân: vĩ độ −90 đến 90, kinh độ −180 đến 180.</p>
           <div class="p-md rounded bg-surface border border-outline flex flex-col gap-xs">
             <span class="font-body text-label-sm font-medium text-on-surface">Quy tắc bảo mật tọa độ tự động</span>
             <p class="font-body text-body-md text-on-surface-muted">
@@ -280,6 +282,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </button>
           </div>
 
+          <p id="obs-form-status" class="wiki-form-status font-body text-body-md" role="status" aria-live="polite" aria-atomic="true"></p>
           <div class="pt-sm border-t border-outline flex flex-col gap-xs">
             <span class="font-body text-label-sm font-medium text-on-surface">Bản nháp đã lưu cục bộ</span>
             <div id="obs-saved-drafts" class="flex flex-col gap-xs"></div>

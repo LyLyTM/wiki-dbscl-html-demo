@@ -1253,6 +1253,7 @@
         }
 
         var isSel = id === activeId;
+        btn.setAttribute('aria-current', isSel ? 'true' : 'false');
         btn.className = isSel
           ? 'queue-item p-md rounded-lg border-2 border-primary bg-primary/10 text-left flex items-center gap-sm transition-colors'
           : 'queue-item p-md rounded-lg border border-outline bg-surface hover:border-primary text-left flex items-center gap-sm transition-colors';
@@ -1260,6 +1261,8 @@
       if (queueCountEl) {
         queueCountEl.textContent = visibleCount + ' hồ sơ hiển thị';
       }
+      var queueEmptyEl = document.getElementById('rev-queue-empty');
+      if (queueEmptyEl) queueEmptyEl.hidden = visibleCount > 0;
     }
 
     function renderSelectedSub() {
@@ -1312,6 +1315,7 @@
         activeFilter = tab.dataset.reviewFilter;
         document.querySelectorAll('[data-review-filter]').forEach(function (t) {
           var on = t === tab;
+          t.setAttribute('aria-pressed', on ? 'true' : 'false');
           t.className = on
             ? 'px-md py-xs rounded-full bg-primary text-on-primary font-body text-label-sm transition-colors'
             : 'px-md py-xs rounded-full bg-surface border border-outline text-on-surface-muted hover:border-primary font-body text-label-sm transition-colors';

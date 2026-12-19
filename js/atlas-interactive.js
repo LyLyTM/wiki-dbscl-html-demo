@@ -483,14 +483,14 @@
               '<p class="font-body text-body-md text-on-surface-muted">' + escapeHtml(sp.desc) + '</p>' +
               '<p class="font-body text-label-sm text-on-surface-muted">Sinh cảnh: ' + escapeHtml(sp.habitat) + ' · Tỉnh: ' + escapeHtml((sp.provinces || []).join(', ')) + '</p>' +
               '</div>' +
-              '<div class="pt-sm border-t border-outline flex flex-wrap items-center justify-between gap-xs">' +
-              '<div class="flex items-center gap-xs">' +
-              '<a href="species.html?id=' + encodeURIComponent(sp.id) + '" class="px-sm py-xs rounded bg-primary text-on-primary font-body text-label-sm hover:bg-primary-strong">Hồ sơ</a>' +
+              '<div class="pt-sm border-t border-outline wiki-species-actions wiki-species-actions--spread">' +
+              '<div class="wiki-species-actions">' +
+              '<a href="species.html?id=' + encodeURIComponent(sp.id) + '" class="wiki-species-action px-sm py-xs rounded bg-primary text-on-primary font-body text-label-sm hover:bg-primary-strong" aria-label="Mở hồ sơ ' + escapeHtml(sp.name) + '">Hồ sơ</a>' +
               '</div>' +
-              '<div class="flex items-center gap-xs">' +
-              '<button type="button" data-save-id="' + escapeHtml(sp.id) + '" class="inline-flex items-center gap-xs px-sm py-xs rounded border ' + (isSaved ? 'border-primary/30 bg-primary/10 text-primary-strong' : 'border-outline bg-surface text-on-surface-muted') + ' font-body text-label-sm">' +
+              '<div class="wiki-species-actions">' +
+              '<button type="button" data-save-id="' + escapeHtml(sp.id) + '" aria-pressed="' + String(isSaved) + '" aria-label="' + (isSaved ? 'Bỏ lưu ' : 'Lưu ') + escapeHtml(sp.name) + '" class="wiki-species-action px-sm py-xs rounded border ' + (isSaved ? 'border-primary/30 bg-primary/10 text-primary-strong' : 'border-outline bg-surface text-on-surface-muted') + ' font-body text-label-sm">' +
               '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">' + (isSaved ? 'star' : 'star_outline') + '</span><span>' + (isSaved ? 'Đã lưu' : 'Lưu') + '</span></button>' +
-              '<button type="button" data-compare-id="' + escapeHtml(sp.id) + '" class="inline-flex items-center gap-xs px-sm py-xs rounded border ' + (isCmp ? 'border-primary bg-primary text-on-primary' : 'border-outline bg-surface text-on-surface') + ' font-body text-label-sm">' +
+              '<button type="button" data-compare-id="' + escapeHtml(sp.id) + '" aria-pressed="' + String(isCmp) + '" aria-label="' + (isCmp ? 'Bỏ so sánh ' : 'Thêm vào so sánh ') + escapeHtml(sp.name) + '" class="wiki-species-action px-sm py-xs rounded border ' + (isCmp ? 'border-primary bg-primary text-on-primary' : 'border-outline bg-surface text-on-surface') + ' font-body text-label-sm">' +
               '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">' + (isCmp ? 'check' : 'add') + '</span><span>' + (isCmp ? 'Đang so sánh' : 'So sánh') + '</span></button>' +
               '</div></div></div></article>';
           }
@@ -511,14 +511,14 @@
             '<p class="font-headline italic text-body-md text-on-surface-muted">' + escapeHtml(sp.latin) + '</p>' +
             '</div>' +
             '<p class="font-body text-label-sm text-on-surface-muted">' + escapeHtml(sp.habitat) + ' · ' + escapeHtml((sp.provinces || []).slice(0, 2).join(', ')) + '</p>' +
-            '<div class="mt-auto pt-sm border-t border-outline flex items-center justify-between gap-xs">' +
-            '<div class="flex items-center gap-xs">' +
-            '<button type="button" data-save-id="' + escapeHtml(sp.id) + '" class="inline-flex items-center gap-xs px-sm py-xs rounded border ' + (isSaved ? 'border-primary/30 bg-primary/10 text-primary-strong' : 'border-outline bg-surface text-on-surface-muted hover:text-primary-strong hover:border-primary') + ' font-body text-label-sm transition-colors">' +
+            '<div class="mt-auto pt-sm border-t border-outline wiki-species-actions wiki-species-actions--spread">' +
+            '<div class="wiki-species-actions">' +
+            '<button type="button" data-save-id="' + escapeHtml(sp.id) + '" aria-pressed="' + String(isSaved) + '" aria-label="' + (isSaved ? 'Bỏ lưu ' : 'Lưu ') + escapeHtml(sp.name) + '" class="wiki-species-action px-sm py-xs rounded border ' + (isSaved ? 'border-primary/30 bg-primary/10 text-primary-strong' : 'border-outline bg-surface text-on-surface-muted hover:text-primary-strong hover:border-primary') + ' font-body text-label-sm transition-colors">' +
             '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">' + (isSaved ? 'star' : 'star_outline') + '</span>' +
             '<span>' + (isSaved ? 'Đã lưu' : 'Lưu') + '</span></button>' +
-            '<a href="species.html?id=' + encodeURIComponent(sp.id) + '" class="px-sm py-xs rounded border border-outline bg-surface text-on-surface hover:border-primary font-body text-label-sm" title="Mở hồ sơ">Hồ sơ</a>' +
+            '<a href="species.html?id=' + encodeURIComponent(sp.id) + '" class="wiki-species-action px-sm py-xs rounded border border-outline bg-surface text-on-surface hover:border-primary font-body text-label-sm" aria-label="Mở hồ sơ ' + escapeHtml(sp.name) + '">Hồ sơ</a>' +
             '</div>' +
-            '<button type="button" data-compare-id="' + escapeHtml(sp.id) + '" class="inline-flex items-center gap-xs px-sm py-xs rounded border ' + (isCmp ? 'border-primary bg-primary text-on-primary' : 'border-outline bg-surface text-on-surface hover:border-primary hover:text-primary-strong') + ' font-body text-label-sm transition-colors">' +
+            '<button type="button" data-compare-id="' + escapeHtml(sp.id) + '" aria-pressed="' + String(isCmp) + '" aria-label="' + (isCmp ? 'Bỏ so sánh ' : 'Thêm vào so sánh ') + escapeHtml(sp.name) + '" class="wiki-species-action px-sm py-xs rounded border ' + (isCmp ? 'border-primary bg-primary text-on-primary' : 'border-outline bg-surface text-on-surface hover:border-primary hover:text-primary-strong') + ' font-body text-label-sm transition-colors">' +
             '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">' + (isCmp ? 'check' : 'add') + '</span>' +
             '<span>' + (isCmp ? 'Đang so sánh' : 'So sánh') + '</span></button>' +
             '</div></div></article>';
@@ -537,7 +537,7 @@
               '<td class="px-md py-xs">' + escapeHtml(sp.habitat) + '</td>' +
               '<td class="px-md py-xs text-label-sm text-on-surface-muted">' + escapeHtml((sp.provinces || []).join(', ')) + '</td>' +
               '<td class="px-md py-xs text-right font-mono text-mono-sm tabular-nums">' + Number(sp.records || 0).toLocaleString('vi-VN') + '</td>' +
-              '<td class="px-md py-xs"><a href="species.html?id=' + encodeURIComponent(sp.id) + '" class="text-primary-strong hover:underline font-body text-label-sm">Hồ sơ →</a></td>' +
+              '<td class="px-md py-xs"><a href="species.html?id=' + encodeURIComponent(sp.id) + '" class="wiki-species-action text-primary-strong hover:underline font-body text-label-sm" aria-label="Mở hồ sơ ' + escapeHtml(sp.name) + '">Hồ sơ →</a></td>' +
               '</tr>';
           }).join('') + '</tbody></table></div>';
       } else if (state.view === 'map' && mapPanel) {

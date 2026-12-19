@@ -372,21 +372,82 @@
       stack = document.createElement('div');
       stack.id = 'wiki-toast-stack';
       stack.className = 'wiki-toast-stack no-print';
-      stack.setAttribute('aria-live', 'polite');
       document.body.appendChild(stack);
     }
     var toast = document.createElement('div');
     toast.className = 'wiki-toast' + (isError ? ' is-error' : '');
+    // Lỗi đọc ngay (alert/assertive), thành công đọc lịch sự (status/polite)
+    toast.setAttribute('role', isError ? 'alert' : 'status');
+    toast.setAttribute('aria-live', isError ? 'assertive' : 'polite');
+    toast.setAttribute('aria-atomic', 'true');
     toast.innerHTML =
       '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">' +
       '<div><strong style="display:block;margin-bottom:2px">' + escapeHtml(title) + '</strong>' +
       (msg ? '<span style="opacity:.85">' + escapeHtml(msg) + '</span>' : '') +
       '</div>' +
-      '<button type="button" aria-label="Đóng" style="border:none;background:transparent;color:inherit;font-size:16px;cursor:pointer;line-height:1">×</button>' +
+      '<button type="button" aria-label="Đóng thông báo" style="border:none;background:transparent;color:inherit;font-size:16px;cursor:pointer;line-height:1">×</button>' +
       '</div>';
     toast.querySelector('button').addEventListener('click', function () { toast.remove(); });
     stack.appendChild(toast);
     setTimeout(function () { if (toast.parentNode) toast.remove(); }, 4200);
+  }
+
+
+  // 4b. Trợ năng dùng chung: skip-link, icon trang trí, nhãn control, live region
+  function ensureSkipLink() {
+    var mainEl = document.querySelector('main');
+    if (!mainEl || !document.body) return;
+    if (!mainEl.id) mainEl.id = 'noi-dung-chinh';
+    if (!mainEl.hasAttribute('tabindex')) mainEl.setAttribute('tabindex', '-1');
+    var link = document.querySelector('.wiki-skip-link');
+    if (!link) {
+      link = document.createElement('a');
+      link.className = 'wiki-skip-link';
+      link.textContent = 'Bỏ qua tới nội dung chính';
+      document.body.insertBefore(link, document.body.firstChild);
+    }
+    link.setAttribute('href', '#' + mainEl.id);
+    // Giữ skip-link là điểm tab đầu tiên, trừ khi nó đang được focus
+    if (document.body.firstChild !== link && document.activeElement !== link) {
+      document.body.insertBefore(link, document.body.firstChild);
+    }
+  }
+
+  function accessibleName(el) {
+    var clone = el.cloneNode(true);
+    clone.querySelectorAll('.material-symbols-outlined, [aria-hidden="true"]').forEach(function (n) { n.remove(); });
+    return (clone.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+
+  function enhanceA11y() {
+    ensureSkipLink();
+    // Icon ligature (search, save...) là trang trí: không để screen reader đọc tên icon
+    document.querySelectorAll('.material-symbols-outlined').forEach(function (icon) {
+      if (!icon.hasAttribute('aria-hidden')) icon.setAttribute('aria-hidden', 'true');
+    });
+    // Nút/link chỉ có icon: lấy tên từ title nếu chưa có aria-label
+    document.querySelectorAll('button, a[href]').forEach(function (el) {
+      if (el.getAttribute('aria-label') || el.getAttribute('aria-labelledby')) return;
+      if (accessibleName(el)) return;
+      var title = (el.getAttribute('title') || '').trim();
+      if (title) el.setAttribute('aria-label', title);
+    });
+    // Ô nhập chưa có label/aria-label: dùng placeholder làm tên tạm (không ghi đè label thật)
+    document.querySelectorAll('input, select, textarea').forEach(function (el) {
+      var type = (el.getAttribute('type') || '').toLowerCase();
+      if (type === 'hidden' || type === 'submit' || type === 'button') return;
+      if (el.getAttribute('aria-label') || el.getAttribute('aria-labelledby')) return;
+      if (el.id && document.querySelector('label[for="' + (window.CSS && CSS.escape ? CSS.escape(el.id) : el.id) + '"]')) return;
+      if (el.closest('label')) return;
+      var ph = (el.getAttribute('placeholder') || '').trim();
+      if (ph) el.setAttribute('aria-label', ph);
+    });
+    // Vùng phản hồi form/trạng thái: thông báo thay đổi cho screen reader
+    document.querySelectorAll('[id$="-status"], [id$="-banner"], [id$="-feedback"], [role="status"]').forEach(function (el) {
+      if (el.closest('#wiki-toast-stack')) return;
+      if (!el.hasAttribute('aria-live')) el.setAttribute('aria-live', 'polite');
+      if (!el.hasAttribute('aria-atomic')) el.setAttribute('aria-atomic', 'true');
+    });
   }
 
   // 5. Dựng / Lọc Navigation & Mega Menu động theo đúng RolePages (Zero-Load)
@@ -1439,6 +1500,7 @@
     applyElementPermissions();
     renderRoleDock();
     observeMainTables();
+    enhanceA11y();
     if (cmdState.open) {
       var input = document.getElementById('wiki-cmd-input');
       renderCommandResults(input ? input.value : '');
@@ -1449,7 +1511,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     refreshAll();
     // Quét bổ sung sau 200ms để bọc các bảng sinh động sau khi script trang con khởi chạy
-    setTimeout(function () { wrapLooseTables(); }, 200);
+    setTimeout(function () { wrapLooseTables(); enhanceA11y(); }, 200);
   });
 
   window.addEventListener('load', function () {
@@ -1480,6 +1542,7 @@
     refresh: refreshAll,
     responsive: window.WIKI_RESPONSIVE,
     wrapTables: wrapLooseTables,
+    enhanceA11y: enhanceA11y,
     onRoleChange: function () {
       refreshAll();
     }

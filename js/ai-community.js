@@ -37,8 +37,11 @@
       box = document.createElement('div');
       box.id = 'wiki-ai-fallback-toast';
       box.className = 'fixed left-4 bottom-4 z-50 max-w-sm p-md rounded-lg bg-surface-card border border-outline text-on-surface soft-card';
+      box.setAttribute('aria-atomic', 'true');
       document.body.appendChild(box);
     }
+    box.setAttribute('role', isError ? 'alert' : 'status');
+    box.setAttribute('aria-live', isError ? 'assertive' : 'polite');
     box.textContent = title + (msg ? ': ' + msg : '');
     box.hidden = false;
     setTimeout(function () { box.hidden = true; }, 3500);
@@ -948,7 +951,10 @@
     }
 
     [speciesInput, stageSelect, dateInput, notesInput, latInput, lngInput].forEach(function (el) {
-      if (el) el.addEventListener('input', updateCoordDisplay);
+      if (el) el.addEventListener('input', function () {
+        el.removeAttribute('aria-invalid');
+        updateCoordDisplay();
+      });
     });
 
     if (photoInput) {
@@ -971,7 +977,7 @@
       if (!draftsContainer) return;
       var drafts = readJsonStorage(STORAGE_CONTRIB_DRAFTS, []);
       if (!Array.isArray(drafts) || !drafts.length) {
-        draftsContainer.innerHTML = '<p class="font-body text-body-md text-on-surface-muted">Chưa có bản nháp nào được lưu trong trình duyệt.</p>';
+        draftsContainer.innerHTML = '<div class="wiki-state wiki-state--empty" role="status"><p class="wiki-state-title">Chưa có bản nháp nào</p><p>Bản nháp lưu trong trình duyệt sẽ hiện ở đây để nạp lại khi cần.</p></div>';
         return;
       }
       draftsContainer.innerHTML = drafts.map(function (d, idx) {
@@ -999,7 +1005,39 @@
       });
     }
 
+    function setFormStatus(text, isError) {
+      var el = document.getElementById('obs-form-status');
+      if (!el) return;
+      el.textContent = text || '';
+      el.className = 'wiki-form-status font-body text-body-md ' + (isError ? 'is-error' : 'is-ok');
+      el.setAttribute('role', isError ? 'alert' : 'status');
+      el.setAttribute('aria-live', isError ? 'assertive' : 'polite');
+    }
+
+    function validateObservation() {
+      var checks = [
+        { el: speciesInput, ok: !!(speciesInput && speciesInput.value.trim()), msg: 'Vui lòng nhập loài dự kiến (tên Việt hoặc tên khoa học).' },
+        { el: dateInput, ok: !!(dateInput && dateInput.value), msg: 'Vui lòng chọn thời điểm ghi nhận.' },
+        { el: latInput, ok: !!(latInput && isFinite(parseFloat(latInput.value)) && Math.abs(parseFloat(latInput.value)) <= 90), msg: 'Vĩ độ chưa hợp lệ: nhập số thập phân từ −90 đến 90.' },
+        { el: lngInput, ok: !!(lngInput && isFinite(parseFloat(lngInput.value)) && Math.abs(parseFloat(lngInput.value)) <= 180), msg: 'Kinh độ chưa hợp lệ: nhập số thập phân từ −180 đến 180.' }
+      ];
+      var firstBad = null;
+      checks.forEach(function (c) {
+        if (!c.el) return;
+        if (c.ok) c.el.removeAttribute('aria-invalid');
+        else { c.el.setAttribute('aria-invalid', 'true'); if (!firstBad) firstBad = c; }
+      });
+      if (firstBad) {
+        setFormStatus(firstBad.msg, true);
+        notify('Hồ sơ chưa đủ thông tin', firstBad.msg, true);
+        if (firstBad.el) firstBad.el.focus();
+        return false;
+      }
+      return true;
+    }
+
     function saveObservation(statusLabel) {
+      if (!validateObservation()) return;
       var payload = {
         species: (speciesInput && speciesInput.value.trim()) || 'Rầy nâu (Nilaparvata lugens)',
         stage: stageSelect ? stageSelect.value : '',
@@ -1016,6 +1054,9 @@
       drafts.unshift(payload);
       writeJsonStorage(STORAGE_CONTRIB_DRAFTS, drafts.slice(0, 6));
       renderSavedDrafts();
+      setFormStatus(statusLabel === 'Đã gửi duyệt 4 mắt'
+        ? 'Đã gửi hồ sơ vào hàng đợi kiểm duyệt 4 mắt.'
+        : 'Đã lưu bản nháp trong trình duyệt.', false);
       notify(
         statusLabel === 'Đã gửi duyệt 4 mắt' ? 'Đã gửi hồ sơ vào hàng đợi 4 mắt' : 'Đã lưu bản nháp cục bộ',
         payload.species + ' tại ' + payload.province + ' (' + payload.lat + ', ' + payload.lng + ')'

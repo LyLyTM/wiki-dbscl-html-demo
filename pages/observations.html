@@ -161,7 +161,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
 
       <!-- Grid các quan sát -->
-      <section id="obs-grid" class="wiki-grid-auto"></section>
+      <section id="obs-grid" class="wiki-grid-auto" aria-busy="true" aria-label="Danh sách quan sát thực địa">
+        <div class="wiki-state wiki-state--loading" role="status">
+          <span class="wiki-sr-only">Đang tải danh sách quan sát…</span>
+          <div class="wiki-skeleton" aria-hidden="true"><div class="wiki-skeleton-block"></div><div class="wiki-skeleton-line wiki-skeleton-line--mid"></div><div class="wiki-skeleton-line wiki-skeleton-line--short"></div></div>
+        </div>
+      </section>
 
       <!-- Tạo quan sát nháp SD-2 -->
       <section class="ds-card">

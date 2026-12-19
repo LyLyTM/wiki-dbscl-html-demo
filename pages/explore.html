@@ -606,15 +606,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
 
         <!-- Empty State -->
-        <div id="explore-empty" hidden class="bg-surface-card border border-outline rounded-lg p-xl text-center flex flex-col items-center gap-sm soft-card">
-          <span class="material-symbols-outlined text-[36px] text-on-surface-muted" aria-hidden="true">search_off</span>
-          <p class="font-body text-title-md text-on-surface">Không tìm thấy loài khớp bộ lọc hiện tại</p>
+        <div id="explore-empty" hidden role="status" class="wiki-state wiki-state--empty bg-surface-card soft-card">
+          <span class="material-symbols-outlined wiki-state-icon" aria-hidden="true">search_off</span>
+          <p class="wiki-state-title font-body text-title-md">Không tìm thấy loài khớp bộ lọc hiện tại</p><p>Thử nới bộ lọc tỉnh, nhóm loài hoặc từ khóa tìm kiếm.</p>
           <button type="button" id="explore-empty-reset" class="px-md py-xs rounded bg-primary text-on-primary font-body text-label-lg hover:bg-primary-strong transition-colors">Xóa bộ lọc &amp; hiển thị tất cả</button>
         </div>
 
         <!-- Pagination -->
         <nav id="explore-pagination" aria-label="Phân trang danh mục" class="flex items-center justify-between pt-md">
-          <span id="explore-page-info" class="font-body text-label-sm text-on-surface-muted tabular-nums">Trang 1 / 1</span>
+          <span id="explore-page-info" role="status" aria-live="polite" aria-atomic="true" class="font-body text-label-sm text-on-surface-muted tabular-nums">Trang 1 / 1</span>
           <div id="explore-page-buttons" class="flex items-center gap-xs"></div>
         </nav>
 

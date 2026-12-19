@@ -2060,12 +2060,15 @@
 
       if (countEl) countEl.textContent = 'Hiển thị ' + filtered.length + ' bản ghi xuất hiện SD-2';
       if (!gridBox) return;
+      gridBox.removeAttribute('aria-busy');
       clearNode(gridBox);
 
       if (!filtered.length) {
-        gridBox.appendChild(el('div', { className: 'ds-empty col-span-full' }, [
-          el('p', { className: 'font-body text-body-lg', text: 'Không tìm thấy bản ghi quan sát phù hợp bộ lọc hiện tại.' })
-        ]));
+        var emptyBox = el('div', { className: 'wiki-state wiki-state--empty col-span-full', role: 'status' }, [
+          el('p', { className: 'wiki-state-title', text: 'Không tìm thấy bản ghi quan sát phù hợp' }),
+          el('p', { text: 'Thử nới bộ lọc tỉnh, mùa, cơ sở ghi nhận hoặc từ khóa tìm kiếm.' })
+        ]);
+        gridBox.appendChild(emptyBox);
         return;
       }
 
