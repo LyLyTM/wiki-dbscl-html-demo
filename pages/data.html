@@ -86,6 +86,7 @@ globalThis.tailwind.config = {
 if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </script>
   <link rel="stylesheet" href="../css/stitch-bridge.css">
+  <link rel="stylesheet" href="../css/dataset-download.css">
   <style>
     .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
     [hidden] { display: none !important; }
@@ -105,7 +106,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
-  <a href="#dataset-releases" class="skip sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 ds-btn ds-btn-sm">Bỏ qua đến nội dung chính</a>
+  <a href="#dataset-releases" class="skip skip-link sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 ds-btn ds-btn-sm">Bỏ qua đến nội dung chính</a>
 
   <!-- Shell Header -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
@@ -173,7 +174,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </section>
 
-    <div class="max-w-[1360px] mx-auto px-4 sm:px-xl py-lg flex flex-col gap-lg">
+    <div id="tab-catalog" class="max-w-[1360px] w-full mx-auto px-4 sm:px-xl py-lg flex flex-col gap-lg">
       <!-- KPI Strip -->
       <section class="grid grid-cols-2 lg:grid-cols-4 gap-md items-stretch">
         <div class="bg-surface-card border border-outline rounded-lg p-md flex flex-col gap-xs soft-card">
@@ -285,6 +286,133 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 }</pre>
       </section>
     </div>
+
+    <!-- Tab Chi tiết bộ dữ liệu (hợp nhất từ P116) -->
+    <section id="tab-detail" hidden aria-label="Chi tiết bộ dữ liệu Darwin Core" class="max-w-[1360px] w-full mx-auto px-4 sm:px-xl py-lg flex flex-col gap-lg">
+      <div class="bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-md soft-card">
+        <div class="flex flex-wrap items-center justify-between gap-sm">
+          <div>
+            <span class="font-mono text-mono-sm text-primary-strong">METADATA · PHÁT HÀNH v2.4.1 (P116)</span>
+            <h2 class="font-headline text-headline-md text-on-surface">Chi tiết Cấu trúc, Checksum &amp; Giấy phép Darwin Core Archive</h2>
+          </div>
+          <a href="#tab-download" class="ds-btn ds-btn-sm">Chuyển sang Tải theo loài →</a>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-md">
+          <div class="p-md rounded bg-surface border border-outline flex flex-col gap-xs">
+            <span class="font-mono text-mono-sm text-primary-strong">DOI &amp; TRÍCH DẪN (BR-28)</span>
+            <strong class="font-mono text-body-md text-on-surface">10.5281/dbscl.2026.241</strong>
+            <p class="font-body text-label-sm text-on-surface-muted">Chuẩn GBIF IPT · Creative Commons CC BY-NC 4.0.</p>
+          </div>
+          <div class="p-md rounded bg-surface border border-outline flex flex-col gap-xs">
+            <span class="font-mono text-mono-sm text-primary-strong">BẢO VỆ TỌA ĐỘ (BR-02)</span>
+            <strong class="font-body text-title-md text-on-surface">Ô lưới 5×5 km (0.045°)</strong>
+            <p class="font-body text-label-sm text-on-surface-muted">Tự động làm mờ tọa độ mọi loài Sách Đỏ IUCN (VU/EN/CR) ở gói công khai.</p>
+          </div>
+          <div class="p-md rounded bg-surface border border-outline flex flex-col gap-xs">
+            <span class="font-mono text-mono-sm text-primary-strong">KIỂM VẸN SHA-256</span>
+            <strong class="font-mono text-body-md text-on-surface">e3b0c442…9a1f8b2</strong>
+            <p class="font-body text-label-sm text-on-surface-muted">Đối chiếu 36 loài mẫu, 13 tỉnh lịch sử và 5 đơn vị vùng lõi 2026.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab Tải dataset theo loài (hợp nhất từ P165 dataset-download.html) -->
+    <section id="tab-download" hidden aria-label="Tải dataset theo loài" class="max-w-[1360px] w-full mx-auto px-4 sm:px-xl py-lg flex flex-col gap-md">
+      <div class="bg-surface-card border border-outline rounded-lg p-lg flex flex-wrap items-center justify-between gap-md soft-card">
+        <div class="flex flex-col gap-xs">
+          <span class="font-mono text-mono-sm text-primary-strong">GÓI DỮ LIỆU TÙY CHỌN THEO LOÀI · DARWIN CORE</span>
+          <h2 class="font-headline text-headline-md text-on-surface">Đóng gói &amp; Tải Dataset Nhiều Loài (ZIP)</h2>
+          <p class="font-body text-body-md text-on-surface-muted">Chọn một hoặc nhiều loài ĐBSCL để xuất nhanh species.csv, species.json, observations.csv và ảnh JPEG đã duyệt.</p>
+        </div>
+        <a href="#tab-catalog" class="ds-btn ds-btn-secondary ds-btn-sm">← Danh mục phát hành</a>
+      </div>
+
+      <div id="dataset-download">
+        <div class="flex flex-col gap-md min-w-0">
+          <div id="pack-filters" class="pack-filters">
+            <label>
+              <span>Tìm kiếm loài</span>
+              <input id="pack-search" type="search" placeholder="Tên tiếng Việt, tên khoa học, mã DBSCL...">
+            </label>
+            <label>
+              <span>Nhóm sinh vật</span>
+              <select id="pack-group">
+                <option value="">Tất cả nhóm sinh vật</option>
+                <option value="insect">Côn trùng &amp; Thiên địch</option>
+                <option value="plant">Thực vật</option>
+                <option value="animal">Động vật</option>
+                <option value="disease">Bệnh lý cây trồng</option>
+              </select>
+            </label>
+            <label class="flex items-center gap-sm pt-sm">
+              <input id="pack-images-only" type="checkbox">
+              <span>Chỉ hiện loài có ảnh đã duyệt</span>
+            </label>
+          </div>
+
+          <div class="pack-select">
+            <span class="text-on-surface-muted">Đánh dấu loài để thêm vào gói ZIP ngoại tuyến:</span>
+            <div class="flex flex-wrap items-center gap-xs">
+              <button type="button" id="pack-all" class="px-sm py-xs rounded border border-outline bg-surface">Chọn cả 36 loài</button>
+              <button type="button" id="pack-clear" class="px-sm py-xs rounded border border-outline bg-surface">Bỏ chọn</button>
+            </div>
+          </div>
+
+          <div id="pack-list" aria-live="polite"></div>
+          <p id="pack-empty" hidden>Không có loài nào khớp điều kiện lọc hiện tại.</p>
+        </div>
+
+        <aside class="pack-summary" aria-label="Tóm tắt gói ZIP">
+          <div class="flex items-center justify-between gap-xs">
+            <h3 class="font-headline text-title-lg text-on-surface">Tóm tắt gói tải</h3>
+            <span id="pack-total" class="font-mono text-mono-sm">0 loài</span>
+          </div>
+          <div id="pack-selected" aria-label="Danh sách loài đã chọn"></div>
+          <fieldset>
+            <legend>Tùy chọn thành phần gói</legend>
+            <label>
+              <input id="pack-obs" type="checkbox" checked>
+              <span>Kèm quan sát đã duyệt (ẩn GPS loài Sách Đỏ)</span>
+            </label>
+            <label>
+              <input id="pack-photos" type="checkbox" checked>
+              <span>Kèm ảnh JPEG xem trước &amp; media.csv</span>
+            </label>
+          </fieldset>
+          <button type="button" id="pack-zip" class="px-md py-sm font-body text-label-lg font-semibold">Tải gói ZIP</button>
+          <p id="pack-status" role="status" aria-live="polite">Chọn ít nhất một loài để tải.</p>
+          <p class="pack-note">Xuất trực tiếp tại trình duyệt (Zero Server Upload) · Giấy phép CC BY-NC 4.0.</p>
+        </aside>
+      </div>
+    </section>
+
+    <script>
+      (function () {
+        function syncDataTabFromHash() {
+          var h = (location.hash || '').toLowerCase();
+          var cat = document.getElementById('tab-catalog');
+          var det = document.getElementById('tab-detail');
+          var dl = document.getElementById('tab-download');
+          var hasId = /[?&]id=/.test(location.search || '');
+          if (h === '#tab-download' || (!h && hasId)) {
+            if (cat) cat.hidden = true;
+            if (det) det.hidden = true;
+            if (dl) dl.hidden = false;
+          } else if (h === '#tab-detail') {
+            if (cat) cat.hidden = true;
+            if (det) det.hidden = false;
+            if (dl) dl.hidden = true;
+          } else {
+            if (cat) cat.hidden = false;
+            if (det) det.hidden = true;
+            if (dl) dl.hidden = true;
+          }
+        }
+        syncDataTabFromHash();
+        window.addEventListener('hashchange', syncDataTabFromHash);
+      })();
+    </script>
   
       <!-- Phân hệ liên kết chéo P49–P80 (Đợt 2 Polish) -->
       <section data-batch2-crosslinks="1" aria-label="Phân hệ khoa học liên quan" class="max-w-[1360px] mx-auto px-4 sm:px-xl mt-xl">
@@ -293,20 +421,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span class="font-mono text-mono-sm text-primary-strong uppercase">Mở rộng quy trình nghiên cứu</span>
             <h2 class="font-headline text-headline-md text-on-surface">Phân hệ liên kết chuyên sâu (P49–P80)</h2>
           </div>
-          <a href="about-sitemap.html" class="ds-btn ds-btn-ghost ds-btn-sm">Xem tất cả các trang →</a>
+          <a href="atlas.html" class="ds-btn ds-btn-ghost ds-btn-sm">Xem tất cả các trang →</a>
         </div>
         <div class="bento-grid">
           <article class="bento-card flex flex-col justify-between gap-3">
             <div class="flex flex-col gap-1.5">
               <div class="flex items-center justify-between gap-2">
-                <span class="ds-badge ds-badge--mono">P57</span>
+                <span class="ds-badge ds-badge--mono">P16</span>
                 <span class="font-mono text-mono-sm text-on-surface-muted">Liên kết chuyên sâu</span>
               </div>
               <h3 class="font-headline text-title-lg text-on-surface">Trình tạo Bộ dữ liệu Tùy chỉnh</h3>
-              <p class="font-body text-body-md text-on-surface-muted">Lọc theo nhóm, tỉnh, năm và tải Manifest / DwC-A / GeoJSON / ARFF.</p>
+              <p class="font-body text-body-md text-on-surface-muted">Lọc theo nhóm, tỉnh, năm và tải Manifest / DwC-A / GeoJSON / ZIP.</p>
             </div>
-            <a href="dataset-download.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start" data-rbac-page="P165">Tải dataset theo loài</a>
-            <a href="dataset-builder.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Mở Dataset Builder →</a>
+            <a href="data.html#tab-download" class="ds-btn ds-btn-secondary ds-btn-sm self-start" data-rbac-page="P16">Tải dataset theo loài</a>
+            <a href="data.html#tab-detail" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Chi tiết cấu trúc DwC-A →</a>
           </article>
           <article class="bento-card flex flex-col justify-between gap-3">
             <div class="flex flex-col gap-1.5">
@@ -322,24 +450,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <article class="bento-card flex flex-col justify-between gap-3">
             <div class="flex flex-col gap-1.5">
               <div class="flex items-center justify-between gap-2">
-                <span class="ds-badge ds-badge--mono">P56</span>
+                <span class="ds-badge ds-badge--mono">P84</span>
                 <span class="font-mono text-mono-sm text-on-surface-muted">Liên kết chuyên sâu</span>
               </div>
               <h3 class="font-headline text-title-lg text-on-surface">Kho Tài nguyên Media SD-4</h3>
               <p class="font-body text-body-md text-on-surface-muted">Ảnh, âm thanh và mô hình 3D kèm kích thước vector embedding.</p>
             </div>
-            <a href="media-gallery.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Mở Media SD-4 →</a>
+            <a href="media-library.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Mở Media SD-4 →</a>
           </article>
           <article class="bento-card flex flex-col justify-between gap-3">
             <div class="flex flex-col gap-1.5">
               <div class="flex items-center justify-between gap-2">
-                <span class="ds-badge ds-badge--mono">P73</span>
+                <span class="ds-badge ds-badge--mono">P12</span>
                 <span class="font-mono text-mono-sm text-on-surface-muted">Liên kết chuyên sâu</span>
               </div>
               <h3 class="font-headline text-title-lg text-on-surface">Kho Tài liệu &amp; Trích dẫn DOI</h3>
               <p class="font-body text-body-md text-on-surface-muted">Kiểm chứng nguồn provenance cho bộ dữ liệu phát hành.</p>
             </div>
-            <a href="documents.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Xem tài liệu DOI →</a>
+            <a href="references.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Xem tài liệu DOI →</a>
           </article>
         </div>
       </section>
@@ -375,7 +503,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="flex flex-col gap-sm">
             <h3 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
-              <li><a href="identify.html" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
+              <li><a href="ask.html#vision" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
               <li><a href="ask.html" class="hover:text-primary-strong">Hỏi đáp có nguồn</a></li>
               <li><a href="data.html" class="hover:text-primary-strong">Dữ liệu Darwin Core</a></li>
               <li><a href="api-portal.html" class="hover:text-primary-strong">Cổng API &amp; SDK</a></li>
@@ -410,8 +538,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </footer>
 
   <script src="../js/data.js"></script>
+  <script src="../js/scale-engine.js"></script>
+  <script src="../js/illustrations.js"></script>
   <script src="../js/roles.js"></script>
+  <script src="../js/wiki-store.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>
   <script src="../js/ai-community.js"></script>
+  <script src="../js/dataset-download.js"></script>
 </body></html>

@@ -394,3 +394,16 @@ footer.site{
 .habitat-card{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit}.habitat-card .glyph{font-size:40px;line-height:1}
 .feature-band{border-radius:var(--radius-lg);padding:clamp(28px,5vw,56px);color:#FAF6ED;background:linear-gradient(130deg,#0D6847,#188058)}
 .kpi-row{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(10rem,100%),1fr))}
+
+/* Skip-link & WCAG 2.2 AA Touch Target >= 44px */
+.skip,.skip-link{position:fixed;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;white-space:nowrap}
+.skip:focus,.skip:focus-visible,.skip-link:focus,.skip-link:focus-visible{
+  position:fixed;left:max(16px,var(--safe-left,0px));top:max(16px,var(--safe-top,0px));
+  width:auto;height:auto;overflow:visible;z-index:120;
+  background:#0D6847;color:#FFFFFF;padding:12px 18px;border-radius:12px;border:2px solid #FFFFFF;
+  box-shadow:var(--shadow-md);font-weight:700;text-decoration:none;
+}
+@media (pointer:coarse),(max-width:720px){
+  .btn,.ds-btn,.chip,.ds-chip,.tab,.ds-tab,.ds-seg-btn,.toast-close,.link{min-height:44px}
+  .toast-close{min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+}

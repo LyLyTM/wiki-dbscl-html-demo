@@ -110,7 +110,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </style>
 </head>
 <body class="bg-surface herbarium-grid text-on-surface font-body min-h-screen flex flex-col">
-  <a href="#main-content" class="skip">Bỏ qua đến nội dung chính</a>
+  <a href="#main-content" class="skip skip-link">Bỏ qua đến nội dung chính</a>
 
   <!-- Header tối giản -->
   <header class="border-b border-outline bg-surface">
@@ -137,12 +137,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <span class="font-body text-label-lg text-primary-strong">Vai trò &amp; Phạm vi ABAC</span>
       </div>
       <span class="hidden sm:inline text-on-surface-muted" aria-hidden="true">→</span>
-      <a href="verify-identity-step2.html" class="flex items-center gap-sm hover:opacity-80">
+      <a href="verify-identity.html#tab-step2" class="flex items-center gap-sm hover:opacity-80">
         <span class="w-6 h-6 rounded-full bg-surface border border-outline text-on-surface-muted font-mono text-mono-sm flex items-center justify-center shrink-0">2</span>
         <span class="font-body text-label-lg text-on-surface-muted">Đơn vị &amp; Minh chứng</span>
       </a>
       <span class="hidden sm:inline text-on-surface-muted" aria-hidden="true">→</span>
-      <a href="verify-identity-step3.html" class="flex items-center gap-sm hover:opacity-80">
+      <a href="verify-identity.html#tab-step3" class="flex items-center gap-sm hover:opacity-80">
         <span class="w-6 h-6 rounded-full bg-surface border border-outline text-on-surface-muted font-mono text-mono-sm flex items-center justify-center shrink-0">3</span>
         <span class="font-body text-label-lg text-on-surface-muted">Cam kết COI &amp; Thẩm định</span>
       </a>
@@ -258,7 +258,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               Chưa có tài khoản thường?
               <a href="register.html" class="text-primary hover:text-primary-strong hover:underline ml-xs">Đăng ký trước</a>
             </span>
-            <a href="documents.html" class="text-on-surface-muted hover:text-primary-strong">Quy chế BR-06</a>
+            <a href="references.html" class="text-on-surface-muted hover:text-primary-strong">Quy chế BR-06</a>
           </div>
           <button type="submit" class="ds-btn w-full sm:w-auto min-h-[48px] shrink-0">
             <span>Tiếp tục: Đơn vị &amp; Minh chứng</span>
@@ -269,7 +269,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </section>
   </main>
 
+  <footer class="bg-surface border-t border-outline mt-auto">
+    <div class="max-w-[min(1360px,96vw)] mx-auto px-4 sm:px-xl py-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-sm text-label-sm text-on-surface-muted">
+      <span>2026 · Biosphere Wiki ĐBSCL · Xác minh Danh tính &amp; ABAC</span>
+      <nav aria-label="Liên kết chân trang" class="flex flex-wrap items-center gap-md">
+        <a href="../index.html" class="hover:text-primary-strong">Trang chủ</a>
+        <a href="privacy.html" class="hover:text-primary-strong">Quyền riêng tư</a>
+        <a href="terms.html" class="hover:text-primary-strong">Điều khoản</a>
+        <a href="accessibility.html" class="hover:text-primary-strong">Trợ năng</a>
+        <a href="atlas.html" class="hover:text-primary-strong">Sơ đồ Atlas</a>
+      </nav>
+    </div>
+  </footer>
+
   <script src="../js/data.js"></script>
+  <script src="../js/scale-engine.js"></script>
   <script src="../js/roles.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>

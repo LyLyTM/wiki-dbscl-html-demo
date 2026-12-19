@@ -34,9 +34,33 @@
 
   function toggleWatch(id, onAfter) {
     if (window.WIKI_STORE && typeof window.WIKI_STORE.toggleWatchlist === 'function') {
-      var added = window.WIKI_STORE.toggleWatchlist(id);
+      var res = window.WIKI_STORE.toggleWatchlist(id);
+      if (res && res.ok === false) {
+        if (window.WIKI_SHELL && typeof window.WIKI_SHELL.showToast === 'function') {
+          window.WIKI_SHELL.showToast('Watchlist đạt giới hạn', res.error || 'Đã đạt giới hạn tối đa 50 loài trên thiết bị.', true);
+        }
+        return;
+      }
+      var added = !!(res && res.added);
       if (typeof onAfter === 'function') onAfter(added);
     }
+  }
+
+  function setHeartIcon(btn, saved) {
+    if (!btn) return;
+    btn.textContent = '';
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', '18');
+    svg.setAttribute('height', '18');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('fill', saved ? 'currentColor' : 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2');
+    var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z');
+    svg.appendChild(path);
+    btn.appendChild(svg);
   }
 
   function openDrawer(id) {
@@ -221,7 +245,8 @@
       ['Liên kết sinh thái', '46.157'],
       ['Tài liệu khoa học', '3.873'],
       ['Vai trò RBAC/ABAC', '41'],
-      ['Trang hoạt động', '149']
+      ['Kiến trúc hệ thống', '5 Plane / 10 Nhóm'],
+      ['Siêu Trang hoạt động', '114 (55 redirect)']
     ].forEach(function (pair) {
       var row = el('div', 'ed-index-row');
       row.appendChild(el('dt', '', pair[0]));
@@ -699,7 +724,7 @@
     // Hàng 1: Poster Vàng (7) + Live Mini-Quiz Đen (5)
     var topGrid = el('div', 'br-bento-top');
     var poster = el('div', 'br-poster');
-    poster.appendChild(el('span', 'br-sticker', '★ BIOSPHERE ZINE · SỐ 2026'));
+    poster.appendChild(el('span', 'br-sticker', '◆ BIOSPHERE ZINE · SỐ 2026'));
     poster.appendChild(el('h1', 'br-hero-title', 'SỔ TAY THỰC ĐỊA ĐBSCL'));
     poster.appendChild(el('p', 'br-hero-sub', 'Nhận diện nhanh côn trùng, thực vật & thiên địch ngoài đồng ruộng — tương phản siêu cao dễ đọc dưới nắng gắt.'));
 
@@ -734,7 +759,7 @@
     // Live Mini-Quiz Widget (dữ liệu thật WIKI_QUIZ_BANK 30 câu)
     var quizBox = el('div', 'br-quiz');
     var qHead = el('div', 'br-quiz-head');
-    qHead.appendChild(el('span', '', '⚡ MINI-QUIZ THỰC ĐỊA'));
+    qHead.appendChild(el('span', '', '◆ MINI-QUIZ THỰC ĐỊA'));
     var scoreTag = el('code', '', 'ĐIỂM: 0');
     qHead.appendChild(scoreTag);
     quizBox.appendChild(qHead);
@@ -957,15 +982,16 @@
         media.appendChild(im);
 
         var saved = isInWatchlist(sp.id);
-        var heart = el('button', 'og-heart' + (saved ? ' is-saved' : ''), saved ? '♥' : '♡');
+        var heart = el('button', 'og-heart' + (saved ? ' is-saved' : ''), '');
         heart.type = 'button';
+        setHeartIcon(heart, saved);
         heart.setAttribute('aria-label', saved ? 'Bỏ lưu Watchlist' : 'Lưu vào Watchlist');
         heart.setAttribute('aria-pressed', String(saved));
         heart.addEventListener('click', function (ev) {
           ev.stopPropagation();
           toggleWatch(sp.id, function (added) {
             heart.classList.toggle('is-saved', added);
-            heart.textContent = added ? '♥' : '♡';
+            setHeartIcon(heart, added);
             heart.setAttribute('aria-pressed', String(added));
           });
         });

@@ -105,7 +105,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
-  <a href="#species-edit" class="skip">Chuyển tới nội dung chính</a>
+  <a href="#species-edit" class="skip skip-link">Chuyển tới nội dung chính</a>
 
   <!-- Shell Header -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
@@ -257,7 +257,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <p class="font-body text-body-md text-on-surface-muted">Chỉnh sửa nhóm chức năng, ngưỡng mặn/pH và mạng ký chủ – thiên địch.</p>
             </div>
             <div class="pt-sm border-t border-outline">
-              <a href="species-ecology.html" class="ds-btn ds-btn-secondary ds-btn-sm">Mở Hồ sơ Sinh thái →</a>
+              <a href="species.html#sec-ecology" class="ds-btn ds-btn-secondary ds-btn-sm">Mở Hồ sơ Sinh thái →</a>
             </div>
           </article>
           <article class="bento-card justify-between min-w-0">
@@ -266,7 +266,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <p class="font-body text-body-md text-on-surface-muted">Cập nhật thông số Trứng/Ấu trùng/Nhộng/Trưởng thành theo giới tính.</p>
             </div>
             <div class="pt-sm border-t border-outline">
-              <a href="species-lifestage.html" class="ds-btn ds-btn-secondary ds-btn-sm">Mở Vòng đời loài →</a>
+              <a href="species.html#sec-lifecycle" class="ds-btn ds-btn-secondary ds-btn-sm">Mở Vòng đời loài →</a>
             </div>
           </article>
           <article class="bento-card justify-between min-w-0">
@@ -275,7 +275,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <p class="font-body text-body-md text-on-surface-muted">So khớp tên khoa học với GBIF, Catalogue of Life, WFO & tên đồng nghĩa.</p>
             </div>
             <div class="pt-sm border-t border-outline">
-              <a href="taxonomic-backbone.html" class="ds-btn ds-btn-secondary ds-btn-sm">Đối chiếu Backbone →</a>
+              <a href="backbone.html" class="ds-btn ds-btn-secondary ds-btn-sm">Đối chiếu Backbone →</a>
             </div>
           </article>
           <article class="bento-card justify-between min-w-0">
@@ -322,7 +322,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="flex flex-col gap-sm">
             <h3 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
-              <li><a href="identify.html" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
+              <li><a href="ask.html#vision" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
               <li><a href="ask.html" class="hover:text-primary-strong">Hỏi đáp có nguồn</a></li>
               <li><a href="data.html" class="hover:text-primary-strong">Dữ liệu Darwin Core</a></li>
               <li><a href="api-portal.html" class="hover:text-primary-strong">Cổng API &amp; SDK</a></li>
@@ -357,6 +357,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </footer>
 
   <script src="../js/data.js"></script>
+  <script src="../js/scale-engine.js"></script>
   <script src="../js/roles.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>

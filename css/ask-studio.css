@@ -1,11 +1,11 @@
 /* ==========================================================================
-   ASK STUDIO — Giao diện Chatbox Đa Phương Thức kiểu Gemini Web + Camera/Video + Diễn đàn
+   ASK STUDIO — Trung tâm ChatBot (Chat AI + Nhận diện Ảnh/Video AI) & Diễn đàn
    Tuân thủ tuyệt đối bảng 9 màu chuẩn thông qua CSS Tokens & color-mix()
    Responsive toàn diện 50 thể loại màn hình (240×240 -> 8K 7680×4320)
    ========================================================================== */
 
-/* 1. Khung không gian làm việc Gemini Web (Sidebar + Main Canvas) */
-.gem-workspace {
+/* 1. Khung không gian làm việc Chat AI (Sidebar + Main Canvas) */
+.ask-workspace {
   display: grid;
   grid-template-columns: 276px minmax(0, 1fr);
   gap: clamp(12px, 1.5vw, 22px);
@@ -14,15 +14,15 @@
   width: 100%;
 }
 
-.gem-workspace.is-sidebar-collapsed {
+.ask-workspace.is-sidebar-collapsed {
   grid-template-columns: minmax(0, 1fr);
 }
 
-.gem-workspace.is-sidebar-collapsed .gem-sidebar {
+.ask-workspace.is-sidebar-collapsed .ask-sidebar {
   display: none;
 }
 
-.gem-sidebar {
+.ask-sidebar {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 20px;
@@ -34,7 +34,7 @@
   max-height: clamp(460px, 78dvh, 880px);
 }
 
-.gem-new-btn {
+.ask-new-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -51,17 +51,17 @@
   transition: background 160ms ease, border-color 160ms ease, transform 150ms ease;
 }
 
-.gem-new-btn:hover {
+.ask-new-btn:hover {
   background: var(--primary);
   color: var(--surface);
   border-color: var(--primary);
 }
 
-.gem-new-btn:active {
+.ask-new-btn:active {
   transform: scale(0.985);
 }
 
-.gem-thread-list {
+.ask-thread-list {
   flex: 1;
   overflow-y: auto;
   display: flex;
@@ -71,7 +71,7 @@
   padding-right: 2px;
 }
 
-.gem-thread-item {
+.ask-thread-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -87,18 +87,18 @@
   transition: background 150ms ease, border-color 150ms ease;
 }
 
-.gem-thread-item:hover {
+.ask-thread-item:hover {
   background: color-mix(in srgb, var(--primary) 7%, var(--bg));
 }
 
-.gem-thread-item.is-active {
+.ask-thread-item.is-active {
   background: color-mix(in srgb, var(--primary) 13%, var(--surface));
   border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
   color: var(--primary-strong);
   font-weight: 600;
 }
 
-.gem-thread-title {
+.ask-thread-title {
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -107,7 +107,7 @@
   font-size: 0.86rem;
 }
 
-.gem-thread-del {
+.ask-thread-del {
   flex-shrink: 0;
   width: 26px;
   height: 26px;
@@ -122,14 +122,14 @@
   opacity: 0.72;
 }
 
-.gem-thread-del:hover {
+.ask-thread-del:hover {
   opacity: 1;
   color: var(--danger);
   background: color-mix(in srgb, var(--danger) 12%, transparent);
 }
 
-/* 2. Khung Chat Chính kiểu Gemini Web */
-.gem-main {
+/* 2. Khung Chat Chính */
+.ask-main {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 22px;
@@ -142,7 +142,7 @@
   box-shadow: 0 10px 30px color-mix(in srgb, var(--ink) 4%, transparent);
 }
 
-.gem-topbar {
+.ask-topbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -153,7 +153,7 @@
   background: color-mix(in srgb, var(--bg) 55%, var(--surface));
 }
 
-.gem-model-pill {
+.ask-model-pill {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -166,7 +166,7 @@
   max-width: 100%;
 }
 
-.gem-model-select {
+.ask-model-select {
   border: none;
   background: transparent;
   color: var(--primary-strong);
@@ -176,12 +176,12 @@
   min-width: 0;
 }
 
-.gem-model-select:focus {
+.ask-model-select:focus {
   outline: none;
 }
 
-/* 3. Vùng cuộn tin nhắn & Màn hình chào Gemini */
-.gem-canvas {
+/* 3. Vùng cuộn tin nhắn & Màn hình chào */
+.ask-canvas {
   flex: 1;
   overflow-y: auto;
   padding: clamp(14px, 2.2vw, 28px);
@@ -192,7 +192,7 @@
   scroll-behavior: smooth;
 }
 
-.gem-welcome {
+.ask-welcome {
   margin: auto 0;
   display: flex;
   flex-direction: column;
@@ -201,7 +201,7 @@
   min-width: 0;
 }
 
-.gem-greeting-title {
+.ask-greeting-title {
   font: 600 clamp(1.55rem, 3vw, 2.5rem)/1.18 var(--font-serif);
   letter-spacing: -0.02em;
   background: linear-gradient(120deg, var(--primary-strong) 0%, var(--primary) 52%, var(--accent) 100%);
@@ -210,20 +210,20 @@
   color: transparent;
 }
 
-.gem-greeting-sub {
+.ask-greeting-sub {
   font: 400 clamp(0.95rem, 1.3vw, 1.12rem)/1.55 var(--font-sans);
   color: var(--muted);
   max-width: 72ch;
 }
 
-.gem-starter-grid {
+.ask-starter-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
   gap: 12px;
   width: 100%;
 }
 
-.gem-starter-card {
+.ask-starter-card {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -239,13 +239,13 @@
   transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
 }
 
-.gem-starter-card:hover {
+.ask-starter-card:hover {
   border-color: var(--primary);
   background: color-mix(in srgb, var(--primary) 7%, var(--surface));
   transform: translateY(-2px);
 }
 
-.gem-starter-icon {
+.ask-starter-icon {
   width: 34px;
   height: 34px;
   border-radius: 10px;
@@ -256,8 +256,8 @@
   color: var(--primary-strong);
 }
 
-/* 4. Bong bóng tin nhắn Người dùng & Phản hồi Gemini AI */
-.gem-messages {
+/* 4. Bong bóng tin nhắn Người dùng & Phản hồi Chat AI */
+.ask-messages {
   display: flex;
   flex-direction: column;
   gap: 22px;
@@ -265,18 +265,18 @@
   min-width: 0;
 }
 
-.gem-msg {
+.ask-msg {
   display: flex;
   gap: 12px;
   min-width: 0;
   max-width: 100%;
 }
 
-.gem-msg--user {
+.ask-msg--user {
   justify-content: flex-end;
 }
 
-.gem-user-bubble {
+.ask-user-bubble {
   max-width: min(100%, 780px);
   padding: 13px 18px;
   border-radius: 20px 20px 6px 20px;
@@ -290,7 +290,7 @@
   overflow-wrap: anywhere;
 }
 
-.gem-ai-avatar {
+.ask-ai-avatar {
   flex-shrink: 0;
   width: 34px;
   height: 34px;
@@ -303,7 +303,7 @@
   margin-top: 2px;
 }
 
-.gem-ai-body {
+.ask-ai-body {
   flex: 1;
   min-width: 0;
   display: flex;
@@ -312,28 +312,28 @@
   overflow-wrap: anywhere;
 }
 
-.gem-ai-prose {
+.ask-ai-prose {
   font: 400 0.96rem/1.68 var(--font-sans);
   color: var(--ink);
 }
 
-.gem-ai-prose p {
+.ask-ai-prose p {
   margin: 0 0 8px;
 }
 
-.gem-ai-prose p:last-child {
+.ask-ai-prose p:last-child {
   margin-bottom: 0;
 }
 
-.gem-media-preview {
+.ask-media-preview {
   display: flex;
   flex-direction: column;
   gap: 8px;
   max-width: min(100%, 440px);
 }
 
-.gem-media-preview img,
-.gem-media-preview video {
+.ask-media-preview img,
+.ask-media-preview video {
   width: 100%;
   max-height: 250px;
   object-fit: cover;
@@ -342,13 +342,13 @@
   background: var(--ink);
 }
 
-.gem-keyframes-strip {
+.ask-keyframes-strip {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 76px), 1fr));
   gap: 6px;
 }
 
-.gem-keyframe-item {
+.ask-keyframe-item {
   border-radius: 8px;
   overflow: hidden;
   border: 1px solid var(--border);
@@ -357,21 +357,21 @@
   flex-direction: column;
 }
 
-.gem-keyframe-item img {
+.ask-keyframe-item img {
   width: 100%;
   height: 54px;
   object-fit: cover;
   display: block;
 }
 
-.gem-keyframe-item span {
+.ask-keyframe-item span {
   font: 500 10px/1.3 var(--font-mono);
   padding: 2px 4px;
   text-align: center;
   color: var(--muted);
 }
 
-.gem-vision-card {
+.ask-vision-card {
   padding: 12px 14px;
   border-radius: 14px;
   border: 1px solid color-mix(in srgb, var(--primary) 38%, var(--border));
@@ -383,14 +383,14 @@
   gap: 10px;
 }
 
-.gem-cite-row {
+.ask-cite-row {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   padding-top: 4px;
 }
 
-.gem-cite-chip {
+.ask-cite-chip {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -404,12 +404,12 @@
   max-width: 100%;
 }
 
-.gem-cite-chip:hover {
+.ask-cite-chip:hover {
   border-color: var(--primary);
   background: color-mix(in srgb, var(--primary) 10%, var(--surface));
 }
 
-.gem-msg-actions {
+.ask-msg-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -417,7 +417,7 @@
   padding-top: 2px;
 }
 
-.gem-act-btn {
+.ask-act-btn {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -432,21 +432,21 @@
   transition: color 150ms ease, border-color 150ms ease, background 150ms ease;
 }
 
-.gem-act-btn:hover,
-.gem-act-btn.is-active {
+.ask-act-btn:hover,
+.ask-act-btn.is-active {
   color: var(--primary-strong);
   border-color: var(--primary);
   background: color-mix(in srgb, var(--primary) 9%, var(--surface));
 }
 
-/* 5. Khung nhập Omnibox Đa Phương Thức chuẩn Gemini Web */
-.gem-composer-wrap {
+/* 5. Khung nhập Omnibox Đa Phương Thức */
+.ask-composer-wrap {
   padding: 10px clamp(10px, 2vw, 24px) 14px;
   border-top: 1px solid var(--border);
   background: color-mix(in srgb, var(--bg) 45%, var(--surface));
 }
 
-.gem-omnibox {
+.ask-omnibox {
   border-radius: 22px;
   border: 1.5px solid var(--border);
   background: var(--surface);
@@ -457,12 +457,12 @@
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
-.gem-omnibox:focus-within {
+.ask-omnibox:focus-within {
   border-color: var(--primary);
   box-shadow: 0 8px 24px color-mix(in srgb, var(--primary-strong) 10%, transparent);
 }
 
-.gem-attach-tray {
+.ask-attach-tray {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -470,7 +470,7 @@
   border-bottom: 1px dashed var(--border);
 }
 
-.gem-attach-card {
+.ask-attach-card {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -482,7 +482,7 @@
   min-width: 0;
 }
 
-.gem-attach-thumb {
+.ask-attach-thumb {
   width: 46px;
   height: 36px;
   border-radius: 8px;
@@ -491,7 +491,7 @@
   flex-shrink: 0;
 }
 
-.gem-input {
+.ask-input {
   width: 100%;
   min-height: 44px;
   max-height: 150px;
@@ -503,11 +503,11 @@
   padding: 4px 2px;
 }
 
-.gem-input:focus {
+.ask-input:focus {
   outline: none;
 }
 
-.gem-toolbar {
+.ask-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -515,8 +515,8 @@
   gap: 8px;
 }
 
-.gem-tools-left,
-.gem-tools-right {
+.ask-tools-left,
+.ask-tools-right {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -524,7 +524,7 @@
   min-width: 0;
 }
 
-.gem-tool-btn {
+.ask-tool-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -539,13 +539,13 @@
   transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
 }
 
-.gem-tool-btn:hover {
+.ask-tool-btn:hover {
   border-color: var(--primary);
   color: var(--primary-strong);
   background: color-mix(in srgb, var(--primary) 10%, var(--surface));
 }
 
-.gem-send-btn {
+.ask-send-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -561,16 +561,16 @@
   transition: background 150ms ease, transform 150ms ease;
 }
 
-.gem-send-btn:hover {
+.ask-send-btn:hover {
   background: var(--primary-strong);
 }
 
-.gem-send-btn:active {
+.ask-send-btn:active {
   transform: scale(0.97);
 }
 
 /* 6. Modal Camera Chụp Ảnh & Quay Video trực tiếp */
-.gem-modal-backdrop {
+.ask-modal-backdrop {
   position: fixed;
   inset: 0;
   z-index: 60;
@@ -582,7 +582,7 @@
   padding: 12px;
 }
 
-.gem-modal-dialog {
+.ask-modal-dialog {
   width: min(100%, 640px);
   max-height: min(92dvh, 760px);
   overflow-y: auto;
@@ -596,7 +596,7 @@
   box-shadow: 0 20px 50px color-mix(in srgb, var(--ink) 28%, transparent);
 }
 
-.gem-cam-stage {
+.ask-cam-stage {
   position: relative;
   border-radius: 16px;
   overflow: hidden;
@@ -608,14 +608,14 @@
   justify-content: center;
 }
 
-.gem-cam-stage video,
-.gem-cam-stage img {
+.ask-cam-stage video,
+.ask-cam-stage img {
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
 
-.gem-rec-badge {
+.ask-rec-badge {
   position: absolute;
   top: 12px;
   left: 12px;
@@ -671,52 +671,490 @@
 
 /* 8. Thích ứng 50 thể loại màn hình: Tablet, Mobile dài, Micro Square 240px & Landscape thấp */
 @media (max-width: 960px) {
-  .gem-workspace {
+  .ask-workspace {
     grid-template-columns: minmax(0, 1fr);
   }
-  .gem-sidebar {
+  .ask-sidebar {
     max-height: 240px;
   }
-  .gem-sidebar.is-mobile-hidden {
+  .ask-sidebar.is-mobile-hidden {
     display: none;
   }
 }
 
 @media (max-width: 420px) {
-  .gem-topbar,
-  .gem-composer-wrap {
+  .ask-topbar,
+  .ask-composer-wrap {
     padding: 8px 10px;
   }
-  .gem-canvas {
+  .ask-canvas {
     padding: 12px 10px;
   }
-  .gem-omnibox {
+  .ask-omnibox {
     padding: 8px 10px;
     border-radius: 16px;
   }
-  .gem-tool-btn {
+  .ask-tool-btn {
     padding: 5px 8px;
     font-size: 0.76rem;
     min-height: 34px;
   }
-  .gem-send-btn {
+  .ask-send-btn {
     width: 100%;
     justify-content: center;
   }
-  .gem-tools-right {
+  .ask-tools-right {
     width: 100%;
   }
 }
 
 @media (max-height: 500px) {
-  .gem-main {
+  .ask-main {
     min-height: 300px;
     max-height: none;
   }
-  .gem-sidebar {
+  .ask-sidebar {
     max-height: 220px;
   }
-  .gem-cam-stage {
+  .ask-cam-stage {
     max-height: 38dvh;
+  }
+}
+
+/* ==========================================================================
+   9. HUB 2 NHÁNH SIÊU CẤP: "ChatBot" (Chat AI + Nhận diện AI) & "Diễn đàn"
+   ========================================================================== */
+.hub-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: clamp(14px, 1.8vw, 24px);
+  padding: clamp(16px, 2.6vw, 32px);
+  color: #FAF6ED;
+  background:
+    radial-gradient(38rem 18rem at 92% 8%, color-mix(in srgb, #52A882 38%, transparent), transparent 64%),
+    radial-gradient(28rem 16rem at 8% 96%, color-mix(in srgb, #FAF6ED 12%, transparent), transparent 60%),
+    linear-gradient(132deg, color-mix(in srgb, #0D6847 88%, #161B19), #0D6847 50%, #188058 100%);
+  box-shadow: var(--shadow-md);
+}
+
+.hub-hero-topo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.14;
+  background-image:
+    repeating-radial-gradient(circle at 86% 22%, transparent 0 42px, color-mix(in srgb, #FAF6ED 52%, transparent) 42px 43px),
+    radial-gradient(color-mix(in srgb, #FAF6ED 28%, transparent) 1px, transparent 1px);
+  background-size: auto, 22px 22px;
+}
+
+.hub-hero-inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 1.8vw, 20px);
+}
+
+.hub-hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: clamp(12px, 1.8vw, 22px);
+}
+
+.hub-hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 720px;
+  min-width: 0;
+}
+
+.hub-hero-crumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: clamp(0.72rem, 0.25vw + 0.6rem, 0.82rem);
+  color: color-mix(in srgb, #FAF6ED 82%, transparent);
+}
+
+.hub-hero-crumb a {
+  color: color-mix(in srgb, #FAF6ED 94%, transparent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.hub-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: clamp(0.66rem, 0.2vw + 0.56rem, 0.76rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, #FAF6ED 92%, #52A882);
+}
+
+.hub-kicker-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #52A882;
+  flex-shrink: 0;
+}
+
+.hub-hero h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.28rem, 2.4vw + 0.48rem, 2.35rem);
+  line-height: 1.14;
+  font-weight: 600;
+  color: #FAF6ED;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.hub-hero h1 em {
+  font-style: italic;
+  color: color-mix(in srgb, #FAF6ED 88%, #52A882);
+}
+
+.hub-hero-lead {
+  font-size: clamp(0.82rem, 0.35vw + 0.64rem, 0.98rem);
+  line-height: 1.52;
+  color: color-mix(in srgb, #FAF6ED 86%, transparent);
+  margin: 0;
+}
+
+/* Thanh chuyển 2 nhánh chính: "ChatBot" & "Diễn đàn" */
+.hub-branch-switcher {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, #161B19 28%, transparent);
+  border: 1px solid color-mix(in srgb, #FAF6ED 24%, transparent);
+  max-width: 100%;
+}
+
+.hub-branch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 22px;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: color-mix(in srgb, #FAF6ED 90%, transparent);
+  font: 600 0.95rem/1.2 var(--font-sans);
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease, transform 120ms ease, box-shadow 150ms ease;
+}
+
+.hub-branch-btn:hover {
+  background: color-mix(in srgb, #FAF6ED 14%, transparent);
+  color: #FFFFFF;
+}
+
+.hub-branch-btn:active {
+  transform: scale(0.97);
+}
+
+.hub-branch-btn[aria-selected="true"] {
+  background: #FAF6ED;
+  color: #0D6847;
+  box-shadow: 0 6px 16px color-mix(in srgb, #161B19 24%, transparent);
+}
+
+.hub-branch-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: color-mix(in srgb, #FAF6ED 20%, transparent);
+  color: #FAF6ED;
+}
+
+.hub-branch-btn[aria-selected="true"] .hub-branch-badge {
+  background: color-mix(in srgb, #0D6847 14%, #FAF6ED);
+  color: #0D6847;
+}
+
+.hub-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+  gap: clamp(8px, 1.1vw, 12px);
+}
+
+.hub-kpi {
+  background: color-mix(in srgb, #161B19 22%, transparent);
+  border: 1px solid color-mix(in srgb, #FAF6ED 20%, transparent);
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.hub-kpi-label {
+  font-size: 0.74rem;
+  color: color-mix(in srgb, #FAF6ED 78%, transparent);
+}
+
+.hub-kpi-val {
+  font-family: var(--font-mono);
+  font-size: clamp(1.1rem, 1.2vw + 0.48rem, 1.55rem);
+  font-weight: 700;
+  line-height: 1.18;
+  color: #FAF6ED;
+  font-variant-numeric: tabular-nums;
+}
+
+.hub-kpi-sub {
+  font-size: 0.72rem;
+  color: color-mix(in srgb, #FAF6ED 84%, #52A882);
+}
+
+/* Sub-toolbar bên trong nhánh ChatBot */
+.hub-subbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.hub-sub-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.hub-sub-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 13px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--muted);
+  font: 500 0.82rem/1.2 var(--font-sans);
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.hub-sub-btn:hover {
+  color: var(--ink);
+  border-color: var(--primary);
+}
+
+.hub-sub-btn[aria-pressed="true"] {
+  background: var(--primary);
+  border-color: var(--primary-strong);
+  color: #FFFFFF;
+}
+
+.hub-chatbot-stack {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 2vw, 24px);
+  min-width: 0;
+}
+
+.hub-section-divider {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--primary) 8%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--primary) 24%, var(--border));
+}
+
+/* Thanh chip gợi ý nhanh ngay trên Omnibox */
+.hub-quick-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 4px;
+}
+
+.hub-quick-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  min-height: 28px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--primary-strong);
+  font: 500 0.75rem/1.2 var(--font-sans);
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.hub-quick-chip:hover {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 10%, var(--surface));
+}
+
+/* Bố cục 2 cột của nhánh Diễn đàn */
+.hub-forum-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: clamp(14px, 1.8vw, 22px);
+  align-items: start;
+  min-width: 0;
+}
+
+@media (max-width: 1120px) {
+  .hub-forum-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.hub-forum-main,
+.hub-forum-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.hub-aside-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: var(--shadow-sm);
+}
+
+.hub-status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  min-height: 32px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--muted);
+  font: 500 0.78rem/1.2 var(--font-sans);
+  cursor: pointer;
+}
+
+.hub-status-chip[aria-pressed="true"] {
+  background: var(--primary-strong);
+  border-color: var(--primary-strong);
+  color: #FFFFFF;
+}
+
+.hub-expert-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.hub-expert-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  background: var(--primary);
+  color: #FFFFFF;
+  font: 700 0.78rem/1 var(--font-mono);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+@media (max-width: 360px) {
+  .hub-hero {
+    padding: 12px;
+    border-radius: 12px;
+  }
+  .hub-branch-switcher {
+    width: 100%;
+    border-radius: 14px;
+  }
+  .hub-branch-btn {
+    flex: 1 1 100%;
+    padding: 7px 12px;
+    font-size: 0.84rem;
+    min-height: 38px;
+  }
+  .hub-subbar {
+    padding: 8px 10px;
+  }
+  .hub-sub-btn,
+  .hub-status-chip,
+  .hub-quick-chip {
+    padding: 4px 8px;
+    font-size: 0.72rem;
+    overflow-wrap: anywhere;
+  }
+  .hub-kpi {
+    padding: 8px 10px;
+  }
+}
+
+/* Bảo đảm vùng chạm tối thiểu 44×44px trên thiết bị cảm ứng / mobile (WCAG 2.2 AA) */
+@media (pointer: coarse), (max-width: 720px) {
+  .ask-new-btn,
+  .ask-act-btn,
+  .ask-tool-btn,
+  .ask-send-btn,
+  .hub-sub-btn,
+  .hub-status-chip,
+  .hub-branch-btn,
+  .hub-quick-chip {
+    min-height: 44px;
+  }
+  [data-forum-cat]:not([hidden]),
+  #ask-clear-attach:not([hidden]),
+  #forum-remove-media-btn:not([hidden]) {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ask-thread-del {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
   }
 }

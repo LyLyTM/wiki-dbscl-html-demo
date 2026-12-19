@@ -900,16 +900,22 @@
       link(distribution,'Bản đồ phân bố','map.html?province='+encodeURIComponent(sp.provinces[0]));
       const contribute = $('sp-contrib-link');
       const observations = chapter('observations','Quan sát đã kiểm chứng');
-      const approved = (window.WIKI_OBSERVATIONS || []).filter(o=>o.speciesId===sp.id && o.status==='ĐãDuyệt');
+      const isApprovedStatus = st => (window.WIKI_STORE && typeof window.WIKI_STORE.isApprovedStatus === 'function')
+        ? window.WIKI_STORE.isApprovedStatus(st)
+        : /^(daduyet|đãduyệt|đã duyệt|approved)$/i.test(String(st || '').trim());
+      const obsSource = (window.WIKI_STORE && typeof window.WIKI_STORE.getVisibleObservations === 'function')
+        ? window.WIKI_STORE.getVisibleObservations()
+        : (window.WIKI_OBSERVATIONS || []);
+      const approved = obsSource.filter(o=>o.speciesId===sp.id && isApprovedStatus(o.status));
       for (const obs of approved) link(observations,obs.province+' · '+obs.observedAt.slice(0,10),'observation-detail.html?id='+encodeURIComponent(obs.id));
       if (!approved.length) observations.append(el('p','Chưa có quan sát chi tiết đã duyệt trong bộ mẫu.'));
       observations.append(contribute);
       const records = chapter('records','Tiêu bản');
-      for (const item of window.WIKI_HERBARIUM.filter(r=>r.speciesId===sp.id && r.status==='ĐãDuyệt'))
+      for (const item of window.WIKI_HERBARIUM.filter(r=>r.speciesId===sp.id && isApprovedStatus(r.status)))
         link(records,item.catalogNumber+' · '+item.institution,'herbarium-detail.html?id='+encodeURIComponent(item.id));
       if (records.children.length===1) records.append(el('p','Chưa có tiêu bản trong bộ mẫu.'));
       const refs = chapter('references','Tài liệu liên quan');
-      for (const item of window.WIKI_EDITORIAL.filter(a=>a.status==='ĐãDuyệt' && a.relatedSpecies?.includes(sp.id)))
+      for (const item of window.WIKI_EDITORIAL.filter(a=>isApprovedStatus(a.status) && a.relatedSpecies?.includes(sp.id)))
         link(refs,item.title,'article-detail.html?id='+encodeURIComponent(item.id));
       link(refs,'Tra cứu thư viện','references.html');
       chapter('meta','Siêu dữ liệu',[sp.code,sp.latin,'IUCN '+sp.iucn,sp.records.toLocaleString('vi-VN')+' bản ghi'].join(' · '));
@@ -1277,6 +1283,7 @@
   // 5. P08 — CÂY PHÂN LOẠI HỌC & SIÊU DỮ LIỆU (taxonomy.html)
   // =========================================================================
   function initTaxonomy() {
+    if (document.documentElement.dataset.taxonomyStudio === '2') return;
     var zoomContainer = document.getElementById('mindmap-zoom-container');
     if (!zoomContainer) return;
 
@@ -2128,11 +2135,18 @@
       var extraRed = window.WIKI_SPECIES.filter(function (sp) {
         return ['CR', 'EN', 'VU'].indexOf(sp.iucn) !== -1 && existingText.indexOf(foldText(sp.latin)) === -1;
       });
-      var obsList = Array.isArray(window.WIKI_OBSERVATIONS) ? window.WIKI_OBSERVATIONS : [];
+      var obsList = (window.WIKI_STORE && typeof window.WIKI_STORE.getVisibleObservations === 'function')
+        ? window.WIKI_STORE.getVisibleObservations()
+        : (Array.isArray(window.WIKI_OBSERVATIONS) ? window.WIKI_OBSERVATIONS : []);
       extraRed.forEach(function (sp) {
         var obs = obsList.find(function (o) { return o.speciesId === sp.id; });
         var prov = (sp.provinces && sp.provinces.join(', ')) || 'ĐBSCL';
-        var guestCoord = obs ? (obs.lat.toFixed(1) + '°N, ' + obs.lng.toFixed(1) + '°E (±5 km · Lưới bảo tồn)') : (prov + ' (±5 km)');
+        var masked = (obs && window.WIKI_STORE && typeof window.WIKI_STORE.maskCoordinates === 'function')
+          ? window.WIKI_STORE.maskCoordinates(obs, 'guest')
+          : null;
+        var guestCoord = masked
+          ? (Number(masked.lat).toFixed(1) + '°N, ' + Number(masked.lng).toFixed(1) + '°E (±5 km · Lưới bảo tồn)')
+          : (obs ? (obs.lat.toFixed(1) + '°N, ' + obs.lng.toFixed(1) + '°E (±5 km · Lưới bảo tồn)') : (prov + ' (±5 km)'));
         var expertCoord = obs ? (obs.lat.toFixed(4) + '°N, ' + obs.lng.toFixed(4) + '°E · ' + obs.district + ', ' + obs.province) : (prov + ' (WGS84)');
         var art = document.createElement('article');
         art.className = 'redlist-card bg-surface-card border border-outline rounded-lg overflow-hidden flex flex-col soft-card';

@@ -68,6 +68,10 @@
 }
 html[data-vp-short="1"] .viewfinder :is(img,video) {height:clamp(140px,44dvh,240px)}
 
+@media (pointer:coarse),(max-width:720px) {
+  #ai-qa .ai-mode-tab,#camera-box button,.sample-btn {min-height:44px}
+}
+
 @media(prefers-reduced-motion:reduce) {
   #camera-box button {transition:none}
   #camera-box button:active {transform:none}

@@ -89,6 +89,7 @@ globalThis.tailwind.config = {
 <style>.skip{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}.skip:focus{left:8px;top:8px;width:auto;height:auto;padding:10px 16px;z-index:99;background:#0D6847;color:#FFFFFF;border-radius:8px}</style><meta name="description" content="Máy chủ gặp sự cố tạm thời; thử lại sau ít phút hoặc về trang chủ.">
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+  <a href="#error-500" class="skip skip-link">Bỏ qua đến nội dung chính</a>
 
   <!-- Shell Header -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
@@ -166,7 +167,7 @@ globalThis.tailwind.config = {
           <div class="flex flex-col gap-sm">
             <h3 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
-              <li><a href="identify.html" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
+              <li><a href="ask.html#vision" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
               <li><a href="ask.html" class="hover:text-primary-strong">Hỏi đáp có nguồn</a></li>
               <li><a href="data.html" class="hover:text-primary-strong">Dữ liệu Darwin Core</a></li>
               <li><a href="atlas.html" class="hover:text-primary-strong">Sơ đồ Atlas hệ thống</a></li>
@@ -201,6 +202,7 @@ globalThis.tailwind.config = {
   </footer>
 
   <script src="../js/data.js"></script>
+  <script src="../js/scale-engine.js"></script>
   <script src="../js/roles.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>

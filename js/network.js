@@ -135,6 +135,7 @@
     }
     const sy = narrow ? 1.8 : 1;
     const radius = id => !eco && seed===id ? (narrow?69:55) : (narrow?52:36);
+    const escSvg = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
     const curves = links.map((e,i) => {
       const [x,y] = layout[e.source], [a,b] = layout[e.target];
       const len = Math.hypot(a-x,b-y), dx=(a-x)/len, dy=(b-y)/len;
@@ -153,22 +154,24 @@
       const from = Math.atan2((cy-y)*sy,cx-x);
       const to = Math.atan2((b-cy)*sy,a-cx);
       const d = 'M'+(x+r*Math.cos(from))+' '+(y*sy+r*Math.sin(from))+' Q'+cx+' '+cy*sy+' '+(a-end*Math.cos(to))+' '+(b*sy-end*Math.sin(to));
-      const kind = categories[e.relation][1];
-      const text = title(e.source)+' → '+title(e.target)+' · '+e.label;
+      const kind = escSvg(categories[e.relation][1]);
+      const text = escSvg(title(e.source)+' → '+title(e.target)+' · '+e.label);
       return `<g class="net-edge" tabindex="0" role="button" data-index="${i}" data-kind="${kind}" aria-label="${text}">
         <title>${text}</title><path class="net-hit" d="${d}"/><path class="net-line" d="${d}" marker-end="url(#tip-${kind})"/></g>`;
     });
     const marks = visible.map(id => {
       const [x,y] = layout[id], r=radius(id);
       const display=title(id);
-      let caption = display;
+      let caption = escSvg(display);
       if (narrow && display.length>11) {
         const words = display.split(' ');
         const split = Math.ceil(words.length/2);
-        caption = words.slice(0,split).join(' ')+'<tspan x="0" dy="30">'+words.slice(split).join(' ')+'</tspan>';
+        caption = escSvg(words.slice(0,split).join(' '))+'<tspan x="0" dy="30">'+escSvg(words.slice(split).join(' '))+'</tspan>';
       }
-      return `<g tabindex="0" role="button" class="net-node" data-node="${id}" aria-label="${nodes.get(id).name}" transform="translate(${x} ${y*sy})">
-        <title>${nodes.get(id).name}</title>
+      const nName = escSvg(nodes.get(id).name);
+      const safeId = escSvg(id);
+      return `<g tabindex="0" role="button" class="net-node" data-node="${safeId}" aria-label="${nName}" transform="translate(${x} ${y*sy})">
+        <title>${nName}</title>
         <circle class="node-halo" r="${r+7}"/><circle class="node-face" r="${r}"/>
         <g transform="scale(${r/48})" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none">${ink(id)}</g>
         <text y="${r+(narrow?37:27)}" text-anchor="middle">${caption}</text>
@@ -233,7 +236,10 @@
       add(panel,'small',[n.kind, sp?.code, n.iucn && 'IUCN '+n.iucn].filter(Boolean).join(' · '));
       add(panel,'h2',n.name);
       if (n.latin) add(panel,'i',n.latin);
-      const media = window.WIKI_MEDIA.find(m=>m.speciesId===value && m.mediaType==='image' && m.status==='ĐãDuyệt');
+      const isApproved = st => (window.WIKI_STORE && typeof window.WIKI_STORE.isApprovedStatus === 'function')
+        ? window.WIKI_STORE.isApprovedStatus(st)
+        : /^(daduyet|đãduyệt|đã duyệt|approved)$/i.test(String(st || '').trim());
+      const media = window.WIKI_MEDIA.find(m=>m.speciesId===value && m.mediaType==='image' && isApproved(m.status));
       if (media) {
         const img=add(panel,'img');
         img.src='../'+media.previewUrl;
@@ -299,7 +305,7 @@
       trail.forEach(id=>button(history,title(id),()=>focusNode(id)));
     }
     const downloadable = visible.filter(id=>profiles.has(id));
-    $('net-pack').href='dataset-download.html?'+downloadable.map(id=>'id='+id).join('&');
+    $('net-pack').href='data.html?'+downloadable.map(id=>'id='+encodeURIComponent(id)).join('&')+'#tab-download';
     $('net-pack').style.display=downloadable.length ? '' : 'none';
     $('net-pack').textContent='Dataset · '+downloadable.length+' loài →';
     $('kg-stats').textContent=visible.length+' nút · '+links.length+' quan hệ';

@@ -63,7 +63,7 @@ globalThis.tailwind.config = {
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
-  <a href="#main-content" class="skip">Bỏ qua đến nội dung chính</a>
+  <a href="#main-content" class="skip skip-link">Bỏ qua đến nội dung chính</a>
 
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
     <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 h-[68px] flex items-center justify-between gap-4">
@@ -72,10 +72,10 @@ globalThis.tailwind.config = {
         <span class="font-body font-semibold text-sm sm:text-base text-on-surface">Biosphere Wiki ĐBSCL</span>
       </a>
       <nav aria-label="Điều hướng chính" class="hidden lg:flex items-center gap-6">
-        <a href="chatbot-rag.html" class="text-sm text-on-surface-muted hover:text-on-surface">Chatbot RAG</a>
+        <a href="ask.html" class="text-sm text-on-surface-muted hover:text-on-surface">Chatbot RAG</a>
         <a href="rag-eval-security.html" class="text-sm text-primary-strong font-semibold" aria-current="page">Đánh giá RAG</a>
         <a href="br-compliance-lab.html" class="text-sm text-on-surface-muted hover:text-on-surface">Phòng thử BR</a>
-        <a href="documents.html" class="text-sm text-on-surface-muted hover:text-on-surface">Tài liệu DOI</a>
+        <a href="references.html" class="text-sm text-on-surface-muted hover:text-on-surface">Tài liệu DOI</a>
         <a href="thesis-showcase.html" class="text-sm text-on-surface-muted hover:text-on-surface">Bảo vệ IN4211</a>
       </nav>
       <div class="flex items-center gap-2 shrink-0">
@@ -103,7 +103,7 @@ globalThis.tailwind.config = {
             <p class="text-sm sm:text-base text-on-surface-muted">Xác minh hành vi của RAG Sidecar (Qwen3-4B + BGE-M3 + pgvector) trước tấn công Prompt Injection, cách ly tri thức Nháp (BR-02), chống bịa đặt (Hallucination) và bắt buộc trích dẫn nguồn DOI hợp lệ (BR-14/BR-28).</p>
             <div class="flex flex-wrap gap-2 mt-2">
               <button id="rag-eval-run-all" type="button" class="ds-btn">Chạy toàn bộ bộ test RAG Security</button>
-              <a href="chatbot-rag.html" class="ds-btn ds-btn--secondary">Mở Chatbot RAG chính thức</a>
+              <a href="ask.html" class="ds-btn ds-btn--secondary">Mở Chatbot RAG chính thức</a>
             </div>
           </div>
           <img src="../assets/stitch/p10_nh_n_di_n_nh_ai_h_i_p_c_ngu_n_hoi_dap_biosphere_wiki_bscl/image_3.png" alt="Minh họa giao diện hỏi đáp AI có trích dẫn nguồn" class="w-full md:w-[240px] h-[140px] object-cover rounded-xl border border-outline shrink-0">
@@ -154,15 +154,16 @@ globalThis.tailwind.config = {
         </div>
       </div>
       <div class="flex flex-wrap gap-4 text-xs text-on-surface-muted">
-        <a href="chatbot-rag.html" class="hover:text-primary-strong">Chatbot RAG</a>
-        <a href="documents.html" class="hover:text-primary-strong">Thư viện DOI</a>
-        <a href="about-sitemap.html" class="hover:text-primary-strong">Sitemap hệ thống</a>
+        <a href="ask.html" class="hover:text-primary-strong">Chatbot RAG</a>
+        <a href="references.html" class="hover:text-primary-strong">Thư viện DOI</a>
+        <a href="atlas.html" class="hover:text-primary-strong">Sơ đồ Atlas hệ thống</a>
       </div>
     </div>
   </footer>
 
   <div id="platform-live-region" class="sr-only" aria-live="polite"></div>
   <script src="../js/data.js"></script>
+  <script src="../js/scale-engine.js"></script>
   <script src="../js/roles.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/wiki-store.js"></script>

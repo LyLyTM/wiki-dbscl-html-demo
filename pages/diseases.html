@@ -90,6 +90,7 @@ globalThis.tailwind.config = {
   <link rel="stylesheet" href="../css/field-guide.css">
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+  <a href="#main-diseases" class="skip skip-link">Bỏ qua đến nội dung chính</a>
 
   <!-- Shell Header -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
@@ -127,7 +128,7 @@ globalThis.tailwind.config = {
       <p class="font-mono text-mono-sm text-primary-strong">BỆNH LÝ CÂY TRỒNG</p>
       <h1 class="mt-sm font-headline text-headline-lg text-on-surface text-balance">Bệnh lý &amp; biện pháp phòng trừ</h1>
       <p class="mt-md max-w-[62ch] font-body text-body-lg text-on-surface-muted text-pretty">Bệnh trên lúa và cây ăn trái ĐBSCL: tác nhân, bộ phận bị hại, côn trùng truyền bệnh và biện pháp phòng trừ theo hướng IPM. Danh mục mẫu dùng để tra cứu và đối chiếu hồ sơ.</p>
-      <div class="mt-lg flex flex-wrap gap-sm"><a href="explore.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg transition-colors">Tra cứu trên bản đồ</a><a href="plants.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-surface-card border border-outline text-on-surface hover:border-primary font-body text-label-lg transition-colors">Cây trồng liên quan</a><a href="disease-edit.html?id=new" data-rbac-page="P101" class="ds-btn ds-btn-secondary">Thêm hồ sơ</a><a href="disease-compare.html" class="ds-btn ds-btn-secondary">So sánh bệnh</a></div>
+      <div class="mt-lg flex flex-wrap gap-sm"><a href="explore.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg transition-colors">Tra cứu trên bản đồ</a><a href="plants.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-surface-card border border-outline text-on-surface hover:border-primary font-body text-label-lg transition-colors">Cây trồng liên quan</a><a href="species-edit.html?id=new#tab-disease" data-rbac-page="P101" class="ds-btn ds-btn-secondary">Thêm hồ sơ</a><a href="disease-compare.html" class="ds-btn ds-btn-secondary">So sánh bệnh</a></div>
     </div>
     
   </div>
@@ -347,7 +348,7 @@ globalThis.tailwind.config = {
           <div class="flex flex-col gap-sm">
             <h3 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
-              <li><a href="identify.html" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
+              <li><a href="ask.html#vision" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
               <li><a href="ask.html" class="hover:text-primary-strong">Hỏi đáp có nguồn</a></li>
               <li><a href="data.html" class="hover:text-primary-strong">Dữ liệu Darwin Core</a></li>
               <li><a href="atlas.html" class="hover:text-primary-strong">Sơ đồ Atlas hệ thống</a></li>
@@ -382,6 +383,7 @@ globalThis.tailwind.config = {
   </footer>
 
   <script src="../js/data.js"></script>
+  <script src="../js/scale-engine.js"></script>
   <script src="../js/illustrations.js"></script>
   <script src="../js/roles.js"></script>
   <script src="../js/wiki-store.js"></script>

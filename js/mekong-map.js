@@ -1,4 +1,4 @@
-// Historical sample records keep their original province names. Group only at display time.
+// Bản ghi mẫu giữ nguyên tên tỉnh lịch sử; chỉ gộp theo 5 đơn vị ĐBSCL + Tây Ninh khi hiển thị.
 window.MEKONG = (() => {
   const paths = window.MEKONG_PATHS;
   const current = Object.keys(paths.members);
@@ -18,6 +18,96 @@ window.MEKONG = (() => {
     [418,400],[427,298],[515,253],[570,306],[619,229],[394,214]];
   const oldShades = [28,48,36,56,36,24,46,27,54,38,48,33,28];
 
+  // Escape ký tự đặc biệt XML/SVG để phòng ngừa XSS
+  function escapeXml(val) {
+    return String(val == null ? '' : val)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  // Kiểm tra trạng thái đã duyệt qua WIKI_STORE (fallback an toàn)
+  function isApproved(status) {
+    if (window.WIKI_STORE && typeof window.WIKI_STORE.isApprovedStatus === 'function') {
+      return window.WIKI_STORE.isApprovedStatus(status);
+    }
+    const s = String(status || '').trim().toLowerCase();
+    return s === 'daduyet' || s === 'đãduyệt' || s === 'đã duyệt' || s === 'approved';
+  }
+
+  // Làm mờ tọa độ an toàn 5x5 km (0.045°) cho loài nhạy cảm IUCN VU/EN/CR khi vai trò là guest/member/SYSTEM
+  function redactObservation(obs, role) {
+    if (!obs || typeof obs !== 'object') return null;
+    if (window.WIKI_SCALE && window.WIKI_SCALE.SpatialGrid && typeof window.WIKI_SCALE.SpatialGrid.redactForRole === 'function') {
+      return window.WIKI_SCALE.SpatialGrid.redactForRole(obs, role);
+    }
+    if (window.WIKI_STORE && typeof window.WIKI_STORE.maskCoordinates === 'function') {
+      const masked = window.WIKI_STORE.maskCoordinates(obs, role);
+      const out = Object.assign({}, obs);
+      delete out.rawLat;
+      delete out.rawLng;
+      if (masked) {
+        out.lat = masked.lat;
+        out.lng = masked.lng;
+        out.decimalLatitude = masked.lat;
+        out.decimalLongitude = masked.lng;
+        out.uncertaintyM = masked.uncertaintyM;
+        out.redacted = !!masked.blurred;
+      }
+      return out;
+    }
+    const step = 0.045;
+    const iucn = String(obs.iucn || '').toUpperCase();
+    const isSensitive = !!(obs.sensitiveBlurred || obs.sensitiveTaxon || iucn === 'VU' || iucn === 'EN' || iucn === 'CR');
+    const isPrivileged = role === 'expert' || role === 'admin' || role === 'director';
+    const out = Object.assign({}, obs);
+    delete out.rawLat;
+    delete out.rawLng;
+    const lat = Number(obs.lat);
+    const lng = Number(obs.lng !== undefined ? obs.lng : obs.lon);
+    if (isSensitive && !isPrivileged) {
+      const safeLat = Number.isFinite(lat) ? lat : 10.00;
+      const safeLng = Number.isFinite(lng) ? lng : 105.50;
+      const qLat = Math.floor(safeLat / step);
+      const qLng = Math.floor(safeLng / step);
+      out.lat = Number(((qLat + 0.5) * step).toFixed(4));
+      out.lng = Number(((qLng + 0.5) * step).toFixed(4));
+      out.uncertaintyM = 5000;
+      out.redacted = true;
+    }
+    return out;
+  }
+
+  // Lấy danh sách quan sát theo vùng đã áp dụng BR-02 và bảo vệ tọa độ 5x5 km
+  function observations(name, roleOverride) {
+    const role = roleOverride || (window.WIKI_ROLES && typeof window.WIKI_ROLES.getRole === 'function' ? window.WIKI_ROLES.getRole() : 'guest');
+    let rawList = [];
+    if (window.WIKI_STORE && typeof window.WIKI_STORE.getVisibleObservations === 'function') {
+      rawList = window.WIKI_STORE.getVisibleObservations(role);
+    } else if (Array.isArray(window.WIKI_OBSERVATIONS)) {
+      rawList = role === 'guest'
+        ? window.WIKI_OBSERVATIONS.filter(o => isApproved(o.status))
+        : window.WIKI_OBSERVATIONS.slice();
+    }
+    const provSources = name ? sources(name) : [];
+    const filtered = provSources.length
+      ? rawList.filter(o => provSources.includes(o.province) || o.province === name)
+      : rawList;
+    return filtered.map(o => redactObservation(o, role)).filter(Boolean);
+  }
+
+  // Gom cụm điểm quan sát theo mức thu phóng qua WIKI_SCALE.SpatialGrid (có defensive guard)
+  function aggregatedTiles(name, zoomLevel, roleOverride) {
+    const role = roleOverride || (window.WIKI_ROLES && typeof window.WIKI_ROLES.getRole === 'function' ? window.WIKI_ROLES.getRole() : 'guest');
+    const list = observations(name, role);
+    if (window.WIKI_SCALE && window.WIKI_SCALE.SpatialGrid && typeof window.WIKI_SCALE.SpatialGrid.aggregateTiles === 'function') {
+      return window.WIKI_SCALE.SpatialGrid.aggregateTiles(list, zoomLevel, role);
+    }
+    return list;
+  }
+
   function draw(stage, historic, onSelect) {
     const shapes = historic ? paths.legacy : paths.current;
     const top = historic ? 0 : -134;
@@ -28,12 +118,15 @@ window.MEKONG = (() => {
     const regions = [], labels = [];
     Object.entries(shapes).forEach(([name,d],i) => {
       const [x,y,shade] = historic ? [...oldPositions[i],oldShades[i]] : positions[name];
-      regions.push(`<path role="button" tabindex="0" class="atlas-region" data-area="${name}"
-        aria-label="${label(name)}" style="--shade:${shade}%" d="${d}"/>`);
-      labels.push(`<text data-label="${name}" x="${x}" y="${y}">${label(name)}</text>`);
+      const safeName = escapeXml(name);
+      const safeLabel = escapeXml(label(name));
+      const safePath = escapeXml(d);
+      regions.push(`<path role="button" tabindex="0" class="atlas-region" data-area="${safeName}"
+        aria-label="${safeLabel}" style="--shade:${Number(shade) || 0}%" d="${safePath}"/>`);
+      labels.push(`<text data-label="${safeName}" x="${Number(x) || 0}" y="${Number(y) || 0}">${safeLabel}</text>`);
     });
-    // All path and label strings come from the bundled map, never URL parameters.
-    stage.innerHTML = `
+    // Dựng cây SVG bằng DOMParser an toàn (zero innerHTML) từ dữ liệu bản đồ nội bộ
+    const svgSource = `<svg xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="atlas-water" x2=".8" y2="1">
           <stop stop-color="var(--accent-soft)"/><stop offset="1" stop-color="var(--sea)"/>
@@ -44,12 +137,12 @@ window.MEKONG = (() => {
       </defs>
       <rect width="760" y="${top}" height="${height}" fill="url(#atlas-water)"/>
       <g fill="none" stroke="var(--surface)" opacity=".52" pointer-events="none">
-        ${paths.coast.map(d => '<path d="'+d+'"/>').join('')}
+        ${paths.coast.map(d => '<path d="' + escapeXml(d) + '"/>').join('')}
       </g>
-      <path class="atlas-context" d="${paths.context}"/>
-      ${historic ? '<path class="atlas-context" d="'+paths.north+'"/>' : ''}
+      <path class="atlas-context" d="${escapeXml(paths.context)}"/>
+      ${historic ? '<path class="atlas-context" d="' + escapeXml(paths.north) + '"/>' : ''}
       ${regions.join('')}
-      <g class="rivers" pointer-events="none">${paths.rivers.map(d => '<path d="'+d+'"/>').join('')}</g>
+      <g class="rivers" pointer-events="none">${paths.rivers.map(d => '<path d="' + escapeXml(d) + '"/>').join('')}</g>
       <g id="wgs84-grid-overlay" pointer-events="none" aria-hidden="true">
         <rect width="760" y="${top}" height="${height}" fill="url(#atlas-grid)"/>
         <text x="110" y="591">104°E</text><text x="510" y="591">106°E</text>
@@ -74,7 +167,11 @@ window.MEKONG = (() => {
       <g class="atlas-scale" transform="translate(58 537)" aria-hidden="true">
         <path d="M0 0v7h91v-7M45 7V0" fill="none" stroke="currentColor" stroke-width="2"/>
         <text y="-7">0</text><text x="91" y="-7">50 km</text>
-      </g>`;
+      </g>
+    </svg>`;
+    const parsed = new DOMParser().parseFromString(svgSource, 'image/svg+xml');
+    const nodes = Array.from(parsed.documentElement.childNodes).map(n => stage.ownerDocument.importNode(n, true));
+    stage.replaceChildren(...nodes);
     stage.querySelectorAll('[data-area],[data-label]').forEach(el => {
       const choose = () => onSelect(el.dataset.area || el.dataset.label);
       el.addEventListener('click', choose);
@@ -106,5 +203,5 @@ window.MEKONG = (() => {
     choose(unit(initial) || 'Đồng Tháp');
     return choose;
   }
-  return {current, legacy, unit, label, sources, describe, species, draw, highlight, mount};
+  return {current, legacy, unit, label, sources, describe, species, observations, aggregatedTiles, draw, highlight, mount};
 })();

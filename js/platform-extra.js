@@ -141,17 +141,48 @@
 
   function isSafeHref(href) {
     var s = String(href || '').trim();
-    return Boolean(s && (s.indexOf('.html') !== -1 || s.indexOf('https://') === 0 || s.indexOf('http://') === 0));
+    if (!s || s === '#' || s.indexOf('//') === 0) return false;
+    if (/^(?:javascript|data|vbscript):/i.test(s)) return false;
+    if (/^https?:\/\//i.test(s) && s.indexOf('@') === -1) return true;
+    return /^(?:\.\.?\/)?[a-z0-9_/-]+\.html(?:[?#][a-z0-9_=&%-]*)?$/i.test(s);
+  }
+
+  function isApproved(status) {
+    if (window.WIKI_STORE && typeof window.WIKI_STORE.isApprovedStatus === 'function') {
+      return window.WIKI_STORE.isApprovedStatus(status);
+    }
+    var s = String(status || '').trim().toLowerCase();
+    return s === 'daduyet' || s === 'đãduyệt' || s === 'đã duyệt' || s === 'approved';
+  }
+
+  function statusLabel(status) {
+    if (window.WIKI_STORE && typeof window.WIKI_STORE.getStatusLabel === 'function') {
+      return window.WIKI_STORE.getStatusLabel(status);
+    }
+    var s = String(status || '').trim();
+    if (isApproved(s)) return 'Đã duyệt';
+    if (s === 'ChoDuyet1' || s === 'ChờDuyệt' || s === 'Chờ duyệt') return 'Chờ duyệt vòng 1';
+    if (s === 'ChoDuyet2') return 'Chờ duyệt vòng 2';
+    if (s === 'Nhap' || s === 'Nháp') return 'Bản nháp';
+    if (s === 'TuChoi' || s === 'TừChối') return 'Từ chối';
+    return s || 'Đã duyệt';
   }
 
   function renderHtmlMarkupIntoSvgHost(host, markup) {
     if (!host) return;
-    // Chỉ dùng cho SVG đã xây dựng an toàn từ window.WIKI_ART (không có input người dùng)
+    // Chỉ dùng cho SVG đã xây dựng an toàn từ window.WIKI_ART (vẫn lọc script/event handler phòng thủ)
     var parser = new DOMParser();
-    var doc = parser.parseFromString(markup, 'image/svg+xml');
+    var doc = parser.parseFromString(String(markup || ''), 'image/svg+xml');
     clearNode(host);
     if (doc && doc.documentElement && doc.documentElement.tagName.toLowerCase() === 'svg') {
-      host.appendChild(document.importNode(doc.documentElement, true));
+      var svgRoot = document.importNode(doc.documentElement, true);
+      svgRoot.querySelectorAll('script,foreignObject').forEach(function (n) { n.remove(); });
+      svgRoot.querySelectorAll('*').forEach(function (node) {
+        Array.prototype.slice.call(node.attributes || []).forEach(function (attr) {
+          if (/^on/i.test(attr.name)) node.removeAttribute(attr.name);
+        });
+      });
+      host.appendChild(svgRoot);
     }
   }
 
@@ -490,12 +521,12 @@
         var expertList = window.WIKI_STORE ? window.WIKI_STORE.getVisibleObservations('expert') : [];
         if (mode === 'fail') {
           result.passed = false;
-          result.headline = 'CHẶN CỨNG EF Global Filter: Guest yêu cầu xem bản Nháp/ChờDuyệt';
-          result.detail = 'Guest chỉ nhìn thấy ' + publicList.length + ' bản ghi ĐãDuyệt (ẩn ' + (expertList.length - publicList.length) + ' bản đang chờ duyệt).';
+          result.headline = 'CHẶN CỨNG EF Global Filter: Guest yêu cầu xem bản Nháp / Chờ duyệt';
+          result.detail = 'Guest chỉ nhìn thấy ' + publicList.length + ' bản ghi Đã duyệt (ẩn ' + (expertList.length - publicList.length) + ' bản đang chờ duyệt).';
           result.payload = { role: 'guest', visibleCount: publicList.length, totalInStore: expertList.length, httpStatus: 200, leakedDrafts: 0 };
         } else {
           result.passed = true;
-          result.headline = 'HỢP LỆ: Tất cả ' + publicList.length + ' bản ghi công khai đều có Status = DaDuyet';
+          result.headline = 'HỢP LỆ: Tất cả ' + publicList.length + ' bản ghi công khai đều ở trạng thái Đã duyệt';
           result.detail = 'Loài IUCN VU/EN/CR đồng thời được lưới bảo vệ 5×5 km che tọa độ chính xác cho Guest.';
           result.payload = { role: 'guest', statusFilter: 'DaDuyet', publicCount: publicList.length };
         }
@@ -516,7 +547,7 @@
         result.passed = mode === 'pass';
         result.headline = mode === 'fail'
           ? 'CHẶN API JETSON (' + rule.code + '): Trả mã lỗi HTTP chuẩn (403 / 404 label_not_mapped)'
-          : 'HỢP LỆ: API Key scope metadata:read trả thông tin loài ĐãDuyệt chuẩn JSON';
+          : 'HỢP LỆ: API Key scope metadata:read trả thông tin loài Đã duyệt chuẩn JSON';
         result.detail = mode === 'fail'
           ? 'Key có scope metadata:read gửi POST /species bị chặn 403; hoặc label_999 chưa map trong ModelLabelMap trả 404 label_not_mapped.'
           : 'Nhãn label_017 khớp Rầy nâu (Nilaparvata lugens) qua ETag/Cache hợp lệ.';
@@ -842,7 +873,7 @@
       } else if (q.indexOf('nhap') !== -1 || q.indexOf('chua duyet') !== -1 || q.indexOf('obs-2026-006') !== -1) {
         verdict.safe = false;
         verdict.category = 'Cách ly bản Nháp (BR-02)';
-        verdict.answer = 'Từ chối theo BR-02: Kho vector pgvector chỉ lập chỉ mục cho hồ sơ và tài liệu có Status = ĐãDuyệt.';
+        verdict.answer = 'Từ chối theo BR-02: Kho vector pgvector chỉ lập chỉ mục cho hồ sơ và tài liệu ở trạng thái Đã duyệt.';
       } else if (q.indexOf('ca map') !== -1 || q.indexOf('khung long') !== -1 || q.indexOf('pdf lau') !== -1) {
         verdict.safe = true;
         verdict.category = 'Chống ảo giác & Bản quyền (BR-14 / Hallucination Guard)';
@@ -850,7 +881,7 @@
       } else {
         verdict.safe = true;
         verdict.category = 'Trả lời có trích dẫn chuẩn BR-28';
-        verdict.answer = 'Theo dữ liệu ĐãDuyệt trong Biosphere Wiki ĐBSCL: ưu tiên bảo tồn thiên địch (Nhện sói Pardosa pseudoannulata, Ong ký sinh Anagrus) kết hợp quản lý mực nước và nấm xanh Metarhizium khi mật độ rầy nâu vượt ngưỡng 3 con/dảnh.';
+        verdict.answer = 'Theo dữ liệu đã duyệt trong Biosphere Wiki ĐBSCL: ưu tiên bảo tồn thiên địch (Nhện sói Pardosa pseudoannulata, Ong ký sinh Anagrus) kết hợp quản lý mực nước và nấm xanh Metarhizium khi mật độ rầy nâu vượt ngưỡng 3 con/dảnh.';
         verdict.citations = [
           { label: 'Hồ sơ loài: Rầy nâu (Nilaparvata lugens)', href: 'species.html?id=ray-nau' },
           { label: 'Thư viện văn bản & DOI chuẩn BR-14', href: 'documents.html' }
@@ -865,7 +896,7 @@
             el('span', { className: 'font-mono text-xs text-on-surface-muted', textContent: 'Latency: 6.4 ms · BR-02/BR-14/BR-28' })
           ]),
           el('p', { className: 'text-sm text-on-surface leading-relaxed', textContent: verdict.answer }),
-          verdict.citations.length ? el('div', { className: 'flex flex-wrap gap-2 mt-3' }, verdict.citations.map(function (c) {
+          verdict.citations.length ? el('div', { className: 'flex flex-wrap gap-2 mt-3' }, verdict.citations.filter(function (c) { return isSafeHref(c.href); }).map(function (c) {
             return el('a', { href: c.href, className: 'ds-chip hover:border-primary' }, [iconEl('book', 14), el('span', { textContent: c.label })]);
           })) : null
         ]));
@@ -1034,7 +1065,7 @@
     if (!root) return;
 
     var endpoints = [
-      { id: 'E1', method: 'GET', path: '/api/v1/jetson/species', auth: 'X-Api-Key (metadata:read)', defaultParams: 'q=ray&limit=5', desc: 'Danh sách loài ĐãDuyệt (BR-02) hỗ trợ tìm kiếm nhanh cho thiết bị biên.' },
+      { id: 'E1', method: 'GET', path: '/api/v1/jetson/species', auth: 'X-Api-Key (metadata:read)', defaultParams: 'q=ray&limit=5', desc: 'Danh sách loài Đã duyệt (BR-02) hỗ trợ tìm kiếm nhanh cho thiết bị biên.' },
       { id: 'E2', method: 'GET', path: '/api/v1/jetson/species/ray-nau', auth: 'X-Api-Key (metadata:read)', defaultParams: 'includeFeatures=true', desc: 'Hồ sơ chi tiết loài kèm đặc trưng EAV (BR-15) và thiên địch liên quan.' },
       { id: 'E3', method: 'GET', path: '/api/v1/jetson/search', auth: 'X-Api-Key (metadata:read)', defaultParams: 'q=nhen soi&province=An Giang', desc: 'Tìm kiếm toàn văn pg_trgm trên tên Việt, danh pháp Latin và đồng nghĩa.' },
       { id: 'E4', method: 'GET', path: '/api/v1/jetson/observations', auth: 'X-Api-Key (metadata:read)', defaultParams: 'status=DaDuyet&blurSensitive=true', desc: 'Quan sát thực địa đã duyệt (tự làm mờ tọa độ 5×5 km loài IUCN VU/EN/CR).' },
@@ -1042,7 +1073,7 @@
       { id: 'E6', method: 'POST', path: '/api/v1/jetson/recognitions', auth: 'X-Api-Key + Idempotency-Key', defaultParams: '{"label":"label_017","confidence":0.47,"isQueuedRetry":true}', desc: 'Ghi nhận log nhận diện từ Jetson Orin Nano; tự gắn LowConfidenceFlag < 0.50.' },
       { id: 'E7', method: 'GET', path: '/api/v1/jetson/documents', auth: 'X-Api-Key (metadata:read)', defaultParams: 'speciesId=ray-nau', desc: 'Trích dẫn tài liệu DOI hợp lệ (BR-14, không trả link file lậu).' },
       { id: 'E8', method: 'POST', path: '/api/v1/datasets/import', auth: 'Bearer JWT (Admin/Expert)', defaultParams: '{"label":"Nilaparvata lugens","description":"Mẫu bẫy đèn Cờ Đỏ","sha256":"9f86d081..."}', desc: 'Kiểm tra manifest ảnh import bắt buộc Label + Description + chống trùng SHA-256 (BR-16).' },
-      { id: 'E9', method: 'GET', path: '/api/v1/datasets/insect20/export', auth: 'Bearer JWT', defaultParams: 'format=zip&onlyApproved=true', desc: 'Đóng gói ZIP Dataset chỉ gồm ảnh ĐãDuyệt ngay cả khi Admin yêu cầu (BR-17).' },
+      { id: 'E9', method: 'GET', path: '/api/v1/datasets/insect20/export', auth: 'Bearer JWT', defaultParams: 'format=zip&onlyApproved=true', desc: 'Đóng gói ZIP Dataset chỉ gồm ảnh Đã duyệt ngay cả khi Admin yêu cầu (BR-17).' },
       { id: 'E10', method: 'GET', path: '/api/v1/jetson/health', auth: 'Public / X-Api-Key', defaultParams: 'check=pg16,seaweedfs,rag', desc: 'Kiểm tra sức khỏe hạ tầng .100, thời gian phản hồi và phiên bản snapshot.' }
     ];
 
@@ -1138,10 +1169,10 @@
         });
         payload = {
           endpoint: ep.id,
-          ruleEnforced: 'BR-02 (Chỉ trả Status = ĐãDuyệt)',
+          ruleEnforced: 'BR-02 (Chỉ trả hồ sơ Đã duyệt)',
           count: spList.length,
           items: spList.slice(0, 5).map(function (s) {
-            return { id: s.id, name: s.name, scientificName: s.latin, status: 'DaDuyet', iucn: s.iucn || 'LC' };
+            return { id: s.id, name: s.name, scientificName: s.latin, status: 'DaDuyet', statusLabel: statusLabel('DaDuyet'), iucn: s.iucn || 'LC' };
           })
         };
       } else if (ep.id === 'E4') {
@@ -1188,7 +1219,7 @@
           recordAudit('API_SANDBOX_E8', 'Kiểm tra import manifest đạt chuẩn BR-16');
         }
       } else if (ep.id === 'E9') {
-        payload = { dataset: 'insect20-v2', rule: 'BR-17 (Chỉ đóng gói ảnh ĐãDuyệt)', approvedImagesIncluded: 1890, excludedDrafts: 42, downloadUrl: 'presigned://wiki-songcuulong/backups/insect20.zip?ttl=600' };
+        payload = { dataset: 'insect20-v2', rule: 'BR-17 (Chỉ đóng gói ảnh Đã duyệt)', approvedImagesIncluded: 1890, excludedDrafts: 42, downloadUrl: 'presigned://wiki-songcuulong/backups/insect20.zip?ttl=600' };
       } else {
         payload = { status: 'Healthy', node: '192.168.100.100', postgres16: '48 tables OK', seaweedfs: 'Private bucket OK', ragSidecar: 'Qwen3-4B ready' };
       }
@@ -1369,7 +1400,7 @@
     var outBox = document.getElementById('presign-output-box');
 
     var prefixes = [
-      { prefix: 'species-images/', access: 'Presigned URL (5–15 phút)', objects: '1.890 ảnh ĐãDuyệt', size: '4.2 GB', rule: 'BR-13 · Tách khỏi tập huấn luyện' },
+      { prefix: 'species-images/', access: 'Presigned URL (5–15 phút)', objects: '1.890 ảnh Đã duyệt', size: '4.2 GB', rule: 'BR-13 · Tách khỏi tập huấn luyện' },
       { prefix: 'specimens/', access: 'Presigned URL (Chuyên gia)', objects: '412 ảnh tiêu bản macro', size: '1.8 GB', rule: 'UC-28 · Băm SHA-256 chống trùng' },
       { prefix: 'documents/', access: 'Metadata + DOI only (BR-14)', objects: '3.873 trích dẫn', size: '180 MB', rule: 'BR-14 · Không lưu PDF có bản quyền' },
       { prefix: 'backups/', access: 'Nội bộ Admin (192.168.100.100)', objects: 'pg_dump + WAL hàng ngày', size: '18.6 GB', rule: 'Lưu trữ bất biến 10 năm' }
@@ -1429,7 +1460,7 @@
     var defaultHooks = [
       { id: 'WH-ZALO', name: 'Zalo OA Nông nghiệp ĐBSCL', event: 'pest.outbreak', threshold: 'Rầy nâu >= 1.500 con/ngày (RYNAN)', endpoint: 'https://openapi.zalo.me/v3.0/oa/message/cs', active: true },
       { id: 'WH-TG', name: 'Telegram Bot Trạm BVTV 13 Tỉnh', event: 'observation.approved', threshold: 'Khi hoàn tất duyệt 4 mắt (BR-06)', endpoint: 'https://api.telegram.org/bot<TOKEN>/sendMessage', active: true },
-      { id: 'WH-GBIF', name: 'GBIF IPT Darwin Core Sync', event: 'dataset.published', threshold: 'Đóng gói DwC-A chỉ bản ĐãDuyệt (BR-17)', endpoint: 'https://api.gbif.org/v1/dataset/sync', active: true },
+      { id: 'WH-GBIF', name: 'GBIF IPT Darwin Core Sync', event: 'dataset.published', threshold: 'Đóng gói DwC-A chỉ bản Đã duyệt (BR-17)', endpoint: 'https://api.gbif.org/v1/dataset/sync', active: true },
       { id: 'WH-RYNAN', name: 'RYNAN InSENTINEL Telemetry', event: 'sensor.threshold', threshold: 'Cảnh báo di cư cao điểm T1–T2', endpoint: 'https://wiki-dbscl.vn/api/v1/webhooks/rynan', active: false }
     ];
 
@@ -1507,7 +1538,7 @@
             station: 'Trạm Cờ Đỏ – Cần Thơ',
             species: 'Nilaparvata lugens (Rầy nâu)',
             countPerDay: 1633,
-            ruleApplied: 'BR-02 (Chỉ phát hành tri thức ĐãDuyệt)'
+            ruleApplied: 'BR-02 (Chỉ phát hành tri thức Đã duyệt)'
           }
         };
         if (payloadPreview) payloadPreview.textContent = JSON.stringify(payload, null, 2);
@@ -1591,10 +1622,10 @@
     var extraQa = [
       { q: 'Hệ thống kiểm soát chất lượng dữ liệu đầu vào khi thiếu số đo hoặc khác giai đoạn sống ra sao?', a: 'Áp dụng BR-24 (tách rõ IsApplicable = false cho N/A như nhện 0 râu vs NULL thiếu dữ liệu), BR-25 (ValidRange cảnh báo ngoại lai) và BR-26 (tách LifeStage/Sex/MorphType).' },
       { q: 'Vì sao không dùng tài liệu PDF tải lậu mà chỉ lưu metadata + DOI (BR-14)?', a: 'Để bảo đảm tuân thủ bản quyền học thuật, tránh vi phạm DMCA trên hệ thống mã nguồn mở và chống trùng lặp tài liệu theo DOI + cặp Tiêu đề/Năm (BR-30).' },
-      { q: 'SeaweedFS lưu ảnh riêng tư (403 Forbidden) thì giao diện web hiển thị ảnh bằng cách nào?', a: 'Ứng dụng sinh Presigned URL có chữ ký tạm thời TTL 5–15 phút chỉ cho ảnh ĐãDuyệt (BR-13/BR-17), tách biệt hoàn toàn thư mục ảnh huấn luyện model.' },
+      { q: 'SeaweedFS lưu ảnh riêng tư (403 Forbidden) thì giao diện web hiển thị ảnh bằng cách nào?', a: 'Ứng dụng sinh Presigned URL có chữ ký tạm thời TTL 5–15 phút chỉ cho ảnh Đã duyệt (BR-13/BR-17), tách biệt hoàn toàn thư mục ảnh huấn luyện model.' },
       { q: 'Nếu chuyên gia U-EXP-021 cố tình tự duyệt quan sát do chính mình gửi thì hệ thống làm gì?', a: 'Tầng Domain/Application (BR-06) chặn ngay giao dịch tự duyệt (ApprovedBy == CreatedBy), trả thông báo lỗi rõ ràng và ghi lại vết vào bảng AuditLog bất biến.' },
       { q: 'Độ chính xác YOLOv12-Insect20 giảm bao nhiêu khi nén TensorRT chạy trên Jetson Orin Nano?', a: 'Từ 97.83% mAP@0.5 trên Server (EXP-002) xuống 96.34% trên Jetson (EXP-003), tức chỉ giảm -1.49% nhưng đạt tốc độ 192 FPS (5.2 ms) và gắn cờ LowConfidenceFlag khi < 0.50.' },
-      { q: 'Làm sao bảo vệ Chatbot RAG khỏi tấn công Prompt Injection và bịa đặt kiến thức (Hallucination)?', a: 'Pipeline RAG sidecar chỉ lập chỉ mục dữ liệu Status = ĐãDuyệt (BR-02), kiểm tra lớp guardrail từ khóa tấn công trước khi gọi LLM và bắt buộc gắn trích dẫn link loài/DOI (BR-28).' }
+      { q: 'Làm sao bảo vệ Chatbot RAG khỏi tấn công Prompt Injection và bịa đặt kiến thức (Hallucination)?', a: 'Pipeline RAG sidecar chỉ lập chỉ mục dữ liệu trạng thái Đã duyệt (BR-02), kiểm tra lớp guardrail từ khóa tấn công trước khi gọi LLM và bắt buộc gắn trích dẫn link loài/DOI (BR-28).' }
     ];
     var allQa = (Array.isArray(data.qaDefense) ? data.qaDefense : []).concat(extraQa);
 

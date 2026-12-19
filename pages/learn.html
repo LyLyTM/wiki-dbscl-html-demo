@@ -105,7 +105,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
-  <a href="#learning-hub" class="skip">Chuyển tới nội dung chính</a>
+  <a href="#learning-hub" class="skip skip-link">Chuyển tới nội dung chính</a>
 
   <!-- Shell Header -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
@@ -287,10 +287,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <article class="bento-card justify-between min-w-0">
             <div class="flex flex-col gap-xs">
               <span class="ds-badge ds-badge--mono self-start">P66 · Mini-game KB-GAME</span>
-              <p class="font-body text-body-md text-on-surface-muted">Đoán loài từ đặc trưng hình thái/sinh thái ĐãDuyệt, tích điểm & streak.</p>
+              <p class="font-body text-body-md text-on-surface-muted">Đoán loài từ đặc trưng hình thái/sinh thái Đã duyệt, tích điểm & streak.</p>
             </div>
             <div class="pt-sm border-t border-outline">
-              <a href="game.html" class="ds-btn ds-btn-secondary ds-btn-sm">Chơi nhận diện loài →</a>
+              <a href="learn.html#tab-game" class="ds-btn ds-btn-secondary ds-btn-sm">Chơi nhận diện loài →</a>
             </div>
           </article>
           <article class="bento-card justify-between min-w-0">
@@ -299,7 +299,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <p class="font-body text-body-md text-on-surface-muted">Lọc 10 chuyên đề (Phân loại, EAV, Sinh thái, Jetson...) & chấm tức thì.</p>
             </div>
             <div class="pt-sm border-t border-outline">
-              <a href="quiz-1000.html" class="ds-btn ds-btn-secondary ds-btn-sm">Luyện 1000 câu hỏi →</a>
+              <a href="learn.html#tab-quiz-1000" class="ds-btn ds-btn-secondary ds-btn-sm">Luyện 1000 câu hỏi →</a>
             </div>
           </article>
           <article class="bento-card justify-between min-w-0">
@@ -308,7 +308,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <p class="font-body text-body-md text-on-surface-muted">So sánh 4 giai đoạn Trứng / Ấu trùng / Nhộng / Trưởng thành & đa hình.</p>
             </div>
             <div class="pt-sm border-t border-outline">
-              <a href="species-lifestage.html" class="ds-btn ds-btn-secondary ds-btn-sm">Xem Vòng đời loài →</a>
+              <a href="species.html#sec-lifecycle" class="ds-btn ds-btn-secondary ds-btn-sm">Xem Vòng đời loài →</a>
             </div>
           </article>
           <article class="bento-card justify-between min-w-0">
@@ -355,7 +355,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="flex flex-col gap-sm">
             <h3 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
-              <li><a href="identify.html" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
+              <li><a href="ask.html#vision" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
               <li><a href="ask.html" class="hover:text-primary-strong">Hỏi đáp có nguồn</a></li>
               <li><a href="data.html" class="hover:text-primary-strong">Dữ liệu Darwin Core</a></li>
               <li><a href="api-portal.html" class="hover:text-primary-strong">Cổng API &amp; SDK</a></li>
@@ -390,6 +390,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </footer>
 
   <script src="../js/data.js"></script>
+  <script src="../js/scale-engine.js"></script>
   <script src="../js/roles.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>

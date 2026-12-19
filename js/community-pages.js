@@ -63,6 +63,35 @@
       .trim();
   }
 
+  function isApproved(status) {
+    if (window.WIKI_STORE && typeof window.WIKI_STORE.isApprovedStatus === 'function') {
+      return window.WIKI_STORE.isApprovedStatus(status);
+    }
+    var s = String(status || '').trim().toLowerCase();
+    return s === 'daduyet' || s === 'đãduyệt' || s === 'đã duyệt' || s === 'approved';
+  }
+
+  function statusLabel(status) {
+    if (window.WIKI_STORE && typeof window.WIKI_STORE.getStatusLabel === 'function') {
+      return window.WIKI_STORE.getStatusLabel(status);
+    }
+    var s = String(status || '').trim();
+    if (isApproved(s)) return 'Đã duyệt';
+    if (s === 'ChoDuyet1' || s === 'ChờDuyệt' || s === 'Chờ duyệt') return 'Chờ duyệt vòng 1';
+    if (s === 'ChoDuyet2') return 'Chờ duyệt vòng 2';
+    if (s === 'Nhap' || s === 'Nháp') return 'Bản nháp';
+    if (s === 'TuChoi' || s === 'TừChối') return 'Từ chối';
+    return s || 'Đã duyệt';
+  }
+
+  function sanitizeHref(url) {
+    var s = String(url || '').trim();
+    if (!s || s === '#') return '';
+    if (/^https?:\/\//i.test(s) && s.indexOf('@') === -1) return s;
+    if (/^(?:\.\.?\/)?[a-z0-9_/-]+\.html(?:[?#][a-z0-9_=&%-]*)?$/i.test(s)) return s;
+    return '';
+  }
+
   function readJson(key, fallback) {
     try {
       var raw = localStorage.getItem(key);
@@ -338,7 +367,7 @@
     { id: 'Q715', group: '08', q: 'Quy tắc BR-06 (kiểm duyệt 4 mắt) trong hệ thống quy định điều gì?', options: ['Phải có ít nhất 4 ảnh mới được đăng', 'Người tạo/đề xuất đóng góp và người duyệt cuối không được là cùng một tài khoản', 'Mọi bài viết phải dịch ra 4 ngôn ngữ', 'Mỗi loài chỉ có tối đa 4 người xem'], ans: 1, ref: 'Q715 · BR-06 / P-16', explain: 'BR-06 chặn tự duyệt ở cả tầng nghiệp vụ và giao diện kiểm duyệt.' },
     { id: 'Q738', group: '08', q: 'Điểm thành tựu và huy hiệu trên trang Thành tựu có cấp thêm quyền duyệt bài hoặc gọi API quản trị không?', options: ['Có, đạt 500 điểm tự động thành Admin', 'Có, mở khóa quyền xuất dữ liệu mật', 'Không, thành tựu chỉ ghi nhận đóng góp tri thức và hoàn toàn tách khỏi Role/RBAC', 'Chỉ cấp quyền cho tài khoản Jetson'], ans: 2, ref: 'Q738 · ACHIEVEMENTS-DESIGN.md', explain: 'Thành tựu là lớp ghi nhận độc lập với RBAC 5/9 vai trò.' },
     { id: 'Q812', group: '09', q: 'Khi thiết bị Jetson Orin Nano gửi kết quả nhận diện (E6) có độ tin cậy < 0.5, hệ thống đánh dấu cờ nào?', options: ['AutoApproveFlag = true', 'LowConfidenceFlag = true để chuyển hàng đợi kiểm định con người', 'BanDeviceImmediately', 'DropPacketSilently'], ans: 1, ref: 'Q812 · API-JETSON-E1-E10.md', explain: 'Các nhận diện dưới ngưỡng tin cậy 0.5 không tự ghi vào kho đã duyệt mà gắn LowConfidenceFlag.' },
-    { id: 'Q845', group: '09', q: 'Vì sao API Jetson E6 yêu cầu gửi kèm header/trường Idempotency-Key?', options: ['Để mã hóa ảnh thành base64', 'Để chống ghi trùng bản ghi khi thiết bị vùng sâu gửi lại hàng đợi offline (is_queued_retry)', 'Để bỏ qua xác thực API key', 'Để tăng kích thước gói tin'], ans: 1, ref: 'Q845 · API-JETSON-E1-E10.md', explain: 'Khi mạng thực địa chập chờn và thiết bị retry, Idempotency-Key đảm bảo mỗi sự kiện chỉ ghi 1 lần.' },
+    { id: 'Q845', group: '09', q: 'Vì sao API Jetson E6 yêu cầu gửi kèm header/trường Idempotency-Key?', options: ['Để mã hóa nhị phân ảnh thành chuỗi văn bản nội tuyến', 'Để chống ghi trùng bản ghi khi thiết bị vùng sâu gửi lại hàng đợi offline (is_queued_retry)', 'Để bỏ qua xác thực API key', 'Để tăng kích thước gói tin'], ans: 1, ref: 'Q845 · API-JETSON-E1-E10.md', explain: 'Khi mạng thực địa chập chờn và thiết bị retry, Idempotency-Key đảm bảo mỗi sự kiện chỉ ghi 1 lần.' },
     { id: 'Q910', group: '10', q: 'Chỉ số nào được dùng để đánh giá độ tương đồng thành phần loài giữa hai tỉnh ĐBSCL trên trang Phân tích?', options: ['Hệ số Jaccard trên tập loài đã duyệt (BR-02)', 'Số lần đăng nhập trung bình', 'Dung lượng ảnh JPEG', 'Tốc độ CPU máy chủ'], ans: 0, ref: 'Q910 · P-05 / P-17 Phân tích', explain: 'Hệ số Jaccard |A ∩ B| / |A ∪ B| đo mức độ chia sẻ thành phần loài giữa các hệ sinh thái tỉnh.' }
   ];
 
@@ -1121,8 +1150,8 @@
     }
     if (!localStorage.getItem(SAVED_SEARCH_KEY)) {
       writeJson(SAVED_SEARCH_KEY, [
-        { id: 'sr-1', name: 'Thiên địch ruộng lúa ĐBSCL', query: 'Thiên địch', order: 'Araneae', status: 'ĐãDuyệt' },
-        { id: 'sr-2', name: 'Thực vật ngập mặn ven biển', query: 'Cà Mau', order: 'Malpighiales', status: 'ĐãDuyệt' }
+        { id: 'sr-1', name: 'Thiên địch ruộng lúa ĐBSCL', query: 'Thiên địch', order: 'Araneae', status: 'DaDuyet' },
+        { id: 'sr-2', name: 'Thực vật ngập mặn ven biển', query: 'Cà Mau', order: 'Malpighiales', status: 'DaDuyet' }
       ]);
     }
 
@@ -1307,7 +1336,7 @@
           if (!nm) return;
           var cur = getSavedSearches();
           if (cur.length >= 20) { notify('Đạt giới hạn 20 tìm kiếm đã lưu', 'Hãy xóa bớt mục cũ trước khi thêm mới.', true); return; }
-          cur.unshift({ id: 'sr-' + Date.now(), name: nm, query: fQuery.value.trim(), order: fOrder.value.trim(), status: 'ĐãDuyệt' });
+          cur.unshift({ id: 'sr-' + Date.now(), name: nm, query: fQuery.value.trim(), order: fOrder.value.trim(), status: 'DaDuyet' });
           writeJson(SAVED_SEARCH_KEY, cur);
           notify('Đã lưu bộ lọc tìm kiếm', nm);
           render();
@@ -1325,7 +1354,7 @@
         sList.appendChild(el('li', { className: 'p-sm rounded-lg bg-surface border border-outline flex items-center justify-between gap-sm' }, [
           el('div', { className: 'min-w-0' }, [
             el('div', { className: 'font-body text-title-md text-on-surface truncate', textContent: item.name }),
-            el('div', { className: 'font-mono text-mono-sm text-on-surface-muted', textContent: (item.query || 'Tất cả') + (item.order ? (' · Bộ ' + item.order) : '') + ' · ' + (item.status || 'ĐãDuyệt') })
+            el('div', { className: 'font-mono text-mono-sm text-on-surface-muted', textContent: (item.query || 'Tất cả') + (item.order ? (' · Bộ ' + item.order) : '') + ' · ' + statusLabel(item.status || 'DaDuyet') })
           ]),
           el('div', { className: 'flex gap-xs shrink-0' }, [
             el('a', { href: target, className: 'ds-btn ds-btn-secondary ds-btn-sm', textContent: 'Mở' }),
@@ -1457,9 +1486,15 @@
                   var cur = getItems();
                   if (cur.some(function (x) { return x.id === id; })) { notify('Loài đã có trong Watchlist', 'Bạn đang theo dõi loài này rồi.'); return; }
                   if (cur.length >= 50) { notify('Đã đạt tối đa 50 loài', 'Hãy bỏ theo dõi bớt một loài trước khi thêm.', true); return; }
+                  if (window.WIKI_STORE && typeof window.WIKI_STORE.toggleWatchlist === 'function') {
+                    var wRes = window.WIKI_STORE.toggleWatchlist(id);
+                    if (wRes && wRes.ok === false) {
+                      notify('Watchlist đạt giới hạn', wRes.error || 'Đã đạt tối đa 50 loài trên thiết bị.', true);
+                      return;
+                    }
+                  }
                   cur.unshift({ id: id, note: noteInput.value.trim() || 'Theo dõi hồ sơ đã duyệt mới nhất', addedAt: new Date().toISOString().slice(0, 10) });
                   writeJson(WATCHLIST_KEY, cur);
-                  if (window.WIKI_STORE) window.WIKI_STORE.toggleWatchlist(id);
                   notify('Đã thêm vào Watchlist', 'Đã lưu trên thiết bị này.');
                   render();
                 }
@@ -1518,7 +1553,12 @@
                 textContent: 'Bỏ theo dõi',
                 onclick: function () {
                   writeJson(WATCHLIST_KEY, getItems().filter(function (x) { return x.id !== sp.id; }));
-                  if (window.WIKI_STORE) window.WIKI_STORE.toggleWatchlist(sp.id);
+                  if (window.WIKI_STORE && typeof window.WIKI_STORE.toggleWatchlist === 'function' && typeof window.WIKI_STORE.getState === 'function') {
+                    var wl = window.WIKI_STORE.getState().watchlist || [];
+                    if (wl.indexOf(sp.id) !== -1) {
+                      window.WIKI_STORE.toggleWatchlist(sp.id);
+                    }
+                  }
                   render();
                 }
               })
@@ -1825,7 +1865,7 @@
       // Thanh lọc chuyên đề + Reset
       var ctrlBar = el('div', { className: 'flex flex-wrap items-center justify-between gap-sm' });
       var chips = el('div', { className: 'flex flex-wrap gap-xs', role: 'group', 'aria-label': 'Lọc nhóm loài luyện tập' });
-      [['all', 'Tất cả loài ĐãDuyệt (' + pool.length + ')'], ['insect', 'Côn trùng & Thiên địch'], ['plant', 'Thực vật'], ['disease', 'Bệnh lý']].forEach(function (pair) {
+      [['all', 'Tất cả loài Đã duyệt (' + pool.length + ')'], ['insect', 'Côn trùng & Thiên địch'], ['plant', 'Thực vật'], ['disease', 'Bệnh lý']].forEach(function (pair) {
         chips.appendChild(el('button', {
           type: 'button',
           className: 'ds-chip ' + (groupFilter === pair[0] ? 'is-active' : ''),
@@ -1857,7 +1897,7 @@
       // Khu vực câu hỏi
       var qCard = el('article', { className: 'bento-card flex flex-col gap-md' }, [
         el('div', { className: 'flex flex-wrap items-center justify-between gap-sm' }, [
-          el('span', { className: 'ds-badge', textContent: 'Vòng ' + session.round + ' · Kho ĐãDuyệt (BR-02)' }),
+          el('span', { className: 'ds-badge', textContent: 'Vòng ' + session.round + ' · Kho Đã duyệt (BR-02)' }),
           el('span', { className: 'font-mono text-mono-sm text-on-surface-muted', textContent: currentQ.clueSource })
         ]),
         el('h2', { className: 'font-headline text-headline-md text-on-surface', textContent: 'Loài nào khớp với dữ kiện khoa học sau?' }),
@@ -2125,7 +2165,7 @@
             el('div', null, [el('dt', { className: 'text-label-sm text-on-surface-muted', textContent: 'Ngày truy cập' }), el('dd', { className: 'font-mono text-on-surface tabular-nums', textContent: article.accessedAt ? formatDateVN(article.accessedAt) : 'Chưa có dữ liệu trong hệ thống' })]),
             el('div', null, [
               el('dt', { className: 'text-label-sm text-on-surface-muted', textContent: 'DOI (https)' }),
-              el('dd', null, article.doiUrl ? el('a', { href: article.doiUrl, target: '_blank', rel: 'noopener noreferrer', className: 'font-mono text-primary-strong underline', textContent: article.doi }) : el('span', { textContent: 'Chưa có dữ liệu trong hệ thống' }))
+              el('dd', null, sanitizeHref(article.doiUrl) ? el('a', { href: sanitizeHref(article.doiUrl), target: '_blank', rel: 'noopener noreferrer', className: 'font-mono text-primary-strong underline', textContent: article.doi }) : el('span', { textContent: 'Chưa có dữ liệu trong hệ thống' }))
             ]),
             el('div', null, [el('dt', { className: 'text-label-sm text-on-surface-muted', textContent: 'Giấy phép ảnh / nội dung' }), el('dd', { className: 'text-on-surface-muted', textContent: article.license || 'Chưa có dữ liệu trong hệ thống' })])
           ]),

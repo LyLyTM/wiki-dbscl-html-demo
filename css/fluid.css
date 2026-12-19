@@ -29,7 +29,7 @@ main :not(.overflow-x-auto):not(.table-wrap):not(.ds-table-wrap):not(.wiki-auto-
   max-width:100%!important;
 }
 @media (min-width:1536px){
-  :is(body > header > div,main > section > .max-w-\[1360px\],main > section > .max-w-\[min\(1440px\,96vw\)\],main > .max-w-\[1360px\],main > .max-w-\[min\(1440px\,96vw\)\],footer > .max-w-\[min\(1440px\,96vw\)\],footer > .max-w-\[1360px\]){
+  :is(body > header > div,main > section > .max-w-\[1360px\],main > section > .max-w-\[min\(1440px\,96vw\)\],main > .max-w-\[1360px\],main > .max-w-\[min\(1440px\,96vw\)\],main > #tab-download,main > #tab-detail,footer > .max-w-\[min\(1440px\,96vw\)\],footer > .max-w-\[1360px\]){
     padding-inline:clamp(24px,2.2vw,56px);
   }
 }

@@ -166,9 +166,16 @@
     $('swap').onclick = () => { [left.value,right.value] = [right.value,left.value]; render(); };
     render();
   }
+  function isApproved(status) {
+    if (window.WIKI_STORE && typeof window.WIKI_STORE.isApprovedStatus === 'function') {
+      return window.WIKI_STORE.isApprovedStatus(status);
+    }
+    const s = String(status || '').trim().toLowerCase();
+    return s === 'daduyet' || s === 'đãduyệt' || s === 'đã duyệt' || s === 'approved';
+  }
   function article() {
     const articles = window.WIKI_EDITORIAL_ARTICLES.concat((window.WIKI_EDITORIAL || [])
-      .filter(a => a.status === 'ĐãDuyệt')
+      .filter(a => isApproved(a.status))
       .map(a => ({ ...a, abstract: a.summary, year: a.publishedAt.slice(0,4),
         language: a.language === 'EN' ? 'Tiếng Anh' : 'Tiếng Việt',
         source:'Tạp chí Mekong', accessedAt:'Chưa ghi nhận' })));

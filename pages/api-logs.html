@@ -89,7 +89,7 @@ globalThis.tailwind.config = {
   <link rel="stylesheet" href="../css/reports.css">
 </head>
 <body data-page="api-logs" class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
-  <a href="#main-content" class="skip">Bỏ qua đến nội dung chính</a>
+  <a href="#main-content" class="skip skip-link">Bỏ qua đến nội dung chính</a>
 
   <!-- Shell Header -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
@@ -165,7 +165,7 @@ globalThis.tailwind.config = {
           <div class="flex flex-col gap-sm">
             <h3 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
-              <li><a href="identify.html" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
+              <li><a href="ask.html#vision" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
               <li><a href="ask.html" class="hover:text-primary-strong">Hỏi đáp có nguồn</a></li>
               <li><a href="data.html" class="hover:text-primary-strong">Dữ liệu Darwin Core</a></li>
               <li><a href="atlas.html" class="hover:text-primary-strong">Sơ đồ Atlas hệ thống</a></li>
@@ -200,6 +200,7 @@ globalThis.tailwind.config = {
   </footer>
 
   <script src="../js/data.js"></script>
+  <script src="../js/scale-engine.js"></script>
   <script src="../js/roles.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>

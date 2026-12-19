@@ -248,7 +248,10 @@
   function stopCamera() {
     if (opening || stream) restore();
   }
-  document.querySelector('[data-mode="ask"]').addEventListener('click', stopCamera);
+  const stopTrigger = document.querySelector('[data-mode="ask"]');
+  if (stopTrigger) stopTrigger.addEventListener('click', stopCamera);
+  document.querySelectorAll('[data-mode="forum"], [data-chatbot-sub="chat"]').forEach(el => el.addEventListener('click', stopCamera));
+  window.addEventListener('wiki:ai-mode-change', () => stopCamera());
   document.addEventListener('visibilitychange', () => { if (document.hidden) stopCamera(); });
   window.addEventListener('pagehide', () => { stopCamera(); request?.abort(); });
 })();

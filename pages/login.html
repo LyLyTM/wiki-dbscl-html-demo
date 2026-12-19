@@ -113,7 +113,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </style>
 </head>
 <body class="bg-surface herbarium-grid text-on-surface font-body min-h-screen flex flex-col">
-  <a href="#main-content" class="skip">Bỏ qua đến nội dung chính</a>
+  <a href="#main-content" class="skip skip-link">Bỏ qua đến nội dung chính</a>
 
   <!-- Header tối giản dành cho Auth -->
   <header class="border-b border-outline bg-surface">
@@ -152,10 +152,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <button type="button" role="tab" aria-selected="true" class="px-sm py-sm min-h-[44px] rounded font-body text-label-sm bg-surface-card text-primary-strong border border-outline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
               Email &amp; Mật khẩu
             </button>
-            <a href="login-email-otp.html" role="tab" aria-selected="false" class="inline-flex items-center justify-center px-sm py-sm min-h-[44px] rounded font-body text-label-sm text-on-surface-muted hover:text-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <a href="login.html#tab-email-otp" role="tab" aria-selected="false" class="inline-flex items-center justify-center px-sm py-sm min-h-[44px] rounded font-body text-label-sm text-on-surface-muted hover:text-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
               Email OTP
             </a>
-            <a href="login-phone-otp.html" role="tab" aria-selected="false" class="inline-flex items-center justify-center px-sm py-sm min-h-[44px] rounded font-body text-label-sm text-on-surface-muted hover:text-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <a href="login.html#tab-phone-otp" role="tab" aria-selected="false" class="inline-flex items-center justify-center px-sm py-sm min-h-[44px] rounded font-body text-label-sm text-on-surface-muted hover:text-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
               Số điện thoại OTP
             </a>
           </div>
@@ -178,9 +178,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                   Quên mật khẩu?
                 </a>
               </div>
-              <div class="relative flex items-center">
+              <div class="relative flex items-center min-w-0">
                 <span class="material-symbols-outlined absolute left-3 text-[18px] text-on-surface-muted pointer-events-none" aria-hidden="true">lock</span>
-                <input id="login-password" type="password" required placeholder="Nhập mật khẩu của bạn" autocomplete="current-password" class="w-full pl-10 pr-11 py-sm min-h-[44px] rounded bg-surface border border-outline text-on-surface placeholder:text-on-surface-muted font-body text-body-md transition-colors duration-state-change focus:bg-surface-card focus:outline-none focus:border-primary focus:ring-2 focus:ring-accent/30">
+                <input id="login-password" type="password" required placeholder="Nhập mật khẩu của bạn" autocomplete="current-password" class="w-full min-w-0 max-w-full box-border pl-10 pr-11 py-sm min-h-[44px] rounded bg-surface border border-outline text-on-surface placeholder:text-on-surface-muted font-body text-body-md transition-colors duration-state-change focus:bg-surface-card focus:outline-none focus:border-primary focus:ring-2 focus:ring-accent/30">
                 <button type="button" data-pw-toggle="login-password" aria-label="Hiện mật khẩu" class="absolute right-1 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded text-on-surface-muted hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
                   <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
                 </button>
@@ -258,7 +258,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </span>
           <div class="flex flex-wrap items-center gap-md font-body text-label-sm">
             <a href="sessions-security.html" data-rbac-page="P75" class="text-on-surface-muted hover:text-primary-strong">Phiên &amp; 2FA</a>
-            <a href="about-sitemap.html" class="text-on-surface-muted hover:text-primary-strong">Sơ đồ trang</a>
+            <a href="atlas.html" class="text-on-surface-muted hover:text-primary-strong">Sơ đồ trang</a>
           </div>
         </div>
       </section>
@@ -282,7 +282,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
   </main>
 
+  <footer class="bg-surface border-t border-outline mt-auto">
+    <div class="max-w-[min(1360px,96vw)] mx-auto px-4 sm:px-xl py-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-sm text-label-sm text-on-surface-muted">
+      <span>2026 · Biosphere Wiki ĐBSCL · Cổng Xác thực Zero-Trust</span>
+      <nav aria-label="Liên kết chân trang" class="flex flex-wrap items-center gap-md">
+        <a href="../index.html" class="hover:text-primary-strong">Trang chủ</a>
+        <a href="privacy.html" class="hover:text-primary-strong">Quyền riêng tư</a>
+        <a href="terms.html" class="hover:text-primary-strong">Điều khoản</a>
+        <a href="accessibility.html" class="hover:text-primary-strong">Trợ năng</a>
+        <a href="atlas.html" class="hover:text-primary-strong">Sơ đồ Atlas</a>
+      </nav>
+    </div>
+  </footer>
+
   <script src="../js/data.js"></script>
+  <script src="../js/scale-engine.js"></script>
   <script src="../js/roles.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>

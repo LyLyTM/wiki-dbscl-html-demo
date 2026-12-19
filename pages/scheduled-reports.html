@@ -89,7 +89,7 @@ globalThis.tailwind.config = {
   <link rel="stylesheet" href="../css/reports.css">
 </head>
 <body data-page="scheduled-reports" class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
-  <a href="#main-content" class="skip">Bỏ qua đến nội dung chính</a>
+  <a href="#main-content" class="skip skip-link">Bỏ qua đến nội dung chính</a>
 
   <!-- Shell Header -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
@@ -135,7 +135,7 @@ globalThis.tailwind.config = {
             </div>
             <p id="rp-when"></p>
             <div class="next-row"><button type="submit" class="ds-btn">Lưu lịch</button>
-            <a id="rp-preview" class="ds-btn ds-btn-secondary" href="report-detail.html">Xem trước</a></div>
+            <a id="rp-preview" class="ds-btn ds-btn-secondary" href="scheduled-reports.html#tab-report-detail">Xem trước</a></div>
           </form>
           <section class="rp-note"><h2>Lịch của bạn</h2><div id="rp-results" aria-live="polite"></div></section>
         </div>
@@ -173,7 +173,7 @@ globalThis.tailwind.config = {
           <div class="flex flex-col gap-sm">
             <h3 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
-              <li><a href="identify.html" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
+              <li><a href="ask.html#vision" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
               <li><a href="ask.html" class="hover:text-primary-strong">Hỏi đáp có nguồn</a></li>
               <li><a href="data.html" class="hover:text-primary-strong">Dữ liệu Darwin Core</a></li>
               <li><a href="atlas.html" class="hover:text-primary-strong">Sơ đồ Atlas hệ thống</a></li>
@@ -208,6 +208,7 @@ globalThis.tailwind.config = {
   </footer>
 
   <script src="../js/data.js"></script>
+  <script src="../js/scale-engine.js"></script>
   <script src="../js/roles.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>

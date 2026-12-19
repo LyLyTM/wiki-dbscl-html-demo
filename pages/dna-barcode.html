@@ -89,7 +89,7 @@ globalThis.tailwind.config = {
 <style>.skip{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}.skip:focus{left:8px;top:8px;width:auto;height:auto;padding:10px 16px;z-index:99;background:#0D6847;color:#FFFFFF;border-radius:8px}</style><meta name="description" content="Tra mẫu COI demo theo mã mẫu và cách đọc độ khớp trình tự.">
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
-  <a href="#main-content" class="skip">Bỏ qua đến nội dung chính</a>
+  <a href="#main-dna" class="skip skip-link">Bỏ qua đến nội dung chính</a>
 
   <!-- Shell Header -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
@@ -127,7 +127,7 @@ globalThis.tailwind.config = {
       <p class="font-mono text-mono-sm text-primary-strong">DNA BARCODE — COI 658BP</p>
       <h1 class="mt-sm font-headline text-headline-lg text-on-surface text-balance">Mã vạch DNA nhận diện loài</h1>
       <p class="mt-md max-w-[62ch] font-body text-body-lg text-on-surface-muted text-pretty">Khi hình thái gây nhầm (trứng, ấu trùng, mẫu nát), một đoạn gen COI ngắn đủ để đối chiếu với thư viện tham chiếu. Bản demo tra theo mã mẫu có sẵn — phòng thí nghiệm thật gửi mẫu vật lý để giải trình tự.</p>
-      <div class="mt-lg flex flex-wrap gap-sm"><a href="identify.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg transition-colors">Nhận diện bằng ảnh</a><a href="taxonomy.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-surface-card border border-outline text-on-surface hover:border-primary font-body text-label-lg transition-colors">Cây phân loại</a></div>
+      <div class="mt-lg flex flex-wrap gap-sm"><a href="ask.html#vision" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg transition-colors">Nhận diện bằng ảnh</a><a href="taxonomy.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-surface-card border border-outline text-on-surface hover:border-primary font-body text-label-lg transition-colors">Cây phân loại</a></div>
     </div>
     
   </div>
@@ -157,7 +157,7 @@ globalThis.tailwind.config = {
 
 <section class="w-full max-w-[min(1440px,96vw)] mx-auto px-xl mt-3xl">
   <h2 class="font-headline text-headline-md text-on-surface mb-lg">Trang liên quan</h2>
-  <div class="grid grid-auto-fit gap-lg"><a href="identify.html" class="ui-press block rounded-xl border border-outline bg-surface-card p-lg hover:border-primary transition-colors"><p class="font-body text-label-lg text-on-surface">Nhận diện bằng ảnh</p><p class="mt-xs font-body text-body-md text-on-surface-muted">Đường nhanh khi mẫu còn nguyên vẹn.</p></a><a href="taxonomy.html" class="ui-press block rounded-xl border border-outline bg-surface-card p-lg hover:border-primary transition-colors"><p class="font-body text-label-lg text-on-surface">Cây phân loại</p><p class="mt-xs font-body text-body-md text-on-surface-muted">Vị trí loài sau khi khớp DNA.</p></a><a href="backbone.html" class="ui-press block rounded-xl border border-outline bg-surface-card p-lg hover:border-primary transition-colors"><p class="font-body text-label-lg text-on-surface">Đồng bộ backbone</p><p class="mt-xs font-body text-body-md text-on-surface-muted">Tên khớp trình tự được đối chiếu GBIF định kỳ.</p></a></div>
+  <div class="grid grid-auto-fit gap-lg"><a href="ask.html#vision" class="ui-press block rounded-xl border border-outline bg-surface-card p-lg hover:border-primary transition-colors"><p class="font-body text-label-lg text-on-surface">Nhận diện bằng ảnh</p><p class="mt-xs font-body text-body-md text-on-surface-muted">Đường nhanh khi mẫu còn nguyên vẹn.</p></a><a href="taxonomy.html" class="ui-press block rounded-xl border border-outline bg-surface-card p-lg hover:border-primary transition-colors"><p class="font-body text-label-lg text-on-surface">Cây phân loại</p><p class="mt-xs font-body text-body-md text-on-surface-muted">Vị trí loài sau khi khớp DNA.</p></a><a href="backbone.html" class="ui-press block rounded-xl border border-outline bg-surface-card p-lg hover:border-primary transition-colors"><p class="font-body text-label-lg text-on-surface">Đồng bộ backbone</p><p class="mt-xs font-body text-body-md text-on-surface-muted">Tên khớp trình tự được đối chiếu GBIF định kỳ.</p></a></div>
 </section>
 </main>
 
@@ -193,7 +193,7 @@ globalThis.tailwind.config = {
           <div class="flex flex-col gap-sm">
             <h3 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
-              <li><a href="identify.html" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
+              <li><a href="ask.html#vision" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
               <li><a href="ask.html" class="hover:text-primary-strong">Hỏi đáp có nguồn</a></li>
               <li><a href="data.html" class="hover:text-primary-strong">Dữ liệu Darwin Core</a></li>
               <li><a href="atlas.html" class="hover:text-primary-strong">Sơ đồ Atlas hệ thống</a></li>
@@ -228,6 +228,7 @@ globalThis.tailwind.config = {
   </footer>
 
   <script src="../js/data.js"></script>
+  <script src="../js/scale-engine.js"></script>
   <script src="../js/roles.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>

@@ -63,6 +63,11 @@ window.WIKI_ICONS = (function () {
 })();
 
 window.WIKI_ART = (function () {
+  function escSvg(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
   var PROVINCE_COORDS = [
     [196, 56, 'Long An', 'end'],
     [88, 92, 'An Giang', 'end'],
@@ -84,10 +89,10 @@ window.WIKI_ART = (function () {
     var selected = opts.selectedProvince || '';
     var counts = opts.counts || {};
     var dots = PROVINCE_COORDS.map(function (p) {
-      var name = p[2];
-      var isActive = selected === name;
+      var name = escSvg(p[2]);
+      var isActive = selected === p[2];
       var tx = p[3] === 'start' ? p[0] + 10 : p[0] - 10;
-      var labelSuffix = counts[name] !== undefined ? (' (' + counts[name] + ')') : '';
+      var labelSuffix = counts[p[2]] !== undefined ? (' (' + escSvg(counts[p[2]]) + ')') : '';
       return '<g class="map-node' + (isActive ? ' is-selected' : '') + '" data-province="' + name + '" tabindex="0" role="button" aria-pressed="' + (isActive ? 'true' : 'false') + '" aria-label="Chọn tỉnh ' + name + labelSuffix + '">' +
         '<circle class="map-halo" cx="' + p[0] + '" cy="' + p[1] + '" r="' + (isActive ? '12' : '8') + '" fill="' + (isActive ? 'var(--primary)' : 'currentColor') + '" fill-opacity="' + (isActive ? '0.26' : '0.14') + '"/>' +
         '<circle class="map-dot" cx="' + p[0] + '" cy="' + p[1] + '" r="' + (isActive ? '5' : '3.6') + '" fill="' + (isActive ? 'var(--primary-strong)' : 'currentColor') + '" stroke="var(--surface)" stroke-width="1.5"/>' +
@@ -148,7 +153,7 @@ window.WIKI_ART = (function () {
     var width = labelW + cols.length * cellW + 16;
     var height = padTop + rows.length * cellH + 14;
     var colHeaders = cols.map(function (c, ci) {
-      return '<text x="' + (labelW + ci * cellW + cellW / 2) + '" y="18" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--muted)">' + c + '</text>';
+      return '<text x="' + (labelW + ci * cellW + cellW / 2) + '" y="18" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--muted)">' + escSvg(c) + '</text>';
     }).join('');
     var body = rows.map(function (r, ri) {
       var rowVals = matrix[ri] || [];
@@ -159,14 +164,14 @@ window.WIKI_ART = (function () {
           ? 'color-mix(in srgb, var(--danger) ' + Math.round(35 + ratio * 55) + '%, var(--surface))'
           : 'color-mix(in srgb, var(--primary) ' + Math.round(10 + ratio * 65) + '%, var(--surface))';
         var txtColor = ratio >= 0.6 ? '#FFFFFF' : 'var(--ink)';
-        return '<g class="ds-heatmap-cell" data-row="' + r + '" data-col="' + c + '" data-val="' + v + '">' +
+        return '<g class="ds-heatmap-cell" data-row="' + escSvg(r) + '" data-col="' + escSvg(c) + '" data-val="' + v + '">' +
           '<rect x="' + (labelW + ci * cellW + 2) + '" y="' + (padTop + ri * cellH + 2) + '" width="' + (cellW - 4) + '" height="' + (cellH - 4) + '" rx="5" fill="' + fill + '" stroke="var(--border)" stroke-width="0.6"/>' +
           '<text x="' + (labelW + ci * cellW + cellW / 2) + '" y="' + (padTop + ri * cellH + cellH / 2 + 3.5) + '" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="600" fill="' + txtColor + '">' + v + '</text>' +
         '</g>';
       }).join('');
-      return '<text x="' + (labelW - 8) + '" y="' + (padTop + ri * cellH + cellH / 2 + 3.5) + '" text-anchor="end" font-family="var(--font-sans)" font-size="10.5" font-weight="600" fill="var(--ink)">' + r + '</text>' + cells;
+      return '<text x="' + (labelW - 8) + '" y="' + (padTop + ri * cellH + cellH / 2 + 3.5) + '" text-anchor="end" font-family="var(--font-sans)" font-size="10.5" font-weight="600" fill="var(--ink)">' + escSvg(r) + '</text>' + cells;
     }).join('');
-    return '<svg viewBox="0 0 ' + width + ' ' + height + '" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + (opts.ariaLabel || 'Biểu đồ nhiệt SVG') + '">' + colHeaders + body + '</svg>';
+    return '<svg viewBox="0 0 ' + width + ' ' + height + '" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + escSvg(opts.ariaLabel || 'Biểu đồ nhiệt SVG') + '">' + colHeaders + body + '</svg>';
   }
 
   // Helper SVG Radar (P88 Radar dịch hại, P90 Đa dạng sinh học...)
@@ -191,7 +196,7 @@ window.WIKI_ART = (function () {
       var lx = cx + Math.cos(ang) * (r + 18);
       var ly = cy + Math.sin(ang) * (r + 18);
       return '<line x1="' + cx + '" y1="' + cy + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="var(--border)" stroke-width="1"/>' +
-        '<text x="' + lx.toFixed(1) + '" y="' + (ly + 3).toFixed(1) + '" text-anchor="middle" font-family="var(--font-sans)" font-size="9.5" font-weight="600" fill="var(--ink)">' + label + '</text>';
+        '<text x="' + lx.toFixed(1) + '" y="' + (ly + 3).toFixed(1) + '" text-anchor="middle" font-family="var(--font-sans)" font-size="9.5" font-weight="600" fill="var(--ink)">' + escSvg(label) + '</text>';
     }).join('');
     var polys = (series || []).map(function (s, idx) {
       var color = s.danger ? 'var(--danger)' : (idx === 0 ? 'var(--primary)' : 'var(--accent)');
@@ -202,7 +207,7 @@ window.WIKI_ART = (function () {
       }).join(' ');
       return '<polygon points="' + pts + '" fill="' + color + '" fill-opacity="0.18" stroke="' + color + '" stroke-width="2"/>';
     }).join('');
-    return '<svg viewBox="0 0 ' + size + ' ' + size + '" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + (opts.ariaLabel || 'Biểu đồ radar SVG') + '">' + rings + spokes + polys + '</svg>';
+    return '<svg viewBox="0 0 ' + size + ' ' + size + '" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + escSvg(opts.ariaLabel || 'Biểu đồ radar SVG') + '">' + rings + spokes + polys + '</svg>';
   }
 
   // Helper SVG Confusion Matrix (P103 YOLOv12-Insect20)
@@ -217,7 +222,7 @@ window.WIKI_ART = (function () {
     var colHeaders = labels.map(function (lb, ci) {
       var cx = labelW + ci * cell + cell / 2;
       var cy = padTop - 10;
-      return '<text x="' + cx + '" y="' + cy + '" text-anchor="start" transform="rotate(-35 ' + cx + ' ' + cy + ')" font-family="var(--font-sans)" font-size="9.5" font-weight="600" fill="var(--muted)">' + lb + '</text>';
+      return '<text x="' + cx + '" y="' + cy + '" text-anchor="start" transform="rotate(-35 ' + cx + ' ' + cy + ')" font-family="var(--font-sans)" font-size="9.5" font-weight="600" fill="var(--muted)">' + escSvg(lb) + '</text>';
     }).join('');
     var rows = labels.map(function (lb, ri) {
       var rowVals = matrix[ri] || [];
@@ -231,9 +236,9 @@ window.WIKI_ART = (function () {
         return '<rect x="' + (labelW + ci * cell + 2) + '" y="' + (padTop + ri * cell + 2) + '" width="' + (cell - 4) + '" height="' + (cell - 4) + '" rx="6" fill="' + bg + '" stroke="var(--border)" stroke-width="0.8"/>' +
           '<text x="' + (labelW + ci * cell + cell / 2) + '" y="' + (padTop + ri * cell + cell / 2 + 3.5) + '" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="' + fg + '">' + v + '</text>';
       }).join('');
-      return '<text x="' + (labelW - 8) + '" y="' + (padTop + ri * cell + cell / 2 + 3.5) + '" text-anchor="end" font-family="var(--font-sans)" font-size="10" font-weight="600" fill="var(--ink)">' + lb + '</text>' + cells;
+      return '<text x="' + (labelW - 8) + '" y="' + (padTop + ri * cell + cell / 2 + 3.5) + '" text-anchor="end" font-family="var(--font-sans)" font-size="10" font-weight="600" fill="var(--ink)">' + escSvg(lb) + '</text>' + cells;
     }).join('');
-    return '<svg viewBox="0 0 ' + width + ' ' + height + '" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + (opts.ariaLabel || 'Ma trận nhầm lẫn YOLOv12-Insect20') + '">' + colHeaders + rows + '</svg>';
+    return '<svg viewBox="0 0 ' + width + ' ' + height + '" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + escSvg(opts.ariaLabel || 'Ma trận nhầm lẫn YOLOv12-Insect20') + '">' + colHeaders + rows + '</svg>';
   }
 
   function speciesSVG(id) {

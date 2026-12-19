@@ -66,6 +66,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+  <a href="#main-content" class="skip skip-link">Bỏ qua đến nội dung chính</a>
   <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-md focus:py-xs focus:rounded focus:bg-primary focus:text-on-primary">Chuyển tới nội dung chính</a>
 
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
@@ -77,7 +78,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <nav aria-label="Điều hướng chính" class="hidden lg:flex items-center gap-xl">
         <a href="explore.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface">Tra cứu</a>
         <a href="collections.html" class="font-body text-label-lg text-primary-strong font-medium" aria-current="page">Bộ sưu tập</a>
-        <a href="watchlist.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface">Theo dõi loài</a>
+        <a href="collections.html#tab-watchlist" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface">Theo dõi loài</a>
         <a href="field-notebook.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface">Sổ tay</a>
         <a href="community.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface">Cộng đồng</a>
       </nav>
@@ -112,7 +113,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-sm shrink-0">
-          <a href="watchlist.html" class="ds-btn ds-btn-secondary">Danh sách theo dõi (50)</a>
+          <a href="collections.html#tab-watchlist" class="ds-btn ds-btn-secondary">Danh sách theo dõi (50)</a>
           <a href="explore.html" class="ds-btn">Khám phá thêm loài</a>
         </div>
       </div>
@@ -139,7 +140,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <h3 class="font-body text-label-lg text-on-surface font-medium">Bộ sưu tập</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li><a href="collections.html" class="hover:text-primary-strong">Bộ sưu tập cá nhân</a></li>
-              <li><a href="watchlist.html" class="hover:text-primary-strong">Watchlist loài</a></li>
+              <li><a href="collections.html#tab-watchlist" class="hover:text-primary-strong">Watchlist loài</a></li>
               <li><a href="field-notebook.html" class="hover:text-primary-strong">Sổ tay thực địa</a></li>
             </ul>
           </div>
@@ -154,8 +155,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="flex flex-col gap-sm">
             <h3 class="font-body text-label-lg text-on-surface font-medium">Học tập</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
-              <li><a href="game.html" class="hover:text-primary-strong">Game nhận diện</a></li>
-              <li><a href="quiz-1000.html" class="hover:text-primary-strong">Ngân hàng 1000 câu</a></li>
+              <li><a href="learn.html#tab-game" class="hover:text-primary-strong">Game nhận diện</a></li>
+              <li><a href="learn.html#tab-quiz-1000" class="hover:text-primary-strong">Ngân hàng 1000 câu</a></li>
               <li><a href="editorial.html" class="hover:text-primary-strong">Tạp chí Mekong</a></li>
             </ul>
           </div>
@@ -177,6 +178,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </footer>
 
   <script src="../js/data.js"></script>
+  <script src="../js/scale-engine.js"></script>
   <script src="../js/illustrations.js"></script>
   <script src="../js/roles.js"></script>
   <script src="../js/manifest.js"></script>

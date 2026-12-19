@@ -27,7 +27,7 @@
     let selected = all;
     let showExtra = false;
 
-    // Tạo hàng lọc 2 Phân hệ (1. Người dùng / 2. Hệ thống) phía trên hàng lọc 8 nhóm con
+    // Tạo hàng lọc 5 Plane kiến trúc phía trên hàng lọc 10 nhóm con
     let domainBar = $('directory-domains');
     if (!domainBar) {
       domainBar = node('div', null, 'next-row');
@@ -226,7 +226,7 @@
       const filters = readFilters();
       items.unshift({id:'SS-'+Date.now(), name:title, query:filters.get('q')||'', order:filters.get('order')||'',
         group:filters.get('group')||'', habitat:filters.get('habitat')||'', params:filters.toString(),
-        status:'ĐãDuyệt', createdAt:new Date().toISOString().slice(0,10)});
+        status:'DaDuyet', createdAt:new Date().toISOString().slice(0,10)});
       localStorage.setItem(key,JSON.stringify(items));
       dialog.close();
       WIKI_SHELL.showToast('Đã lưu bộ lọc','Mở lại trong Tìm kiếm đã lưu.');

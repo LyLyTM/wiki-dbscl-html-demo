@@ -89,6 +89,7 @@ globalThis.tailwind.config = {
 <style>.skip{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}.skip:focus{left:8px;top:8px;width:auto;height:auto;padding:10px 16px;z-index:99;background:#0D6847;color:#FFFFFF;border-radius:8px}</style><meta name="description" content="Tra cứu, chụp ảnh, gửi quan sát, duyệt 4 mắt và tải dữ liệu trong sáu mục ngắn.">
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+  <a href="#main-guide" class="skip skip-link">Bỏ qua đến nội dung chính</a>
 
   <!-- Shell Header -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
@@ -126,7 +127,7 @@ globalThis.tailwind.config = {
       <p class="font-mono text-mono-sm text-primary-strong">HELP/USERGUIDE — HƯỚNG DẪN</p>
       <h1 class="mt-sm font-headline text-headline-lg text-on-surface text-balance">Hướng dẫn sử dụng kho tri thức</h1>
       <p class="mt-md max-w-[62ch] font-body text-body-lg text-on-surface-muted text-pretty">Sáu việc thường làm nhất, mỗi việc một mục ngắn. Đọc một lần là dùng được cả trang tra cứu, đóng góp và duyệt bài.</p>
-      <div class="mt-lg flex flex-wrap gap-sm"><a href="explore.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg transition-colors">Bắt đầu tra cứu</a><a href="glossary.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-surface-card border border-outline text-on-surface hover:border-primary font-body text-label-lg transition-colors">Thuật ngữ</a></div>
+      <div class="mt-lg flex flex-wrap gap-sm"><a href="explore.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg transition-colors">Bắt đầu tra cứu</a><a href="learn.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-surface-card border border-outline text-on-surface hover:border-primary font-body text-label-lg transition-colors">Thuật ngữ</a></div>
     </div>
     
   </div>
@@ -167,7 +168,7 @@ globalThis.tailwind.config = {
           <div class="flex flex-col gap-sm">
             <h3 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
-              <li><a href="identify.html" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
+              <li><a href="ask.html#vision" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
               <li><a href="ask.html" class="hover:text-primary-strong">Hỏi đáp có nguồn</a></li>
               <li><a href="data.html" class="hover:text-primary-strong">Dữ liệu Darwin Core</a></li>
               <li><a href="atlas.html" class="hover:text-primary-strong">Sơ đồ Atlas hệ thống</a></li>
@@ -202,6 +203,7 @@ globalThis.tailwind.config = {
   </footer>
 
   <script src="../js/data.js"></script>
+  <script src="../js/scale-engine.js"></script>
   <script src="../js/roles.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>

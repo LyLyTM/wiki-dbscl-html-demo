@@ -129,15 +129,28 @@
     return s === 'CR' || s === 'EN' || s === 'VU';
   }
 
-  // Làm mờ tọa độ lưới 5x5 km (xấp xỉ 0.045 độ / làm tròn 0.05 độ) khi role < expert
+  // Làm mờ tọa độ lưới 5x5 km (ưu tiên WIKI_SCALE.SpatialGrid.snap5km bước 0.045°) khi role < expert hoặc SYSTEM
   function formatCoordForRole(lat, lon, isSensitive, roleId) {
-    if (lat === null || lon === null || lat === undefined || lon === undefined) {
+    var nLat = (lat === null || lat === undefined || lat === '') ? NaN : Number(lat);
+    var nLon = (lon === null || lon === undefined || lon === '') ? NaN : Number(lon);
+    if (!Number.isFinite(nLat) || !Number.isFinite(nLon)) {
       return { text: 'Chưa có tọa độ trong hệ thống', masked: false, lat: null, lon: null };
     }
     var level = getRoleLevel(roleId);
     if (isSensitive && level < 2) {
-      var gridLat = (Math.round(lat * 20) / 20).toFixed(2);
-      var gridLon = (Math.round(lon * 20) / 20).toFixed(2);
+      var snapped = (window.WIKI_SCALE && window.WIKI_SCALE.SpatialGrid && typeof window.WIKI_SCALE.SpatialGrid.snap5km === 'function')
+        ? window.WIKI_SCALE.SpatialGrid.snap5km(nLat, nLon)
+        : (function () {
+            var step = 0.045;
+            var qLat = Math.floor(nLat / step);
+            var qLng = Math.floor(nLon / step);
+            return {
+              lat: Number(((qLat + 0.5) * step).toFixed(4)),
+              lng: Number(((qLng + 0.5) * step).toFixed(4))
+            };
+          })();
+      var gridLat = Number(snapped.lat).toFixed(2);
+      var gridLon = Number(snapped.lng).toFixed(2);
       return {
         text: gridLat + '°N, ' + gridLon + '°E (Làm mờ ô lưới 5×5 km · Bảo vệ IUCN)',
         masked: true,
@@ -146,15 +159,16 @@
       };
     }
     return {
-      text: Number(lat).toFixed(5) + '°N, ' + Number(lon).toFixed(5) + '°E (WGS84 gốc)',
+      text: nLat.toFixed(5) + '°N, ' + nLon.toFixed(5) + '°E (WGS84 gốc)',
       masked: false,
-      lat: Number(lat),
-      lon: Number(lon)
+      lat: nLat,
+      lon: nLon
     };
   }
 
   function safeHttpsUrl(url) {
     var s = String(url || '').trim();
+    if (!s || s === '#') return null;
     if (/^https:\/\/[^@\s]+$/i.test(s) && s.indexOf('@') === -1) return s;
     return null;
   }
@@ -868,13 +882,25 @@
     return '../' + s.replace(/^\/+/, '');
   }
 
+  function isApprovedStatus(st) {
+    if (window.WIKI_STORE && typeof window.WIKI_STORE.isApprovedStatus === 'function') {
+      return window.WIKI_STORE.isApprovedStatus(st);
+    }
+    var s = String(st || '').trim().toLowerCase();
+    return s === 'daduyet' || s === 'đãduyệt' || s === 'đã duyệt' || s === 'approved';
+  }
+
   function normalizeStatusLabel(st) {
+    if (window.WIKI_STORE && typeof window.WIKI_STORE.getStatusLabel === 'function') {
+      return window.WIKI_STORE.getStatusLabel(st);
+    }
     var s = String(st || '').trim();
-    if (s === 'DaDuyet' || s === 'ĐãDuyệt') return 'ĐãDuyệt';
-    if (s === 'ChoDuyet1' || s === 'ChoDuyet2' || s === 'ChờDuyệt') return 'ChờDuyệt';
-    if (s === 'Nhap' || s === 'Nháp') return 'Nháp';
-    if (s === 'TuChoi' || s === 'TừChối') return 'TừChối';
-    return s || 'ĐãDuyệt';
+    if (isApprovedStatus(s)) return 'Đã duyệt';
+    if (s === 'ChoDuyet1' || s === 'ChờDuyệt' || s === 'Chờ duyệt') return 'Chờ duyệt vòng 1';
+    if (s === 'ChoDuyet2') return 'Chờ duyệt vòng 2';
+    if (s === 'Nhap' || s === 'Nháp') return 'Bản nháp';
+    if (s === 'TuChoi' || s === 'TừChối') return 'Từ chối';
+    return s || 'Đã duyệt';
   }
 
   function normalizeObservation(o) {
@@ -911,7 +937,7 @@
       sex: o.sex || 'KhôngPhânBiệt',
       habitat: o.habitat || 'Ruộng lúa',
       recordedBy: o.recordedBy || o.observer || 'Cộng tác viên ĐBSCL',
-      reviewer: o.reviewer || (stNorm === 'ĐãDuyệt' ? 'Hội đồng kiểm duyệt 4 mắt' : 'Đang chờ duyệt'),
+      reviewer: o.reviewer || (isApprovedStatus(stNorm) ? 'Hội đồng kiểm duyệt 4 mắt' : 'Đang chờ duyệt'),
       license: o.license || 'CC BY 4.0',
       status: stNorm,
       img: resolveAssetUrl(o.img || (sp && sp.image), '../assets/stitch/p09_b_n_atlas_13_t_nh_l_i_quan_s_t_wgs84_ban_do_biosphere_wiki_bscl/image_1.png'),
@@ -922,7 +948,7 @@
   var OBSERVATIONS_DATA = (Array.isArray(window.WIKI_OBSERVATIONS) && window.WIKI_OBSERVATIONS.length
     ? window.WIKI_OBSERVATIONS.map(normalizeObservation)
     : FALLBACK_OBSERVATIONS.slice());
-  if (!OBSERVATIONS_DATA.some(function (o) { return o.status === 'Nháp'; })) {
+  if (!OBSERVATIONS_DATA.some(function (o) { return o.status === 'Bản nháp' || o.status === 'Nháp'; })) {
     OBSERVATIONS_DATA.push(FALLBACK_OBSERVATIONS[FALLBACK_OBSERVATIONS.length - 1]);
   }
 
@@ -1103,7 +1129,7 @@
       fileSizeLabel: m.fileSizeLabel || (m.takenAt ? ('Chụp ' + m.takenAt) : 'Đã kiểm duyệt SD-4'),
       embeddingDim: m.embeddingDim !== undefined ? m.embeddingDim : (m.embeddingDims !== undefined ? m.embeddingDims : 768),
       freqHz: m.freqHz || 220,
-      status: m.status || 'ĐãDuyệt'
+      status: m.status || 'DaDuyet'
     };
   }
 
@@ -1601,12 +1627,12 @@
         return;
       }
       list.forEach(function (item) {
-        var hiddenByBr02 = (role === 'guest' && item.status !== 'ĐãDuyệt');
+        var hiddenByBr02 = (role === 'guest' && !isApprovedStatus(item.status));
         if (hiddenByBr02) return;
         propList.appendChild(el('div', { className: 'p-3 rounded-lg border border-outline bg-surface flex flex-col gap-1' }, [
           el('div', { className: 'flex items-center justify-between gap-2' }, [
             el('strong', { className: 'font-body text-label-lg text-on-surface', text: item.axis }),
-            el('span', { className: 'ds-badge ds-badge--neutral', text: item.status + ' (BR-02)' })
+            el('span', { className: 'ds-badge ds-badge--neutral', text: normalizeStatusLabel(item.status) + ' (BR-02)' })
           ]),
           el('p', { className: 'font-body text-body-md text-on-surface-muted', text: item.content }),
           el('span', { className: 'font-mono text-mono-sm text-on-surface-muted', text: 'Người đề xuất: ' + item.author + ' · ' + item.createdAt })
@@ -1695,12 +1721,12 @@
         axis: axis,
         content: content,
         author: getRole(),
-        status: 'ChờDuyệt',
+        status: 'ChoDuyet1',
         createdAt: new Date().toLocaleString('vi-VN')
       });
       try { localStorage.setItem(STORE_KEY, JSON.stringify(list)); } catch (_) {}
       document.getElementById('eco-prop-content').value = '';
-      toast('Đã lưu đề xuất sinh thái', 'Bản ghi vào hàng đợi ChờDuyệt (BR-02), chờ chuyên gia thứ hai thẩm định (BR-06).');
+      toast('Đã lưu đề xuất sinh thái', 'Bản ghi vào hàng đợi Chờ duyệt vòng 1 (BR-02), chờ chuyên gia thứ hai thẩm định (BR-06).');
       renderProposals();
     });
 
@@ -1747,7 +1773,7 @@
     function render() {
       var role = getRole();
       var rows = getRowsForSpecies(state.speciesId).filter(function (r) {
-        if (role === 'guest' && r.status !== 'ĐãDuyệt') return false;
+        if (role === 'guest' && !isApprovedStatus(r.status)) return false;
         if (state.stage !== 'all' && r.stage !== state.stage) return false;
         if (state.sex !== 'all' && r.sex !== state.sex) return false;
         return true;
@@ -1771,7 +1797,7 @@
           el('td', { className: 'font-body text-label-sm text-on-surface-muted', text: r.point }),
           el('td', null, [
             el('span', { className: 'font-mono text-mono-sm block', text: r.province }),
-            el('span', { className: 'ds-badge ' + (r.status === 'ĐãDuyệt' ? '' : 'ds-badge--neutral'), text: r.status })
+            el('span', { className: 'ds-badge ' + (isApprovedStatus(r.status) ? '' : 'ds-badge--neutral'), text: normalizeStatusLabel(r.status) })
           ])
         ]));
       });
@@ -1821,11 +1847,11 @@
         province: prov,
         value: val,
         point: point,
-        status: 'ChờDuyệt'
+        status: 'ChoDuyet1'
       });
       try { localStorage.setItem(STORE_KEY, JSON.stringify(list)); } catch (_) {}
       addForm.reset();
-      toast('Đã thêm đặc trưng giai đoạn sống', 'Lưu nháp ở trạng thái ChờDuyệt (chuyển vai trò Member/Expert để xem ngay).');
+      toast('Đã thêm đặc trưng giai đoạn sống', 'Lưu nháp ở trạng thái Chờ duyệt vòng 1 (chuyển vai trò Thành viên/Chuyên gia để xem ngay).');
       render();
     });
 
@@ -2044,16 +2070,16 @@
 
       if (gateNotice) {
         gateNotice.textContent = level === 0
-          ? 'Cổng BR-02 đang bật: Vai trò Khách chỉ xem bản ghi ĐãDuyệt, tọa độ loài IUCN VU/EN/CR tự động làm mờ ô lưới 5×5 km.'
-          : 'Vai trò ' + role + ': Đang hiển thị cả bản ghi Nháp / ChờDuyệt trong phạm vi quyền. ' + (level < 2 ? 'Loài IUCN CR/EN/VU vẫn làm mờ 5×5 km.' : 'Đã mở tọa độ WGS84 gốc.');
+          ? 'Cổng BR-02 đang bật: Vai trò Khách chỉ xem bản ghi Đã duyệt, tọa độ loài IUCN VU/EN/CR tự động làm mờ ô lưới 5×5 km.'
+          : 'Vai trò ' + role + ': Đang hiển thị cả bản ghi Nháp / Chờ duyệt trong phạm vi quyền. ' + (level < 2 ? 'Loài IUCN CR/EN/VU vẫn làm mờ 5×5 km.' : 'Đã mở tọa độ WGS84 gốc.');
       }
 
       var filtered = getAllObs().filter(function (o) {
-        if (level === 0 && o.status !== 'ĐãDuyệt') return false;
+        if (level === 0 && !isApprovedStatus(o.status)) return false;
         if (prov !== 'all' && o.province !== prov) return false;
         if (sea !== 'all' && o.seasonCode !== sea) return false;
         if (basis !== 'all' && o.basisOfRecord !== basis) return false;
-        if (st !== 'all' && o.status !== st) return false;
+        if (st !== 'all' && normalizeStatusLabel(o.status) !== normalizeStatusLabel(st)) return false;
         if (q && foldText(o.id + ' ' + o.speciesName + ' ' + o.latin + ' ' + o.province + ' ' + o.commune).indexOf(q) === -1) return false;
         return true;
       });
@@ -2079,7 +2105,7 @@
         ]);
         var body = el('div', { className: 'flex flex-col gap-1.5' }, [
           el('div', { className: 'flex items-center justify-between gap-2' }, [
-            el('span', { className: 'ds-badge ' + (o.status === 'ĐãDuyệt' ? '' : 'ds-badge--neutral'), text: o.status }),
+            el('span', { className: 'ds-badge ' + (isApprovedStatus(o.status) ? '' : 'ds-badge--neutral'), text: normalizeStatusLabel(o.status) }),
             el('span', { className: 'font-mono text-mono-sm text-on-surface-muted tabular-nums', text: o.observedAt })
           ]),
           el('h3', { className: 'font-headline text-title-lg text-on-surface', text: o.speciesName }),
@@ -2141,8 +2167,13 @@
           individualCount: 1,
           notes: note || 'Quan sát thực địa lưu trong WIKI_STORE.'
         });
+        if (created && created.ok === false) {
+          toast('Chưa thể gửi quan sát', created.error || 'Vui lòng chuyển vai trò Thành viên trở lên.', true);
+          return;
+        }
+        var createdCode = (created && created.observation && (created.observation.code || created.observation.id)) || '';
         form.reset();
-        toast('Đã gửi quan sát ' + (created && created.id ? created.id : '') + ' vào WIKI_STORE', 'Chuyển vai trò Thành viên/Chuyên gia ở dock để duyệt hoặc kiểm tra BR-02.');
+        toast('Đã gửi quan sát ' + createdCode + ' vào WIKI_STORE', 'Chuyển vai trò Thành viên/Chuyên gia ở dock để duyệt hoặc kiểm tra BR-02.');
         render();
         return;
       }
@@ -2249,7 +2280,7 @@
         clearNode(badgeRow);
         badgeRow.appendChild(el('span', { className: 'ds-badge ds-badge--mono', text: obs.id }));
         badgeRow.appendChild(el('span', { className: 'ds-badge ' + (obs.sensitive ? 'ds-badge--danger' : ''), text: 'IUCN: ' + obs.iucn }));
-        badgeRow.appendChild(el('span', { className: 'ds-badge ds-badge--neutral', text: obs.status }));
+        badgeRow.appendChild(el('span', { className: 'ds-badge ds-badge--neutral', text: normalizeStatusLabel(obs.status) }));
         badgeRow.appendChild(el('span', { className: 'ds-badge ds-badge--accent', text: obs.license }));
       }
 
@@ -2417,13 +2448,13 @@
 
     function render() {
       var list = MEDIA_ASSETS.filter(function (m) {
-        if (m.status !== 'ĐãDuyệt') return false;
+        if (!isApprovedStatus(m.status)) return false;
         if (state.type !== 'all' && m.mediaType !== state.type) return false;
         if (state.angle !== 'all' && m.viewAngle !== state.angle) return false;
         if (state.license !== 'all' && m.license.indexOf(state.license) === -1) return false;
         return true;
       });
-      if (countEl) countEl.textContent = list.length + ' tài nguyên media ĐãDuyệt (SD-4)';
+      if (countEl) countEl.textContent = list.length + ' tài nguyên media đã duyệt (SD-4)';
       if (!gridBox) return;
       clearNode(gridBox);
       list.forEach(function (item) {
@@ -2505,15 +2536,21 @@
       var recType = typeSel ? typeSel.value : 'species';
       var lic = licSel ? licSel.value : 'CC-BY-4.0';
 
-      // BR-02: DatasetBuilder chỉ quét loài & quan sát ĐãDuyệt
+      // BR-02: DatasetBuilder chỉ quét loài & quan sát Đã duyệt (hợp nhất với WIKI_STORE)
       var spList = getSpeciesList().filter(function (s) {
         if (g !== 'all' && s.group !== g) return false;
         if (p !== 'all' && s.provinces.indexOf(p) === -1) return false;
         return true;
       });
-      var obsList = OBSERVATIONS_DATA.filter(function (o) {
-        if (o.status !== 'ĐãDuyệt') return false;
-        var y = Number(o.observedAt.slice(0, 4));
+      var obsPool = OBSERVATIONS_DATA.slice();
+      if (window.WIKI_STORE && typeof window.WIKI_STORE.getVisibleObservations === 'function') {
+        var storeObs = window.WIKI_STORE.getVisibleObservations(getRole()).map(normalizeObservation);
+        var seenObs = new Set(storeObs.map(function (item) { return item.id; }));
+        obsPool = storeObs.concat(obsPool.filter(function (item) { return !seenObs.has(item.id); }));
+      }
+      var obsList = obsPool.filter(function (o) {
+        if (!isApprovedStatus(o.status)) return false;
+        var y = Number(String(o.observedAt || '2026').slice(0, 4));
         if (y < yf || y > yt) return false;
         if (p !== 'all' && o.province !== p) return false;
         return true;
@@ -2544,7 +2581,7 @@
         lineage: {
           catalogRoute: 'pages/explore.html',
           builderRoute: 'pages/dataset-builder.html',
-          note: 'Số đếm chỉ tính bản ghi ĐãDuyệt (BR-02), loại trừ nháp/xóa và không chứa tọa độ thô trong manifest.'
+          note: 'Số đếm chỉ tính bản ghi Đã duyệt (BR-02), loại trừ nháp/xóa và không chứa tọa độ thô trong manifest.'
         },
         warnings: warnings
       };

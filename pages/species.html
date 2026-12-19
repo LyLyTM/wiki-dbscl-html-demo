@@ -108,7 +108,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link rel="stylesheet" href="../css/atlas-map.css">
 </head>
 <body class="bg-surface text-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
-  <a href="#top" class="skip sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 ds-btn ds-btn-sm">Bỏ qua đến nội dung chính</a>
+  <a href="#top" class="skip sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 ds-btn ds-btn-sm skip-link">Bỏ qua đến nội dung chính</a>
 
   <!-- Shell Header (Đồng nhất với PortfolioLanding & P06/P07) -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
@@ -261,14 +261,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <p id="sp-download-info" role="status" class="font-body text-label-sm text-on-surface-muted"></p>
           <!-- Quick Actions Bar -->
           <div class="flex flex-wrap items-center gap-xs">
-            <a href="identify.html" class="inline-flex items-center justify-center gap-xs px-md py-xs min-h-10 rounded bg-primary text-on-primary font-body text-label-lg hover:bg-primary-strong transition-colors">
+            <a href="ask.html#vision" class="inline-flex items-center justify-center gap-xs px-md py-xs min-h-10 rounded bg-primary text-on-primary font-body text-label-lg hover:bg-primary-strong transition-colors">
               <span class="material-symbols-outlined text-[18px]" aria-hidden="true">photo_camera</span>
               <span>Nhận diện ảnh tương tự</span>
             </a>
             <button type="button" id="sp-download" class="ds-btn ds-btn-secondary" data-rbac-page="P165">
               <span class="material-symbols-outlined" aria-hidden="true">download</span>Tải dataset
             </button>
-            <a id="sp-download-many" href="dataset-download.html" data-rbac-page="P165" class="ds-btn ds-btn-secondary">Chọn nhiều loài</a>
+            <a id="sp-download-many" href="data.html#tab-download" data-rbac-page="P165" class="ds-btn ds-btn-secondary">Chọn nhiều loài</a>
             <a data-rbac-page="P39" href="review.html" class="ds-btn ds-btn-secondary">Hàng đợi duyệt</a>
             <button id="sp-export-dwc" type="button" class="ds-btn ds-btn-secondary" data-rbac-func="F_EXPORT_DWC">Xuất Darwin Core</button>
             <button type="button" id="sp-save-btn" class="inline-flex items-center justify-center gap-xs px-md py-xs min-h-10 rounded border border-outline bg-surface text-on-surface hover:border-primary font-body text-label-sm transition-colors">
@@ -797,7 +797,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <h3 class="font-headline text-title-lg text-on-surface">Hồ sơ Sinh thái 4 trục</h3>
               <p class="font-body text-body-md text-on-surface-muted">Phân tích ngưỡng chịu mặn, pH đất phèn và biện pháp IPM.</p>
             </div>
-            <a href="species-ecology.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Phân tích sinh thái →</a>
+            <a href="species.html#sec-ecology" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Phân tích sinh thái →</a>
           </article>
           <article class="bento-card flex flex-col justify-between gap-3">
             <div class="flex flex-col gap-1.5">
@@ -808,7 +808,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <h3 class="font-headline text-title-lg text-on-surface">Hình thái Giai đoạn sống</h3>
               <p class="font-body text-body-md text-on-surface-muted">Số đo chuẩn FR-69 theo giới tính Đực/Cái và đa hình cánh.</p>
             </div>
-            <a href="species-lifestage.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Xem tab vòng đời →</a>
+            <a href="species.html#sec-lifecycle" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Xem tab vòng đời →</a>
           </article>
           <article class="bento-card flex flex-col justify-between gap-3">
             <div class="flex flex-col gap-1.5">
@@ -828,15 +828,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <span class="font-mono text-mono-sm text-on-surface-muted">Liên kết chuyên sâu</span>
               </div>
               <h3 class="font-headline text-title-lg text-on-surface">Chi tiết Tiêu bản Herbarium</h3>
-              <p class="font-body text-body-md text-on-surface-muted">Nhãn mẫu vật bảo tàng và danh mục tài liệu tham khảo ĐãDuyệt.</p>
+              <p class="font-body text-body-md text-on-surface-muted">Nhãn mẫu vật bảo tàng và danh mục tài liệu tham khảo Đã duyệt.</p>
             </div>
             <a href="herbarium-detail.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Xem tiêu bản →</a>
           </article>
         </div>
       </section>
     <div class="next-row dossier-more">
-      <a class="ds-btn ds-btn-secondary" href="genealogy.html">Cây phát sinh</a>
-      <a class="ds-btn ds-btn-secondary" href="media-gallery.html">Thư viện hình ảnh</a>
+      <a class="ds-btn ds-btn-secondary" href="taxonomy.html#cladogram">Cây phát sinh</a>
+      <a class="ds-btn ds-btn-secondary" href="media-library.html">Thư viện hình ảnh</a>
       <a class="ds-btn ds-btn-secondary" href="taxonomy.html">Cây phân loại</a>
     </div>
   </main>
@@ -872,7 +872,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="flex flex-col gap-sm">
             <h3 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
-              <li><a href="identify.html" class="hover:text-primary-strong transition-colors duration-state-change">Nhận diện bằng ảnh</a></li>
+              <li><a href="ask.html#vision" class="hover:text-primary-strong transition-colors duration-state-change">Nhận diện bằng ảnh</a></li>
               <li><a href="ask.html" class="hover:text-primary-strong transition-colors duration-state-change">Hỏi đáp có nguồn</a></li>
               <li><a href="data.html" class="hover:text-primary-strong transition-colors duration-state-change">Dữ liệu Darwin Core</a></li>
               <li><a href="institute.html" class="hover:text-primary-strong transition-colors duration-state-change">Giấy phép mở CC</a></li>
@@ -911,6 +911,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
 
   <script src="../js/data.js"></script>
+  <script src="../js/scale-engine.js"></script>
   <script src="../js/illustrations.js"></script>
   <script src="../js/roles.js"></script>
   <script src="../js/wiki-store.js"></script>

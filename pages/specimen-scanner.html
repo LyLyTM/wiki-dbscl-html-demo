@@ -63,7 +63,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link rel="stylesheet" href="../css/stitch-bridge.css">
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
-  <a href="#main-content" class="skip sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 ds-btn ds-btn-sm">Bỏ qua đến nội dung chính</a>
+  <a href="#main-content" class="skip sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 ds-btn ds-btn-sm skip-link">Bỏ qua đến nội dung chính</a>
 
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
     <div class="max-w-[1360px] mx-auto px-4 sm:px-xl h-[68px] flex items-center justify-between gap-4">
@@ -105,7 +105,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <p class="font-body text-body-md text-on-surface-muted max-w-[780px]">Soi cấu trúc giải phẫu SVG độ phân giải vector kèm thước đo milimét, bấm vào từng điểm mốc hotspot và kiểm định giá trị đo theo ngưỡng chuẩn ValidRange của phòng tiêu bản.</p>
         </div>
         <div class="flex flex-wrap items-center gap-sm shrink-0">
-          <a href="dichotomous-key.html" class="ds-btn ds-btn-outline ds-btn-sm">Khóa lưỡng phân</a>
+          <a href="taxonomy.html#key" class="ds-btn ds-btn-outline ds-btn-sm">Khóa lưỡng phân</a>
           <a href="herbarium-detail.html" class="ds-btn ds-btn-sm">Hồ sơ tiêu bản</a>
         </div>
       </div>
@@ -193,8 +193,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="flex flex-col gap-sm">
             <h3 class="font-body text-label-lg text-on-surface font-medium">Định danh</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
-              <li><a href="dichotomous-key.html" class="hover:text-primary-strong">Khóa lưỡng phân</a></li>
-              <li><a href="species-lifestage.html" class="hover:text-primary-strong">Vòng đời</a></li>
+              <li><a href="taxonomy.html#key" class="hover:text-primary-strong">Khóa lưỡng phân</a></li>
+              <li><a href="species.html#sec-lifecycle" class="hover:text-primary-strong">Vòng đời</a></li>
               <li><a href="compare.html" class="hover:text-primary-strong">So sánh loài</a></li>
             </ul>
           </div>
@@ -209,7 +209,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="flex flex-col gap-sm">
             <h3 class="font-body text-label-lg text-on-surface font-medium">Dữ liệu</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
-              <li><a href="media-gallery.html" class="hover:text-primary-strong">Media SD-4</a></li>
+              <li><a href="media-library.html" class="hover:text-primary-strong">Media SD-4</a></li>
               <li><a href="species.html" class="hover:text-primary-strong">Hồ sơ loài</a></li>
               <li><a href="../index.html" class="hover:text-primary-strong">Trang chủ</a></li>
             </ul>
@@ -220,6 +220,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </footer>
 
   <script src="../js/data.js"></script>
+  <script src="../js/scale-engine.js"></script>
   <script src="../js/illustrations.js"></script>
   <script src="../js/roles.js"></script>
   <script src="../js/wiki-store.js"></script>

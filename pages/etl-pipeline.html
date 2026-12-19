@@ -63,7 +63,7 @@ globalThis.tailwind.config = {
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
-  <a href="#main-content" class="skip">Bỏ qua đến nội dung chính</a>
+  <a href="#main-content" class="skip skip-link">Bỏ qua đến nội dung chính</a>
 
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
     <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 h-[68px] flex items-center justify-between gap-4">
@@ -74,8 +74,8 @@ globalThis.tailwind.config = {
       <nav aria-label="Điều hướng chính" class="hidden lg:flex items-center gap-6">
         <a href="data.html" class="text-sm text-on-surface-muted hover:text-on-surface">Darwin Core</a>
         <a href="etl-pipeline.html" class="text-sm text-primary-strong font-semibold" aria-current="page">Đường ống ETL</a>
-        <a href="data-quality-audit.html" class="text-sm text-on-surface-muted hover:text-on-surface">Kiểm kê chất lượng</a>
-        <a href="storage-cdn.html" class="text-sm text-on-surface-muted hover:text-on-surface">SeaweedFS</a>
+        <a href="data-quality.html" class="text-sm text-on-surface-muted hover:text-on-surface">Kiểm kê chất lượng</a>
+        <a href="backup.html" class="text-sm text-on-surface-muted hover:text-on-surface">SeaweedFS</a>
         <a href="thesis-showcase.html" class="text-sm text-on-surface-muted hover:text-on-surface">Bảo vệ IN4211</a>
       </nav>
       <div class="flex items-center gap-2 shrink-0">
@@ -103,7 +103,7 @@ globalThis.tailwind.config = {
             <p class="text-sm sm:text-base text-on-surface-muted">Chu trình trích xuất 35.052 bản ghi từ GBIF/GloBI/IUCN, đối chiếu danh pháp C17 cho 2.000 loài trọng điểm, nạp 46.157 thực thể vào PostgreSQL 16 (48 bảng), nén Apache Parquet + pgvector và xuất bản bộ dữ liệu mở Darwin Core Archive.</p>
             <div class="flex flex-wrap gap-2 mt-2">
               <button id="etl-run-sim-btn" type="button" class="ds-btn">Mô phỏng chạy 5 chặng ETL</button>
-              <a href="dataset-builder.html" class="ds-btn ds-btn--secondary">Mở Trình đóng gói Dataset</a>
+              <a href="data.html" class="ds-btn ds-btn--secondary">Mở Trình đóng gói Dataset</a>
             </div>
           </div>
           <img src="../assets/stitch/p08_c_y_ph_n_lo_i_si_u_d_li_u_phan_loai_biosphere_wiki_bscl/image_2.png" alt="Minh họa đường ống khai phá dữ liệu sinh học ĐBSCL" class="w-full md:w-[240px] h-[140px] object-cover rounded-xl border border-outline shrink-0">
@@ -135,15 +135,16 @@ globalThis.tailwind.config = {
         </div>
       </div>
       <div class="flex flex-wrap gap-4 text-xs text-on-surface-muted">
-        <a href="data-quality-audit.html" class="hover:text-primary-strong">Kiểm kê chất lượng</a>
+        <a href="data-quality.html" class="hover:text-primary-strong">Kiểm kê chất lượng</a>
         <a href="schema-explorer.html" class="hover:text-primary-strong">48 Bảng PostgreSQL</a>
-        <a href="about-sitemap.html" class="hover:text-primary-strong">Sitemap hệ thống</a>
+        <a href="atlas.html" class="hover:text-primary-strong">Sơ đồ Atlas hệ thống</a>
       </div>
     </div>
   </footer>
 
   <div id="platform-live-region" class="sr-only" aria-live="polite"></div>
   <script src="../js/data.js"></script>
+  <script src="../js/scale-engine.js"></script>
   <script src="../js/roles.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/wiki-store.js"></script>

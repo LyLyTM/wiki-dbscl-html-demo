@@ -296,7 +296,8 @@
             if (!window.WIKI_STORE) return;
             var res = window.WIKI_STORE.toggleWatchlist(watchKey);
             if (res && res.ok) {
-              toast(res.added ? 'Đã thêm vào Watchlist' : 'Đã bỏ khỏi Watchlist', ne.name + ' (' + res.count + '/50 loài).');
+              var cnt = Array.isArray(res.watchlist) ? res.watchlist.length : 0;
+              toast(res.added ? 'Đã thêm vào Watchlist' : 'Đã bỏ khỏi Watchlist', ne.name + ' (' + cnt + '/50 loài).');
               render();
             } else if (res && res.error) toast('Thông báo', res.error, true);
           }
@@ -478,6 +479,7 @@
                   if (!window.WIKI_STORE) return;
                   var r = window.WIKI_STORE.toggleWatchlist(sp.id);
                   if (r && r.ok) { toast(r.added ? 'Đã thêm Watchlist' : 'Đã bỏ Watchlist', sp.name); render(); }
+                  else if (r && r.error) toast('Thông báo', r.error, true);
                 }
               }, [iconNode('shield', 16), el('span', { text: watched ? 'Đang theo dõi' : 'Theo dõi loài' })])
             ])
@@ -594,17 +596,20 @@
         var visible = window.WIKI_STORE ? window.WIKI_STORE.getVisibleObservations(getRole()) : [];
         var list = visible.filter(function (o) { return sources.includes(o.province); });
         if (!list.length) {
-          obsList.appendChild(el('p', { className: 'text-label-sm text-on-surface-muted', text: 'Chưa có quan sát SD-2 ĐãDuyệt tại ' + prov + ' ở vai trò hiện tại.' }));
+          obsList.appendChild(el('p', { className: 'text-label-sm text-on-surface-muted', text: 'Chưa có quan sát SD-2 đã duyệt tại ' + prov + ' ở vai trò hiện tại.' }));
         } else {
           list.forEach(function (o) {
             var c = window.WIKI_STORE ? window.WIKI_STORE.maskCoordinates(o, getRole()) : { label: o.lat + ', ' + o.lng, blurred: o.sensitiveBlurred };
+            var stLabel = (window.WIKI_STORE && typeof window.WIKI_STORE.getStatusLabel === 'function')
+              ? window.WIKI_STORE.getStatusLabel(o.status)
+              : o.status;
             obsList.appendChild(el('a', {
               href: 'observation-detail.html?id=' + encodeURIComponent(o.id),
               className: 'p-2.5 rounded-lg border border-outline bg-surface-2 flex flex-col gap-1 hover:border-primary'
             }, [
               el('div', { className: 'flex items-center justify-between gap-2' }, [
                 el('strong', { className: 'text-label-lg text-on-surface', text: o.speciesName + ' · ' + o.province + ' cũ (' + o.code + ')' }),
-                el('span', { className: 'ds-badge ds-badge--mono', text: o.status })
+                el('span', { className: 'ds-badge ds-badge--mono', text: stLabel })
               ]),
               el('span', { className: 'font-mono text-mono-sm tabular-nums ' + (c.blurred ? 'text-error' : 'text-on-surface-muted'), text: c.label })
             ]));
@@ -1044,7 +1049,10 @@
         }
         wBtn.addEventListener('click', function () {
           var res = window.WIKI_STORE.toggleWatchlist(spId);
-          if (res && res.ok) toast(res.added ? 'Đã thêm Watchlist' : 'Đã bỏ Watchlist', spId + ' (' + res.count + '/50)');
+          if (res && res.ok) {
+            var wlCnt = Array.isArray(res.watchlist) ? res.watchlist.length : 0;
+            toast(res.added ? 'Đã thêm Watchlist' : 'Đã bỏ Watchlist', spId + ' (' + wlCnt + '/50)');
+          } else if (res && res.error) toast('Thông báo', res.error, true);
           syncSpWatch();
         });
         anchor.appendChild(wBtn);
@@ -1137,7 +1145,10 @@
           btn.dataset.watchBound = '1';
           btn.addEventListener('click', function () {
             var res = window.WIKI_STORE.toggleWatchlist(spId);
-            if (res && res.ok) toast(res.added ? 'Đã thêm Watchlist' : 'Đã bỏ Watchlist', spId + ' (' + res.count + '/50)');
+            if (res && res.ok) {
+              var wlCnt = Array.isArray(res.watchlist) ? res.watchlist.length : 0;
+              toast(res.added ? 'Đã thêm Watchlist' : 'Đã bỏ Watchlist', spId + ' (' + wlCnt + '/50)');
+            } else if (res && res.error) toast('Thông báo', res.error, true);
             paintWatchBtn();
           });
           window.addEventListener('wiki:storechange', paintWatchBtn);

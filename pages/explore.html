@@ -105,7 +105,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link rel="stylesheet" href="../css/stitch-bridge.css">
 </head>
 <body class="bg-surface text-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
-  <a href="#catalog" class="skip sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 ds-btn ds-btn-sm">Bỏ qua đến nội dung chính</a>
+  <a href="#catalog" class="skip sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 ds-btn ds-btn-sm skip-link">Bỏ qua đến nội dung chính</a>
 
   <!-- Shell Header (Đồng nhất với PortfolioLanding) -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
@@ -650,7 +650,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span class="font-mono text-mono-sm text-primary-strong uppercase">Mở rộng quy trình nghiên cứu</span>
             <h2 class="font-headline text-headline-md text-on-surface">Phân hệ liên kết chuyên sâu (P49–P80)</h2>
           </div>
-          <a href="about-sitemap.html" class="ds-btn ds-btn-ghost ds-btn-sm">Xem tất cả các trang →</a>
+          <a href="atlas.html" class="ds-btn ds-btn-ghost ds-btn-sm">Xem tất cả các trang →</a>
         </div>
         <div class="bento-grid">
           <article class="bento-card flex flex-col justify-between gap-3">
@@ -662,7 +662,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <h3 class="font-headline text-title-lg text-on-surface">Sinh thái học 4 trục</h3>
               <p class="font-body text-body-md text-on-surface-muted">Ngưỡng độ mặn, pH, nhiệt độ và mạng cây ký chủ – thiên địch ĐBSCL.</p>
             </div>
-            <a href="species-ecology.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Mở hồ sơ sinh thái →</a>
+            <a href="species.html#sec-ecology" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Mở hồ sơ sinh thái →</a>
           </article>
           <article class="bento-card flex flex-col justify-between gap-3">
             <div class="flex flex-col gap-1.5">
@@ -673,7 +673,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <h3 class="font-headline text-title-lg text-on-surface">Đặc trưng Giai đoạn sống</h3>
               <p class="font-body text-body-md text-on-surface-muted">Tra cứu hình thái EAV theo Trứng, Ấu trùng, Nhộng, Trưởng thành.</p>
             </div>
-            <a href="species-lifestage.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Xem vòng đời FR-68 →</a>
+            <a href="species.html#sec-lifecycle" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Xem vòng đời FR-68 →</a>
           </article>
           <article class="bento-card flex flex-col justify-between gap-3">
             <div class="flex flex-col gap-1.5">
@@ -732,7 +732,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="flex flex-col gap-sm">
             <h3 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
-              <li><a href="identify.html" class="hover:text-primary-strong transition-colors duration-state-change">Nhận diện bằng ảnh</a></li>
+              <li><a href="ask.html#vision" class="hover:text-primary-strong transition-colors duration-state-change">Nhận diện bằng ảnh</a></li>
               <li><a href="ask.html" class="hover:text-primary-strong transition-colors duration-state-change">Hỏi đáp có nguồn</a></li>
               <li><a href="data.html" class="hover:text-primary-strong transition-colors duration-state-change">Dữ liệu Darwin Core</a></li>
               <li><a href="institute.html" class="hover:text-primary-strong transition-colors duration-state-change">Giấy phép mở CC</a></li>
@@ -771,6 +771,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
 
   <script src="../js/data.js"></script>
+  <script src="../js/scale-engine.js"></script>
   <script src="../js/illustrations.js"></script>
   <script src="../js/roles.js"></script>
   <script src="../js/wiki-store.js"></script>

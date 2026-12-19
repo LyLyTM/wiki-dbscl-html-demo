@@ -88,7 +88,7 @@ globalThis.tailwind.config = {
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
-  <a href="#main-content" class="skip">Bỏ qua đến nội dung chính</a>
+  <a href="#main-content" class="skip skip-link">Bỏ qua đến nội dung chính</a>
 
   <!-- Shell Header -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
@@ -140,7 +140,7 @@ globalThis.tailwind.config = {
         <p id="notfound-path-pill" hidden class="mt-xs px-md py-xs rounded-full bg-surface border border-outline font-mono text-mono-sm text-on-surface-muted"></p>
       </div>
 
-      <!-- Gợi ý tìm kiếm nhanh & lối tắt Sitemap -->
+      <!-- Gợi ý tìm kiếm nhanh & lối tắt Sơ đồ Atlas -->
       <form action="explore.html" method="get" class="w-full max-w-[520px] flex flex-col sm:flex-row gap-sm">
         <label for="notfound-search-input" class="sr-only">Tìm kiếm loài hoặc trang</label>
         <input id="notfound-search-input" name="q" type="search" placeholder="Tìm nhanh loài (Rầy nâu, Nhện sói, Đước đôi...)" class="ds-input flex-1 text-sm">
@@ -155,11 +155,11 @@ globalThis.tailwind.config = {
         <a href="explore.html?q=Rầy%20nâu" class="ds-chip min-h-[36px] text-xs">Rầy nâu</a>
         <a href="explore.html?q=Nhện%20sói" class="ds-chip min-h-[36px] text-xs">Nhện sói</a>
         <a href="explore.html?q=Đạo%20ôn" class="ds-chip min-h-[36px] text-xs">Đạo ôn</a>
-        <a href="documents.html" class="ds-chip min-h-[36px] text-xs">Thư viện DOI</a>
+        <a href="references.html" class="ds-chip min-h-[36px] text-xs">Thư viện DOI</a>
       </div>
 
       <div class="flex flex-wrap items-center justify-center gap-sm pt-xs">
-        <a href="about-sitemap.html" class="ds-btn">
+        <a href="atlas.html" class="ds-btn">
           Sơ đồ trang trang
         </a>
         <a href="atlas.html" class="ds-btn ds-btn-secondary">
@@ -205,7 +205,7 @@ globalThis.tailwind.config = {
           <div class="flex flex-col gap-sm">
             <h3 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
-              <li><a href="identify.html" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
+              <li><a href="ask.html#vision" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
               <li><a href="ask.html" class="hover:text-primary-strong">Hỏi đáp có nguồn</a></li>
               <li><a href="data.html" class="hover:text-primary-strong">Dữ liệu Darwin Core</a></li>
               <li><a href="atlas.html" class="hover:text-primary-strong">Sơ đồ Atlas hệ thống</a></li>
@@ -240,6 +240,7 @@ globalThis.tailwind.config = {
   </footer>
 
   <script src="../js/data.js"></script>
+  <script src="../js/scale-engine.js"></script>
   <script src="../js/roles.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>

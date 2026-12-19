@@ -67,6 +67,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+  <a href="#main-content" class="skip skip-link">Bỏ qua đến nội dung chính</a>
   <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-md focus:py-xs focus:rounded focus:bg-primary focus:text-on-primary">Chuyển tới nội dung chính</a>
 
   <header class="sticky top-0 z-30 glass-nav border-b border-outline no-print">
@@ -158,7 +159,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <h3 class="font-body text-label-lg text-on-surface font-medium">Cộng đồng</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li><a href="collections.html" class="hover:text-primary-strong">Bộ sưu tập</a></li>
-              <li><a href="watchlist.html" class="hover:text-primary-strong">Theo dõi loài</a></li>
+              <li><a href="collections.html#tab-watchlist" class="hover:text-primary-strong">Theo dõi loài</a></li>
               <li><a href="field-notebook.html" class="hover:text-primary-strong">Sổ tay thực địa</a></li>
               <li><a href="community.html" class="hover:text-primary-strong">Cộng đồng</a></li>
             </ul>
@@ -166,8 +167,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="flex flex-col gap-sm">
             <h3 class="font-body text-label-lg text-on-surface font-medium">Học tập</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
-              <li><a href="game.html" class="hover:text-primary-strong">Game nhận diện</a></li>
-              <li><a href="quiz-1000.html" class="hover:text-primary-strong">Ngân hàng 1000 câu</a></li>
+              <li><a href="learn.html#tab-game" class="hover:text-primary-strong">Game nhận diện</a></li>
+              <li><a href="learn.html#tab-quiz-1000" class="hover:text-primary-strong">Ngân hàng 1000 câu</a></li>
               <li><a href="editorial.html" class="hover:text-primary-strong">Tạp chí Mekong</a></li>
               <li><a href="learn.html" class="hover:text-primary-strong">Học tập &amp; Thuật ngữ</a></li>
             </ul>
@@ -182,6 +183,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </footer>
 
   <script src="../js/data.js"></script>
+  <script src="../js/scale-engine.js"></script>
   <script src="../js/illustrations.js"></script>
   <script src="../js/roles.js"></script>
   <script src="../js/manifest.js"></script>

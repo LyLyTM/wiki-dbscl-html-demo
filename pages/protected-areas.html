@@ -89,7 +89,7 @@ globalThis.tailwind.config = {
 <style>.skip{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}.skip:focus{left:8px;top:8px;width:auto;height:auto;padding:10px 16px;z-index:99;background:#0D6847;color:#FFFFFF;border-radius:8px}</style><meta name="description" content="Tràm Chim, U Minh Thượng, Đất Mũi, Lung Ngọc Hoàng, Phú Quốc.">
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
-  <a href="#main-content" class="skip">Bỏ qua đến nội dung chính</a>
+  <a href="#main-protected" class="skip skip-link">Bỏ qua đến nội dung chính</a>
 
   <!-- Shell Header -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
@@ -128,7 +128,7 @@ globalThis.tailwind.config = {
       <h1 class="mt-sm font-headline text-headline-lg text-on-surface text-balance">Khu bảo tồn &amp; vườn quốc gia</h1>
       <p class="mt-md max-w-[68ch] font-body text-body-lg text-on-surface-muted text-pretty">Bảy lá phổi xanh tiêu biểu của đồng bằng: đồng cỏ lũ Tràm Chim – Láng Sen, rừng tràm than bùn U Minh Thượng – U Minh Hạ, rừng ngập mặn Mũi Cà Mau, vùng trũng phèn Lung Ngọc Hoàng và rừng đảo Phú Quốc. Tọa độ loài quý hiếm trong các khu này được làm mờ 5×5 km khi hiển thị công khai (BR-02).</p>
       <div class="mt-lg flex flex-wrap gap-sm">
-        <a href="province-atlas.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg transition-colors">Atlas 2026</a>
+        <a href="map.html#atlas-main" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg transition-colors">Atlas 2026</a>
         <a href="salinity-climate.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-surface-card border border-outline text-on-surface hover:border-primary font-body text-label-lg transition-colors">Xâm nhập mặn &amp; pH</a>
         <a href="habitat.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-surface-card border border-outline text-on-surface hover:border-primary font-body text-label-lg transition-colors">Sinh cảnh ĐBSCL</a>
       </div>
@@ -185,7 +185,7 @@ globalThis.tailwind.config = {
           <div class="flex flex-col gap-sm">
             <h3 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
-              <li><a href="identify.html" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
+              <li><a href="ask.html#vision" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
               <li><a href="ask.html" class="hover:text-primary-strong">Hỏi đáp có nguồn</a></li>
               <li><a href="data.html" class="hover:text-primary-strong">Dữ liệu Darwin Core</a></li>
               <li><a href="atlas.html" class="hover:text-primary-strong">Sơ đồ Atlas hệ thống</a></li>
@@ -220,6 +220,7 @@ globalThis.tailwind.config = {
   </footer>
 
   <script src="../js/data.js"></script>
+  <script src="../js/scale-engine.js"></script>
   <script src="../js/illustrations.js"></script>
   <script src="../js/roles.js"></script>
   <script src="../js/wiki-store.js"></script>

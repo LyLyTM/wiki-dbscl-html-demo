@@ -1,4 +1,4 @@
-// Validate the static routing table, 2-domain / 8-group hierarchy & 41-role catalog.
+// Validate the static routing table, 5-plane / 10-group Multi-Plane hierarchy & 41-role catalog.
 // --docs refreshes docs/PAGE-FUNCTION-ROLE-MAP.md from runtime truth.
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
@@ -20,12 +20,13 @@ const wiki = window.WIKI_MANIFEST;
 const roleApi = window.WIKI_ROLES;
 const pages = wiki.Pages;
 
-// Kiểm chứng cấu trúc 2 Phân hệ & 8 Nhóm con
-assert.ok(Array.isArray(wiki.MENU_DOMAINS) && wiki.MENU_DOMAINS.length === 2, 'MENU_DOMAINS must have 2 domains');
-assert.equal(wiki.MENU_GROUPS.length, 8, 'MENU_GROUPS must have 8 groups');
+// Kiểm chứng cấu trúc 5 Plane (Multi-Plane & Autonomous) & 10 Nhóm con
+const validPlanes = ['external', 'security', 'data', 'observability', 'control'];
+assert.ok(Array.isArray(wiki.MENU_DOMAINS) && wiki.MENU_DOMAINS.length === 5, 'MENU_DOMAINS must have 5 planes');
+assert.equal(wiki.MENU_GROUPS.length, 10, 'MENU_GROUPS must have 10 groups');
 for (const p of pages) {
   assert.ok(wiki.MENU_GROUPS.includes(p.menuGroup), `invalid menuGroup on ${p.code}: ${p.menuGroup}`);
-  assert.ok(p.domain === 'user' || p.domain === 'system', `missing domain on ${p.code}`);
+  assert.ok(validPlanes.includes(p.domain), `invalid plane domain on ${p.code}: ${p.domain}`);
 }
 
 // Kiểm chứng hệ 41 Role (29 USER + 12 SYSTEM)
@@ -102,14 +103,14 @@ if (process.argv.includes('--docs')) {
   roleLines.push('---', '');
 
   const lines = [
-    '## 2. Danh mục '+pages.length+' trang theo 2 Phân hệ & 8 Nhóm',
+    '## 2. Danh mục '+pages.length+' trang theo 5 Plane (Multi-Plane & Autonomous) & 10 Nhóm',
     '',
     'Danh sách dưới đây lấy trực tiếp từ `WIKI_MANIFEST.MENU_DOMAINS` và `WIKI_MANIFEST.Pages`. Khi thử đổi quyền trong trình duyệt, hãy mở trang Sơ đồ Atlas (`P13`) hoặc Ma trận RBAC (`P36`) để xem quyền hiện tại.',
     ''
   ];
   for (const dom of wiki.MENU_DOMAINS) {
     const domPages = pages.filter(p => dom.groups.includes(p.menuGroup));
-    lines.push(`### Phân hệ ${dom.label} · ${domPages.length} trang (${dom.groups.length} nhóm)`, '');
+    lines.push(`### Plane ${dom.label} · ${domPages.length} trang (${dom.groups.length} nhóm)`, '');
     for (const group of dom.groups) {
       const items = pages.filter(p=>p.menuGroup===group).sort((a,b)=>a.order-b.order);
       lines.push(`#### ${group} · ${items.length} trang`, '',
@@ -120,6 +121,6 @@ if (process.argv.includes('--docs')) {
   }
   fs.writeFileSync(out, header.trimEnd() + '\n\n' + roleLines.join('\n') + lines.join('\n') + '\n' + old.slice(old.indexOf('## 3.')));
 }
-console.log('PASS', pages.length, 'unique pages across 2 domains / 8 groups + 41 roles (29 USER, 12 SYSTEM)');
+console.log('PASS', pages.length, 'unique pages across', wiki.MENU_DOMAINS.length, 'planes /', wiki.MENU_GROUPS.length, 'groups + 41 roles (29 USER, 12 SYSTEM)');
 
 

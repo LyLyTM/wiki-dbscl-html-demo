@@ -63,3 +63,24 @@ html[data-vp-short="1"] .pack-summary {position:static}
  #dataset-download {gap:32px}
  #pack-list {gap:16px}
 }
+
+/* Bảo đảm #tab-download luôn hiển thị Full-Width khi kích hoạt qua #hash */
+#tab-download:not([hidden]),
+#tab-download:target {
+ display:block !important;
+ width:100%;
+ min-width:0;
+}
+#tab-download #dataset-download {
+ display:grid;
+ width:100%;
+ min-width:0;
+}
+@media (pointer:coarse),(max-width:720px){
+ #dataset-download button,
+ #pack-selected button,
+ .pack-select button,
+ #pack-zip {
+  min-height:44px;
+ }
+}

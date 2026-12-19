@@ -1,15 +1,15 @@
 // =========================================================================
-// ASK STUDIO — Chatbox Đa Phương Thức kiểu Gemini Web + Camera/Video + Diễn đàn
+// ASK STUDIO — Trung tâm ChatBot (Chat AI + Nhận diện Ảnh/Video AI) & Diễn đàn
 // Tích hợp RAG có trích dẫn [1][2] (BR-02, BR-28), Chụp ảnh / Quay & Tải Video
 // kèm trích xuất khung hình Keyframes (Zero Base64) và Diễn đàn Cộng đồng ĐBSCL.
 // =========================================================================
 (function () {
   'use strict';
 
-  var root = document.getElementById('gem-workspace');
+  var root = document.getElementById('ask-workspace');
   if (!root) return;
 
-  var THREADS_KEY = 'wiki_gemini_threads_v1';
+  var THREADS_KEY = 'wiki_ask_threads_v1';
   var FORUM_KEY = 'wiki_ask_forum_v1';
 
   var SAMPLE_MEDIA = {
@@ -49,6 +49,17 @@
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
+  }
+
+  function sanitizeUrl(url, allowBlob) {
+    var raw = String(url || '').trim();
+    if (!raw) return 'references.html';
+    // Chặn protocol-relative URL (//...) và các scheme nguy hiểm
+    if (/^\/\//.test(raw)) return 'references.html';
+    if (/^(javascript|vbscript|data):/i.test(raw.replace(/[\s\u0000-\u001f]+/g, ''))) return 'references.html';
+    if (allowBlob && /^blob:/i.test(raw)) return raw;
+    if (/^https?:\/\//i.test(raw) || /^[a-zA-Z0-9._\-\/?=&#%]+$/.test(raw)) return raw;
+    return 'references.html';
   }
 
   function foldText(str) {
@@ -317,7 +328,7 @@
   // =========================================================================
   // 2. BỘ SUY LUẬN RAG + ĐA PHƯƠNG THỨC (ẢNH / VIDEO / TRÍCH DẪN DOI)
   // =========================================================================
-  function generateGeminiAnswer(promptText, attachment, modelId) {
+  function generateAskAnswer(promptText, attachment, modelId) {
     var cleanPrompt = String(promptText || '').trim();
     var qFold = foldText(cleanPrompt + ' ' + (attachment && attachment.detected ? attachment.detected.name + ' ' + attachment.detected.latin : ''));
     var citations = [];
@@ -389,7 +400,7 @@
       var ipm = (window.WIKI_IPM_PROTOCOLS || []).find(function (p) {
         return foldText(p.targetPest + ' ' + p.crop).indexOf(foldText(matchedSp.name)) !== -1;
       });
-      if (ipm || modelId === 'gemini-ipm') {
+      if (ipm || modelId === 'ipm-advisor') {
         if (ipm) {
           paragraphs.push('Phác đồ IPM khuyến nghị: Ngưỡng can thiệp ' + ipm.threshold + '. Biện pháp sinh học: ' + ipm.biological);
         } else {
@@ -426,7 +437,7 @@
     if (!citations.some(function (x) { return x.url === 'references.html'; })) {
       citations.push({ title: 'Kho tài liệu DOI & Khóa nhận dạng', url: 'references.html' });
     }
-    if (modelId === 'gemini-ipm' && !citations.some(function (x) { return x.url === 'ipm-advisor.html'; })) {
+    if (modelId === 'ipm-advisor' && !citations.some(function (x) { return x.url === 'ipm-advisor.html'; })) {
       citations.push({ title: 'Cố vấn Phòng trừ Tổng hợp IPM', url: 'ipm-advisor.html' });
     }
 
@@ -439,7 +450,7 @@
   }
 
   // =========================================================================
-  // 3. QUẢN LÝ PHIÊN CHATBOX GEMINI WEB
+  // 3. QUẢN LÝ PHIÊN CHAT AI
   // =========================================================================
   var defaultThreads = [
     {
@@ -462,7 +473,7 @@
         {
           role: 'ai',
           time: '09:15 · 14/03/2026',
-          modelId: 'gemini-rag',
+          modelId: 'biosphere-rag',
           paragraphs: [
             'Ở giai đoạn ấu trùng tuổi 3–4, Rầy nâu (Nilaparvata lugens) có màu nâu sẫm đồng nhất với vệt trắng mờ hình chữ V ngược ở đốt ngực; trong khi Rầy lưng trắng (Sogatella furcifera) có dải sọc trắng chạy dọc rõ nét giữa lưng ngực và bụng.',
             'Khi mật độ rầy dưới 1.500 con/m² và tỷ lệ Nhện sói (Pardosa pseudoannulata) đạt ≥ 1:5, khuyến cáo không phun thuốc phổ rộng để bảo tồn thiên địch tự nhiên.'
@@ -492,18 +503,18 @@
   }
 
   var chatState = {
-    activeThreadId: '', // Rỗng = màn hình chào cuộc trò chuyện mới kiểu Gemini Web
+    activeThreadId: '', // Rỗng = màn hình chào cuộc trò chuyện mới
     pendingAttachment: null,
-    modelId: 'gemini-rag'
+    modelId: 'biosphere-rag'
   };
 
-  var threadListEl = $('gem-thread-list');
-  var welcomeEl = $('gem-welcome');
-  var messagesEl = $('gem-messages');
-  var canvasEl = $('gem-canvas');
-  var inputEl = $('gem-input');
-  var attachTrayEl = $('gem-attach-tray');
-  var modelSelectEl = $('gem-model-select');
+  var threadListEl = $('ask-thread-list');
+  var welcomeEl = $('ask-welcome');
+  var messagesEl = $('ask-messages');
+  var canvasEl = $('ask-canvas');
+  var inputEl = $('ask-input');
+  var attachTrayEl = $('ask-attach-tray');
+  var modelSelectEl = $('ask-model-select');
 
   function sanitizeThreadsForStorage(list) {
     return list.slice(0, 12).map(function (th) {
@@ -527,7 +538,7 @@
             role: m.role,
             time: m.time,
             text: m.text || '',
-            modelId: m.modelId || 'gemini-rag',
+            modelId: (m.modelId === 'yolo-vision' || m.modelId === 'ipm-advisor' || m.modelId === 'biosphere-rag') ? m.modelId : 'biosphere-rag',
             paragraphs: m.paragraphs || [],
             citations: m.citations || [],
             vision: m.vision || null,
@@ -556,7 +567,7 @@
     threadListEl.replaceChildren();
     threads.forEach(function (th) {
       var row = document.createElement('div');
-      row.className = 'gem-thread-item' + (th.id === chatState.activeThreadId ? ' is-active' : '');
+      row.className = 'ask-thread-item' + (th.id === chatState.activeThreadId ? ' is-active' : '');
       row.setAttribute('role', 'button');
       row.setAttribute('tabindex', '0');
 
@@ -566,12 +577,12 @@
       icon.textContent = 'chat_bubble';
 
       var title = document.createElement('span');
-      title.className = 'gem-thread-title';
+      title.className = 'ask-thread-title';
       title.textContent = th.title;
 
       var delBtn = document.createElement('button');
       delBtn.type = 'button';
-      delBtn.className = 'gem-thread-del';
+      delBtn.className = 'ask-thread-del';
       delBtn.setAttribute('aria-label', 'Xóa cuộc trò chuyện ' + th.title);
       delBtn.innerHTML = '<span class="material-symbols-outlined text-[15px]" aria-hidden="true">close</span>';
       delBtn.addEventListener('click', function (e) {
@@ -602,23 +613,26 @@
   function renderMediaBlock(att) {
     if (!att) return '';
     if (!att.url) {
-      return '<div class="px-sm py-xs rounded bg-surface border border-outline font-mono text-mono-sm text-on-surface-muted">' +
-        '📎 Đã đính kèm tệp phiên trước: ' + escapeHtml(att.name) + ' (' + escapeHtml(att.meta || '') + ')</div>';
+      return '<div class="px-sm py-xs rounded bg-surface border border-outline font-mono text-mono-sm text-on-surface-muted flex items-center gap-xs">' +
+        '<span class="material-symbols-outlined text-[15px]" aria-hidden="true">attach_file</span>' +
+        '<span>Đã đính kèm tệp phiên trước: ' + escapeHtml(att.name) + ' (' + escapeHtml(att.meta || '') + ')</span></div>';
     }
-    var html = '<div class="gem-media-preview">';
+    var safeMediaUrl = sanitizeUrl(att.url, true);
+    var html = '<div class="ask-media-preview">';
     if (att.kind === 'video') {
-      html += '<video src="' + escapeHtml(att.url) + '" controls playsinline preload="metadata"></video>';
+      html += '<video src="' + escapeHtml(safeMediaUrl) + '" controls playsinline preload="metadata"></video>';
     } else {
-      html += '<img src="' + escapeHtml(att.url) + '" alt="' + escapeHtml(att.name) + '">';
+      html += '<img src="' + escapeHtml(safeMediaUrl) + '" alt="' + escapeHtml(att.name) + '">';
     }
+    var kindLabel = (att.kind === 'video' || att.kind === 'video-sim') ? '[Video] ' : '[Ảnh] ';
     html += '<div class="font-mono text-mono-sm text-on-surface-muted">' +
-      escapeHtml((att.kind === 'video' || att.kind === 'video-sim' ? '🎬 ' : '🖼️ ') + att.name + ' · ' + (att.meta || '')) +
+      escapeHtml(kindLabel + att.name + ' · ' + (att.meta || '')) +
       '</div>';
     if (Array.isArray(att.keyframes) && att.keyframes.length) {
-      html += '<div class="gem-keyframes-strip">' +
+      html += '<div class="ask-keyframes-strip">' +
         att.keyframes.map(function (kf) {
-          return '<div class="gem-keyframe-item">' +
-            '<img src="' + escapeHtml(kf.url) + '" alt="Khung hình ' + escapeHtml(kf.timeLabel) + '">' +
+          return '<div class="ask-keyframe-item">' +
+            '<img src="' + escapeHtml(sanitizeUrl(kf.url, true)) + '" alt="Khung hình ' + escapeHtml(kf.timeLabel) + '">' +
             '<span>' + escapeHtml(kf.timeLabel + ' · ' + kf.score) + '</span>' +
             '</div>';
         }).join('') +
@@ -646,23 +660,23 @@
     active.messages.forEach(function (msg, idx) {
       var wrap = document.createElement('article');
       if (msg.role === 'user') {
-        wrap.className = 'gem-msg gem-msg--user';
+        wrap.className = 'ask-msg ask-msg--user';
         wrap.innerHTML =
-          '<div class="gem-user-bubble">' +
+          '<div class="ask-user-bubble">' +
           renderMediaBlock(msg.attachment) +
           (msg.text ? '<div class="font-body text-body-lg text-on-surface whitespace-pre-wrap">' + escapeHtml(msg.text) + '</div>' : '') +
           '<span class="font-mono text-mono-sm text-on-surface-muted self-end">' + escapeHtml(msg.time || '') + '</span>' +
           '</div>';
       } else {
-        wrap.className = 'gem-msg gem-msg--ai';
-        var modelLabel = msg.modelId === 'gemini-vision'
+        wrap.className = 'ask-msg ask-msg--ai';
+        var modelLabel = msg.modelId === 'yolo-vision'
           ? 'YOLOv12 Vision & Video'
-          : (msg.modelId === 'gemini-ipm' ? 'Cố vấn IPM Đồng ruộng' : 'Biosphere RAG + DOI');
+          : (msg.modelId === 'ipm-advisor' ? 'Cố vấn IPM Đồng ruộng' : 'Biosphere RAG + DOI');
 
         var visionHtml = '';
         if (msg.vision) {
           visionHtml =
-            '<div class="gem-vision-card">' +
+            '<div class="ask-vision-card">' +
             '<div class="flex flex-col gap-0.5 min-w-0">' +
             '<span class="font-mono text-mono-sm text-primary-strong">' + escapeHtml(msg.vision.modeLabel) + '</span>' +
             '<div class="font-body text-title-md text-on-surface">' + escapeHtml(msg.vision.name) +
@@ -677,46 +691,46 @@
 
         var proseHtml = (msg.paragraphs || []).map(function (p, pIdx) {
           var citeSup = (pIdx === 0 && msg.citations && msg.citations[0])
-            ? ' <a href="' + escapeHtml(msg.citations[0].url) + '" class="font-mono text-mono-sm text-primary-strong underline">[1]</a>'
+            ? ' <a href="' + escapeHtml(sanitizeUrl(msg.citations[0].url, false)) + '" class="font-mono text-mono-sm text-primary-strong underline">[1]</a>'
             : (pIdx === 1 && msg.citations && msg.citations[1]
-              ? ' <a href="' + escapeHtml(msg.citations[1].url) + '" class="font-mono text-mono-sm text-primary-strong underline">[2]</a>'
+              ? ' <a href="' + escapeHtml(sanitizeUrl(msg.citations[1].url, false)) + '" class="font-mono text-mono-sm text-primary-strong underline">[2]</a>'
               : '');
           return '<p>' + escapeHtml(p) + citeSup + '</p>';
         }).join('');
 
         var citesHtml = (msg.citations || []).length
-          ? '<div class="gem-cite-row">' +
+          ? '<div class="ask-cite-row">' +
             msg.citations.map(function (c, cIdx) {
-              return '<a href="' + escapeHtml(c.url) + '" class="gem-cite-chip">' +
+              return '<a href="' + escapeHtml(sanitizeUrl(c.url, false)) + '" class="ask-cite-chip">' +
                 '<span>[' + (cIdx + 1) + ']</span><span class="truncate">' + escapeHtml(c.title) + '</span></a>';
             }).join('') +
             '</div>'
           : '';
 
         wrap.innerHTML =
-          '<div class="gem-ai-avatar" aria-hidden="true"><span class="material-symbols-outlined text-[18px]">auto_awesome</span></div>' +
-          '<div class="gem-ai-body">' +
+          '<div class="ask-ai-avatar" aria-hidden="true"><span class="material-symbols-outlined text-[18px]">auto_awesome</span></div>' +
+          '<div class="ask-ai-body">' +
           '<div class="flex flex-wrap items-center gap-xs">' +
-          '<strong class="font-body text-label-lg text-on-surface">Biosphere Gemini AI</strong>' +
+          '<strong class="font-body text-label-lg text-on-surface">Chat AI</strong>' +
           '<span class="px-xs py-0.5 rounded bg-primary/10 text-primary-strong font-mono text-mono-sm">' + escapeHtml(modelLabel) + '</span>' +
           '<span class="font-mono text-mono-sm text-on-surface-muted">' + escapeHtml(msg.time || '') + '</span>' +
           '</div>' +
           visionHtml +
-          '<div class="gem-ai-prose">' + proseHtml + '</div>' +
+          '<div class="ask-ai-prose">' + proseHtml + '</div>' +
           citesHtml +
-          '<div class="gem-msg-actions">' +
-          '<button type="button" data-gem-copy="' + idx + '" class="gem-act-btn"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">content_copy</span><span>Sao chép</span></button>' +
-          '<button type="button" data-gem-like="' + idx + '" class="gem-act-btn' + (msg.helpful ? ' is-active' : '') + '"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">thumb_up</span><span>' + (msg.helpful ? 'Đã ghi nhận' : 'Hữu ích') + '</span></button>' +
-          '<button type="button" data-gem-to-forum="' + idx + '" class="gem-act-btn"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">forum</span><span>Đăng hỏi Diễn đàn</span></button>' +
+          '<div class="ask-msg-actions">' +
+          '<button type="button" data-ask-copy="' + idx + '" class="ask-act-btn"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">content_copy</span><span>Sao chép</span></button>' +
+          '<button type="button" data-ask-like="' + idx + '" class="ask-act-btn' + (msg.helpful ? ' is-active' : '') + '"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">thumb_up</span><span>' + (msg.helpful ? 'Đã ghi nhận' : 'Hữu ích') + '</span></button>' +
+          '<button type="button" data-ask-to-forum="' + idx + '" class="ask-act-btn"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">forum</span><span>Đăng hỏi Diễn đàn</span></button>' +
           '</div>' +
           '</div>';
       }
       messagesEl.appendChild(wrap);
     });
 
-    messagesEl.querySelectorAll('[data-gem-copy]').forEach(function (btn) {
+    messagesEl.querySelectorAll('[data-ask-copy]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        var m = active.messages[Number(btn.dataset.gemCopy)];
+        var m = active.messages[Number(btn.dataset.askCopy)];
         if (!m) return;
         var text = (m.paragraphs || []).join('\n\n');
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -726,9 +740,9 @@
       });
     });
 
-    messagesEl.querySelectorAll('[data-gem-like]').forEach(function (btn) {
+    messagesEl.querySelectorAll('[data-ask-like]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        var m = active.messages[Number(btn.dataset.gemLike)];
+        var m = active.messages[Number(btn.dataset.askLike)];
         if (!m) return;
         m.helpful = !m.helpful;
         saveThreads();
@@ -736,9 +750,9 @@
       });
     });
 
-    messagesEl.querySelectorAll('[data-gem-to-forum]').forEach(function (btn) {
+    messagesEl.querySelectorAll('[data-ask-to-forum]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        var aiIdx = Number(btn.dataset.gemToForum);
+        var aiIdx = Number(btn.dataset.askToForum);
         var aiMsg = active.messages[aiIdx];
         var prevUser = aiIdx > 0 && active.messages[aiIdx - 1].role === 'user' ? active.messages[aiIdx - 1] : null;
         prefillForumFromChat(prevUser, aiMsg);
@@ -755,23 +769,23 @@
       return;
     }
     attachTrayEl.hidden = false;
-    var thumbSrc = (att.keyframes && att.keyframes[0] && att.keyframes[0].url) ? att.keyframes[0].url : att.url;
+    var thumbSrc = sanitizeUrl((att.keyframes && att.keyframes[0] && att.keyframes[0].url) ? att.keyframes[0].url : att.url, true);
     var mediaTag = att.kind === 'video'
-      ? '<video src="' + escapeHtml(att.url) + '" class="gem-attach-thumb" muted playsinline></video>'
-      : '<img src="' + escapeHtml(thumbSrc) + '" alt="" class="gem-attach-thumb">';
+      ? '<video src="' + escapeHtml(sanitizeUrl(att.url, true)) + '" class="ask-attach-thumb" muted playsinline></video>'
+      : '<img src="' + escapeHtml(thumbSrc) + '" alt="" class="ask-attach-thumb">';
 
     attachTrayEl.innerHTML =
-      '<div class="gem-attach-card">' +
+      '<div class="ask-attach-card">' +
       mediaTag +
       '<div class="flex flex-col min-w-0">' +
       '<span class="font-body text-label-sm font-medium text-on-surface truncate">' + escapeHtml(att.name) + '</span>' +
       '<span class="font-mono text-mono-sm text-primary-strong truncate">' + escapeHtml(att.meta || '') + '</span>' +
       '</div>' +
-      '<button type="button" id="gem-clear-attach" class="px-xs py-0.5 rounded hover:bg-surface text-on-surface-muted hover:text-error" aria-label="Gỡ tệp đính kèm">' +
+      '<button type="button" id="ask-clear-attach" class="px-xs py-0.5 rounded hover:bg-surface text-on-surface-muted hover:text-error" aria-label="Gỡ tệp đính kèm">' +
       '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span></button>' +
       '</div>';
 
-    var clr = $('gem-clear-attach');
+    var clr = $('ask-clear-attach');
     if (clr) {
       clr.addEventListener('click', function () {
         chatState.pendingAttachment = null;
@@ -817,9 +831,9 @@
     }
 
     var modelId = modelSelectEl ? modelSelectEl.value : chatState.modelId;
-    if (att && modelId === 'gemini-rag') {
-      modelId = 'gemini-vision';
-      if (modelSelectEl) modelSelectEl.value = 'gemini-vision';
+    if (att && modelId === 'biosphere-rag') {
+      modelId = 'yolo-vision';
+      if (modelSelectEl) modelSelectEl.value = 'yolo-vision';
     }
 
     var userMsg = {
@@ -830,7 +844,7 @@
     };
     active.messages.push(userMsg);
 
-    var aiReply = generateGeminiAnswer(text, att, modelId);
+    var aiReply = generateAskAnswer(text, att, modelId);
     active.messages.push({
       role: 'ai',
       time: nowTimeLabel(),
@@ -853,7 +867,7 @@
     }
   }
 
-  // Sự kiện khung Chatbox Gemini Web
+  // Sự kiện khung Chat AI
   if (inputEl) {
     inputEl.addEventListener('input', function () {
       inputEl.style.height = 'auto';
@@ -867,10 +881,10 @@
     });
   }
 
-  var sendBtn = $('gem-send-btn');
+  var sendBtn = $('ask-send-btn');
   if (sendBtn) sendBtn.addEventListener('click', function () { sendChatMessage(); });
 
-  var newChatBtn = $('gem-new-chat');
+  var newChatBtn = $('ask-new-chat');
   if (newChatBtn) {
     newChatBtn.addEventListener('click', function () {
       chatState.activeThreadId = '';
@@ -880,10 +894,10 @@
     });
   }
 
-  var toggleSidebarBtn = $('gem-toggle-sidebar');
+  var toggleSidebarBtn = $('ask-toggle-sidebar');
   if (toggleSidebarBtn) {
     toggleSidebarBtn.addEventListener('click', function () {
-      var sidebar = $('gem-sidebar');
+      var sidebar = $('ask-sidebar');
       if (window.innerWidth <= 960 && sidebar) {
         sidebar.classList.toggle('is-mobile-hidden');
       } else {
@@ -892,7 +906,7 @@
     });
   }
 
-  var exportMdBtn = $('gem-export-md');
+  var exportMdBtn = $('ask-export-md');
   if (exportMdBtn) {
     exportMdBtn.addEventListener('click', function () {
       var active = getActiveThread() || threads[0];
@@ -900,14 +914,14 @@
         notify('Chưa có nội dung hội thoại', 'Hãy gửi ít nhất một câu hỏi trước khi xuất Markdown.', true);
         return;
       }
-      var lines = ['# Hội thoại Biosphere Gemini AI — ' + active.title, ''];
+      var lines = ['# Hội thoại Chat AI — ' + active.title, ''];
       active.messages.forEach(function (m) {
         if (m.role === 'user') {
           lines.push('## Người dùng (' + (m.time || '') + ')');
           if (m.attachment) lines.push('- Đính kèm: `' + m.attachment.name + '` (' + (m.attachment.meta || '') + ')');
           lines.push(m.text || '');
         } else {
-          lines.push('## Biosphere Gemini AI (' + (m.time || '') + ')');
+          lines.push('## Chat AI (' + (m.time || '') + ')');
           (m.paragraphs || []).forEach(function (p) { lines.push(p, ''); });
           if (m.citations && m.citations.length) {
             lines.push('**Nguồn trích dẫn:** ' + m.citations.map(function (c, i) { return '[' + (i + 1) + '] ' + c.title + ' (' + c.url + ')'; }).join(' · '));
@@ -919,7 +933,7 @@
       var u = URL.createObjectURL(blob);
       var a = document.createElement('a');
       a.href = u;
-      a.download = 'biosphere-gemini-chat.md';
+      a.download = 'biosphere-chat-ai.md';
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -928,11 +942,11 @@
     });
   }
 
-  // Thẻ gợi ý trên màn hình chào Gemini
-  document.querySelectorAll('[data-gem-starter]').forEach(function (card) {
+  // Thẻ gợi ý trên màn hình chào Chat AI
+  document.querySelectorAll('[data-ask-starter]').forEach(function (card) {
     card.addEventListener('click', function () {
-      var prompt = card.getAttribute('data-gem-starter') || '';
-      var sampleKind = card.getAttribute('data-gem-sample') || '';
+      var prompt = card.getAttribute('data-ask-starter') || '';
+      var sampleKind = card.getAttribute('data-ask-sample') || '';
       if (sampleKind === 'video') {
         chatState.pendingAttachment = createSimulatedFieldVideoAttachment();
       } else if (sampleKind && SAMPLE_MEDIA[sampleKind]) {
@@ -943,11 +957,11 @@
   });
 
   // Nút tải Ảnh / tải Video / Mẫu Video thực địa trong thanh Omnibox
-  var imgFileIn = $('gem-image-input');
-  var vidFileIn = $('gem-video-input');
-  var btnUpImg = $('gem-upload-image-btn');
-  var btnUpVid = $('gem-upload-video-btn');
-  var btnSampleVid = $('gem-sample-video-btn');
+  var imgFileIn = $('ask-image-input');
+  var vidFileIn = $('ask-video-input');
+  var btnUpImg = $('ask-upload-image-btn');
+  var btnUpVid = $('ask-upload-video-btn');
+  var btnSampleVid = $('ask-sample-video-btn');
 
   if (btnUpImg && imgFileIn) {
     btnUpImg.addEventListener('click', function () { imgFileIn.click(); });
@@ -991,17 +1005,19 @@
   // =========================================================================
   // 4. MODAL CAMERA ĐA NĂNG: CHỤP ẢNH & QUAY VIDEO TRỰC TIẾP (MediaRecorder)
   // =========================================================================
-  var camModal = $('gem-cam-modal');
-  var camLiveVideo = $('gem-cam-live');
-  var camPreviewVideo = $('gem-cam-preview-video');
-  var camPreviewImg = $('gem-cam-preview-img');
-  var camStatusEl = $('gem-cam-status');
-  var camRecBadge = $('gem-cam-rec-badge');
-  var camSnapBtn = $('gem-cam-snap-btn');
-  var camRecBtn = $('gem-cam-rec-btn');
-  var camStopRecBtn = $('gem-cam-stop-btn');
-  var camUseBtn = $('gem-cam-use-btn');
-  var camFileFallbackIn = $('gem-cam-file-fallback');
+  var camModal = $('ask-cam-modal');
+  var camDialog = camModal ? camModal.querySelector('.ask-modal-dialog') : null;
+  var camCloseBtn = $('ask-cam-close-btn');
+  var camLiveVideo = $('ask-cam-live');
+  var camPreviewVideo = $('ask-cam-preview-video');
+  var camPreviewImg = $('ask-cam-preview-img');
+  var camStatusEl = $('ask-cam-status');
+  var camRecBadge = $('ask-cam-rec-badge');
+  var camSnapBtn = $('ask-cam-snap-btn');
+  var camRecBtn = $('ask-cam-rec-btn');
+  var camStopRecBtn = $('ask-cam-stop-btn');
+  var camUseBtn = $('ask-cam-use-btn');
+  var camFileFallbackIn = $('ask-cam-file-fallback');
 
   var modalState = {
     stream: null,
@@ -1010,8 +1026,25 @@
     recTimer: 0,
     recSeconds: 0,
     capturedAttachment: null,
-    targetConsumer: 'chat' // 'chat' | 'forum' | 'videolab'
+    targetConsumer: 'chat', // 'chat' | 'forum' | 'videolab'
+    lastFocus: null
   };
+
+  function getModalFocusable() {
+    var scope = camDialog || camModal;
+    if (!scope) return [];
+    var nodes = scope.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])');
+    var list = [];
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el.hidden || el.disabled) continue;
+      if (el.closest && el.closest('[hidden]')) continue;
+      var cs = window.getComputedStyle ? window.getComputedStyle(el) : null;
+      if (cs && (cs.display === 'none' || cs.visibility === 'hidden')) continue;
+      list.push(el);
+    }
+    return list;
+  }
 
   function stopModalCamera() {
     if (modalState.recTimer) {
@@ -1033,12 +1066,21 @@
   function closeCameraModal() {
     stopModalCamera();
     if (camModal) camModal.hidden = true;
+    // Khôi phục focus về phần tử đã mở modal
+    var prev = modalState.lastFocus;
+    modalState.lastFocus = null;
+    if (prev && typeof prev.focus === 'function') {
+      try { prev.focus(); } catch (_) {}
+    }
   }
 
   async function openCameraModal(consumer) {
     modalState.targetConsumer = consumer || 'chat';
     modalState.capturedAttachment = null;
     if (!camModal) return;
+    if (camModal.hidden) {
+      modalState.lastFocus = document.activeElement;
+    }
     camModal.hidden = false;
 
     if (camPreviewImg) camPreviewImg.hidden = true;
@@ -1049,6 +1091,14 @@
     if (camSnapBtn) camSnapBtn.disabled = true;
     if (camRecBtn) camRecBtn.disabled = true;
     if (camStatusEl) camStatusEl.textContent = 'Đang kết nối Camera thiết bị để chụp ảnh hoặc quay video…';
+
+    // Đặt focus vào nút đóng hoặc phần tử focusable đầu tiên trong dialog
+    var focusTarget = (camCloseBtn && !camCloseBtn.hidden && !camCloseBtn.disabled)
+      ? camCloseBtn
+      : getModalFocusable()[0];
+    if (focusTarget && typeof focusTarget.focus === 'function') {
+      try { focusTarget.focus(); } catch (_) {}
+    }
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       if (camStatusEl) {
@@ -1191,12 +1241,11 @@
     });
   }
 
-  var camOpenFromChat = $('gem-open-cam-modal');
+  var camOpenFromChat = $('ask-open-cam-modal');
   if (camOpenFromChat) {
     camOpenFromChat.addEventListener('click', function () { openCameraModal('chat'); });
   }
 
-  var camCloseBtn = $('gem-cam-close-btn');
   if (camCloseBtn) camCloseBtn.addEventListener('click', closeCameraModal);
   if (camModal) {
     camModal.addEventListener('click', function (e) {
@@ -1204,7 +1253,36 @@
     });
   }
 
-  var camPickFallbackBtn = $('gem-cam-pick-fallback-btn');
+  // Bẫy focus Tab/Shift+Tab và đóng modal bằng Escape theo chuẩn WCAG 2.2 AA
+  document.addEventListener('keydown', function (e) {
+    if (!camModal || camModal.hidden) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeCameraModal();
+      return;
+    }
+    if (e.key === 'Tab') {
+      var stops = getModalFocusable();
+      if (!stops.length) {
+        e.preventDefault();
+        return;
+      }
+      var first = stops[0];
+      var last = stops[stops.length - 1];
+      var scope = camDialog || camModal;
+      if (e.shiftKey) {
+        if (document.activeElement === first || !scope.contains(document.activeElement)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (document.activeElement === last || !scope.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
+
+  var camPickFallbackBtn = $('ask-cam-pick-fallback-btn');
   if (camPickFallbackBtn && camFileFallbackIn) {
     camPickFallbackBtn.addEventListener('click', function () { camFileFallbackIn.click(); });
     camFileFallbackIn.addEventListener('change', async function () {
@@ -1215,7 +1293,7 @@
     });
   }
 
-  var camSimBtn = $('gem-cam-sim-video-btn');
+  var camSimBtn = $('ask-cam-sim-video-btn');
   if (camSimBtn) {
     camSimBtn.addEventListener('click', function () {
       deliverAttachmentToConsumer(createSimulatedFieldVideoAttachment());
@@ -1241,8 +1319,8 @@
       : [{ url: att.url, timeLabel: '0.0s', score: det.confidence }];
 
     var playerHtml = att.kind === 'video'
-      ? '<video src="' + escapeHtml(att.url) + '" controls playsinline class="w-full max-h-56 rounded-lg bg-on-surface object-contain border border-outline"></video>'
-      : '<img src="' + escapeHtml(att.url) + '" alt="' + escapeHtml(att.name) + '" class="w-full max-h-56 rounded-lg object-cover border border-outline">';
+      ? '<video src="' + escapeHtml(sanitizeUrl(att.url, true)) + '" controls playsinline class="w-full max-h-56 rounded-lg bg-on-surface object-contain border border-outline"></video>'
+      : '<img src="' + escapeHtml(sanitizeUrl(att.url, true)) + '" alt="' + escapeHtml(att.name) + '" class="w-full max-h-56 rounded-lg object-cover border border-outline">';
 
     vLabOutput.innerHTML =
       '<div class="grid grid-cols-1 lg:grid-cols-12 gap-md items-start">' +
@@ -1251,20 +1329,20 @@
       '<span class="font-mono text-mono-sm text-on-surface-muted">' + escapeHtml(att.name + ' · ' + (att.meta || '')) + '</span>' +
       '</div>' +
       '<div class="lg:col-span-7 flex flex-col gap-sm min-w-0">' +
-      '<div class="gem-vision-card">' +
+      '<div class="ask-vision-card">' +
       '<div>' +
       '<span class="font-mono text-mono-sm text-primary-strong">KẾT QUẢ QUÉT KHUNG HÌNH YOLOv12</span>' +
       '<h3 class="font-headline text-title-lg text-on-surface">' + escapeHtml(det.name) + ' <em class="font-normal text-on-surface-muted">(' + escapeHtml(det.latin) + ')</em></h3>' +
       '</div>' +
       '<span class="px-sm py-xs rounded-full bg-primary text-on-primary font-mono text-mono-sm">' + escapeHtml(det.confidence) + '</span>' +
       '</div>' +
-      '<div class="gem-keyframes-strip">' +
+      '<div class="ask-keyframes-strip">' +
       frames.map(function (kf) {
-        return '<div class="gem-keyframe-item"><img src="' + escapeHtml(kf.url) + '" alt="Keyframe ' + escapeHtml(kf.timeLabel) + '"><span>' + escapeHtml(kf.timeLabel + ' · ' + kf.score) + '</span></div>';
+        return '<div class="ask-keyframe-item"><img src="' + escapeHtml(sanitizeUrl(kf.url, true)) + '" alt="Keyframe ' + escapeHtml(kf.timeLabel) + '"><span>' + escapeHtml(kf.timeLabel + ' · ' + kf.score) + '</span></div>';
       }).join('') +
       '</div>' +
       '<div class="flex flex-wrap gap-xs pt-xs">' +
-      '<button type="button" id="vlab-to-chat-btn" class="px-md py-xs min-h-9 rounded-full bg-primary text-on-primary hover:bg-primary-strong font-body text-label-sm">Đưa Video này vào Chat Gemini →</button>' +
+      '<button type="button" id="vlab-to-chat-btn" class="px-md py-xs min-h-9 rounded-full bg-primary text-on-primary hover:bg-primary-strong font-body text-label-sm">Đưa Video này vào Chat AI →</button>' +
       '<button type="button" id="vlab-to-forum-btn" class="px-md py-xs min-h-9 rounded-full bg-surface border border-outline hover:border-primary font-body text-label-sm text-on-surface">Đăng lên Diễn đàn nhờ định danh</button>' +
       '</div>' +
       '</div>' +
@@ -1429,6 +1507,7 @@
 
   var forumState = {
     category: 'all',
+    statusFilter: 'all',
     search: '',
     sort: 'newest',
     pendingAttachment: null
@@ -1462,10 +1541,10 @@
     }
     forumMediaPreviewEl.hidden = false;
     forumMediaPreviewEl.innerHTML =
-      '<div class="gem-attach-card">' +
+      '<div class="ask-attach-card">' +
       (att.kind === 'video'
-        ? '<video src="' + escapeHtml(att.url) + '" class="gem-attach-thumb" muted playsinline></video>'
-        : '<img src="' + escapeHtml(att.url) + '" alt="" class="gem-attach-thumb">') +
+        ? '<video src="' + escapeHtml(sanitizeUrl(att.url, true)) + '" class="ask-attach-thumb" muted playsinline></video>'
+        : '<img src="' + escapeHtml(sanitizeUrl(att.url, true)) + '" alt="" class="ask-attach-thumb">') +
       '<div class="flex flex-col min-w-0">' +
       '<span class="font-body text-label-sm font-medium text-on-surface truncate">' + escapeHtml(att.name) + '</span>' +
       '<span class="font-mono text-mono-sm text-primary-strong truncate">' + escapeHtml(att.meta || '') + '</span>' +
@@ -1489,11 +1568,11 @@
     var bodyIn = $('forum-body-input');
     var catIn = $('forum-category-input');
 
-    var qText = (userMsg && userMsg.text) ? userMsg.text : 'Thảo luận kết quả phân tích từ Biosphere Gemini AI';
+    var qText = (userMsg && userMsg.text) ? userMsg.text : 'Thảo luận kết quả phân tích từ Chat AI';
     var aiSummary = (aiMsg && aiMsg.paragraphs) ? aiMsg.paragraphs.join(' ') : '';
     if (titleIn) titleIn.value = qText.slice(0, 110);
     if (bodyIn) {
-      bodyIn.value = 'Câu hỏi gốc từ Chat AI: ' + qText + '\n\nPhân tích sơ bộ của Gemini RAG: ' + aiSummary + '\n\nNhờ các chuyên gia và cộng đồng ĐBSCL cho thêm ý kiến thực địa!';
+      bodyIn.value = 'Câu hỏi gốc từ Chat AI: ' + qText + '\n\nPhân tích sơ bộ của Chat AI RAG: ' + aiSummary + '\n\nNhờ các chuyên gia và cộng đồng ĐBSCL cho thêm ý kiến thực địa!';
     }
     if (catIn && userMsg && userMsg.attachment) {
       catIn.value = 'Nhờ định danh Ảnh/Video';
@@ -1510,15 +1589,22 @@
 
     var kpiTotal = $('forum-kpi-total');
     var kpiVerified = $('forum-kpi-verified');
+    var vCount = forumPosts.filter(function (p) { return p.status === 'Chuyên gia đã xác nhận'; }).length;
     if (kpiTotal) kpiTotal.textContent = forumPosts.length + ' chủ đề';
     if (kpiVerified) {
-      var vCount = forumPosts.filter(function (p) { return p.status === 'Chuyên gia đã xác nhận'; }).length;
       kpiVerified.textContent = vCount + ' đã xác nhận';
     }
+    var hubKpiForum = $('hub-kpi-forum');
+    var hubKpiVerified = $('hub-kpi-verified');
+    if (hubKpiForum) hubKpiForum.textContent = String(forumPosts.length);
+    if (hubKpiVerified) hubKpiVerified.textContent = vCount + ' đã chuyên gia xác nhận';
 
     var q = foldText(forumState.search);
     var filtered = forumPosts.filter(function (p) {
       if (forumState.category !== 'all' && p.category !== forumState.category) return false;
+      if (forumState.statusFilter === 'verified' && p.status !== 'Chuyên gia đã xác nhận') return false;
+      if (forumState.statusFilter === 'media' && !(p.media && p.media.url)) return false;
+      if (forumState.statusFilter === 'doi' && !p.doi) return false;
       if (q) {
         var hay = foldText(p.id + ' ' + p.title + ' ' + p.body + ' ' + p.category + ' ' + p.province + ' ' + p.author);
         if (hay.indexOf(q) === -1) return false;
@@ -1554,10 +1640,10 @@
 
       var mediaHtml = '';
       if (post.media && post.media.url) {
-        mediaHtml = '<div class="gem-media-preview">' +
+        mediaHtml = '<div class="ask-media-preview">' +
           (post.media.kind === 'video'
-            ? '<video src="' + escapeHtml(post.media.url) + '" controls playsinline preload="metadata"></video>'
-            : '<img src="' + escapeHtml(post.media.url) + '" alt="' + escapeHtml(post.title) + '">') +
+            ? '<video src="' + escapeHtml(sanitizeUrl(post.media.url, true)) + '" controls playsinline preload="metadata"></video>'
+            : '<img src="' + escapeHtml(sanitizeUrl(post.media.url, true)) + '" alt="' + escapeHtml(post.title) + '">') +
           '<span class="font-mono text-mono-sm text-on-surface-muted">' + escapeHtml(post.media.meta || post.media.name) + '</span>' +
           '</div>';
       }
@@ -1581,7 +1667,7 @@
         '<div class="flex flex-wrap items-center gap-xs">' +
         '<span class="px-sm py-0.5 rounded-full bg-surface border border-outline font-body text-label-sm text-primary-strong">' + escapeHtml(post.category) + '</span>' +
         '<span class="px-sm py-0.5 rounded-full font-mono text-mono-sm ' + statusCls + '">' + escapeHtml(post.status) + '</span>' +
-        '<span class="font-mono text-mono-sm text-on-surface-muted">📍 ' + escapeHtml(post.province) + '</span>' +
+        '<span class="font-mono text-mono-sm text-on-surface-muted inline-flex items-center gap-0.5"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">location_on</span>' + escapeHtml(post.province) + '</span>' +
         '</div>' +
         '<span class="font-mono text-mono-sm text-on-surface-muted">' + escapeHtml(post.id) + '</span>' +
         '</div>' +
@@ -1594,12 +1680,12 @@
         '</div>' +
         (post.doi ? '<div class="font-mono text-mono-sm text-primary-strong">Trích dẫn DOI: ' + escapeHtml(post.doi) + '</div>' : '') +
         '<div class="flex flex-wrap items-center gap-xs">' +
-        '<button type="button" data-forum-vote="' + escapeHtml(post.id) + '" class="gem-act-btn' + (post.voted ? ' is-active' : '') + '">' +
+        '<button type="button" data-forum-vote="' + escapeHtml(post.id) + '" class="ask-act-btn' + (post.voted ? ' is-active' : '') + '">' +
         '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">thumb_up</span>' +
         '<span class="tabular-nums">Đồng thuận (' + (post.votes || 0) + ')</span></button>' +
-        '<button type="button" data-forum-ask-ai="' + escapeHtml(post.id) + '" class="gem-act-btn">' +
+        '<button type="button" data-forum-ask-ai="' + escapeHtml(post.id) + '" class="ask-act-btn">' +
         '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_awesome</span>' +
-        '<span>Hỏi Gemini AI về bài này</span></button>' +
+        '<span>Hỏi Chat AI về bài này</span></button>' +
         '<span class="font-mono text-mono-sm text-on-surface-muted ml-auto">' + ((post.replies || []).length) + ' phản hồi</span>' +
         '</div>' +
         (repliesHtml ? '<div class="forum-reply-list">' + repliesHtml + '</div>' : '') +
@@ -1765,11 +1851,142 @@
     });
   }
 
-  window.addEventListener('wiki:ai-mode-change', function () {
+  // =========================================================================
+  // 7. HỢP NHẤT 2 NHÁNH: Sub-mode trong "ChatBot", Cầu nối Vision -> Chat AI & KPI Live
+  // =========================================================================
+  var currentSubMode = 'hybrid';
+  function applyChatbotSubmode(sub) {
+    currentSubMode = sub || 'hybrid';
+    var pAsk = $('panel-ai-ask');
+    var pId = $('panel-ai-identify');
+    var divider = $('hub-vision-divider');
+    if (pAsk) pAsk.hidden = currentSubMode === 'vision';
+    if (pId) pId.hidden = currentSubMode === 'chat';
+    if (divider) divider.hidden = currentSubMode !== 'hybrid';
+    document.querySelectorAll('[data-chatbot-sub]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-chatbot-sub') === currentSubMode));
+    });
+  }
+
+  document.querySelectorAll('[data-chatbot-sub]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      applyChatbotSubmode(btn.getAttribute('data-chatbot-sub') || 'hybrid');
+    });
+  });
+
+  function updateHubChatKpi() {
+    var kpiChats = $('hub-kpi-chats');
+    if (kpiChats) kpiChats.textContent = String(threads.length);
+  }
+
+  var origRenderChatAll = renderChatAll;
+  renderChatAll = function () {
+    origRenderChatAll();
+    updateHubChatKpi();
+  };
+
+  // Chip gợi ý nhanh phía trên Omnibox
+  document.querySelectorAll('.hub-quick-chip[data-quick-prompt]').forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      var q = chip.getAttribute('data-quick-prompt') || '';
+      if (!q) return;
+      if (currentSubMode === 'vision') applyChatbotSubmode('hybrid');
+      sendChatMessage(q);
+    });
+  });
+
+  // Bộ lọc nhanh trạng thái bên nhánh Diễn đàn
+  document.querySelectorAll('[data-forum-status]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      forumState.statusFilter = btn.getAttribute('data-forum-status') || 'all';
+      document.querySelectorAll('[data-forum-status]').forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b === btn));
+      });
+      renderForum();
+    });
+  });
+
+  // Nút nhảy nhanh giữa 2 nhánh từ sidebar Diễn đàn
+  var backToChatbotBtn = $('hub-back-chatbot-btn');
+  if (backToChatbotBtn) {
+    backToChatbotBtn.addEventListener('click', function () {
+      if (window.WIKI_AI_SWITCH_MODE) window.WIKI_AI_SWITCH_MODE('chatbot');
+      applyChatbotSubmode('hybrid');
+    });
+  }
+
+  // Cầu nối 1-click từ Kết quả Nhận diện Top-1 -> Chat AI & Diễn đàn
+  var top1ToChatBtn = $('ai-top1-to-chat');
+  if (top1ToChatBtn) {
+    top1ToChatBtn.addEventListener('click', function () {
+      var preview = $('ai-preview-img');
+      var name = ($('ai-top1-name') || {}).textContent || 'Rầy nâu';
+      var sci = ($('ai-top1-sci') || {}).textContent || 'Nilaparvata lugens';
+      var score = ($('ai-top1-score') || {}).textContent || '96,4%';
+      var src = preview ? preview.getAttribute('src') : SAMPLE_MEDIA.bph.url;
+      chatState.pendingAttachment = {
+        kind: 'image',
+        name: foldText(name).replace(/\s+/g, '-') + '.png',
+        url: src,
+        persistedUrl: String(src || '').indexOf('blob:') === 0 ? '' : src,
+        meta: 'Từ Nhận diện AI · ' + score,
+        detected: inferSpeciesFromFilename(name + ' ' + sci, 'bph')
+      };
+      if (window.WIKI_AI_SWITCH_MODE) window.WIKI_AI_SWITCH_MODE('chatbot');
+      if (currentSubMode === 'vision') applyChatbotSubmode('hybrid');
+      sendChatMessage('Phân tích chuyên sâu mẫu nhận diện ' + name + ' (' + sci + ', độ khớp ' + score + ') và khuyến nghị quản lý IPM tại ĐBSCL.');
+      var panelAskEl = $('panel-ai-ask');
+      if (panelAskEl && typeof panelAskEl.scrollIntoView === 'function') {
+        panelAskEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  }
+
+  var top1ToForumBtn = $('ai-top1-to-forum');
+  if (top1ToForumBtn) {
+    top1ToForumBtn.addEventListener('click', function () {
+      var preview = $('ai-preview-img');
+      var name = ($('ai-top1-name') || {}).textContent || 'Rầy nâu';
+      var sci = ($('ai-top1-sci') || {}).textContent || 'Nilaparvata lugens';
+      var score = ($('ai-top1-score') || {}).textContent || '96,4%';
+      var src = preview ? preview.getAttribute('src') : SAMPLE_MEDIA.bph.url;
+      forumState.pendingAttachment = {
+        kind: 'image',
+        name: foldText(name).replace(/\s+/g, '-') + '.png',
+        url: src,
+        persistedUrl: String(src || '').indexOf('blob:') === 0 ? '' : src,
+        meta: 'Mẫu từ Nhận diện AI · ' + score
+      };
+      renderForumPendingMedia();
+      if (window.WIKI_AI_SWITCH_MODE) window.WIKI_AI_SWITCH_MODE('forum');
+      if (forumComposeBox) forumComposeBox.hidden = false;
+      var titleIn = $('forum-title-input');
+      var bodyIn = $('forum-body-input');
+      var catIn = $('forum-category-input');
+      if (catIn) catIn.value = 'Nhờ định danh Ảnh/Video';
+      if (titleIn) titleIn.value = 'Nhờ kiểm chứng kết quả AI: ' + name + ' (' + score + ')';
+      if (bodyIn) bodyIn.value = 'Mô hình YOLOv12 gợi ý ' + name + ' (' + sci + ') với độ tin cậy ' + score + '. Nhờ chuyên gia và cộng đồng ĐBSCL đối chiếu thực địa!';
+      if (forumComposeBox && typeof forumComposeBox.scrollIntoView === 'function') {
+        forumComposeBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  }
+
+  window.addEventListener('wiki:ai-mode-change', function (ev) {
     closeCameraModal();
+    var m = ev && ev.detail ? ev.detail.mode : '';
+    if (m === 'identify') {
+      applyChatbotSubmode('vision');
+    } else if (m === 'ask' && currentSubMode === 'vision') {
+      applyChatbotSubmode('hybrid');
+    }
   });
 
   // Khởi chạy lần đầu
+  if (document.getElementById('panel-chatbot')) {
+    applyChatbotSubmode('hybrid');
+  }
   renderChatAll();
   renderForum();
+  updateHubChatKpi();
 })();

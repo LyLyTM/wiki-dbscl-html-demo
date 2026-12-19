@@ -105,6 +105,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+  <a href="#submit-obs" class="skip skip-link">Bỏ qua đến nội dung chính</a>
 
   <!-- Shell Header -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
@@ -310,7 +311,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <article class="bento-card justify-between min-w-0">
             <div class="flex flex-col gap-xs">
               <span class="ds-badge ds-badge--mono self-start">P54 · Danh sách quan sát</span>
-              <p class="font-body text-body-md text-on-surface-muted">Đối chiếu các bản ghi xuất hiện ĐãDuyệt và tạo bản ghi nháp SD-2.</p>
+              <p class="font-body text-body-md text-on-surface-muted">Đối chiếu các bản ghi xuất hiện Đã duyệt và tạo bản ghi nháp SD-2.</p>
             </div>
             <div class="pt-sm border-t border-outline">
               <a href="observations.html" class="ds-btn ds-btn-secondary ds-btn-sm">Xem Quan sát SD-2 →</a>
@@ -322,7 +323,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <p class="font-body text-body-md text-on-surface-muted">Tham khảo chuẩn góc chụp dorsal/lateral/ventral và dữ liệu âm thanh.</p>
             </div>
             <div class="pt-sm border-t border-outline">
-              <a href="media-gallery.html" class="ds-btn ds-btn-secondary ds-btn-sm">Xem Media SD-4 →</a>
+              <a href="media-library.html" class="ds-btn ds-btn-secondary ds-btn-sm">Xem Media SD-4 →</a>
             </div>
           </article>
           <article class="bento-card justify-between min-w-0">
@@ -369,7 +370,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="flex flex-col gap-sm">
             <h3 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
-              <li><a href="identify.html" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
+              <li><a href="ask.html#vision" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
               <li><a href="ask.html" class="hover:text-primary-strong">Hỏi đáp có nguồn</a></li>
               <li><a href="data.html" class="hover:text-primary-strong">Dữ liệu Darwin Core</a></li>
               <li><a href="api-portal.html" class="hover:text-primary-strong">Cổng API &amp; SDK</a></li>
@@ -404,6 +405,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </footer>
 
   <script src="../js/data.js"></script>
+  <script src="../js/scale-engine.js"></script>
   <script src="../js/illustrations.js"></script>
   <script src="../js/roles.js"></script>
   <script src="../js/manifest.js"></script>

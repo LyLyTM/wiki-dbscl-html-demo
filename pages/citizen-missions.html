@@ -66,7 +66,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
-  <a href="#main-content" class="skip">Chuyển tới nội dung chính</a>
+  <a href="#main-content" class="skip skip-link">Chuyển tới nội dung chính</a>
 
   <header class="sticky top-0 z-30 glass-nav border-b border-outline no-print">
     <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl h-[68px] flex items-center justify-between gap-md">
@@ -108,7 +108,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <p class="font-body text-body-md text-on-surface-muted text-balance max-w-[780px]">Tham gia chiến dịch cộng đồng theo mùa nước ĐBSCL, gửi quan sát thực địa vào hàng đợi 4 mắt BR-06 và tích lũy điểm vào Sổ cái Thành tựu.</p>
         </div>
         <div class="flex flex-wrap items-center gap-sm shrink-0">
-          <a href="field-expeditions.html" class="ds-btn ds-btn-secondary">Đoàn khảo sát thực địa</a>
+          <a href="field-trips.html" class="ds-btn ds-btn-secondary">Đoàn khảo sát thực địa</a>
           <a href="achievements.html" class="ds-btn">Bảng thành tựu (+10đ/loài)</a>
         </div>
       </div>
@@ -135,18 +135,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <h3 class="font-body text-label-lg text-on-surface font-medium">Khoa học công dân</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li><a href="citizen-missions.html" class="hover:text-primary-strong">Nhiệm vụ theo tuần</a></li>
-              <li><a href="field-expeditions.html" class="hover:text-primary-strong">Đoàn khảo sát</a></li>
-              <li><a href="peer-discussion.html" class="hover:text-primary-strong">Diễn đàn đồng thuận</a></li>
-              <li><a href="leaderboard-seasons.html" class="hover:text-primary-strong">BXH Mùa giải</a></li>
+              <li><a href="field-trips.html" class="hover:text-primary-strong">Đoàn khảo sát</a></li>
+              <li><a href="ask.html#forum" class="hover:text-primary-strong">Diễn đàn đồng thuận</a></li>
+              <li><a href="achievements.html" class="hover:text-primary-strong">BXH Mùa giải</a></li>
             </ul>
           </div>
           <div class="flex flex-col gap-sm">
             <h3 class="font-body text-label-lg text-on-surface font-medium">Nhà nông &amp; Giáo dục</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
-              <li><a href="farmer-portal.html" class="hover:text-primary-strong">Góc Nhà nông ĐBSCL</a></li>
+              <li><a href="ipm-advisor.html" class="hover:text-primary-strong">Góc Nhà nông ĐBSCL</a></li>
               <li><a href="school-curriculum.html" class="hover:text-primary-strong">Giáo án STEM</a></li>
-              <li><a href="game.html" class="hover:text-primary-strong">Mini-game nhận diện</a></li>
-              <li><a href="quiz-1000.html" class="hover:text-primary-strong">Ngân hàng 1000 câu</a></li>
+              <li><a href="learn.html#tab-game" class="hover:text-primary-strong">Mini-game nhận diện</a></li>
+              <li><a href="learn.html#tab-quiz-1000" class="hover:text-primary-strong">Ngân hàng 1000 câu</a></li>
             </ul>
           </div>
           <div class="flex flex-col gap-sm">
@@ -154,7 +154,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li><a href="research-grants.html" class="hover:text-primary-strong">Quỹ tài trợ</a></li>
               <li><a href="specimen-exchange.html" class="hover:text-primary-strong">Trao đổi tiêu bản</a></li>
-              <li><a href="mentor-network.html" class="hover:text-primary-strong">Mạng lưới cố vấn</a></li>
+              <li><a href="directory.html" class="hover:text-primary-strong">Mạng lưới cố vấn</a></li>
               <li><a href="impact-report.html" class="hover:text-primary-strong">Báo cáo tác động</a></li>
             </ul>
           </div>
@@ -164,7 +164,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <li><a href="achievements.html" class="hover:text-primary-strong">Thành tựu &amp; Huy hiệu</a></li>
               <li><a href="certificates.html" class="hover:text-primary-strong">Chứng nhận đóng góp</a></li>
               <li><a href="directory.html" class="hover:text-primary-strong">Danh bạ 13 tỉnh</a></li>
-              <li><a href="about-sitemap.html" class="hover:text-primary-strong">Sơ đồ hệ thống</a></li>
+              <li><a href="atlas.html" class="hover:text-primary-strong">Sơ đồ hệ thống</a></li>
             </ul>
           </div>
         </div>
@@ -177,6 +177,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </footer>
 
   <script src="../js/data.js"></script>
+  <script src="../js/scale-engine.js"></script>
   <script src="../js/illustrations.js"></script>
   <script src="../js/roles.js"></script>
   <script src="../js/manifest.js"></script>

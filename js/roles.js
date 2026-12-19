@@ -282,7 +282,7 @@
       groupId: 'institute_governance',
       label: 'Viện trưởng',
       baseTier: 'director',
-      description: 'Chủ thể vận hành tối cao, toàn quyền 149 trang & cấu hình Ma trận RBAC/ABAC.'
+      description: 'Chủ thể vận hành tối cao, toàn quyền 114 Siêu Trang & cấu hình Ma trận RBAC/ABAC.'
     }),
     makeRole({
       id: 'science_council',
@@ -718,7 +718,7 @@
     var details = document.createElement('details');
     var summary = document.createElement('summary');
     var sumSpan = document.createElement('span');
-    sumSpan.textContent = '⚙ Vai trò: ';
+    sumSpan.textContent = 'Vai trò: ';
     var sumStrong = document.createElement('strong');
     sumStrong.id = 'role-summary-label';
     sumStrong.textContent = activePersona.actorBadge + ' ' + activePersona.label;

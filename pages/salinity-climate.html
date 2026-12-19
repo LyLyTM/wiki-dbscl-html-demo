@@ -63,7 +63,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link rel="stylesheet" href="../css/stitch-bridge.css">
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
-  <a href="#main-content" class="skip sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 ds-btn ds-btn-sm">Bỏ qua đến nội dung chính</a>
+  <a href="#main-content" class="skip sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 ds-btn ds-btn-sm skip-link">Bỏ qua đến nội dung chính</a>
 
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
     <div class="max-w-[1360px] mx-auto px-4 sm:px-xl h-[68px] flex items-center justify-between gap-4">
@@ -105,7 +105,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <p class="font-body text-body-md text-on-surface-muted max-w-[780px]">Giám sát độ mặn cửa sông – nội đồng theo tháng tại 13 tỉnh ĐBSCL lịch sử, thiết lập ngưỡng cảnh báo ranh mặn 4‰ và chỉ thị hệ sinh thái đất phèn – rừng tràm.</p>
         </div>
         <div class="flex flex-wrap items-center gap-sm shrink-0">
-          <a href="province-atlas.html" class="ds-btn ds-btn-outline ds-btn-sm">Bản đồ 2026</a>
+          <a href="map.html#atlas-main" class="ds-btn ds-btn-outline ds-btn-sm">Bản đồ 2026</a>
           <a href="protected-areas.html" class="ds-btn ds-btn-sm">Khu bảo tồn đất ngập nước</a>
         </div>
       </div>
@@ -192,13 +192,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li><a href="salinity-climate.html" class="hover:text-primary-strong">Xâm nhập mặn</a></li>
               <li><a href="habitat.html" class="hover:text-primary-strong">Sinh cảnh 4 vùng</a></li>
-              <li><a href="rice-calendar.html" class="hover:text-primary-strong">Lịch mùa vụ</a></li>
+              <li><a href="season.html" class="hover:text-primary-strong">Lịch mùa vụ</a></li>
             </ul>
           </div>
           <div class="flex flex-col gap-sm">
             <h3 class="font-body text-label-lg text-on-surface font-medium">Địa lý</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
-              <li><a href="province-atlas.html" class="hover:text-primary-strong">Bản đồ 2026</a></li>
+              <li><a href="map.html#atlas-main" class="hover:text-primary-strong">Bản đồ 2026</a></li>
               <li><a href="protected-areas.html" class="hover:text-primary-strong">Khu bảo tồn</a></li>
               <li><a href="stations.html" class="hover:text-primary-strong">Trạm quan trắc</a></li>
             </ul>
@@ -207,7 +207,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <h3 class="font-body text-label-lg text-on-surface font-medium">Sinh vật</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li><a href="plants.html" class="hover:text-primary-strong">Thực vật ĐBSCL</a></li>
-              <li><a href="species-ecology.html" class="hover:text-primary-strong">Sinh thái 4 trục</a></li>
+              <li><a href="species.html#sec-ecology" class="hover:text-primary-strong">Sinh thái 4 trục</a></li>
               <li><a href="biodiversity-metrics.html" class="hover:text-primary-strong">Chỉ số đa dạng</a></li>
             </ul>
           </div>
@@ -215,7 +215,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <h3 class="font-body text-label-lg text-on-surface font-medium">Dữ liệu</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li><a href="observations.html" class="hover:text-primary-strong">Quan sát SD-2</a></li>
-              <li><a href="dataset-builder.html" class="hover:text-primary-strong">Xuất Dataset</a></li>
+              <li><a href="data.html" class="hover:text-primary-strong">Xuất Dataset</a></li>
               <li><a href="../index.html" class="hover:text-primary-strong">Trang chủ</a></li>
             </ul>
           </div>
@@ -225,6 +225,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </footer>
 
   <script src="../js/data.js"></script>
+  <script src="../js/scale-engine.js"></script>
   <script src="../js/illustrations.js"></script>
   <script src="../js/roles.js"></script>
   <script src="../js/wiki-store.js"></script>

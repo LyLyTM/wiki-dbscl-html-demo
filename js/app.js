@@ -8,7 +8,19 @@
     ['pages/taxonomy.html','Phân loại'],['pages/map.html','Bản đồ'],
     ['pages/ask.html','Hỏi đáp AI'],['pages/atlas.html','Sơ đồ Atlas']
   ];
-  function href(p){ return root + p; }
+  function escapeHtml(s){
+    return String(s || '')
+      .replace(/&/g,'&amp;')
+      .replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;');
+  }
+  function sanitizeHref(u){
+    var r = String(u || '').trim();
+    if(!r || /^(javascript|data|vbscript):/i.test(r)) return 'index.html';
+    return r;
+  }
+  function href(p){ return sanitizeHref(root + p); }
 
   var header = document.querySelector('[data-partial="header"]');
   if(header){
@@ -29,7 +41,7 @@
         '<div class="nav-actions">' +
         '<a class="btn ghost small" href="'+href('index.html')+'">← Về trang chủ</a>' +
         '<button class="theme-toggle" type="button" aria-label="Chuyển giao diện sáng tối">' +
-        '<span class="tt-icon" aria-hidden="true">🌙</span><span class="tt-label">Tối</span></button>' +
+        '<span class="tt-icon" aria-hidden="true">◐</span><span class="tt-label">Tối</span></button>' +
         '</div></div>';
     } else {
       header.innerHTML =
@@ -39,7 +51,7 @@
         '<a class="btn ghost small" href="'+href('pages/login.html')+'">Đăng nhập</a>' +
         '<a class="btn small" href="'+href('pages/register.html')+'">Đăng ký</a>' +
         '<button class="theme-toggle" type="button" aria-label="Chuyển giao diện sáng tối">' +
-        '<span class="tt-icon" aria-hidden="true">🌙</span><span class="tt-label">Tối</span></button></div></div>';
+        '<span class="tt-icon" aria-hidden="true">◐</span><span class="tt-label">Tối</span></button></div></div>';
     }
   }
 
@@ -158,7 +170,7 @@
     if(!toggle) return;
     var dark = document.documentElement.dataset.theme === 'dark' ||
       (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
-    toggle.querySelector('.tt-icon').textContent = dark ? '☀️' : '🌙';
+    toggle.querySelector('.tt-icon').textContent = dark ? '◑' : '◐';
     toggle.querySelector('.tt-label').textContent = dark ? 'Sáng' : 'Tối';
     toggle.setAttribute('aria-pressed', String(dark));
   }
@@ -243,7 +255,7 @@
         if(oKicker) oKicker.textContent = item.kicker;
         if(oTitle) oTitle.textContent = item.title;
         if(oDesc) oDesc.textContent = item.desc;
-        if(oTags) oTags.innerHTML = item.tags.map(function(t){ return '<span class="tag soft">' + t + '</span>'; }).join('');
+        if(oTags) oTags.innerHTML = item.tags.map(function(t){ return '<span class="tag soft">' + escapeHtml(t) + '</span>'; }).join('');
         if(oLink){ oLink.href = item.href; oLink.textContent = item.cta; }
       });
     });
@@ -251,15 +263,18 @@
 
   // ===== GIỮ TƯƠNG THÍCH CHO CÁC TRANG CŨ (explore, species, map, ...) =====
   function cardHTML(sp, prefix){
-    return '<article class="card species-card reveal in" data-group="'+sp.group+'" data-records="'+(sp.records||0)+'" data-season="'+sp.seasons.join('|')+'" data-habitat="'+sp.habitat+'" style="--hue:'+(sp.hue||150)+'">' +
-      '<div class="art" role="img" aria-label="Minh họa '+sp.name+'"><span class="glyph" aria-hidden="true">'+(sp.icon||'🌿')+'</span><span class="iucn">IUCN '+sp.iucn+'</span></div>' +
-      '<div class="body"><p class="row"><span class="tag">'+sp.tag+'</span><span class="tag soft">'+sp.role+'</span></p>' +
-      '<h3><a href="'+prefix+'species.html?id='+sp.id+'">'+sp.name+'</a></h3>' +
-      '<p class="latin"><em>'+sp.latin+'</em> · '+sp.order+'</p>' +
-      '<p class="muted">'+sp.desc+'</p>' +
-      '<p class="meta">📍 '+sp.provinces.join(' · ')+'<br>🌾 '+sp.habitat+' · '+sp.seasons.join(', ')+
-      (sp.records?'<br>🔎 '+sp.records.toLocaleString('vi-VN')+' ghi nhận đã duyệt':'')+'</p>' +
-      '<a class="card-cta" href="'+prefix+'species.html?id='+sp.id+'" aria-label="Xem hồ sơ '+sp.name+'">Xem hồ sơ loài <span aria-hidden="true">→</span></a></div></article>';
+    var safePrefix = sanitizeHref(prefix || '');
+    var safeId = encodeURIComponent(sp.id || '');
+    var badgeGlyph = sp.code || 'SP';
+    return '<article class="card species-card reveal in" data-group="'+escapeHtml(sp.group)+'" data-records="'+Number(sp.records||0)+'" data-season="'+escapeHtml((sp.seasons||[]).join('|'))+'" data-habitat="'+escapeHtml(sp.habitat)+'" style="--hue:'+Number(sp.hue||150)+'">' +
+      '<div class="art" role="img" aria-label="Minh họa '+escapeHtml(sp.name)+'"><span class="glyph" aria-hidden="true">'+escapeHtml(badgeGlyph)+'</span><span class="iucn">IUCN '+escapeHtml(sp.iucn)+'</span></div>' +
+      '<div class="body"><p class="row"><span class="tag">'+escapeHtml(sp.tag)+'</span><span class="tag soft">'+escapeHtml(sp.role)+'</span></p>' +
+      '<h3><a href="'+safePrefix+'species.html?id='+safeId+'">'+escapeHtml(sp.name)+'</a></h3>' +
+      '<p class="latin"><em>'+escapeHtml(sp.latin)+'</em> · '+escapeHtml(sp.order)+'</p>' +
+      '<p class="muted">'+escapeHtml(sp.desc)+'</p>' +
+      '<p class="meta">Phân bố: '+escapeHtml((sp.provinces||[]).join(' · '))+'<br>Sinh cảnh: '+escapeHtml(sp.habitat)+' · '+escapeHtml((sp.seasons||[]).join(', '))+
+      (sp.records?'<br>Ghi nhận: '+Number(sp.records).toLocaleString('vi-VN')+' ghi nhận đã duyệt':'')+'</p>' +
+      '<a class="card-cta" href="'+safePrefix+'species.html?id='+safeId+'" aria-label="Xem hồ sơ '+escapeHtml(sp.name)+'">Xem hồ sơ loài <span aria-hidden="true">→</span></a></div></article>';
   }
   window.WIKI_CARD = cardHTML;
   var grid = document.getElementById('species-grid');
@@ -381,15 +396,23 @@
   document.getElementById('crumb-name').textContent=sp.name;
   document.getElementById('sp-latin').textContent=sp.latin;
   document.getElementById('sp-order').textContent=sp.order;
-  var artEl=document.getElementById('sp-art'); artEl.className='media tall art reveal in'; artEl.style.setProperty('--hue',sp.hue||150); artEl.style.background='linear-gradient(150deg,hsl('+(sp.hue||150)+' 62% 28%),hsl('+((sp.hue||150)+45)+' 68% 50%))'; artEl.innerHTML='<span style="display:grid;place-items:center;height:100%;font-size:clamp(90px,14vw,160px);filter:drop-shadow(0 18px 26px rgba(0,0,0,.35))">'+(sp.icon||'🌿')+'</span>';
-  document.getElementById('sp-tags').innerHTML='<span class="tag">Đã duyệt</span><span class="tag soft">'+sp.tag+'</span><span class="tag soft">'+sp.role+'</span>';
+  function esc(s){
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  var artEl=document.getElementById('sp-art'); artEl.className='media tall art reveal in'; artEl.style.setProperty('--hue',Number(sp.hue||150)); artEl.style.background='linear-gradient(150deg,hsl('+Number(sp.hue||150)+' 62% 28%),hsl('+(Number(sp.hue||150)+45)+' 68% 50%))';
+  if(window.WIKI_ART && typeof window.WIKI_ART.speciesSVG === 'function'){
+    artEl.innerHTML = window.WIKI_ART.speciesSVG(sp);
+  } else {
+    artEl.innerHTML='<span style="display:grid;place-items:center;height:100%;font-size:clamp(32px,6vw,56px);font-family:var(--font-serif);color:#FAF6ED">'+esc(sp.name)+'</span>';
+  }
+  document.getElementById('sp-tags').innerHTML='<span class="tag">Đã duyệt</span><span class="tag soft">'+esc(sp.tag)+'</span><span class="tag soft">'+esc(sp.role)+'</span>';
   var info=[['Sinh cảnh',sp.habitat],['Mùa vụ',sp.seasons.join(', ')],['Phân bố',sp.provinces.join(' · ')],['IUCN',sp.iucn],
     ['Ghi nhận đã duyệt',(sp.records||0).toLocaleString('vi-VN')],['Vai trò sinh thái',sp.role]];
   document.getElementById('sp-info').innerHTML=info.map(function(i){
-    return '<div class="card info-card"><span class="muted small">'+i[0]+'</span><strong>'+i[1]+'</strong></div>'; }).join('');
-  document.getElementById('t1').innerHTML='<p>'+sp.desc+'</p>';
-  document.getElementById('t2').innerHTML='<p>'+sp.morphology+'</p>';
-  document.getElementById('t3').innerHTML='<p>'+sp.ecology+'</p><p class="muted">Ghi nhận tại: '+sp.provinces.join(', ')+' · Mùa: '+sp.seasons.join(', ')+'.</p>';
+    return '<div class="card info-card"><span class="muted small">'+esc(i[0])+'</span><strong>'+esc(i[1])+'</strong></div>'; }).join('');
+  document.getElementById('t1').innerHTML='<p>'+esc(sp.desc)+'</p>';
+  document.getElementById('t2').innerHTML='<p>'+esc(sp.morphology)+'</p>';
+  document.getElementById('t3').innerHTML='<p>'+esc(sp.ecology)+'</p><p class="muted">Ghi nhận tại: '+esc(sp.provinces.join(', '))+' · Mùa: '+esc(sp.seasons.join(', '))+'.</p>';
   var rel=document.getElementById('related-grid');
   if(rel && window.WIKI_CARD) rel.innerHTML=WIKI_SPECIES.filter(function(s){return s.id!==sp.id&&(s.group===sp.group||s.habitat===sp.habitat);})
     .slice(0,3).map(function(s){ return WIKI_CARD(s,''); }).join('');
@@ -408,13 +431,17 @@
       (byProv[pr]=byProv[pr]||[]).push(sp); }); });
     wrap.innerHTML='<div class="map-canvas" role="img" aria-label="Bản đồ phân bố giả lập ĐBSCL">'+
       Object.keys(byProv).filter(function(pr){return spots[pr];}).map(function(pr){
-        return '<button type="button" class="map-pin" style="left:'+spots[pr][0]+'%;top:'+spots[pr][1]+'%" data-prov="'+pr+'"><i></i><span>'+pr+' · '+byProv[pr].length+' loài</span></button>';
+        var escPr = String(pr).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        return '<button type="button" class="map-pin" style="left:'+spots[pr][0]+'%;top:'+spots[pr][1]+'%" data-prov="'+escPr+'"><i></i><span>'+escPr+' · '+byProv[pr].length+' loài</span></button>';
       }).join('')+'</div><p class="notice" id="map-detail">Bấm một tỉnh để xem loài ghi nhận tại đó.</p>';
     wrap.querySelectorAll('.map-pin').forEach(function(pin){
       pin.addEventListener('click',function(){
-        var list=byProv[pin.dataset.prov].map(function(sp){
-          return '<a href="species.html?id='+sp.id+'">'+sp.name+'</a>'; }).join(' · ');
-        document.getElementById('map-detail').innerHTML='<strong>'+pin.dataset.prov+':</strong> '+list;
+        var prov = pin.dataset.prov;
+        var escProv = String(prov).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        var list=(byProv[prov]||[]).map(function(sp){
+          var escName = String(sp.name||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+          return '<a href="species.html?id='+encodeURIComponent(sp.id)+'">'+escName+'</a>'; }).join(' · ');
+        document.getElementById('map-detail').innerHTML='<strong>'+escProv+':</strong> '+list;
       }); });
   }
   vm.addEventListener('click',function(){

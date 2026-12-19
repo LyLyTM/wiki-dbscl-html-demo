@@ -1,4 +1,4 @@
-/* Cầu nối CSS 9 màu, Design System, Full-Screen Auto-Fill & Siêu Responsive 50 màn hình cho 149 trang Biosphere Wiki ĐBSCL
+/* Cầu nối CSS 9 màu, Design System, Full-Screen Auto-Fill & Siêu Responsive 50 màn hình cho 114 Siêu Trang (55 redirect) / 5 Plane / 10 Nhóm Biosphere Wiki ĐBSCL
    Quy tắc bất biến: chỉ dùng 9 màu gốc và color-mix(in srgb, ...), tuyệt đối không dùng hex ngoài bảng. */
 
 :root {
@@ -104,11 +104,18 @@ body > footer {
   padding-left: var(--safe-left);
   padding-right: var(--safe-right);
 }
-.skip { position: absolute; left: -999px; top: auto; }
-.skip:focus {
-  position: fixed; left: 16px; top: 16px; z-index: 120;
-  background: var(--surface); color: var(--ink);
-  padding: 10px 16px; border-radius: 12px; border: 1px solid var(--border);
+.skip, .skip-link {
+  position: fixed !important; left: -9999px !important; top: auto !important;
+  width: 1px !important; height: 1px !important; overflow: hidden !important;
+  clip: rect(0 0 0 0) !important; clip-path: inset(50%) !important; white-space: nowrap !important;
+}
+.skip:focus, .skip:focus-visible,
+.skip-link:focus, .skip-link:focus-visible {
+  position: fixed !important; left: max(16px, var(--safe-left, 0px)) !important; top: max(16px, var(--safe-top, 0px)) !important;
+  width: auto !important; height: auto !important; overflow: visible !important;
+  clip: auto !important; clip-path: none !important; z-index: 120 !important;
+  background: #0D6847 !important; color: #FFFFFF !important;
+  padding: 12px 18px !important; border-radius: 12px !important; border: 2px solid #FFFFFF !important;
   box-shadow: var(--shadow-md); font-weight: 700; text-decoration: none;
 }
 
@@ -412,7 +419,7 @@ html.dark ::-webkit-scrollbar-track, html[data-theme="dark"] ::-webkit-scrollbar
 html.dark ::-webkit-scrollbar-thumb, html[data-theme="dark"] ::-webkit-scrollbar-thumb { background: color-mix(in srgb, #52A882 42%, #161B19); border-radius: 9999px; border: 2px solid #161B19; }
 html.dark ::-webkit-scrollbar-thumb:hover, html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: #52A882; }
 
-/* ===== Thanh công cụ Header: Mega Menu 2 Phân hệ & Nút Theme ===== */
+/* ===== Thanh công cụ Header: Mega Menu 5 Plane / 10 Nhóm & Nút Theme ===== */
 .wiki-nav-dynamic { display: flex; align-items: center; gap: clamp(8px, 1vw, 16px); flex-wrap: nowrap; min-width: 0; }
 .wiki-nav-link {
   display: inline-flex; align-items: center; gap: 5px;
@@ -452,7 +459,7 @@ html.dark ::-webkit-scrollbar-thumb:hover, html[data-theme="dark"] ::-webkit-scr
   border: 1px solid var(--border); background: var(--surface-2); color: var(--ink); font-size: 13px;
 }
 
-/* Thanh chuyển nhanh & phân khu 2 Phân hệ Mega Menu (1. Người dùng & 2. Hệ thống) */
+/* Thanh chuyển nhanh & phân khu 5 Plane / 10 Nhóm Mega Menu */
 .wiki-mega-domains {
   display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px;
   padding: 4px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border);
@@ -887,7 +894,7 @@ html[data-vp-short="1"] .wiki-cmd-dialog { max-height: calc(100dvh - 16px); }
     --header-h: 50px;
     --card-pad: 10px;
   }
-  /* Header siêu gọn: đảm bảo scrollWidth <= 240 trên 100% 149 trang */
+  /* Header siêu gọn: đảm bảo scrollWidth <= 240 trên 100% 114 Siêu Trang (55 redirect) */
   body > header > div:first-child {
     height: var(--header-h, 50px) !important;
     min-height: 46px;
@@ -996,7 +1003,7 @@ html[data-vp-short="1"] .wiki-cmd-dialog { max-height: calc(100dvh - 16px); }
   .ds-timeline { padding-left: 16px; }
   .ds-timeline-item::before { left: -22px; }
 
-  /* Overlay, Mega Menu 2 Phân hệ, Modal, Command Palette, Role Dock Body & Toast gọn trong 100vw - 12px */
+  /* Overlay, Mega Menu 5 Plane / 10 Nhóm, Modal, Command Palette, Role Dock Body & Toast gọn trong 100vw - 12px */
   .wiki-mega-panel {
     top: calc(var(--header-h, 50px) + 4px);
     width: min(calc(100vw - 12px), 1200px);
@@ -1130,7 +1137,7 @@ html[data-vp-micro="1"] .wiki-cmd-dialog {
   }
 }
 
-/* ===== BIOSPHERE UX 2.0 — Toàn cục 149 trang (Palette 9 màu bất biến) ===== */
+/* ===== BIOSPHERE UX 2.0 — Toàn cục 114 Siêu Trang (55 redirect) (Palette 9 màu bất biến) ===== */
 #wiki-read-progress {
   position: fixed;
   top: 0;
@@ -1399,7 +1406,7 @@ body.wiki-drawer-open { overflow: hidden; }
   }
 }
 
-/* Nút & Popover đổi nhanh 6 Giao diện UI-UX (1-click trên toàn bộ 149 trang) */
+/* Nút & Popover đổi nhanh 6 Giao diện UI-UX (1-click trên toàn bộ 114 Siêu Trang) */
 body > header .wiki-tpl-btn {
   display: inline-flex;
   align-items: center;
@@ -1502,4 +1509,32 @@ body > header .wiki-tpl-btn:focus-visible { outline: 3px solid color-mix(in srgb
   width: 100%;
   justify-content: center;
   text-align: center;
+}
+
+/* Bảo đảm vùng chạm tối thiểu 44×44px trên thiết bị cảm ứng / màn hình di động (WCAG 2.2 AA) */
+@media (pointer: coarse), (max-width: 720px) {
+  .wiki-drawer-close,
+  .wiki-tpl-pop-close,
+  .wiki-back-top,
+  .wiki-mtab-item {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .ds-btn,
+  .ds-chip,
+  .ds-tab,
+  .ds-seg-btn,
+  .wiki-role-btn,
+  .wiki-mega-domains button,
+  .wiki-mega-domain-btn,
+  .wiki-tpl-opt {
+    min-height: 44px;
+  }
+  body > header .wiki-tpl-btn,
+  body > header .wiki-theme-btn,
+  body > header .wiki-mega-trigger,
+  body > header .wiki-role-dock summary {
+    min-height: 44px;
+    min-width: 44px;
+  }
 }

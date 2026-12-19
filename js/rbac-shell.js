@@ -122,9 +122,11 @@
       var iconEl = btn.querySelector('.material-symbols-outlined, .tt-icon');
       var labelEl = btn.querySelector('.wiki-theme-label, .tt-label');
       if (iconEl) {
-        iconEl.textContent = iconEl.classList.contains('material-symbols-outlined')
-          ? (dark ? 'light_mode' : 'dark_mode')
-          : (dark ? '☀️' : '🌙');
+        if (iconEl.classList.contains('material-symbols-outlined')) {
+          iconEl.textContent = dark ? 'light_mode' : 'dark_mode';
+        } else {
+          iconEl.textContent = dark ? '◐' : '◑';
+        }
       }
       if (labelEl) {
         labelEl.textContent = dark ? 'Sáng' : 'Tối';
@@ -365,6 +367,40 @@
       .replace(/"/g, '&quot;');
   }
 
+  function sanitizeHref(url) {
+    var raw = String(url || '').trim();
+    if (!raw) return 'index.html';
+    // Chặn protocol-relative URL (//...) và các scheme nguy hiểm
+    if (/^\/\//.test(raw)) return 'index.html';
+    if (/^(javascript|data|vbscript):/i.test(raw.replace(/[\s\u0000-\u001f]+/g, ''))) return 'index.html';
+    if (raw.charAt(0) === '#' || /^https?:\/\//i.test(raw) || /^[a-zA-Z0-9._\-\/?=&#%]+$/.test(raw)) {
+      return raw;
+    }
+    return 'index.html';
+  }
+
+  function ensureSkipLinkAndMainLandmark() {
+    var main = document.querySelector('main');
+    if (!main) return;
+    // Tuyệt đối không ghi đè main.id hiện hữu (#ai-qa, #dataset-releases, #catalog...)
+    if (!main.id) {
+      main.id = 'main-content';
+    }
+    if (!main.hasAttribute('tabindex')) {
+      main.setAttribute('tabindex', '-1');
+    }
+    var existingSkip = document.querySelector('a.skip, a.skip-link');
+    if (!existingSkip && document.body) {
+      var skip = document.createElement('a');
+      skip.className = 'skip skip-link';
+      skip.href = '#' + main.id;
+      skip.textContent = 'Bỏ qua đến nội dung chính';
+      document.body.insertBefore(skip, document.body.firstChild);
+    } else if (existingSkip) {
+      existingSkip.classList.add('skip', 'skip-link');
+    }
+  }
+
   // 4. Toast thông báo nhẹ góc dưới trái
   function showToast(title, msg, isError) {
     var stack = document.getElementById('wiki-toast-stack');
@@ -494,7 +530,7 @@
           (isCur ? ' aria-current="page"' : '') + '>' + escapeHtml(item.label) + '</a>';
       });
 
-      // Dựng Mega Menu 2 Phân hệ (1. Người dùng · 2. Hệ thống) & 8 nhóm con; mặc định hiện mục cốt lõi (showInNav), tự mở rộng khi tìm kiếm
+      // Dựng Mega Menu 5 Plane & 10 nhóm con; mặc định hiện mục cốt lõi (showInNav), tự mở rộng khi tìm kiếm
       var domains = (Array.isArray(window.WIKI_MANIFEST.MENU_DOMAINS) && window.WIKI_MANIFEST.MENU_DOMAINS.length)
         ? window.WIKI_MANIFEST.MENU_DOMAINS
         : [{ id: 'user', label: '1. Người dùng', shortLabel: 'Người dùng', icon: 'person', groups: window.WIKI_MANIFEST.MENU_GROUPS }];
@@ -503,6 +539,30 @@
       var primaryNavCount = 0;
       var searchableCount = 0;
       var domainMetaList = [];
+
+      // Gom các mã cũ & route cũ trong Redirects theo targetCode để tìm được ngay từ Mega Menu
+      var redirectAliasMap = {};
+      var redirectsList = Array.isArray(window.WIKI_MANIFEST.Redirects) ? window.WIKI_MANIFEST.Redirects : [];
+      redirectsList.forEach(function (rd) {
+        if (!rd || !rd.targetCode) return;
+        if (!redirectAliasMap[rd.targetCode]) {
+          redirectAliasMap[rd.targetCode] = { codes: [], routes: [], tokens: [] };
+        }
+        var bucket = redirectAliasMap[rd.targetCode];
+        var baseRoute = rd.route ? String(rd.route).split('/').pop() : '';
+        if (rd.code) {
+          bucket.codes.push(rd.code);
+          bucket.tokens.push(rd.code);
+        }
+        if (rd.route) {
+          bucket.routes.push(rd.route);
+          bucket.tokens.push(rd.route);
+          if (baseRoute && baseRoute !== rd.route) {
+            bucket.routes.push(baseRoute);
+            bucket.tokens.push(baseRoute);
+          }
+        }
+      });
 
       domains.forEach(function (dom) {
         var domGroupsHtml = '';
@@ -522,11 +582,18 @@
           var itemsHtml = primaryInGroup.concat(extraInGroup).map(function (p) {
             var isCur = currentPage && currentPage.code === p.code;
             var isExtra = !p.showInNav;
+            var aliasInfo = redirectAliasMap[p.code] || { codes: [], routes: [], tokens: [] };
+            var aliasCodesStr = aliasInfo.codes.join(' ');
+            var searchMeta = dom.label + ' ' + groupName + ' ' + (p.description || '') + ' ' + (p.route || '') +
+              (aliasInfo.tokens.length ? ' ' + aliasInfo.tokens.join(' ') : '');
             return '<a href="' + href(p.route) + '" class="wiki-mega-item" data-page-code="' + p.code + '"' +
-              ' data-search-meta="' + escapeHtml(dom.label + ' ' + groupName + ' ' + (p.description || '')) + '"' +
+              (aliasCodesStr ? ' data-alias-codes="' + escapeHtml(aliasCodesStr) + '"' : '') +
+              ' data-search-meta="' + escapeHtml(searchMeta) + '"' +
               (isExtra ? ' data-extra="1" hidden' : '') +
               (isCur ? ' aria-current="page"' : '') + '>' +
-              '<span>' + escapeHtml(p.title) + (isExtra ? ' <small style="opacity:.65">· Chuyên sâu</small>' : '') + '</span>' +
+              '<span>' + escapeHtml(p.title) + (isExtra ? ' <small style="opacity:.65">· Chuyên sâu</small>' : '') +
+              (aliasCodesStr ? '<small class="wiki-mega-alias-hint" hidden style="display:inline-block;margin-left:6px;opacity:.8;font-family:\'JetBrains Mono\',monospace;font-size:11px;color:var(--primary-strong)"></small>' : '') +
+              '</span>' +
               '<span class="wiki-mega-code">' + p.code + '</span>' +
               '</a>';
           }).join('');
@@ -578,7 +645,7 @@
         '<div id="wiki-mega-panel" class="wiki-mega-panel" hidden role="region" aria-label="Menu điều hướng theo phân quyền">' +
         '<div class="wiki-mega-head">' +
         '<div>' +
-        '<strong style="font-size:15px">Danh mục 2 Phân hệ · ' + escapeHtml(manifest.role.name) + '</strong>' +
+        '<strong style="font-size:15px">Danh mục 5 Plane · ' + escapeHtml(manifest.role.name) + '</strong>' +
         '<div style="font-size:12px;opacity:.78">Đang hiện ' + primaryNavCount + ' mục cốt lõi · Gõ để tìm trong toàn bộ ' + searchableCount + ' trang</div>' +
         '</div>' +
         domainTabsHtml +
@@ -621,11 +688,28 @@
             var visibleInGrp = 0;
             grp.querySelectorAll('.wiki-mega-item').forEach(function (item) {
               var isExtra = item.getAttribute('data-extra') === '1';
+              var hintEl = item.querySelector('.wiki-mega-alias-hint');
+              if (hintEl) {
+                hintEl.hidden = true;
+                hintEl.textContent = '';
+              }
               var ok = false;
               if (domainMatch) {
                 if (needle) {
                   var hay = foldText(item.textContent + ' ' + (item.getAttribute('data-search-meta') || ''));
                   ok = hay.indexOf(needle) !== -1;
+                  if (ok && hintEl) {
+                    var pageCode = item.getAttribute('data-page-code') || '';
+                    var matchedAliases = redirectsList.filter(function (rd) {
+                      if (!rd || rd.targetCode !== pageCode) return false;
+                      var rdHay = foldText((rd.code || '') + ' ' + (rd.route || ''));
+                      return rdHay.indexOf(needle) !== -1;
+                    }).map(function (rd) { return rd.code; }).filter(Boolean);
+                    if (matchedAliases.length) {
+                      hintEl.textContent = '· Gộp từ ' + matchedAliases.slice(0, 3).join(', ');
+                      hintEl.hidden = false;
+                    }
+                  }
                 } else {
                   ok = !isExtra;
                 }
@@ -818,7 +902,13 @@
         if (!tag) {
           tag = document.createElement('span');
           tag.className = 'wiki-rbac-lock-tag';
-          tag.textContent = '🔒 Quyền hạn chế';
+          var lockIco = document.createElement('span');
+          lockIco.className = 'material-symbols-outlined';
+          lockIco.style.fontSize = '13px';
+          lockIco.setAttribute('aria-hidden', 'true');
+          lockIco.textContent = 'lock';
+          tag.appendChild(lockIco);
+          tag.appendChild(document.createTextNode(' Quyền hạn chế'));
           el.appendChild(tag);
         }
       } else {
@@ -859,8 +949,15 @@
     }
   }, true);
 
-  // 7. Command Palette (Ctrl+K / Cmd+K)
-  var cmdState = { open: false, activeIndex: 0, items: [] };
+  // 7. Command Palette (Ctrl+K / Cmd+K) — hỗ trợ lọc 5 Plane kiến trúc
+  var cmdState = { open: false, activeIndex: 0, items: [], plane: 'all', speciesIndex: null };
+
+  function getSpeciesSearchIndex() {
+    if (!cmdState.speciesIndex && window.WIKI_SCALE && window.WIKI_SCALE.SearchIndex && Array.isArray(window.WIKI_SPECIES)) {
+      cmdState.speciesIndex = window.WIKI_SCALE.SearchIndex.createIndex(window.WIKI_SPECIES);
+    }
+    return cmdState.speciesIndex;
+  }
 
   function ensureCommandPalette() {
     var existing = document.getElementById('wiki-cmd-backdrop');
@@ -870,6 +967,16 @@
     el.id = 'wiki-cmd-backdrop';
     el.className = 'wiki-cmd-backdrop no-print';
     el.hidden = true;
+    var planeChips = [
+      ['all', 'Tất cả 5 Plane'],
+      ['external', 'P1 Người dùng'],
+      ['security', 'P2 Bảo mật'],
+      ['data', 'P3 Dữ liệu'],
+      ['observability', 'P4 AIOps'],
+      ['control', 'P5 Điều khiển']
+    ].map(function (c) {
+      return '<button type="button" class="omni-chip-btn' + (c[0] === 'all' ? ' is-active' : '') + '" data-cmd-plane="' + escapeHtml(c[0]) + '" aria-pressed="' + (c[0] === 'all') + '">' + escapeHtml(c[1]) + '</button>';
+    }).join('');
     el.innerHTML =
       '<div class="wiki-cmd-dialog" role="dialog" aria-modal="true" aria-label="Tìm kiếm nhanh trang và loài">' +
       '<div class="wiki-cmd-head">' +
@@ -877,6 +984,7 @@
       '<input id="wiki-cmd-input" aria-label="Tìm nhanh trang và loài" class="wiki-cmd-input" type="search" placeholder="Tìm trang hoặc tên loài (tiếng Việt / Latin)..." autocomplete="off">' +
       '<kbd style="font-family:JetBrains Mono,monospace;font-size:11px;padding:2px 6px;border:1px solid var(--border);border-radius:6px">ESC</kbd>' +
       '</div>' +
+      '<div class="omni-cmd-planes" role="group" aria-label="Lọc kết quả theo 5 Plane">' + planeChips + '</div>' +
       '<div id="wiki-cmd-list" class="wiki-cmd-list"></div>' +
       '<div class="wiki-cmd-foot">' +
       '<span id="wiki-cmd-role-hint">Chỉ hiển thị trang hợp lệ theo vai trò hiện tại</span>' +
@@ -888,6 +996,20 @@
 
     el.addEventListener('click', function (e) {
       if (e.target === el) closeCommandPalette();
+    });
+
+    el.querySelectorAll('[data-cmd-plane]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        cmdState.plane = btn.getAttribute('data-cmd-plane') || 'all';
+        cmdState.activeIndex = 0;
+        el.querySelectorAll('[data-cmd-plane]').forEach(function (b) {
+          var on = b === btn;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-pressed', String(on));
+        });
+        var inp = document.getElementById('wiki-cmd-input');
+        renderCommandResults(inp ? inp.value : '');
+      });
     });
 
     var input = document.getElementById('wiki-cmd-input');
@@ -936,21 +1058,53 @@
     }
 
     var matchedPages;
+    var planePool = cmdState.plane && cmdState.plane !== 'all'
+      ? manifest.allowedPages.filter(function (p) { return (p.plane || p.domain) === cmdState.plane; })
+      : manifest.allowedPages;
     if (!q) {
-      // Khi chưa gõ từ khóa, chọn mục trụ cột đại diện cho cả 2 phân hệ Người dùng và Hệ thống
-      var userFeatured = manifest.allowedPages.filter(function (p) { return p.showInNav && p.domain !== 'system'; }).slice(0, 7);
-      var sysFeatured = manifest.allowedPages.filter(function (p) { return p.showInNav && p.domain === 'system'; }).slice(0, 5);
-      matchedPages = userFeatured.concat(sysFeatured);
+      // Khi chưa gõ từ khóa, chọn đại diện trải đều 5 Plane (Multi-Plane & Autonomous)
+      var seenPlane = {};
+      matchedPages = [];
+      planePool.forEach(function (p) {
+        if ((!p.showInNav && cmdState.plane === 'all') || matchedPages.length >= 14) return;
+        var pl = p.domain || 'data';
+        seenPlane[pl] = seenPlane[pl] || 0;
+        var cap = cmdState.plane === 'all' ? 3 : 14;
+        if (seenPlane[pl] < cap) {
+          seenPlane[pl]++;
+          matchedPages.push(p);
+        }
+      });
     } else {
-      matchedPages = manifest.allowedPages.filter(function (p) {
+      var cmdAliasMap = {};
+      var cmdRedirects = Array.isArray(window.WIKI_MANIFEST.Redirects) ? window.WIKI_MANIFEST.Redirects : [];
+      cmdRedirects.forEach(function (rd) {
+        if (!rd || !rd.targetCode) return;
+        if (!cmdAliasMap[rd.targetCode]) cmdAliasMap[rd.targetCode] = { codes: [], tokens: [] };
+        if (rd.code) {
+          cmdAliasMap[rd.targetCode].codes.push(rd.code);
+          cmdAliasMap[rd.targetCode].tokens.push(rd.code);
+        }
+        if (rd.route) {
+          cmdAliasMap[rd.targetCode].tokens.push(rd.route);
+          var bn = String(rd.route).split('/').pop();
+          if (bn && bn !== rd.route) cmdAliasMap[rd.targetCode].tokens.push(bn);
+        }
+      });
+      matchedPages = planePool.filter(function (p) {
         var domObj = typeof window.WIKI_MANIFEST.getDomainForGroup === 'function'
           ? window.WIKI_MANIFEST.getDomainForGroup(p.menuGroup)
           : null;
         var domLabel = p.domainLabel || (domObj ? domObj.label : '');
-        return foldText(p.title + ' ' + p.code + ' ' + domLabel + ' ' + p.menuGroup + ' ' + p.description).indexOf(q) !== -1;
+        var aliasTokens = (cmdAliasMap[p.code] && cmdAliasMap[p.code].tokens.length)
+          ? (' ' + cmdAliasMap[p.code].tokens.join(' '))
+          : '';
+        return foldText(p.title + ' ' + p.code + ' ' + domLabel + ' ' + p.menuGroup + ' ' + p.description + aliasTokens).indexOf(q) !== -1;
       }).sort(function (a, b) {
-        var ae = foldText(a.code) === q ? 0 : 1;
-        var be = foldText(b.code) === q ? 0 : 1;
+        var aAliasExact = cmdAliasMap[a.code] && cmdAliasMap[a.code].codes.some(function (c) { return foldText(c) === q; });
+        var bAliasExact = cmdAliasMap[b.code] && cmdAliasMap[b.code].codes.some(function (c) { return foldText(c) === q; });
+        var ae = (foldText(a.code) === q || aAliasExact) ? 0 : 1;
+        var be = (foldText(b.code) === q || bAliasExact) ? 0 : 1;
         return ae - be;
       }).slice(0, 14);
     }
@@ -961,10 +1115,18 @@
     }).slice(0, 5) : [];
 
     var speciesSource = Array.isArray(window.WIKI_SPECIES) ? window.WIKI_SPECIES : [];
-    var matchedSpecies = speciesSource.filter(function (sp) {
-      if (!q) return sp.featured;
-      return foldText(sp.name + ' ' + sp.latin + ' ' + sp.tag + ' ' + sp.habitat).indexOf(q) !== -1;
-    }).slice(0, 6);
+    var matchedSpecies;
+    if (!q) {
+      matchedSpecies = speciesSource.filter(function (sp) { return sp.featured; }).slice(0, 6);
+    } else if (window.WIKI_SCALE && window.WIKI_SCALE.SearchIndex && typeof window.WIKI_SCALE.SearchIndex.query === 'function') {
+      var spIdx = getSpeciesSearchIndex();
+      var qRes = window.WIKI_SCALE.SearchIndex.query(spIdx, { q: rawQuery, limit: 6 });
+      matchedSpecies = Array.isArray(qRes && qRes.items) ? qRes.items : [];
+    } else {
+      matchedSpecies = speciesSource.filter(function (sp) {
+        return foldText(sp.name + ' ' + sp.latin + ' ' + sp.tag + ' ' + sp.habitat).indexOf(q) !== -1;
+      }).slice(0, 6);
+    }
 
     var editorialSource = Array.isArray(window.WIKI_EDITORIAL) ? window.WIKI_EDITORIAL : [];
     var matchedEditorial = q ? editorialSource.filter(function (ed) {
@@ -985,7 +1147,7 @@
     var html = '';
 
     if (matchedPages.length) {
-      // Gom trang theo 2 Phân hệ & 8 nhóm con để hiển thị tiền tố phân hệ rõ ràng trong Command Palette
+      // Gom trang theo 5 Plane & 10 nhóm con để hiển thị tiền tố phân hệ rõ ràng trong Command Palette
       var pageBuckets = [];
       var pageBucketMap = {};
       var groupOrder = Array.isArray(window.WIKI_MANIFEST.MENU_GROUPS) ? window.WIKI_MANIFEST.MENU_GROUPS : [];
@@ -1014,13 +1176,13 @@
         html += '<div class="wiki-cmd-section">' + escapeHtml(bucket.title) + '</div>';
         bucket.items.forEach(function (p) {
           var idx = cmdState.items.length;
-          var url = href(p.route);
+          var url = sanitizeHref(href(p.route));
           cmdState.items.push({ url: url });
           html +=
-            '<a href="' + url + '" class="wiki-cmd-item' + (idx === cmdState.activeIndex ? ' is-active' : '') + '" data-cmd-idx="' + idx + '">' +
+            '<a href="' + escapeHtml(url) + '" class="wiki-cmd-item' + (idx === cmdState.activeIndex ? ' is-active' : '') + '" data-cmd-idx="' + idx + '">' +
             '<div><div class="wiki-cmd-item-title">' + escapeHtml(p.title) + '</div>' +
             '<div class="wiki-cmd-item-sub">' + escapeHtml(p.description) + '</div></div>' +
-            '<span class="wiki-mega-code">' + p.code + '</span>' +
+            '<span class="wiki-mega-code">' + escapeHtml(p.code) + '</span>' +
             '</a>';
         });
       });
@@ -1030,10 +1192,10 @@
       html += '<div class="wiki-cmd-section">Hồ sơ loài ĐBSCL</div>';
       matchedSpecies.forEach(function (sp) {
         var idx = cmdState.items.length;
-        var url = href('pages/species.html') + '?id=' + encodeURIComponent(sp.id);
+        var url = sanitizeHref(href('pages/species.html') + '?id=' + encodeURIComponent(sp.id));
         cmdState.items.push({ url: url });
         html +=
-          '<a href="' + url + '" class="wiki-cmd-item' + (idx === cmdState.activeIndex ? ' is-active' : '') + '" data-cmd-idx="' + idx + '">' +
+          '<a href="' + escapeHtml(url) + '" class="wiki-cmd-item' + (idx === cmdState.activeIndex ? ' is-active' : '') + '" data-cmd-idx="' + idx + '">' +
           '<div><div class="wiki-cmd-item-title">' + escapeHtml(sp.name) + ' <em style="font-weight:400;opacity:.75">(' + escapeHtml(sp.latin) + ')</em></div>' +
           '<div class="wiki-cmd-item-sub">' + escapeHtml(sp.tag) + ' · ' + escapeHtml(sp.habitat) + '</div></div>' +
           '<span class="wiki-mega-code">IUCN ' + escapeHtml(sp.iucn) + '</span>' +
@@ -1045,10 +1207,10 @@
       html += '<div class="wiki-cmd-section">Địa phương ĐBSCL (Bản đồ phân bố)</div>';
       matchedProvinces.forEach(function (pv) {
         var idx = cmdState.items.length;
-        var url = href('pages/map.html') + '?province=' + encodeURIComponent(pv.name);
+        var url = sanitizeHref(href('pages/map.html') + '?province=' + encodeURIComponent(pv.name));
         cmdState.items.push({ url: url });
         html +=
-          '<a href="' + url + '" class="wiki-cmd-item' + (idx === cmdState.activeIndex ? ' is-active' : '') + '" data-cmd-idx="' + idx + '">' +
+          '<a href="' + escapeHtml(url) + '" class="wiki-cmd-item' + (idx === cmdState.activeIndex ? ' is-active' : '') + '" data-cmd-idx="' + idx + '">' +
           '<div><div class="wiki-cmd-item-title">' + escapeHtml(pv.name) + '</div>' +
           '<div class="wiki-cmd-item-sub">' + escapeHtml(pv.ecosystem || 'Sinh thái ĐBSCL') + '</div></div>' +
           '<span class="wiki-mega-code">' + escapeHtml(pv.stations || 0) + ' trạm</span>' +
@@ -1060,10 +1222,10 @@
       html += '<div class="wiki-cmd-section">Tạp chí Mekong & Tài liệu DOI</div>';
       matchedEditorial.forEach(function (ed) {
         var idx = cmdState.items.length;
-        var url = href('pages/article-detail.html') + '?id=' + encodeURIComponent(ed.id);
+        var url = sanitizeHref(href('pages/article-detail.html') + '?id=' + encodeURIComponent(ed.id));
         cmdState.items.push({ url: url });
         html +=
-          '<a href="' + url + '" class="wiki-cmd-item' + (idx === cmdState.activeIndex ? ' is-active' : '') + '" data-cmd-idx="' + idx + '">' +
+          '<a href="' + escapeHtml(url) + '" class="wiki-cmd-item' + (idx === cmdState.activeIndex ? ' is-active' : '') + '" data-cmd-idx="' + idx + '">' +
           '<div><div class="wiki-cmd-item-title">' + escapeHtml(ed.title) + '</div>' +
           '<div class="wiki-cmd-item-sub">' + escapeHtml(ed.authors) + (ed.doi ? ' · DOI ' + escapeHtml(ed.doi) : '') + '</div></div>' +
           '<span class="wiki-mega-code">' + escapeHtml(ed.language) + '</span>' +
@@ -1075,10 +1237,10 @@
       html += '<div class="wiki-cmd-section">48 Bảng PostgreSQL 16 (Schema Explorer)</div>';
       matchedTables.forEach(function (tb) {
         var idx = cmdState.items.length;
-        var url = href('pages/schema-explorer.html') + '?table=' + encodeURIComponent(tb.name);
+        var url = sanitizeHref(href('pages/schema-explorer.html') + '?table=' + encodeURIComponent(tb.name));
         cmdState.items.push({ url: url });
         html +=
-          '<a href="' + url + '" class="wiki-cmd-item' + (idx === cmdState.activeIndex ? ' is-active' : '') + '" data-cmd-idx="' + idx + '">' +
+          '<a href="' + escapeHtml(url) + '" class="wiki-cmd-item' + (idx === cmdState.activeIndex ? ' is-active' : '') + '" data-cmd-idx="' + idx + '">' +
           '<div><div class="wiki-cmd-item-title">' + escapeHtml(tb.name) + '</div>' +
           '<div class="wiki-cmd-item-sub">' + escapeHtml(tb.group) + ' · ' + escapeHtml(tb.desc) + '</div></div>' +
           '<span class="wiki-mega-code">' + tb.cols + ' cột</span>' +
@@ -1090,10 +1252,10 @@
       html += '<div class="wiki-cmd-section">30 Luật nghiệp vụ BR-01..BR-30</div>';
       matchedBr.forEach(function (br) {
         var idx = cmdState.items.length;
-        var url = href('pages/br-compliance-lab.html') + '?br=' + encodeURIComponent(br.code);
+        var url = sanitizeHref(href('pages/br-compliance-lab.html') + '?br=' + encodeURIComponent(br.code));
         cmdState.items.push({ url: url });
         html +=
-          '<a href="' + url + '" class="wiki-cmd-item' + (idx === cmdState.activeIndex ? ' is-active' : '') + '" data-cmd-idx="' + idx + '">' +
+          '<a href="' + escapeHtml(url) + '" class="wiki-cmd-item' + (idx === cmdState.activeIndex ? ' is-active' : '') + '" data-cmd-idx="' + idx + '">' +
           '<div><div class="wiki-cmd-item-title">' + escapeHtml(br.code) + ' · ' + escapeHtml(br.title) + '</div>' +
           '<div class="wiki-cmd-item-sub">' + escapeHtml(br.cat) + ' · ' + escapeHtml(br.summary) + '</div></div>' +
           '<span class="wiki-mega-code">' + escapeHtml(br.testCase) + '</span>' +
@@ -1171,13 +1333,45 @@
     cmdState.previous?.focus();
   }
 
+  function getFocusableIn(container) {
+    if (!container) return [];
+    var raw = container.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [data-cmd-plane], [tabindex]:not([tabindex="-1"])');
+    var out = [];
+    for (var i = 0; i < raw.length; i++) {
+      var node = raw[i];
+      if (!node.hidden && (!node.closest || !node.closest('[hidden]'))) {
+        var cs = window.getComputedStyle ? window.getComputedStyle(node) : null;
+        if ((!cs || (cs.display !== 'none' && cs.visibility !== 'hidden')) && (node.offsetParent !== null || (cs && cs.position === 'fixed') || node === document.activeElement)) {
+          out.push(node);
+        }
+      }
+    }
+    return out;
+  }
+
+  function trapFocusKeydown(e, container) {
+    var stops = getFocusableIn(container);
+    if (!stops.length) return;
+    var first = stops[0];
+    var last = stops[stops.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && (document.activeElement === last || !container.contains(document.activeElement))) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+
   // Phím tắt toàn cục Ctrl+K / Cmd+K và Escape
   document.addEventListener('keydown', function (e) {
     if (cmdState.open && e.key === 'Tab') {
-      var stops = document.querySelectorAll('#wiki-cmd-backdrop input, #wiki-cmd-backdrop a');
-      var first = stops[0], last = stops[stops.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      trapFocusKeydown(e, document.getElementById('wiki-cmd-backdrop'));
+      return;
+    }
+    var spDrawer = document.getElementById('wiki-species-drawer');
+    if (spDrawer && !spDrawer.hidden && e.key === 'Tab') {
+      trapFocusKeydown(e, spDrawer);
       return;
     }
     if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === 'k') {
@@ -1293,7 +1487,7 @@
     if (window.WIKI_STORE && typeof window.WIKI_STORE.getState === 'function') {
       var st = window.WIKI_STORE.getState();
       var pendingCount = (st.observations || []).filter(function (o) { return o.status === 'ChoDuyet1' || o.status === 'ChoDuyet2'; }).length;
-      storeSummary = '<div><strong>Live Store:</strong> ' + (st.watchlist ? st.watchlist.length : 0) + ' theo dõi · ' + pendingCount + ' chờ duyệt 4 mắt · ' + (st.achievements ? st.achievements.points : 0) + 'đ</div>';
+      storeSummary = '<div><strong>Kho dữ liệu:</strong> ' + (st.watchlist ? st.watchlist.length : 0) + ' theo dõi · ' + pendingCount + ' chờ duyệt 4 mắt · ' + (st.achievements ? st.achievements.points : 0) + 'đ</div>';
     }
 
     // Dựng dropdown vai trò: ưu tiên gom <optgroup> USER / SYSTEM từ ROLE_CATALOG, fallback mượt về 5 bậc chuẩn
@@ -1372,7 +1566,7 @@
       '<button type="button" id="wiki-dock-density-btn" class="wiki-role-btn">' + (document.documentElement.dataset.uiDensity === 'compact' ? 'Mật độ: Gọn' : 'Mật độ: Thoáng') + '</button>' +
       '<button type="button" id="wiki-dock-cmd-btn" class="wiki-role-btn">Tìm Ctrl+K</button>' +
       '<a href="' + href('template-gallery.html') + '" class="wiki-role-btn">So sánh 6 mẫu</a>' +
-      '<a href="' + href('pages/about-sitemap.html') + '" class="wiki-role-btn">Sitemap</a>' +
+      '<a href="' + href('pages/atlas.html') + '" class="wiki-role-btn">Sơ đồ Atlas</a>' +
       (canOpenRbac ? '<a href="' + href('pages/rbac-matrix.html') + '" class="wiki-role-btn is-primary">Ma trận RBAC</a>' : '') +
       '<button type="button" id="wiki-dock-reset-btn" class="wiki-role-btn" title="Khôi phục bảng phân quyền và dữ liệu mẫu">Đặt lại dữ liệu mẫu</button>' +
       '</div>' +
@@ -1440,14 +1634,13 @@
     }
   }
 
-  // Place a small set of relevant next steps above the footer of the original pages.
+  // Đặt một số gợi ý bước tiếp theo hợp lệ (luôn trỏ tới Siêu Trang thực tế khác trang hiện tại)
   var nextSteps = {
-    P02: ['P97', 'P111'], P12: ['P103'], P13: ['P96'], P16: ['P116', 'P114', 'P115'],
-    P17: ['P116', 'P119'], P18: ['P117'], P28: ['P104','P107'], P29: ['P104'],
-    P30: ['P107','P108','P109'], P41: ['P114','P117','P118'], P43: ['P117'],
-    P54: ['P104','P106'], P57: ['P116','P114'], P63: ['P110','P111'], P64: ['P110'],
-    P65: ['P104','P105','P106'], P66: ['P108'], P67: ['P107','P109'], P80: ['P96'],
-    P85: ['P116','P119'], P89: ['P114','P115']
+    P02: ['P97', 'P06', 'P07'], P12: ['P103', 'P68'], P13: ['P96', 'P41'], P16: ['P114', 'P17', 'P159'],
+    P17: ['P85', 'P16'], P18: ['P117', 'P72'], P28: ['P104', 'P29'], P29: ['P104', 'P112'],
+    P30: ['P06', 'P144', 'P150'], P39: ['P132', 'P40', 'P43'], P41: ['P114', 'P117', 'P118'], P43: ['P117', 'P36'],
+    P54: ['P104', 'P65'], P63: ['P02', 'P65', 'P59'], P65: ['P104', 'P54', 'P63'],
+    P85: ['P17', 'P144']
   };
   function renderNextSteps() {
     var current = window.WIKI_MANIFEST.getPage(CTX.route);
@@ -1574,7 +1767,7 @@
       { label: 'Trang chủ', icon: 'home', route: 'index.html' },
       { label: 'Khám phá', icon: 'travel_explore', route: 'pages/explore.html' },
       { label: 'Bản đồ', icon: 'map', route: 'pages/map.html' },
-      { label: 'Ask AI', icon: 'forum', route: 'pages/ask.html' },
+      { label: 'Hỏi đáp AI', icon: 'forum', route: 'pages/ask.html' },
       { label: 'Danh mục', icon: 'apps', action: 'mega' }
     ];
 
@@ -1761,7 +1954,12 @@
     watchBtn.textContent = inWatchlist ? 'Đã lưu Watchlist' : 'Lưu vào Watchlist';
     watchBtn.addEventListener('click', function () {
       if (window.WIKI_STORE && typeof window.WIKI_STORE.toggleWatchlist === 'function') {
-        var added = window.WIKI_STORE.toggleWatchlist(sp.id);
+        var res = window.WIKI_STORE.toggleWatchlist(sp.id);
+        if (res && res.ok === false) {
+          showToast('Watchlist đạt giới hạn', res.error || 'Đã đạt giới hạn tối đa 50 loài trên thiết bị.', true);
+          return;
+        }
+        var added = !!(res && res.added);
         watchBtn.textContent = added ? 'Đã lưu Watchlist' : 'Lưu vào Watchlist';
         showToast(added ? 'Đã thêm Watchlist' : 'Đã bỏ Watchlist', sp.name);
       }
@@ -1771,7 +1969,7 @@
     var askLink = document.createElement('a');
     askLink.className = 'ds-btn ds-btn-ghost';
     askLink.href = href('pages/ask.html') + '?q=' + encodeURIComponent('Giới thiệu đặc điểm và phân bố của ' + sp.name);
-    askLink.textContent = 'Hỏi Ask Studio AI';
+    askLink.textContent = 'Hỏi Trợ lý AI';
     actions.appendChild(askLink);
 
     body.appendChild(actions);
@@ -1793,7 +1991,7 @@
   var DEFAULT_TEMPLATE_SLUG = 'biosphere-default';
   var TPL_STORAGE_KEY = 'wiki_template_v1';
   var WIKI_TEMPLATES = [
-    { slug: 'biosphere-default', name: '00 · Split Atlas × Discovery Hybrid (Mặc định)', short: 'Hybrid 00×05', branch: 'template/06-split-discovery-hybrid', darkFirst: false, desc: 'Hợp nhất 00 Split Atlas + 05 Discovery kiểu Airbnb: Hero Spotlight, lọc 3 ngăn, 9 icon, lưới 4:5 nút ♥ & Hiện bản đồ' },
+    { slug: 'biosphere-default', name: '00 · Split Atlas × Discovery Hybrid (Mặc định)', short: 'Hybrid 00×05', branch: 'template/06-split-discovery-hybrid', darkFirst: false, desc: 'Hợp nhất 00 Split Atlas + 05 Discovery kiểu hiện đại: Hero Spotlight, lọc 3 ngăn, 9 icon, lưới 4:5 nút Yêu thích & Hiện bản đồ' },
     { slug: 'botanical-editorial', name: '01 · Botanical Editorial Museum', short: '01 · Bảo tàng', branch: 'template/01-botanical-editorial', darkFirst: false, desc: 'Serif Newsreader · Kẻ đôi editorial · Vàng đồng' },
     { slug: 'swiss-precision-atlas', name: '02 · Swiss Precision Data Atlas', short: '02 · Thụy Sĩ', branch: 'template/02-swiss-precision-atlas', darkFirst: false, desc: 'Góc sắc 2–4px · Xanh lam khoa học · Mono tabular' },
     { slug: 'nocturne-field-observatory', name: '03 · Nocturne Field Observatory', short: '03 · Đêm Dark', branch: 'template/03-nocturne-field-observatory', darkFirst: true, desc: 'Dark-first thực địa đêm · Phát quang ngọc/lam' },
@@ -1894,8 +2092,8 @@
             ['Danh mục loài', 'pages/explore.html', 'P02'],
             ['Bản đồ phân bố', 'pages/map.html', 'P07'],
             ['Cây phân loại', 'pages/taxonomy.html', 'P06'],
-            ['Ask Studio AI', 'pages/ask.html', 'P14'],
-            ['Tải Dataset DwC', 'pages/dataset-download.html', 'P165']
+            ['Hỏi đáp AI', 'pages/ask.html', 'P14'],
+            ['Tải Dataset DwC', 'pages/data.html#tab-download', 'P16']
           ]
         },
         {
@@ -1969,8 +2167,8 @@
       tick.className = 'wiki-zine-ticker';
       tick.setAttribute('aria-label', 'Thông tin nhanh thực địa');
       var items = [
-        '★ SỔ TAY THỰC ĐỊA ĐBSCL 2026',
-        '● 149 TRANG HOẠT ĐỘNG',
+        '◆ SỔ TAY THỰC ĐỊA ĐBSCL 2026',
+        '● 114 SIÊU TRANG HOẠT ĐỘNG',
         '▲ 41 VAI TRÒ RBAC/ABAC',
         '◆ DUYỆT 4 MẮT ĐỘC LẬP BR-06',
         '■ TỌA ĐỘ SÁCH ĐỎ LÀM MỜ 5×5 KM'
@@ -1994,12 +2192,12 @@
         var catItems = [
           ['travel_explore', 'Loài', 'pages/explore.html'],
           ['map', 'Bản đồ', 'pages/map.html'],
-          ['forum', 'Ask AI', 'pages/ask.html'],
-          ['photo_camera', 'Camera', 'pages/identify.html'],
+          ['forum', 'Hỏi đáp AI', 'pages/ask.html'],
+          ['photo_camera', 'Camera', 'pages/ask.html#vision'],
           ['shield', 'Sách Đỏ', 'pages/redlist.html'],
           ['eco', 'IPM', 'pages/ipm-advisor.html'],
-          ['dataset', 'Dataset', 'pages/dataset-download.html'],
-          ['school', 'Học tập', 'pages/learning-paths.html']
+          ['dataset', 'Dataset', 'pages/data.html#tab-download'],
+          ['school', 'Học tập', 'pages/learn.html#tab-paths']
         ];
         catItems.forEach(function (it) {
           var a = document.createElement('a');
@@ -2151,12 +2349,31 @@
   ensureTemplatesPackCss();
   applyTemplate(getCurrentTemplate(), { persist: false, toast: false, autoDark: true });
 
+  function ensureOmniStudioAssets() {
+    if (isTplPreviewMode()) return;
+    if (!document.getElementById('wiki-omni-studio-css')) {
+      var l = document.createElement('link');
+      l.id = 'wiki-omni-studio-css';
+      l.rel = 'stylesheet';
+      l.href = href('css/omni-studio.css');
+      document.head.appendChild(l);
+    }
+    if (!document.getElementById('wiki-omni-studio-js')) {
+      var s = document.createElement('script');
+      s.id = 'wiki-omni-studio-js';
+      s.src = href('js/omni-studio.js');
+      document.body && document.body.appendChild(s);
+    }
+  }
+
   function refreshAll() {
     initDensity();
     ensureTemplatesPackCss();
+    ensureOmniStudioAssets();
     applyTemplate(getCurrentTemplate(), { persist: false, toast: false, autoDark: isTplPreviewMode() });
     syncResponsiveViewport();
     if (enforceAccess()) return;
+    ensureSkipLinkAndMainLandmark();
     renderHeaderNav();
     renderNextSteps();
     applyElementPermissions();

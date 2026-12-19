@@ -89,6 +89,35 @@
       .trim();
   }
 
+  function isApproved(status) {
+    if (window.WIKI_STORE && typeof window.WIKI_STORE.isApprovedStatus === 'function') {
+      return window.WIKI_STORE.isApprovedStatus(status);
+    }
+    var s = String(status || '').trim().toLowerCase();
+    return s === 'daduyet' || s === 'đãduyệt' || s === 'đã duyệt' || s === 'approved';
+  }
+
+  function statusLabel(status) {
+    if (window.WIKI_STORE && typeof window.WIKI_STORE.getStatusLabel === 'function') {
+      return window.WIKI_STORE.getStatusLabel(status);
+    }
+    var s = String(status || '').trim();
+    if (isApproved(s)) return 'Đã duyệt';
+    if (s === 'ChoDuyet1' || s === 'ChờDuyệt' || s === 'Chờ duyệt') return 'Chờ duyệt vòng 1';
+    if (s === 'ChoDuyet2') return 'Chờ duyệt vòng 2';
+    if (s === 'Nhap' || s === 'Nháp') return 'Bản nháp';
+    if (s === 'TuChoi' || s === 'TừChối') return 'Từ chối';
+    return s || 'Đã duyệt';
+  }
+
+  function sanitizeHref(url) {
+    var s = String(url || '').trim();
+    if (!s || s === '#') return '';
+    if (/^https?:\/\//i.test(s) && s.indexOf('@') === -1) return s;
+    if (/^(?:\.\.?\/)?[a-z0-9_/-]+\.html(?:[?#][a-z0-9_=&%-]*)?$/i.test(s)) return s;
+    return '';
+  }
+
   function readStorage(key, fallback) {
     try {
       var raw = localStorage.getItem(key);
@@ -186,7 +215,7 @@
         answerDeep: 'Phân tích GraphRAG 2-hop (Taxon → NaturalEnemy → ControlMeasure): Nilaparvata lugens bị kiểm soát bởi 2 thiên địch chủ lực là Pardosa pseudoannulata (PREYS_ON, độ tin cậy 0.94) và ong ký sinh trứng Anagrus nilaparvatae (PARASITIZES, 0.91). Ngoài ra, gieo sạ đồng loạt né rầy và giữ bờ ruộng có hoa giúp duy trì quần thể thiên địch qua vụ Đông Xuân – Hè Thu.',
         answerStrict: '[Trích dẫn đối chiếu BR-02] Chỉ ghi nhận dữ liệu đã thẩm định: Nilaparvata lugens — ngưỡng phòng trừ sinh học kết hợp Pardosa pseudoannulata và Anagrus nilaparvatae theo Quy trình IPM Viện Lúa ĐBSCL (2025). Không suy diễn liều lượng thuốc ngoài tài liệu gốc.',
         citations: [
-          { title: 'Hồ sơ loài: Rầy nâu (Nilaparvata lugens)', url: 'species.html?id=ray-nau', kind: 'Loài ĐãDuyệt' },
+          { title: 'Hồ sơ loài: Rầy nâu (Nilaparvata lugens)', url: 'species.html?id=ray-nau', kind: 'Loài đã duyệt' },
           { title: 'Hồ sơ loài: Nhện sói (Pardosa pseudoannulata)', url: 'species.html?id=nhen-soi', kind: 'Thiên địch' },
           { title: 'Quy trình quản lý dịch hại tổng hợp IPM ĐBSCL 2025', url: 'documents.html', kind: 'Tài liệu DOI' }
         ]
@@ -197,7 +226,7 @@
         answerDeep: 'Mạng quan hệ bệnh lý (Disease → HostPlant → Ecology): Pyricularia oryzae ký sinh trên Oryza sativa tại Đồng Tháp, Long An, An Giang, Kiên Giang trong vụ Đông Xuân và Hè Thu. Dữ liệu từ 1.980 bản ghi đã duyệt cho thấy mật độ sạ > 140 kg/ha làm tăng tỷ lệ nhiễm lá đòng lên 2,3 lần.',
         answerStrict: '[Trích dẫn đối chiếu BR-02] Pyricularia oryzae (Magnaporthales) — triệu chứng hình thoi tâm xám, phòng trừ bằng cân đối NPK và giống kháng theo tài liệu ĐH Cần Thơ & Viện Lúa ĐBSCL.',
         citations: [
-          { title: 'Hồ sơ bệnh hại: Đạo ôn lúa (Pyricularia oryzae)', url: 'species.html?id=dao-on', kind: 'Bệnh lý ĐãDuyệt' },
+          { title: 'Hồ sơ bệnh hại: Đạo ôn lúa (Pyricularia oryzae)', url: 'species.html?id=dao-on', kind: 'Bệnh lý đã duyệt' },
           { title: 'Tài liệu: Dịch tễ học bệnh đạo ôn vùng ĐBSCL', url: 'documents.html', kind: 'Tài liệu DOI' }
         ]
       },
@@ -214,10 +243,10 @@
       {
         keys: ['duoc doi', 'ca mau', 'ngap man', 'rhizophora'],
         answerStandard: 'Đước đôi (Rhizophora apiculata) là loài cây ngập mặn chủ lực tại Mũi Cà Mau, Bạc Liêu, Trà Vinh và Bến Tre. Hệ rễ chống dạng chân nôm giúp giữ phù sa bồi tụ, chắn sóng bảo vệ đê biển và làm bãi ương dưỡng thủy sản nước lợ.',
-        answerDeep: 'Hệ sinh thái rừng ngập mặn (Rhizophora apiculata): Chịu độ mặn 15–32‰, liên kết chặt với chuỗi thức ăn tôm, cua, ba khía và các loài chim nước ven biển. Kho dữ liệu ghi nhận 1.240 bản ghi ĐãDuyệt trên 4 tỉnh ven biển ĐBSCL.',
+        answerDeep: 'Hệ sinh thái rừng ngập mặn (Rhizophora apiculata): Chịu độ mặn 15–32‰, liên kết chặt với chuỗi thức ăn tôm, cua, ba khía và các loài chim nước ven biển. Kho dữ liệu ghi nhận 1.240 bản ghi đã duyệt trên 4 tỉnh ven biển ĐBSCL.',
         answerStrict: '[Trích dẫn đối chiếu BR-02] Rhizophora apiculata (Malpighiales) — phân bố Cà Mau, Bạc Liêu, Trà Vinh, Bến Tre; trạng thái IUCN LC.',
         citations: [
-          { title: 'Hồ sơ thực vật: Đước đôi (Rhizophora apiculata)', url: 'species.html?id=duoc-doi', kind: 'Thực vật ĐãDuyệt' },
+          { title: 'Hồ sơ thực vật: Đước đôi (Rhizophora apiculata)', url: 'species.html?id=duoc-doi', kind: 'Thực vật đã duyệt' },
           { title: 'Tổng quan sinh cảnh rừng ngập mặn ĐBSCL', url: 'documents.html', kind: 'Tài liệu khoa học' }
         ]
       },
@@ -249,9 +278,9 @@
     var history = readStorage(STORAGE_CHAT, [
       {
         role: 'assistant',
-        text: 'Xin chào. Tôi là trợ lý hỏi đáp tri thức sinh học ĐBSCL (RAG Sidecar :8091). Mọi câu trả lời đều lọc theo trạng thái ĐãDuyệt (BR-02), giới hạn câu hỏi ≤ 1.000 ký tự và qua bộ lọc Laya/Jev chống prompt injection.',
+        text: 'Xin chào. Tôi là trợ lý hỏi đáp tri thức sinh học ĐBSCL (RAG Sidecar :8091). Mọi câu trả lời đều lọc theo trạng thái Đã duyệt (BR-02), giới hạn câu hỏi ≤ 1.000 ký tự và qua bộ lọc Laya/Jev chống prompt injection.',
         citations: [
-          { title: 'Danh mục loài ĐãDuyệt ĐBSCL', url: 'explore.html', kind: 'Kho tri thức' },
+          { title: 'Danh mục loài đã duyệt ĐBSCL', url: 'explore.html', kind: 'Kho tri thức' },
           { title: 'Thư viện tài liệu & DOI', url: 'documents.html', kind: 'Nguồn trích dẫn' }
         ],
         refused: false,
@@ -369,7 +398,7 @@
           refused: false,
           reason: 'fallback: true (sidecar_unavailable)',
           citations: [
-            { title: 'Tra cứu danh mục loài ĐãDuyệt', url: 'explore.html', kind: 'Dự phòng' },
+            { title: 'Tra cứu danh mục loài đã duyệt', url: 'explore.html', kind: 'Dự phòng' },
             { title: 'Thư viện tài liệu & DOI', url: 'documents.html', kind: 'Nguồn gốc' }
           ],
           time: nowStr
@@ -403,7 +432,7 @@
         } else {
           history.push({
             role: 'assistant',
-            text: 'Kho dữ liệu ĐãDuyệt (BR-02) hiện chưa có đoạn văn bản khớp trực tiếp với truy vấn này trong mô phỏng cục bộ. Để tránh bịa đặt thông tin, bạn có thể thử từ khóa "rầy nâu", "đạo ôn", "sếu đầu đỏ", "đước đôi" hoặc "Jetson E6", hoặc mở thẳng danh mục loài.',
+            text: 'Kho dữ liệu đã duyệt (BR-02) hiện chưa có đoạn văn bản khớp trực tiếp với truy vấn này trong mô phỏng cục bộ. Để tránh bịa đặt thông tin, bạn có thể thử từ khóa "rầy nâu", "đạo ôn", "sếu đầu đỏ", "đước đôi" hoặc "Jetson E6", hoặc mở thẳng danh mục loài.',
             mode: modeLabel,
             citations: [
               { title: 'Mở danh mục loài ĐBSCL', url: 'explore.html', kind: 'Tra cứu' },
@@ -510,7 +539,7 @@
       { http: '403', code: 'api_key_expired', meaning: 'Khóa thiết bị đã quá hạn' },
       { http: '403', code: 'api_key_revoked', meaning: 'Khóa đã bị Quản trị thu hồi tức thì' },
       { http: '403', code: 'scope_forbidden', meaning: 'Khóa thiếu scope metadata:read' },
-      { http: '404', code: 'label_not_mapped', meaning: 'Label chưa map hoặc loài chưa ĐãDuyệt (BR-02)' },
+      { http: '404', code: 'label_not_mapped', meaning: 'Label chưa map hoặc loài chưa ở trạng thái Đã duyệt (BR-02)' },
       { http: '404', code: 'species_not_found', meaning: 'Không tìm thấy loài trong kho' },
       { http: '404', code: 'species_not_available', meaning: 'Loài ở trạng thái Nháp / Chờ duyệt' },
       { http: '404', code: 'taxon_not_found', meaning: 'Không tìm thấy nút phân loại' },
@@ -957,12 +986,12 @@
     if (!root) return;
 
     var DOCS = [
-      { id: 'DOC-001', title: 'Đa dạng thiên địch rầy nâu trên ruộng lúa áp dụng công nghệ sinh thái tại Đồng bằng sông Cửu Long', authors: 'Nguyễn Văn An, Trần Thị Bích Thủy', year: 2025, source: 'Tạp chí Khoa học Đại học Cần Thơ', lang: 'vi', relation: 'Thiên địch & IPM', doi: 'https://doi.org/10.22144/ctu.jvn.2025.041', openAccess: true, copyrighted: false, status: 'ĐãDuyệt', species: ['Rầy nâu', 'Nhện sói'], summary: 'Khảo sát 42 ruộng lúa tại An Giang, Đồng Tháp và Cần Thơ cho thấy mô hình bờ hoa giảm 62% số lần phun thuốc trừ sâu và tăng mật độ nhện sói gấp 2,4 lần.' },
-      { id: 'DOC-002', title: 'Morphological and molecular characterization of Pyricularia oryzae isolates in the Mekong Delta', authors: 'Pham Huu Tai, Le Minh Hoang', year: 2024, source: 'Vietnam Journal of Agricultural Sciences', lang: 'en', relation: 'Bệnh lý cây trồng', doi: 'https://doi.org/10.31817/vjas.2024.018', openAccess: false, copyrighted: true, status: 'ĐãDuyệt', species: ['Đạo ôn'], summary: 'Tài liệu có bản quyền nhà xuất bản — hệ thống chỉ lưu trích dẫn học thuật và liên kết DOI chính thức theo BR-28.' },
-      { id: 'DOC-003', title: 'Đặc điểm hình thái và khóa định loại họ Delphacidae (Hemiptera) vùng lúa thâm canh Nam Bộ', authors: 'Lê Thị Thảo Nguyên, Võ Hoàng Trí', year: 2025, source: 'Viện Nghiên cứu Sinh quyển ĐBSCL', lang: 'vi', relation: 'Phân loại học', doi: 'https://doi.org/10.5281/zenodo.1408921', openAccess: true, copyrighted: false, status: 'ĐãDuyệt', species: ['Rầy nâu', 'Rầy lưng trắng'], summary: 'Chuẩn hóa bộ chỉ tiêu EAV đo gai chày sau, đốt râu và gân cánh trước cho 14 loài rầy tại ĐBSCL.' },
-      { id: 'DOC-004', title: 'Bảo tồn sinh cảnh đất ngập nước Tràm Chim và quy chế vùng đệm tọa độ Sếu đầu đỏ (Grus antigone sharpii)', authors: 'Ban Quản lý VQG Tràm Chim & Sở NN-PTNT Đồng Tháp', year: 2026, source: 'Quy chế Liên ngành ĐBSCL', lang: 'vi', relation: 'Sinh thái & Bảo tồn', doi: 'https://doi.org/10.5281/zenodo.1499204', openAccess: true, copyrighted: false, status: 'ĐãDuyệt', species: ['Tràm', 'Sen hồng'], summary: 'Quy định phân vùng lõi, làm mờ tọa độ 5×5 km trên cổng công khai và theo dõi thủy văn 4 mùa nước.' },
-      { id: 'DOC-005', title: 'Carbon sequestration and coastal erosion protection by Rhizophora apiculata belts in Ca Mau Peninsula', authors: 'Nguyen Minh Khoa, Tran Quoc Bao', year: 2024, source: 'Estuarine, Coastal and Shelf Science', lang: 'en', relation: 'Sinh thái & Bảo tồn', doi: 'https://doi.org/10.1016/j.ecss.2024.108812', openAccess: false, copyrighted: true, status: 'ĐãDuyệt', species: ['Đước đôi'], summary: 'Ấn phẩm có bản quyền quốc tế — hiển thị trích dẫn APA/BibTeX và liên kết DOI (không lưu trữ bản PDF đầy đủ theo BR-28).' },
-      { id: 'DOC-006', title: 'Báo cáo thử nghiệm bộ dữ liệu YOLOv12-Insect20 triển khai trên nút biên Jetson Orin Nano', authors: 'Đoàn Minh Trí, Nhóm Kỹ thuật AI ĐBSCL', year: 2026, source: 'Kỷ yếu Hội thảo CNTT Cần Thơ', lang: 'vi', relation: 'Phân loại học', doi: 'https://doi.org/10.5281/zenodo.1522108', openAccess: true, copyrighted: false, status: 'ChờDuyệt', species: ['Rầy nâu', 'Sâu cuốn lá nhỏ'], summary: 'Bản thảo đang chờ kiểm duyệt 4 mắt (BR-06): đánh giá độ trễ p95 < 28ms và bộ nhớ TensorRT FP16.' }
+      { id: 'DOC-001', title: 'Đa dạng thiên địch rầy nâu trên ruộng lúa áp dụng công nghệ sinh thái tại Đồng bằng sông Cửu Long', authors: 'Nguyễn Văn An, Trần Thị Bích Thủy', year: 2025, source: 'Tạp chí Khoa học Đại học Cần Thơ', lang: 'vi', relation: 'Thiên địch & IPM', doi: 'https://doi.org/10.22144/ctu.jvn.2025.041', openAccess: true, copyrighted: false, status: 'DaDuyet', species: ['Rầy nâu', 'Nhện sói'], summary: 'Khảo sát 42 ruộng lúa tại An Giang, Đồng Tháp và Cần Thơ cho thấy mô hình bờ hoa giảm 62% số lần phun thuốc trừ sâu và tăng mật độ nhện sói gấp 2,4 lần.' },
+      { id: 'DOC-002', title: 'Morphological and molecular characterization of Pyricularia oryzae isolates in the Mekong Delta', authors: 'Pham Huu Tai, Le Minh Hoang', year: 2024, source: 'Vietnam Journal of Agricultural Sciences', lang: 'en', relation: 'Bệnh lý cây trồng', doi: 'https://doi.org/10.31817/vjas.2024.018', openAccess: false, copyrighted: true, status: 'DaDuyet', species: ['Đạo ôn'], summary: 'Tài liệu có bản quyền nhà xuất bản — hệ thống chỉ lưu trích dẫn học thuật và liên kết DOI chính thức theo BR-28.' },
+      { id: 'DOC-003', title: 'Đặc điểm hình thái và khóa định loại họ Delphacidae (Hemiptera) vùng lúa thâm canh Nam Bộ', authors: 'Lê Thị Thảo Nguyên, Võ Hoàng Trí', year: 2025, source: 'Viện Nghiên cứu Sinh quyển ĐBSCL', lang: 'vi', relation: 'Phân loại học', doi: 'https://doi.org/10.5281/zenodo.1408921', openAccess: true, copyrighted: false, status: 'DaDuyet', species: ['Rầy nâu', 'Rầy lưng trắng'], summary: 'Chuẩn hóa bộ chỉ tiêu EAV đo gai chày sau, đốt râu và gân cánh trước cho 14 loài rầy tại ĐBSCL.' },
+      { id: 'DOC-004', title: 'Bảo tồn sinh cảnh đất ngập nước Tràm Chim và quy chế vùng đệm tọa độ Sếu đầu đỏ (Grus antigone sharpii)', authors: 'Ban Quản lý VQG Tràm Chim & Sở NN-PTNT Đồng Tháp', year: 2026, source: 'Quy chế Liên ngành ĐBSCL', lang: 'vi', relation: 'Sinh thái & Bảo tồn', doi: 'https://doi.org/10.5281/zenodo.1499204', openAccess: true, copyrighted: false, status: 'DaDuyet', species: ['Tràm', 'Sen hồng'], summary: 'Quy định phân vùng lõi, làm mờ tọa độ 5×5 km trên cổng công khai và theo dõi thủy văn 4 mùa nước.' },
+      { id: 'DOC-005', title: 'Carbon sequestration and coastal erosion protection by Rhizophora apiculata belts in Ca Mau Peninsula', authors: 'Nguyen Minh Khoa, Tran Quoc Bao', year: 2024, source: 'Estuarine, Coastal and Shelf Science', lang: 'en', relation: 'Sinh thái & Bảo tồn', doi: 'https://doi.org/10.1016/j.ecss.2024.108812', openAccess: false, copyrighted: true, status: 'DaDuyet', species: ['Đước đôi'], summary: 'Ấn phẩm có bản quyền quốc tế — hiển thị trích dẫn APA/BibTeX và liên kết DOI (không lưu trữ bản PDF đầy đủ theo BR-28).' },
+      { id: 'DOC-006', title: 'Báo cáo thử nghiệm bộ dữ liệu YOLOv12-Insect20 triển khai trên nút biên Jetson Orin Nano', authors: 'Đoàn Minh Trí, Nhóm Kỹ thuật AI ĐBSCL', year: 2026, source: 'Kỷ yếu Hội thảo CNTT Cần Thơ', lang: 'vi', relation: 'Phân loại học', doi: 'https://doi.org/10.5281/zenodo.1522108', openAccess: true, copyrighted: false, status: 'ChoDuyet1', species: ['Rầy nâu', 'Sâu cuốn lá nhỏ'], summary: 'Bản thảo đang chờ kiểm duyệt 4 mắt (BR-06): đánh giá độ trễ p95 < 28ms và bộ nhớ TensorRT FP16.' }
     ];
 
     var searchEl = document.getElementById('doc-search');
@@ -1005,12 +1034,12 @@
 
       if (brNoteEl) {
         brNoteEl.textContent = showAllStatus
-          ? 'Quyền Chuyên gia/Quản trị: Đang hiển thị cả tài liệu ĐãDuyệt và ChờDuyệt (BR-02).'
-          : 'Chế độ công khai (BR-02): Chỉ hiển thị tài liệu ĐãDuyệt; tài liệu bản quyền chỉ mở trích dẫn & DOI (BR-28).';
+          ? 'Quyền Chuyên gia/Quản trị: Đang hiển thị cả tài liệu Đã duyệt và Chờ duyệt (BR-02).'
+          : 'Chế độ công khai (BR-02): Chỉ hiển thị tài liệu Đã duyệt; tài liệu bản quyền chỉ mở trích dẫn & DOI (BR-28).';
       }
 
       var filtered = DOCS.filter(function (d) {
-        if (!showAllStatus && d.status !== 'ĐãDuyệt') return false;
+        if (!showAllStatus && !isApproved(d.status)) return false;
         if (lang !== 'all' && d.lang !== lang) return false;
         if (rel !== 'all' && d.relation !== rel) return false;
         if (yr !== 'all' && String(d.year) !== yr) return false;
@@ -1043,8 +1072,8 @@
                 : el('span', { className: 'ds-badge', textContent: 'Truy cập mở' })
             ]),
             el('span', {
-              className: d.status === 'ĐãDuyệt' ? 'font-mono text-xs text-primary-strong' : 'font-mono text-xs text-error',
-              textContent: d.status
+              className: isApproved(d.status) ? 'font-mono text-xs text-primary-strong' : 'font-mono text-xs text-error',
+              textContent: statusLabel(d.status)
             })
           ]),
           el('h2', { className: 'font-headline text-title-lg text-on-surface', textContent: d.title }),
@@ -1061,13 +1090,13 @@
                 textContent: 'Trích dẫn APA/BibTeX',
                 onClick: function () { openCiteModal(d); }
               }),
-              el('a', {
-                href: d.doi,
+              sanitizeHref(d.doi) ? el('a', {
+                href: sanitizeHref(d.doi),
                 target: '_blank',
                 rel: 'noopener noreferrer',
                 className: 'ds-btn ds-btn-sm',
                 textContent: 'Mở DOI →'
-              })
+              }) : null
             ])
           ])
         ]);
@@ -1916,16 +1945,16 @@
       { code: 'P54', title: 'Danh sách Quan sát thực địa (SD2)', route: 'pages/observations.html', menuGroup: 'Tra cứu', description: 'Điểm xuất hiện WGS84 lọc theo tỉnh và mùa nước.' },
       { code: 'P55', title: 'Chi tiết Quan sát (Che 5×5km)', route: 'pages/observation-detail.html', menuGroup: 'Tra cứu', description: 'Sai số tọa độ, giấy phép CC và làm mờ loài IUCN CR/EN/VU.' },
       { code: 'P56', title: 'Thư viện Đa phương tiện (SD4)', route: 'pages/media-gallery.html', menuGroup: 'Tra cứu', description: 'Ảnh, âm thanh và mô hình 3D theo góc chụp.' },
-      { code: 'P57', title: 'Trình tạo Dataset (DwC-A/ARFF)', route: 'pages/dataset-builder.html', menuGroup: 'AI & Dữ liệu', description: 'Lọc bản ghi ĐãDuyệt, xem Manifest JSON và xuất dữ liệu.' },
+      { code: 'P57', title: 'Trình tạo Dataset (DwC-A/ARFF)', route: 'pages/dataset-builder.html', menuGroup: 'AI & Dữ liệu', description: 'Lọc bản ghi đã duyệt, xem Manifest JSON và xuất dữ liệu.' },
       { code: 'P58', title: 'Chi tiết Tiêu bản Herbarium', route: 'pages/herbarium-detail.html', menuGroup: 'Tra cứu', description: 'Nhãn mẫu vật ép khô và in nhãn chuẩn bảo tàng.' },
       { code: 'P59', title: 'Huy hiệu & Bảng Thành tựu', route: 'pages/achievements.html', menuGroup: 'Cộng đồng', description: '5 cấp bậc (0..500 điểm) và hồ sơ công khai.' },
       { code: 'P60', title: 'Cấp Chứng nhận Đóng góp', route: 'pages/certificates.html', menuGroup: 'Cộng đồng', description: 'Sinh mã KB-XXXXX-... hiện 1 lần, khung in A4 và QR SVG.' },
       { code: 'P61', title: 'Xác minh Chứng nhận', route: 'pages/certificate-verify.html', menuGroup: 'Cộng đồng', description: 'Biểu mẫu POST xác minh tính hợp lệ của chứng nhận.' },
-      { code: 'P62', title: 'Bảng Tri ân Cộng tác viên', route: 'pages/gratitude.html', menuGroup: 'Cộng đồng', description: 'KPI đóng góp ĐãDuyệt và danh sách cộng tác viên công khai.' },
+      { code: 'P62', title: 'Bảng Tri ân Cộng tác viên', route: 'pages/gratitude.html', menuGroup: 'Cộng đồng', description: 'KPI đóng góp đã duyệt và danh sách cộng tác viên công khai.' },
       { code: 'P63', title: 'Bộ sưu tập & Tìm kiếm đã lưu', route: 'pages/collections.html', menuGroup: 'Cộng đồng', description: 'Lưu tìm kiếm cục bộ (tối đa 20), xuất JSON và chia sẻ.' },
       { code: 'P64', title: 'Danh sách Theo dõi Loài', route: 'pages/watchlist.html', menuGroup: 'Cộng đồng', description: 'Theo dõi tối đa 50 loài trên thiết bị qua localStorage.' },
       { code: 'P65', title: 'Sổ tay Thực địa Offline', route: 'pages/field-notebook.html', menuGroup: 'Đóng góp', description: 'Ghi chú thực địa offline-ready và đồng bộ hàng đợi.' },
-      { code: 'P66', title: 'Mini-game Nhận diện Loài', route: 'pages/game.html', menuGroup: 'Cộng đồng', description: 'Luyện nhận diện qua đặc trưng ĐãDuyệt kèm streak.' },
+      { code: 'P66', title: 'Mini-game Nhận diện Loài', route: 'pages/game.html', menuGroup: 'Cộng đồng', description: 'Luyện nhận diện qua đặc trưng đã duyệt kèm streak.' },
       { code: 'P67', title: 'Ngân hàng 1.000 Câu hỏi', route: 'pages/quiz-1000.html', menuGroup: 'Cộng đồng', description: '10 nhóm chuyên đề trắc nghiệm và chấm điểm tức thì.' },
       { code: 'P68', title: 'Tòa soạn Khoa học Mekong', route: 'pages/editorial.html', menuGroup: 'Cộng đồng', description: 'Tạp chí chuyên khảo lọc Truy cập mở/VI/EN/DOI.' },
       { code: 'P69', title: 'Danh bạ Mạng lưới ĐBSCL', route: 'pages/directory.html', menuGroup: 'Cộng đồng', description: 'Danh bạ 13 tỉnh thành và danh mục tài nguyên.' },
@@ -1939,7 +1968,7 @@
       { code: 'P77', title: 'Cài đặt Tài khoản & Riêng tư', route: 'pages/account-settings.html', menuGroup: 'Đóng góp', description: 'Cập nhật hồ sơ, AchievementsPublic và Argon2id.' },
       { code: 'P78', title: 'Studio Giao diện & Trợ năng', route: 'pages/themes-studio.html', menuGroup: 'Tra cứu', description: 'Chỉnh theme, cỡ chữ 100/112/125%, giảm chuyển động, VI/EN.' },
       { code: 'P79', title: 'Sức khỏe Hạ tầng & SLA', route: 'pages/system-status.html', menuGroup: 'Viện & Quản trị', description: 'PostgreSQL 48 bảng, SeaweedFS, RAG :8091 và KB-PERF.' },
-      { code: 'P80', title: 'Tổng quan & Sitemap 80+ Trang', route: 'pages/about-sitemap.html', menuGroup: 'Tra cứu', description: 'Kiến trúc tổng thể và sơ đồ toàn bộ trang hệ thống.' }
+      { code: 'P80', title: 'Tổng quan & Atlas 114 Siêu Trang', route: 'pages/atlas.html', menuGroup: 'Tra cứu', description: 'Kiến trúc 5 Plane / 10 Nhóm và sơ đồ 114 Siêu Trang (+55 redirect).' }
     ];
 
     var searchEl = document.getElementById('sitemap-search');

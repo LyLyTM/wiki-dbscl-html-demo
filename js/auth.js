@@ -20,14 +20,26 @@
     }
     var el = document.createElement('div');
     el.className = 'wiki-toast' + (isError ? ' is-error' : '');
-    el.innerHTML =
-      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">' +
-      '<div><strong style="display:block;margin-bottom:2px"></strong><span style="opacity:.85"></span></div>' +
-      '<button type="button" aria-label="Đóng thông báo" style="border:none;background:transparent;color:inherit;font-size:16px;cursor:pointer;line-height:1">×</button>' +
-      '</div>';
-    el.querySelector('strong').textContent = title || '';
-    el.querySelector('span').textContent = msg || '';
-    el.querySelector('button').addEventListener('click', function () { el.remove(); });
+    var row = document.createElement('div');
+    row.style.cssText = 'display:flex;justify-content:space-between;align-items:flex-start;gap:10px';
+    var content = document.createElement('div');
+    var strongEl = document.createElement('strong');
+    strongEl.style.cssText = 'display:block;margin-bottom:2px';
+    strongEl.textContent = title || '';
+    var spanEl = document.createElement('span');
+    spanEl.style.opacity = '.85';
+    spanEl.textContent = msg || '';
+    content.appendChild(strongEl);
+    content.appendChild(spanEl);
+    var closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', 'Đóng thông báo');
+    closeBtn.style.cssText = 'border:none;background:transparent;color:inherit;font-size:16px;cursor:pointer;line-height:1';
+    closeBtn.textContent = '×';
+    closeBtn.addEventListener('click', function () { el.remove(); });
+    row.appendChild(content);
+    row.appendChild(closeBtn);
+    el.appendChild(row);
     stack.appendChild(el);
     setTimeout(function () { if (el.parentNode) el.remove(); }, 4200);
   }
@@ -341,11 +353,20 @@
     return 'explore.html';
   }
 
+  // Kiểm tra đường dẫn điều hướng nội bộ an toàn (chống Open Redirect / XSS)
+  function sanitizeAuthTarget(target, fallback) {
+    var s = String(target || '').trim();
+    if (/^[a-z0-9-]+\.html(?:[?#][a-z0-9_=&%-]*)?$/i.test(s)) {
+      return s;
+    }
+    return fallback || 'explore.html';
+  }
+
   // Nút đăng nhập nhanh theo 5 vai trò trên login.html
   document.querySelectorAll('[data-quick-role]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var roleId = btn.dataset.quickRole;
-      var target = btn.dataset.quickTarget || resolveLandingByRole(roleId);
+      var target = sanitizeAuthTarget(btn.dataset.quickTarget, resolveLandingByRole(roleId));
       var res = applyDemoSession(roleId);
       var roleName = res.profile ? res.profile.fullName : roleId;
       showToast('Đã chuyển sang vai trò ' + roleName, 'Đang mở không gian làm việc theo phân quyền RBAC...');

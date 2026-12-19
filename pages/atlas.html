@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Sơ đồ Toàn hệ thống (Dynamic Atlas) — Biosphere Wiki ĐBSCL</title>
+  <title>Sơ đồ Kiến trúc Multi-Plane (5 Plane) &amp; Dynamic Atlas — Biosphere Wiki ĐBSCL</title>
   <link rel="stylesheet" href="../assets/styles/0dfa9d9c.css">
   <link rel="stylesheet" href="../assets/fonts/fonts.css">
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
@@ -78,8 +78,10 @@ globalThis.tailwind.config = {
 };</script>
   <link rel="stylesheet" href="../css/fluid.css">
   <link rel="stylesheet" href="../css/stitch-bridge.css">
+  <link rel="stylesheet" href="../css/atlas-multiplane.css">
   <style>
     .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
     .glass-nav { background-color: color-mix(in srgb, #FAF6ED 92%, transparent); backdrop-filter: blur(12px); }
     .soft-card { box-shadow: 0 8px 24px color-mix(in srgb, #161B19 4%, transparent); }
     html.dark .bg-surface-card\/60 { background-color: color-mix(in srgb, #FAF6ED 6%, #161B19) !important; }
@@ -89,11 +91,11 @@ globalThis.tailwind.config = {
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
-  <a href="#dynamic-atlas-root" class="skip sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 ds-btn ds-btn-sm">Bỏ qua đến nội dung chính</a>
+  <a href="#dynamic-atlas-root" class="skip skip-link sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 ds-btn ds-btn-sm">Bỏ qua đến nội dung chính</a>
 
   <!-- Shell Header -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
-    <div class="max-w-[min(1440px,96vw)] mx-auto px-xl h-[68px] flex items-center justify-between gap-lg">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl h-[68px] flex items-center justify-between gap-lg">
       <a href="../index.html" class="flex items-center gap-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded">
         <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
         <span class="font-body text-title-md text-on-surface">Biosphere Wiki ĐBSCL</span>
@@ -104,7 +106,7 @@ globalThis.tailwind.config = {
         <a href="taxonomy.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface transition-colors">Phân loại</a>
         <a href="map.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface transition-colors">Bản đồ</a>
         <a href="ask.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface transition-colors">Hỏi đáp</a>
-        <a href="atlas.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface transition-colors">Atlas</a>
+        <a href="atlas.html" class="font-body text-label-lg text-primary-strong font-medium transition-colors" aria-current="page">Atlas</a>
       </nav>
 
       <div class="flex items-center gap-sm shrink-0">
@@ -120,63 +122,271 @@ globalThis.tailwind.config = {
   </header>
 
   <main tabindex="-1" id="dynamic-atlas-root" class="flex-1 pb-2xl">
-    <!-- Page Header -->
-    <section class="border-b border-outline bg-surface-card/60">
-      <div class="max-w-[min(1440px,96vw)] mx-auto px-xl py-lg flex flex-col lg:flex-row lg:items-end justify-between gap-lg">
-        <div class="flex flex-col gap-xs">
-          <nav aria-label="Breadcrumb" class="flex items-center gap-xs font-body text-label-sm text-on-surface-muted">
-            <a href="../index.html" class="hover:text-primary-strong">Trang chủ</a>
-            <span aria-hidden="true">›</span>
-            <span class="text-on-surface font-medium">Sơ đồ Toàn hệ thống (Dynamic Atlas)</span>
-          </nav>
-          <h1 class="font-headline text-headline-lg text-on-surface text-balance">
-            Sơ đồ Toàn hệ thống theo Phân quyền (Dynamic Atlas)
-          </h1>
-          <p class="font-body text-body-md text-on-surface-muted text-balance max-w-[780px]">
-            Chỉ hiển thị các trang được cấp phép (<code class="font-mono text-mono-sm text-primary-strong">Allowed = true</code>) trong Navigation Manifest của vai trò hiện tại. Đổi vai trò ở góc dưới phải để kiểm chứng kiến trúc Zero-Load Navigation.
-          </p>
+    <div class="mp-shell">
+
+      <!-- 1. Hero Multi-Plane & KPI động -->
+      <section class="mp-hero" aria-label="Tổng quan kiến trúc Multi-Plane 5 tầng">
+        <div class="mp-hero-topo" aria-hidden="true"></div>
+        <div class="mp-hero-inner">
+          <div class="mp-hero-top">
+            <div class="mp-hero-copy">
+              <nav aria-label="Breadcrumb" class="mp-hero-crumb">
+                <a href="../index.html">Trang chủ</a>
+                <span aria-hidden="true">›</span>
+                <span>Kiến trúc Multi-Plane &amp; Dynamic Atlas</span>
+              </nav>
+              <h1>Kiến trúc Khung <em>Multi-Plane &amp; Autonomous</em> (5 Plane)</h1>
+              <p class="mp-hero-lead">
+                Toàn bộ 114 Siêu Trang (55 trang cũ giữ redirect tương thích, 0 link gãy) được chia rạch ròi theo 5 Plane (10 nhóm con) và lộ trình 3 nấc. Bấm trực tiếp từng Plane trên sơ đồ hoặc từng Nấc bên dưới để lọc tức thì theo quyền hiện tại.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-sm">
+              <span id="atlas-role-badge" class="mp-role-badge">Khách (Công chúng)</span>
+              <a href="rbac-matrix.html" data-rbac-page="P36" class="mp-hero-btn">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">admin_panel_settings</span>
+                <span>Ma trận RBAC + ABAC</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="mp-kpi-grid">
+            <div class="mp-kpi">
+              <span class="mp-kpi-label">Trang được cấp phép</span>
+              <span id="atlas-kpi-allowed" class="mp-kpi-val">114/114</span>
+              <span class="mp-kpi-sub">Zero-Load Navigation (Allowed = true)</span>
+            </div>
+            <div class="mp-kpi">
+              <span class="mp-kpi-label">Nhóm &amp; Plane khả dụng</span>
+              <span id="atlas-kpi-groups" class="mp-kpi-val">10 nhóm / 5 Plane</span>
+              <span class="mp-kpi-sub">Nhóm trống tự động ẩn</span>
+            </div>
+            <div class="mp-kpi">
+              <span class="mp-kpi-label">Phạm vi vùng ABAC</span>
+              <span id="atlas-kpi-region" class="mp-kpi-val">13 tỉnh ĐBSCL</span>
+              <span class="mp-kpi-sub">Policy-as-Code (ABAC / ReBAC)</span>
+            </div>
+            <div class="mp-kpi">
+              <span class="mp-kpi-label">Chính sách tọa độ</span>
+              <span id="atlas-kpi-coord" class="mp-kpi-val">Làm mờ 5×5 km</span>
+              <span class="mp-kpi-sub">Loài Sách Đỏ VU / EN / CR</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Sơ đồ Kiến trúc Khung 5 Plane SVG Tương tác + Mermaid -->
+      <section class="mp-card" aria-label="Sơ đồ kiến trúc khung 5 Plane">
+        <div class="mp-card-head">
+          <div>
+            <h2>Sơ đồ Kiến trúc Khung (Multi-Plane &amp; Autonomous)</h2>
+            <p>Bấm bất kỳ Plane nào trên sơ đồ SVG hoặc thanh thẻ bên dưới để lọc danh mục 114 Siêu Trang (55 redirect tương thích) theo tầng tương ứng.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-xs">
+            <button type="button" id="mp-toggle-mermaid" class="mp-tool-btn">Xem mã Mermaid</button>
+            <button type="button" id="mp-copy-mermaid" class="mp-tool-btn">Sao chép Mermaid</button>
+          </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-sm shrink-0">
-          <span id="atlas-role-badge" class="px-md py-xs rounded-full bg-primary/10 font-mono text-mono-sm text-primary-strong">Khách (Công chúng)</span>
-          <a href="rbac-matrix.html" data-rbac-page="P36" class="inline-flex items-center gap-xs px-md py-xs min-h-10 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg transition-colors">
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">admin_panel_settings</span>
-            <span>Mở Ma trận RBAC</span>
-          </a>
-        </div>
-      </div>
-    </section>
+        <div class="mp-svg-wrap">
+          <svg viewBox="0 0 1120 690" class="mp-arch-svg" role="img" aria-label="Sơ đồ 5 Plane: External/User, Security & Governance, Data Plane, Observability & AIOps, Control & Platform">
+            <defs>
+              <marker id="mp-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0D6847"></path>
+              </marker>
+              <marker id="mp-arrow-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#C94040"></path>
+              </marker>
+            </defs>
 
-    <div class="max-w-[min(1440px,96vw)] mx-auto px-xl py-lg flex flex-col gap-lg">
+            <!-- Plane 1: External / User Layer -->
+            <g class="mp-plane-group" data-mp-plane="external" tabindex="0" role="button" aria-pressed="false" aria-label="Lọc Plane 1: External / User Layer">
+              <rect class="mp-plane-rect" x="30" y="20" width="1060" height="92" rx="14" fill="#FFFFFF" stroke="#E5DFD2" stroke-width="2"></rect>
+              <text x="54" y="47" fill="#0D6847" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">1. EXTERNAL / USER LAYER</text>
+              <text data-mp-plane-count x="1066" y="47" text-anchor="end" fill="#5A635E" font-family="JetBrains Mono, monospace" font-size="12">28 trang được phép</text>
+              <rect x="330" y="58" width="460" height="40" rx="10" fill="#FAF6ED" stroke="#52A882" stroke-width="1.5"></rect>
+              <text x="560" y="83" text-anchor="middle" fill="#161B19" font-family="Be Vietnam Pro, sans-serif" font-size="14" font-weight="600">User / Merchant / Partner</text>
+            </g>
 
-      <!-- KPI Strip động theo Manifest -->
-      <section class="grid grid-cols-2 lg:grid-cols-4 gap-md items-stretch">
-        <div class="bg-surface-card border border-outline rounded-lg p-md flex flex-col gap-xs soft-card">
-          <span class="font-body text-label-sm text-on-surface-muted">Trang được cấp phép</span>
-          <span id="atlas-kpi-allowed" class="font-mono text-headline-md text-primary-strong tabular-nums">41/51</span>
-          <span class="font-body text-label-sm text-on-surface-muted">Trang bị chặn không tải về DOM</span>
+            <!-- Plane 2: Security & Governance Plane -->
+            <g class="mp-plane-group" data-mp-plane="security" tabindex="0" role="button" aria-pressed="false" aria-label="Lọc Plane 2: Security & Governance Plane">
+              <rect class="mp-plane-rect" x="30" y="148" width="1060" height="104" rx="14" fill="#FFFFFF" stroke="#E5DFD2" stroke-width="2"></rect>
+              <text x="54" y="175" fill="#0D6847" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">2. SECURITY &amp; GOVERNANCE PLANE</text>
+              <text data-mp-plane-count x="1066" y="175" text-anchor="end" fill="#5A635E" font-family="JetBrains Mono, monospace" font-size="12">17 trang được phép</text>
+              <rect x="64" y="190" width="310" height="46" rx="10" fill="#FAF6ED" stroke="#188058" stroke-width="1.5"></rect>
+              <text x="219" y="218" text-anchor="middle" fill="#161B19" font-family="Be Vietnam Pro, sans-serif" font-size="13" font-weight="600">API Gateway &amp; Zero-Trust Auth</text>
+              <rect x="405" y="190" width="310" height="46" rx="10" fill="#FAF6ED" stroke="#188058" stroke-width="1.5"></rect>
+              <text x="560" y="218" text-anchor="middle" fill="#161B19" font-family="Be Vietnam Pro, sans-serif" font-size="13" font-weight="600">Policy Engine (ABAC / ReBAC)</text>
+              <rect x="746" y="190" width="310" height="46" rx="10" fill="#FAF6ED" stroke="#C94040" stroke-width="1.5"></rect>
+              <text x="901" y="218" text-anchor="middle" fill="#161B19" font-family="Be Vietnam Pro, sans-serif" font-size="13" font-weight="600">Immutable Audit Log</text>
+            </g>
+
+            <!-- Plane 3: Data Plane (Core Business) -->
+            <g class="mp-plane-group" data-mp-plane="data" tabindex="0" role="button" aria-pressed="false" aria-label="Lọc Plane 3: Data Plane">
+              <rect class="mp-plane-rect" x="30" y="290" width="1060" height="110" rx="14" fill="#FFFFFF" stroke="#E5DFD2" stroke-width="2"></rect>
+              <text x="54" y="317" fill="#0D6847" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">3. DATA PLANE (CORE BUSINESS)</text>
+              <text data-mp-plane-count x="1066" y="317" text-anchor="end" fill="#5A635E" font-family="JetBrains Mono, monospace" font-size="12">45 trang được phép</text>
+              <rect x="64" y="332" width="310" height="50" rx="10" fill="#FAF6ED" stroke="#0D6847" stroke-width="1.5"></rect>
+              <text x="219" y="362" text-anchor="middle" fill="#161B19" font-family="Be Vietnam Pro, sans-serif" font-size="13" font-weight="600">Core Services / Modular Monolith</text>
+              <rect x="405" y="332" width="310" height="50" rx="10" fill="#FAF6ED" stroke="#52A882" stroke-width="1.5"></rect>
+              <text x="560" y="362" text-anchor="middle" fill="#161B19" font-family="Be Vietnam Pro, sans-serif" font-size="13" font-weight="600">Event Bus (Kafka / NATS)</text>
+              <rect x="746" y="332" width="310" height="50" rx="10" fill="#FAF6ED" stroke="#188058" stroke-width="1.5"></rect>
+              <text x="901" y="362" text-anchor="middle" fill="#161B19" font-family="Be Vietnam Pro, sans-serif" font-size="13" font-weight="600">Primary DB + Cache + Read Replica</text>
+            </g>
+
+            <!-- Plane 4: Observability & AIOps (Self-Healing) -->
+            <g class="mp-plane-group" data-mp-plane="observability" tabindex="0" role="button" aria-pressed="false" aria-label="Lọc Plane 4: Observability & AIOps">
+              <rect class="mp-plane-rect" x="30" y="438" width="1060" height="106" rx="14" fill="#FFFFFF" stroke="#E5DFD2" stroke-width="2"></rect>
+              <text x="54" y="465" fill="#0D6847" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">4. OBSERVABILITY &amp; AIOPS (SELF-HEALING)</text>
+              <text data-mp-plane-count x="1066" y="465" text-anchor="end" fill="#5A635E" font-family="JetBrains Mono, monospace" font-size="12">13 trang được phép</text>
+              <rect x="64" y="480" width="290" height="46" rx="10" fill="#FAF6ED" stroke="#52A882" stroke-width="1.5"></rect>
+              <text x="209" y="508" text-anchor="middle" fill="#161B19" font-family="Be Vietnam Pro, sans-serif" font-size="13" font-weight="600">Logs / Metrics / Traces</text>
+              <rect x="385" y="480" width="290" height="46" rx="10" fill="#FAF6ED" stroke="#52A882" stroke-width="1.5"></rect>
+              <text x="530" y="508" text-anchor="middle" fill="#161B19" font-family="Be Vietnam Pro, sans-serif" font-size="13" font-weight="600">Anomaly Detection &amp; Rules</text>
+              <rect x="706" y="480" width="350" height="46" rx="10" fill="#FAF6ED" stroke="#C94040" stroke-width="1.5"></rect>
+              <text x="881" y="508" text-anchor="middle" fill="#161B19" font-family="Be Vietnam Pro, sans-serif" font-size="12.5" font-weight="600">Auto-Remediation (Rollback / Failover / Scale)</text>
+            </g>
+
+            <!-- Plane 5: Control & Platform Plane -->
+            <g class="mp-plane-group" data-mp-plane="control" tabindex="0" role="button" aria-pressed="false" aria-label="Lọc Plane 5: Control & Platform Plane">
+              <rect class="mp-plane-rect" x="30" y="580" width="1060" height="92" rx="14" fill="#FFFFFF" stroke="#E5DFD2" stroke-width="2"></rect>
+              <text x="54" y="607" fill="#0D6847" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">5. CONTROL &amp; PLATFORM PLANE</text>
+              <text data-mp-plane-count x="1066" y="607" text-anchor="end" fill="#5A635E" font-family="JetBrains Mono, monospace" font-size="12">11 trang được phép</text>
+              <rect x="110" y="618" width="420" height="40" rx="10" fill="#FAF6ED" stroke="#0D6847" stroke-width="1.5"></rect>
+              <text x="320" y="643" text-anchor="middle" fill="#161B19" font-family="Be Vietnam Pro, sans-serif" font-size="13" font-weight="600">Backoffice / Admin Console</text>
+              <rect x="590" y="618" width="420" height="40" rx="10" fill="#FAF6ED" stroke="#0D6847" stroke-width="1.5"></rect>
+              <text x="800" y="643" text-anchor="middle" fill="#161B19" font-family="Be Vietnam Pro, sans-serif" font-size="13" font-weight="600">GitOps / Feature Flags / Canary</text>
+            </g>
+
+            <!-- Các mũi tên luồng chính -->
+            <path d="M 460 98 L 219 188" fill="none" stroke="#0D6847" stroke-width="2" marker-end="url(#mp-arrow)"></path>
+            <path d="M 374 213 L 403 213" fill="none" stroke="#0D6847" stroke-width="2" marker-end="url(#mp-arrow)"></path>
+            <path d="M 560 236 L 260 330" fill="none" stroke="#0D6847" stroke-width="2" marker-end="url(#mp-arrow)"></path>
+            <path d="M 374 357 L 403 357" fill="none" stroke="#0D6847" stroke-width="2" marker-end="url(#mp-arrow)"></path>
+            <path d="M 219 382 C 219 418, 901 418, 901 384" fill="none" stroke="#188058" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#mp-arrow)"></path>
+            <path d="M 219 382 L 209 478" fill="none" stroke="#52A882" stroke-width="2" marker-end="url(#mp-arrow)"></path>
+            <path d="M 560 382 L 245 478" fill="none" stroke="#52A882" stroke-width="2" marker-end="url(#mp-arrow)"></path>
+            <path d="M 354 503 L 383 503" fill="none" stroke="#0D6847" stroke-width="2" marker-end="url(#mp-arrow)"></path>
+            <path d="M 675 503 L 704 503" fill="none" stroke="#C94040" stroke-width="2" marker-end="url(#mp-arrow-warn)"></path>
+            <path d="M 881 480 C 881 424, 340 424, 340 384" fill="none" stroke="#C94040" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#mp-arrow-warn)"></path>
+            <text x="615" y="421" text-anchor="middle" fill="#C94040" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600">Tự cô lập / Scale / Rollback</text>
+            <path d="M 374 198 C 460 158, 690 158, 746 198" fill="none" stroke="#5A635E" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#mp-arrow)"></path>
+            <path d="M 1010 618 C 1084 560, 1084 260, 1058 220" fill="none" stroke="#5A635E" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#mp-arrow)"></path>
+          </svg>
         </div>
-        <div class="bg-surface-card border border-outline rounded-lg p-md flex flex-col gap-xs soft-card">
-          <span class="font-body text-label-sm text-on-surface-muted">Nhóm chức năng khả dụng</span>
-          <span id="atlas-kpi-groups" class="font-mono text-headline-md text-on-surface tabular-nums">5</span>
-          <span class="font-body text-label-sm text-on-surface-muted">Nhóm trống tự động ẩn</span>
+
+        <div class="mp-plane-pills" role="group" aria-label="Chọn nhanh 5 Plane">
+          <button type="button" class="mp-plane-pill" data-mp-plane="external" aria-pressed="false">
+            <span class="mp-plane-pill-code">PLANE 1</span>
+            <strong>External / User Layer</strong>
+            <span data-mp-plane-count class="mp-plane-pill-meta">28 trang</span>
+          </button>
+          <button type="button" class="mp-plane-pill" data-mp-plane="security" aria-pressed="false">
+            <span class="mp-plane-pill-code">PLANE 2</span>
+            <strong>Security &amp; Governance</strong>
+            <span data-mp-plane-count class="mp-plane-pill-meta">17 trang</span>
+          </button>
+          <button type="button" class="mp-plane-pill" data-mp-plane="data" aria-pressed="false">
+            <span class="mp-plane-pill-code">PLANE 3</span>
+            <strong>Data Plane (Core)</strong>
+            <span data-mp-plane-count class="mp-plane-pill-meta">45 trang</span>
+          </button>
+          <button type="button" class="mp-plane-pill" data-mp-plane="observability" aria-pressed="false">
+            <span class="mp-plane-pill-code">PLANE 4</span>
+            <strong>Observability &amp; AIOps</strong>
+            <span data-mp-plane-count class="mp-plane-pill-meta">13 trang</span>
+          </button>
+          <button type="button" class="mp-plane-pill" data-mp-plane="control" aria-pressed="false">
+            <span class="mp-plane-pill-code">PLANE 5</span>
+            <strong>Control &amp; Platform</strong>
+            <span data-mp-plane-count class="mp-plane-pill-meta">11 trang</span>
+          </button>
         </div>
-        <div class="bg-surface-card border border-outline rounded-lg p-md flex flex-col gap-xs soft-card">
-          <span class="font-body text-label-sm text-on-surface-muted">Phạm vi vùng ABAC</span>
-          <span id="atlas-kpi-region" class="font-body text-title-md text-on-surface">13 tỉnh ĐBSCL</span>
-          <span class="font-body text-label-sm text-primary-strong">Ràng buộc thuộc tính vùng</span>
+
+        <div id="mp-mermaid-box" class="mp-mermaid-box" hidden>
+          <pre id="mp-mermaid-code"></pre>
         </div>
-        <div class="bg-surface-card border border-outline rounded-lg p-md flex flex-col gap-xs soft-card">
-          <span class="font-body text-label-sm text-on-surface-muted">Chính sách tọa độ</span>
-          <span id="atlas-kpi-coord" class="font-body text-title-md text-error">Làm mờ 5×5 km</span>
-          <span class="font-body text-label-sm text-on-surface-muted">Loài Sách Đỏ VU/EN/CR</span>
+      </section>
+
+      <!-- 3. 4 Nguyên tắc Thiết kế Cốt lõi -->
+      <section class="mp-card" aria-label="4 nguyên tắc thiết kế cốt lõi">
+        <div class="mp-card-head">
+          <div>
+            <h2>Nguyên tắc Thiết kế Cốt lõi</h2>
+            <p>Thiết kế sẵn ranh giới để nâng cấp lên quy mô lớn mà không phải đập đi xây lại.</p>
+          </div>
+        </div>
+        <div class="mp-principles-grid">
+          <article class="mp-principle-card">
+            <span class="mp-principle-num">01</span>
+            <h3>Tách rạch ròi Control Plane và Data Plane</h3>
+            <p>Khi nghiệp vụ người dùng bị lag hoặc sập, trang quản trị/giám sát vẫn sống để xử lý. Không bao giờ đặt API admin chung cụm server với API user.</p>
+            <div class="mp-principle-links">
+              <a href="portal.html" class="mp-link-chip">Control Console →</a>
+              <a href="system-status.html" class="mp-link-chip">Trạng thái SLA →</a>
+            </div>
+          </article>
+          <article class="mp-principle-card">
+            <span class="mp-principle-num">02</span>
+            <h3>Event-Driven làm xương sống</h3>
+            <p>Mọi hành động quan trọng đều đẩy qua Event Bus / Outbox để hệ thống phân tích, cảnh báo và tự chữa lành chỉ nghe lén luồng sự kiện mà không làm chậm luồng chính.</p>
+            <div class="mp-principle-links">
+              <a href="webhooks-integrations.html" class="mp-link-chip">Webhook / Event Bus →</a>
+              <a href="etl-pipeline.html" class="mp-link-chip">ETL Pipeline →</a>
+            </div>
+          </article>
+          <article class="mp-principle-card">
+            <span class="mp-principle-num">03</span>
+            <h3>Policy-as-Code &amp; Zero Trust</h3>
+            <p>Gom toàn bộ luật phân quyền ABAC/ReBAC (OPA / OpenFGA) về một chỗ thay vì hardcode rải rác; ghi Immutable Audit Log cho mọi thao tác nhạy cảm.</p>
+            <div class="mp-principle-links">
+              <a href="rbac-matrix.html" class="mp-link-chip">Ma trận RBAC+ABAC →</a>
+              <a href="audit-log.html" class="mp-link-chip">Audit Log bất biến →</a>
+            </div>
+          </article>
+          <article class="mp-principle-card">
+            <span class="mp-principle-num">04</span>
+            <h3>Contract cho Self-Healing</h3>
+            <p>Gắn sẵn tay cầm tự điều khiển: Health Check chuẩn, Feature Flag tắt nóng trong 1 giây, Circuit Breaker chống sập dây chuyền và Idempotency Key.</p>
+            <div class="mp-principle-links">
+              <a href="br-compliance-lab.html" class="mp-link-chip">BR Compliance Lab →</a>
+              <a href="backup.html" class="mp-link-chip">Sao lưu &amp; Khôi phục →</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 4. Lộ trình Xây 3 Nấc Thực Chiến -->
+      <section class="mp-card" aria-label="Lộ trình xây 3 nấc thực chiến">
+        <div class="mp-card-head">
+          <div>
+            <h2>Lộ trình Xây 3 Nấc Thực Chiến</h2>
+            <p>Bấm vào từng Nấc để lọc ngay danh sách các trang thuộc giai đoạn triển khai tương ứng.</p>
+          </div>
+          <button type="button" class="mp-tool-btn" data-mp-stage="all" aria-pressed="true">Hiện cả 3 Nấc</button>
+        </div>
+        <div class="mp-roadmap-grid">
+          <button type="button" class="mp-stage-btn" data-mp-stage="1" aria-pressed="false">
+            <span class="mp-stage-kicker">Nấc 1 · 70 trang</span>
+            <span class="mp-stage-title">Nền móng sạch</span>
+            <span class="mp-stage-desc">Modular Monolith + Observability. Chia module rõ ràng, tách riêng trang Admin, gắn sẵn OpenTelemetry (Logs + Metrics + Traces) và Feature Flag.</span>
+          </button>
+          <button type="button" class="mp-stage-btn" data-mp-stage="2" aria-pressed="false">
+            <span class="mp-stage-kicker">Nấc 2 · 29 trang</span>
+            <span class="mp-stage-title">Tách Plane &amp; Tự động hóa</span>
+            <span class="mp-stage-desc">Event-Driven + GitOps. Đưa Event Bus vào, tách hẳn Control Plane và Security Gateway, áp dụng Canary Release (1% → 10% → 100%) và Auto-scaling.</span>
+          </button>
+          <button type="button" class="mp-stage-btn" data-mp-stage="3" aria-pressed="false">
+            <span class="mp-stage-kicker">Nấc 3 · 15 trang</span>
+            <span class="mp-stage-title">Tự trị hoàn toàn</span>
+            <span class="mp-stage-desc">AIOps &amp; Self-Healing. Viết rule tự chữa lành (tự rollback, tự failover), thêm Shadow Traffic kiểm thử ngầm và Chaos Testing định kỳ.</span>
+          </button>
         </div>
       </section>
 
       <!-- Thanh lọc nhóm & tìm kiếm nhanh -->
       <section class="bg-surface-card border border-outline rounded-lg p-md flex flex-col lg:flex-row lg:items-center justify-between gap-md soft-card">
         <div id="atlas-group-tabs" class="flex flex-wrap items-center gap-xs"></div>
-        <div class="min-w-[260px]">
+        <div class="min-w-[220px]">
           <label for="atlas-search-input" class="sr-only">Tìm trang trên Atlas</label>
           <input id="atlas-search-input" type="search" placeholder="Tìm mã trang, tên hoặc mô tả..." class="w-full rounded bg-surface border border-outline px-md py-xs font-body text-body-md text-on-surface">
         </div>
@@ -186,68 +396,68 @@ globalThis.tailwind.config = {
       <div id="atlas-groups-host" class="flex flex-col gap-xl"></div>
 
     </div>
-  
-      <!-- Phân hệ liên kết chéo P49–P80 (Đợt 2 Polish) -->
-      <section data-batch2-crosslinks="1" aria-label="Phân hệ khoa học liên quan" class="max-w-[1360px] mx-auto px-4 sm:px-xl mt-xl">
-        <div class="flex flex-wrap items-end justify-between gap-2 mb-4">
-          <div>
-            <span class="font-mono text-mono-sm text-primary-strong uppercase">Mở rộng quy trình nghiên cứu</span>
-            <h2 class="font-headline text-headline-md text-on-surface">Phân hệ liên kết chuyên sâu (P49–P80)</h2>
+
+    <!-- Phân hệ liên kết chéo P49–P80 (Đợt 2 Polish) -->
+    <section data-batch2-crosslinks="1" aria-label="Phân hệ khoa học liên quan" class="max-w-[1440px] mx-auto px-4 sm:px-xl mt-xl">
+      <div class="flex flex-wrap items-end justify-between gap-2 mb-4">
+        <div>
+          <span class="font-mono text-mono-sm text-primary-strong uppercase">Mở rộng quy trình nghiên cứu</span>
+          <h2 class="font-headline text-headline-md text-on-surface">Phân hệ liên kết chuyên sâu (P49–P80)</h2>
+        </div>
+        <a href="discover.html" class="ds-btn ds-btn-ghost ds-btn-sm">Khám phá theo nhu cầu →</a>
+      </div>
+      <div class="bento-grid">
+        <article class="bento-card flex flex-col justify-between gap-3">
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="ds-badge ds-badge--mono">P164</span>
+              <span class="font-mono text-mono-sm text-on-surface-muted">Hồ sơ kỹ thuật</span>
+            </div>
+            <h3 class="font-headline text-title-lg text-on-surface">Kiến trúc &amp; Bảo vệ IN4211</h3>
+            <p class="font-body text-body-md text-on-surface-muted">Tổng hợp 48 bảng PostgreSQL 16, 30 luật BR, benchmark YOLOv12 và kịch bản demo.</p>
           </div>
-          <a href="discover.html" class="ds-btn ds-btn-ghost ds-btn-sm">Khám phá theo nhu cầu →</a>
-        </div>
-        <div class="bento-grid">
-          <article class="bento-card flex flex-col justify-between gap-3">
-            <div class="flex flex-col gap-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="ds-badge ds-badge--mono">P164</span>
-                <span class="font-mono text-mono-sm text-on-surface-muted">Hồ sơ kỹ thuật</span>
-              </div>
-              <h3 class="font-headline text-title-lg text-on-surface">Kiến trúc & Bảo vệ IN4211</h3>
-              <p class="font-body text-body-md text-on-surface-muted">Tổng hợp 48 bảng PostgreSQL 16, 30 luật BR, benchmark YOLOv12 và kịch bản demo.</p>
+          <a href="thesis-showcase.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Mở Trình diễn Khóa luận →</a>
+        </article>
+        <article class="bento-card flex flex-col justify-between gap-3">
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="ds-badge ds-badge--mono">P69</span>
+              <span class="font-mono text-mono-sm text-on-surface-muted">Liên kết chuyên sâu</span>
             </div>
-            <a href="thesis-showcase.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Mở Trình diễn Khóa luận →</a>
-          </article>
-          <article class="bento-card flex flex-col justify-between gap-3">
-            <div class="flex flex-col gap-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="ds-badge ds-badge--mono">P69</span>
-                <span class="font-mono text-mono-sm text-on-surface-muted">Liên kết chuyên sâu</span>
-              </div>
-              <h3 class="font-headline text-title-lg text-on-surface">Danh bạ Mạng lưới ĐBSCL</h3>
-              <p class="font-body text-body-md text-on-surface-muted">Tra cứu chuyên gia, trạm thực địa 13 tỉnh và quyền truy cập.</p>
+            <h3 class="font-headline text-title-lg text-on-surface">Danh bạ Mạng lưới ĐBSCL</h3>
+            <p class="font-body text-body-md text-on-surface-muted">Tra cứu chuyên gia, trạm thực địa 13 tỉnh và quyền truy cập.</p>
+          </div>
+          <a href="directory.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Mở Danh bạ →</a>
+        </article>
+        <article class="bento-card flex flex-col justify-between gap-3">
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="ds-badge ds-badge--mono">P06</span>
+              <span class="font-mono text-mono-sm text-on-surface-muted">Liên kết chuyên sâu</span>
             </div>
-            <a href="directory.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Mở Danh bạ →</a>
-          </article>
-          <article class="bento-card flex flex-col justify-between gap-3">
-            <div class="flex flex-col gap-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="ds-badge ds-badge--mono">P49</span>
-                <span class="font-mono text-mono-sm text-on-surface-muted">Liên kết chuyên sâu</span>
-              </div>
-              <h3 class="font-headline text-title-lg text-on-surface">Cây phát sinh chủng loại</h3>
-              <p class="font-body text-body-md text-on-surface-muted">Trực quan hóa phả hệ sinh học ĐBSCL và xuất Newick.</p>
+            <h3 class="font-headline text-title-lg text-on-surface">Cây phát sinh chủng loại</h3>
+            <p class="font-body text-body-md text-on-surface-muted">Trực quan hóa phả hệ sinh học ĐBSCL và xuất Newick.</p>
+          </div>
+          <a href="taxonomy.html#cladogram" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Mở Cây phát sinh →</a>
+        </article>
+        <article class="bento-card flex flex-col justify-between gap-3">
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="ds-badge ds-badge--mono">P16</span>
+              <span class="font-mono text-mono-sm text-on-surface-muted">Liên kết chuyên sâu</span>
             </div>
-            <a href="genealogy.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Mở Cây phát sinh →</a>
-          </article>
-          <article class="bento-card flex flex-col justify-between gap-3">
-            <div class="flex flex-col gap-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="ds-badge ds-badge--mono">P57</span>
-                <span class="font-mono text-mono-sm text-on-surface-muted">Liên kết chuyên sâu</span>
-              </div>
-              <h3 class="font-headline text-title-lg text-on-surface">Trình tạo Bộ dữ liệu</h3>
-              <p class="font-body text-body-md text-on-surface-muted">Đóng gói Manifest JSON, DwC-A CSV, GeoJSON và ARFF.</p>
-            </div>
-            <a href="dataset-builder.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Mở Dataset Builder →</a>
-          </article>
-        </div>
-      </section>
+            <h3 class="font-headline text-title-lg text-on-surface">Trình tạo Bộ dữ liệu</h3>
+            <p class="font-body text-body-md text-on-surface-muted">Đóng gói Manifest JSON, DwC-A CSV, GeoJSON và ZIP.</p>
+          </div>
+          <a href="data.html#tab-download" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Mở Dataset Builder →</a>
+        </article>
+      </div>
+    </section>
   </main>
 
   <!-- Shell Footer -->
   <footer class="bg-surface border-t border-outline">
-    <div class="max-w-[min(1440px,96vw)] mx-auto px-xl py-2xl">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl py-2xl">
       <div class="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-xl items-start">
         <div class="flex flex-col gap-md">
           <div class="flex items-center gap-sm">
@@ -275,10 +485,10 @@ globalThis.tailwind.config = {
           <div class="flex flex-col gap-sm">
             <h3 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
-              <li><a href="identify.html" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
-              <li><a href="ask.html" class="hover:text-primary-strong">Hỏi đáp có nguồn</a></li>
+              <li><a href="ask.html#vision" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
+              <li><a href="ask.html" class="hover:text-primary-strong">ChatBot &amp; Diễn đàn</a></li>
               <li><a href="data.html" class="hover:text-primary-strong">Dữ liệu Darwin Core</a></li>
-              <li><a href="atlas.html" class="hover:text-primary-strong">Sơ đồ Atlas hệ thống</a></li>
+              <li><a href="atlas.html" class="hover:text-primary-strong">Sơ đồ Multi-Plane Atlas</a></li>
             </ul>
           </div>
           <div class="flex flex-col gap-sm">
@@ -310,7 +520,10 @@ globalThis.tailwind.config = {
   </footer>
 
   <script src="../js/data.js"></script>
+  <script src="../js/scale-engine.js"></script>
+  <script src="../js/illustrations.js"></script>
   <script src="../js/roles.js"></script>
+  <script src="../js/wiki-store.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>
   <script src="../js/admin-interactive.js"></script>

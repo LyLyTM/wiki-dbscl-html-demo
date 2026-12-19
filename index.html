@@ -108,7 +108,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link rel="stylesheet" href="css/atlas-map.css">
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
-  <a href="#main-content" class="skip">Chuyển tới nội dung chính</a>
+  <a href="#main-content" class="skip skip-link">Chuyển tới nội dung chính</a>
 
   <!-- 1. Header dính trên cùng (rbac-shell.js dựng Navigation Manifest động theo vai trò) -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
@@ -123,7 +123,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <a href="pages/taxonomy.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface transition-colors">Phân loại</a>
         <a href="pages/map.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface transition-colors">Bản đồ</a>
         <a href="pages/ask.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface transition-colors">Hỏi đáp</a>
-        <a href="pages/about-sitemap.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface transition-colors">Sitemap</a>
+        <a href="pages/atlas.html" class="font-body text-label-lg text-on-surface-muted hover:text-on-surface transition-colors">Sơ đồ Atlas</a>
       </nav>
 
       <div class="flex items-center gap-sm shrink-0">
@@ -167,7 +167,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="ux-hero-cta">
           <a href="pages/explore.html" class="ds-btn">Khám phá danh mục loài</a>
           <a href="pages/ask.html" class="ds-btn ds-btn-secondary">Hỏi đáp Ask Studio AI</a>
-          <a href="pages/identify.html" class="ds-btn ds-btn-ghost">Nhận diện qua ảnh</a>
+          <a href="pages/ask.html#vision" class="ds-btn ds-btn-ghost">Nhận diện qua ảnh</a>
         </div>
       </div>
       <div>
@@ -337,12 +337,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div><small>Thực địa</small><h3>Lên lịch khảo sát</h3>
           <p>Chọn sinh cảnh, chuẩn bị hành trang và đánh dấu từng việc trước chuyến đi.</p></div>
         </a>
-        <a href="pages/learning-paths.html">
+        <a href="pages/learn.html#tab-paths">
           <img loading="lazy" src="assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_4.png" alt="">
           <div><small>Học tập</small><h3>Nhớ loài qua hình ảnh</h3>
           <p>Lật thẻ, tự kiểm tra và ôn lại những loài dễ nhầm.</p></div>
         </a>
-        <a href="pages/dataset-builder.html">
+        <a href="pages/data.html">
           <img loading="lazy" src="assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_6.png" alt="">
           <div><small>Nghiên cứu</small><h3>Tạo bộ dữ liệu</h3>
           <p>Lọc bản ghi theo nhóm loài, địa bàn và thời gian.</p></div>
@@ -364,7 +364,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="flex flex-wrap items-center gap-xs">
             <a href="pages/observations.html" class="ds-btn ds-btn-secondary ds-btn-sm">Quan sát SD-2</a>
             <a href="pages/review.html" data-rbac-page="P39" class="ds-btn ds-btn-sm">Hàng đợi 4 mắt (BR-06)</a>
-            <a href="pages/watchlist.html" class="ds-btn ds-btn-ghost ds-btn-sm">Watchlist</a>
+            <a href="pages/collections.html#tab-watchlist" class="ds-btn ds-btn-ghost ds-btn-sm">Watchlist</a>
           </div>
         </div>
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-md" aria-live="polite">
@@ -395,7 +395,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span class="eyebrow">Địa sinh học ĐBSCL · BR-18 (NQ 202/2025/QH15)</span>
           <h2 class="font-headline text-headline-lg text-on-surface">Khám phá theo địa phương</h2>
         </div>
-        <a href="pages/province-atlas.html" class="ds-btn ds-btn-secondary ds-btn-sm">
+        <a href="pages/map.html#atlas-main" class="ds-btn ds-btn-secondary ds-btn-sm">
           <span>Mở Atlas loài 2026</span>
           <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
         </a>
@@ -459,7 +459,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span class="eyebrow">Công cụ và tài liệu</span>
           <h2 class="font-headline text-headline-lg text-on-surface">Theo dòng tri thức Mekong</h2>
         </div>
-        <a href="pages/about-sitemap.html" class="ds-btn ds-btn-secondary ds-btn-sm">
+        <a href="pages/atlas.html" class="ds-btn ds-btn-secondary ds-btn-sm">
           <span>Mở Sơ đồ trang</span>
           <span class="material-symbols-outlined text-[16px]" aria-hidden="true">lan</span>
         </a>
@@ -479,16 +479,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="sc-visual-frame" data-svg="knowledge-graph" aria-label="Sơ đồ đồ thị tri thức ĐBSCL"></div>
           <div class="sc-pillar-links">
             <a class="sc-pillar-link" href="pages/ipm-advisor.html">Cố vấn IPM</a>
-            <a class="sc-pillar-link" href="pages/rice-calendar.html">Lịch 3 vụ lúa</a>
+            <a class="sc-pillar-link" href="pages/season.html">Lịch 3 vụ lúa</a>
             <a class="sc-pillar-link" href="pages/natural-enemies.html">12 Thiên địch</a>
             <a class="sc-pillar-link" href="pages/salinity-climate.html">Xâm nhập mặn 13×12</a>
-            <a class="sc-pillar-link" href="pages/dichotomous-key.html">Khóa lưỡng phân</a>
-            <a class="sc-pillar-link" href="pages/province-atlas.html">Bản đồ 2026</a>
+            <a class="sc-pillar-link" href="pages/taxonomy.html#key">Khóa lưỡng phân</a>
+            <a class="sc-pillar-link" href="pages/map.html#atlas-main">Bản đồ 2026</a>
             <a class="sc-pillar-link" href="pages/protected-areas.html">7 VQG / KBT</a>
-            <a class="sc-pillar-link" href="pages/pest-outbreak-radar.html">Radar dịch hại</a>
+            <a class="sc-pillar-link" href="pages/alerts.html">Radar dịch hại</a>
             <a class="sc-pillar-link" href="pages/specimen-scanner.html">Thước đo tiêu bản</a>
             <a class="sc-pillar-link" href="pages/biodiversity-metrics.html">Shannon &amp; Simpson</a>
-            <a class="sc-pillar-link" href="pages/genealogy.html">Cây phát sinh</a>
+            <a class="sc-pillar-link" href="pages/taxonomy.html#cladogram">Cây phát sinh</a>
             <a class="sc-pillar-link" href="pages/knowledge-graph.html">Đồ thị GloBI</a>
           </div>
         </article>
@@ -505,17 +505,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </p>
           <div class="sc-pillar-links">
             <a class="sc-pillar-link" href="pages/citizen-missions.html">Nhiệm vụ công dân</a>
-            <a class="sc-pillar-link" href="pages/field-expeditions.html">Đoàn khảo sát</a>
-            <a class="sc-pillar-link" href="pages/peer-discussion.html">Thảo luận định danh</a>
-            <a class="sc-pillar-link" href="pages/farmer-portal.html">Góc Nhà nông</a>
+            <a class="sc-pillar-link" href="pages/field-trips.html">Đoàn khảo sát</a>
+            <a class="sc-pillar-link" href="pages/ask.html#forum">Thảo luận định danh</a>
+            <a class="sc-pillar-link" href="pages/ipm-advisor.html">Góc Nhà nông</a>
             <a class="sc-pillar-link" href="pages/school-curriculum.html">Giáo án STEM</a>
             <a class="sc-pillar-link" href="pages/research-grants.html">Học bổng thực địa</a>
-            <a class="sc-pillar-link" href="pages/leaderboard-seasons.html">BXH Mùa giải</a>
+            <a class="sc-pillar-link" href="pages/achievements.html">BXH Mùa giải</a>
             <a class="sc-pillar-link" href="pages/specimen-exchange.html">Trao đổi tiêu bản</a>
-            <a class="sc-pillar-link" href="pages/mentor-network.html">Cố vấn chuyên gia</a>
+            <a class="sc-pillar-link" href="pages/directory.html">Cố vấn chuyên gia</a>
             <a class="sc-pillar-link" href="pages/impact-report.html">Báo cáo tác động</a>
             <a class="sc-pillar-link" href="pages/achievements.html">Thành tựu</a>
-            <a class="sc-pillar-link" href="pages/quiz-1000.html">Quiz 1000</a>
+            <a class="sc-pillar-link" href="pages/learn.html#tab-quiz-1000">Quiz 1000</a>
           </div>
         </article>
 
@@ -535,9 +535,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <a class="sc-pillar-link" href="pages/ai-benchmark.html">YOLOv12 Benchmark</a>
             <a class="sc-pillar-link" href="pages/rag-eval-security.html">RAG Security</a>
             <a class="sc-pillar-link" href="pages/etl-pipeline.html">ETL Pipeline</a>
-            <a class="sc-pillar-link" href="pages/api-sandbox.html">API Sandbox E1–E10</a>
-            <a class="sc-pillar-link" href="pages/data-quality-audit.html">Kiểm kê DwC</a>
-            <a class="sc-pillar-link" href="pages/storage-cdn.html" data-rbac-page="P162">SeaweedFS S3</a>
+            <a class="sc-pillar-link" href="pages/api-portal.html">API Sandbox E1–E10</a>
+            <a class="sc-pillar-link" href="pages/data-quality.html">Kiểm kê DwC</a>
+            <a class="sc-pillar-link" href="pages/backup.html" data-rbac-page="P162">SeaweedFS S3</a>
             <a class="sc-pillar-link" href="pages/webhooks-integrations.html" data-rbac-page="P163">Webhooks</a>
             <a class="sc-pillar-link" href="pages/thesis-showcase.html">Bảo vệ IN4211</a>
           </div>
@@ -587,7 +587,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="ds-card border-primary flex flex-col gap-xs">
             <span class="font-mono text-mono-sm text-primary-strong">04 · XUẤT BẢN MỞ</span>
             <h3 class="font-body text-title-md text-primary-strong font-semibold">Phát hành Darwin Core</h3>
-            <p class="font-body text-label-sm text-on-surface-muted">Chỉ dữ liệu ĐãDuyệt (BR-02) hiển thị công khai và đóng gói DwC-A / GeoJSON / ARFF.</p>
+            <p class="font-body text-label-sm text-on-surface-muted">Chỉ dữ liệu Đã duyệt (BR-02) hiển thị công khai và đóng gói DwC-A / GeoJSON / ARFF.</p>
           </div>
         </div>
       </div>
@@ -642,9 +642,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li><a href="pages/explore.html" class="hover:text-primary-strong transition-colors">Danh mục loài</a></li>
               <li><a href="pages/ipm-advisor.html" class="hover:text-primary-strong transition-colors">Cố vấn IPM</a></li>
-              <li><a href="pages/province-atlas.html" class="hover:text-primary-strong transition-colors">Atlas loài 2026</a></li>
+              <li><a href="pages/map.html#atlas-main" class="hover:text-primary-strong transition-colors">Atlas loài 2026</a></li>
               <li><a href="pages/protected-areas.html" class="hover:text-primary-strong transition-colors">7 VQG &amp; KBT</a></li>
-              <li><a href="pages/dichotomous-key.html" class="hover:text-primary-strong transition-colors">Khóa lưỡng phân</a></li>
+              <li><a href="pages/taxonomy.html#key" class="hover:text-primary-strong transition-colors">Khóa lưỡng phân</a></li>
             </ul>
           </div>
 
@@ -654,7 +654,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <li><a href="pages/schema-explorer.html" class="hover:text-primary-strong transition-colors">48 Bảng PG16</a></li>
               <li><a href="pages/br-compliance-lab.html" class="hover:text-primary-strong transition-colors">30 Luật BR Lab</a></li>
               <li><a href="pages/ai-benchmark.html" class="hover:text-primary-strong transition-colors">YOLOv12 Benchmark</a></li>
-              <li><a href="pages/api-sandbox.html" class="hover:text-primary-strong transition-colors">API Sandbox E1–E10</a></li>
+              <li><a href="pages/api-portal.html" class="hover:text-primary-strong transition-colors">API Sandbox E1–E10</a></li>
               <li><a href="pages/thesis-showcase.html" class="hover:text-primary-strong transition-colors">Trình diễn IN4211</a></li>
             </ul>
           </div>
@@ -663,8 +663,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <h3 class="font-body text-label-lg text-on-surface font-semibold">Cộng đồng &amp; Nhà nông</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li><a href="pages/citizen-missions.html" class="hover:text-primary-strong transition-colors">Nhiệm vụ công dân</a></li>
-              <li><a href="pages/farmer-portal.html" class="hover:text-primary-strong transition-colors">Góc Nhà nông ĐBSCL</a></li>
-              <li><a href="pages/peer-discussion.html" class="hover:text-primary-strong transition-colors">Thảo luận định danh</a></li>
+              <li><a href="pages/ipm-advisor.html" class="hover:text-primary-strong transition-colors">Góc Nhà nông ĐBSCL</a></li>
+              <li><a href="pages/ask.html#forum" class="hover:text-primary-strong transition-colors">Thảo luận định danh</a></li>
               <li><a href="pages/achievements.html" class="hover:text-primary-strong transition-colors">Thành tựu &amp; Huy hiệu</a></li>
               <li><a href="pages/impact-report.html" class="hover:text-primary-strong transition-colors">Báo cáo tác động</a></li>
             </ul>
@@ -678,28 +678,29 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <li><a href="template-gallery.html" class="hover:text-primary-strong transition-colors">So sánh 6 giao diện UI-UX</a></li>
               <li><a href="pages/themes-studio.html" class="hover:text-primary-strong transition-colors">Themes Studio</a></li>
               <li><a href="pages/system-status.html" class="hover:text-primary-strong transition-colors">Hạ tầng .100</a></li>
-              <li><a href="pages/about-sitemap.html" class="hover:text-primary-strong transition-colors">Sơ đồ trang</a></li>
+              <li><a href="pages/atlas.html" class="hover:text-primary-strong transition-colors">Sơ đồ trang</a></li>
             </ul>
           </div>
         </div>
       </div>
 
       <div class="mt-xl pt-lg border-t border-outline flex flex-col sm:flex-row items-start sm:items-center justify-between gap-sm">
-        <span class="font-mono text-mono-sm text-on-surface-muted">2026 · MEKONG BIOSPHERE · ĐBSCL · 149 TRANG · 41 VAI TRÒ · 50 MÀN HÌNH</span>
+        <span class="font-mono text-mono-sm text-on-surface-muted">2026 · MEKONG BIOSPHERE · ĐBSCL · 114 SIÊU TRANG (55 REDIRECT) · 5 PLANE · 41 VAI TRÒ · 50 MÀN HÌNH</span>
         <span class="font-body text-label-sm text-on-surface-muted">Chuẩn dữ liệu Darwin Core · Giấy phép ảnh CC BY-NC 4.0</span>
       </div>
     </div>
   </footer>
 
   <script src="js/data.js"></script>
+  <script src="js/scale-engine.js"></script>
+  <script src="js/illustrations.js"></script>
   <script src="js/roles.js"></script>
-  <script src="js/manifest.js"></script>
   <script src="js/wiki-store.js"></script>
+  <script src="js/manifest.js"></script>
   <script src="js/mekong-paths.js"></script>
   <script src="js/mekong-map.js"></script>
   <script src="js/template-engines.js"></script>
   <script src="js/rbac-shell.js"></script>
-  <script src="js/illustrations.js"></script>
   <script src="js/app.js"></script>
   <script src="js/auth.js"></script>
   <script>
@@ -956,8 +957,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             { tag: 'Khoa học công dân', title: 'Gửi quan sát thực địa', desc: 'Đóng góp ảnh mẫu và vị trí; hệ thống tự làm mờ tọa độ loài quý hiếm theo lưới 5×5 km.', href: 'pages/contribute.html', cta: 'Gửi quan sát →' }
           ],
           student: [
-            { tag: 'Thực hành STEM', title: 'Lộ trình học & Thẻ ghi nhớ', desc: 'Ôn tập nhận diện loài theo mùa nước và luyện thẻ 2 mặt lưu tiến độ trên máy.', href: 'pages/learning-paths.html', cta: 'Mở lộ trình học →' },
-            { tag: 'Tương tác', title: 'Mini-game & Quiz 1000 câu', desc: 'Thử sức phân biệt côn trùng gây hại và thiên địch cùng bảng xếp hạng cộng đồng.', href: 'pages/quiz-1000.html', cta: 'Luyện Quiz ngay →' },
+            { tag: 'Thực hành STEM', title: 'Lộ trình học & Thẻ ghi nhớ', desc: 'Ôn tập nhận diện loài theo mùa nước và luyện thẻ 2 mặt lưu tiến độ trên máy.', href: 'pages/learn.html#tab-paths', cta: 'Mở lộ trình học →' },
+            { tag: 'Tương tác', title: 'Mini-game & Quiz 1000 câu', desc: 'Thử sức phân biệt côn trùng gây hại và thiên địch cùng bảng xếp hạng cộng đồng.', href: 'pages/learn.html#tab-quiz-1000', cta: 'Luyện Quiz ngay →' },
             { tag: 'Thực địa', title: 'Lên kế hoạch chuyến khảo sát', desc: 'Chọn sinh cảnh miền Tây và đánh dấu danh sách chuẩn bị trước khi khởi hành.', href: 'pages/field-trips.html', cta: 'Mở kế hoạch →' }
           ],
           expert: [
@@ -966,8 +967,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             { tag: 'Tiêu bản số', title: 'Phòng tiêu bản Herbarium & Khóa định loại', desc: 'Tra cứu mẫu ép khô, đo kích thước tiêu bản và khóa lưỡng phân tương tác.', href: 'pages/herbarium.html', cta: 'Mở Herbarium →' }
           ],
           institute: [
-            { tag: 'Phân quyền RBAC/ABAC', title: 'Ma trận 41 vai trò (USER / SYSTEM)', desc: 'Cấu hình quyền 149 trang và 17 chức năng chi tiết theo phạm vi vùng và nhóm loài.', href: 'pages/rbac-matrix.html', cta: 'Mở ma trận RBAC →' },
-            { tag: 'Dữ liệu mở', title: 'Bộ dữ liệu Darwin Core & ETL 5×5 km', desc: 'Tạo gói dataset đã kiểm duyệt, kiểm kê chất lượng và nguồn gốc giấy phép CC.', href: 'pages/dataset-download.html', cta: 'Tải dataset →' },
+            { tag: 'Phân quyền RBAC/ABAC', title: 'Ma trận 41 vai trò (USER / SYSTEM)', desc: 'Cấu hình quyền 114 Siêu Trang (5 Plane / 10 Nhóm) và 17 chức năng chi tiết theo phạm vi vùng và nhóm loài.', href: 'pages/rbac-matrix.html', cta: 'Mở ma trận RBAC →' },
+            { tag: 'Dữ liệu mở', title: 'Bộ dữ liệu Darwin Core & ETL 5×5 km', desc: 'Tạo gói dataset đã kiểm duyệt, kiểm kê chất lượng và nguồn gốc giấy phép CC.', href: 'pages/data.html#tab-download', cta: 'Tải dataset →' },
             { tag: 'AI & Hạ tầng', title: 'Benchmark YOLOv12 & AI Quota', desc: 'Theo dõi EXP-002/003 trên Jetson Orin Nano, ngân sách API và nhật ký Audit Log.', href: 'pages/ai-benchmark.html', cta: 'Xem benchmark →' }
           ]
         };

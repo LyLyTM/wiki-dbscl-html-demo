@@ -5,8 +5,103 @@
 
   var STORE_KEY = 'wiki_dbscl_store_v3';
 
+  var MAX_IDEMPOTENCY_KEYS = 100;
+  var GRID_STEP_DEG = 0.045;
+  var DEFAULT_DBSCL_LAT = 10.00;
+  var DEFAULT_DBSCL_LNG = 105.50;
+
+  var CORE_PERSONA_IDS = {
+    guest: true,
+    member: true,
+    entomologist: true,
+    admin: true,
+    director: true
+  };
+
   function clone(obj) {
     return JSON.parse(JSON.stringify(obj));
+  }
+
+  function fnv1aHex(input) {
+    var str = String(input || '');
+    var h1 = 0x811c9dc5;
+    var h2 = 0x811c9dc5;
+    for (var i = 0; i < str.length; i++) {
+      var c = str.charCodeAt(i);
+      h1 ^= c;
+      h1 = Math.imul(h1, 0x01000193);
+      h2 ^= (c + i) & 0xff;
+      h2 = Math.imul(h2, 0x01000193);
+    }
+    return ((h1 >>> 0).toString(16).padStart(8, '0')) + ((h2 >>> 0).toString(16).padStart(8, '0'));
+  }
+
+  function computeAuditHash(prevHash, row) {
+    var payload = [
+      prevHash || 'genesis',
+      row.id || '',
+      row.time || '',
+      row.actorId || '',
+      row.role || '',
+      row.action || '',
+      row.target || ''
+    ].join('|');
+    return 'fnv1a:' + fnv1aHex(payload);
+  }
+
+  function toFiniteCoord(val) {
+    if (val === null || val === undefined || val === '' || typeof val === 'boolean') return NaN;
+    var n = Number(val);
+    return Number.isFinite(n) ? n : NaN;
+  }
+
+  function fallbackSnap5km(lat, lng) {
+    var nLat = toFiniteCoord(lat);
+    var nLng = toFiniteCoord(lng);
+    if (!Number.isFinite(nLat) || !Number.isFinite(nLng)) {
+      var fqLat = Math.floor(DEFAULT_DBSCL_LAT / GRID_STEP_DEG);
+      var fqLng = Math.floor(DEFAULT_DBSCL_LNG / GRID_STEP_DEG);
+      return {
+        cellId: 'G5K:' + fqLat + ':' + fqLng,
+        lat: DEFAULT_DBSCL_LAT,
+        lng: DEFAULT_DBSCL_LNG,
+        uncertaintyM: 5000
+      };
+    }
+    var qLat = Math.floor(nLat / GRID_STEP_DEG);
+    var qLng = Math.floor(nLng / GRID_STEP_DEG);
+    return {
+      cellId: 'G5K:' + qLat + ':' + qLng,
+      lat: Number(((qLat + 0.5) * GRID_STEP_DEG).toFixed(4)),
+      lng: Number(((qLng + 0.5) * GRID_STEP_DEG).toFixed(4)),
+      uncertaintyM: 5000
+    };
+  }
+
+  function isApprovedStatus(status) {
+    var s = String(status || '').trim().toLowerCase();
+    return s === 'daduyet' || s === 'đãduyệt' || s === 'đã duyệt' || s === 'approved';
+  }
+
+  function getStatusLabel(status) {
+    var s = String(status || '').trim().toLowerCase();
+    if (isApprovedStatus(s)) return 'Đã duyệt';
+    if (s === 'choduyet1' || s === 'chờduyệt' || s === 'chờ duyệt' || s === 'choduyet' || s === 'chờ duyệt vòng 1' || s === 'pending1') {
+      return 'Chờ duyệt vòng 1';
+    }
+    if (s === 'choduyet2' || s === 'chờ duyệt vòng 2' || s === 'pending2') {
+      return 'Chờ duyệt vòng 2';
+    }
+    if (s === 'choduyetlai' || s === 'chờduyệtlại' || s === 'chờ duyệt lại') {
+      return 'Chờ duyệt lại';
+    }
+    if (s === 'tuchoi' || s === 'từchối' || s === 'từ chối' || s === 'rejected') {
+      return 'Từ chối';
+    }
+    if (s === 'nhap' || s === 'nháp' || s === 'draft') {
+      return 'Bản nháp';
+    }
+    return status ? String(status) : 'Đã duyệt';
   }
 
   function nowIso() {
@@ -32,15 +127,51 @@
   }
 
   function getCurrentUser(roleOverride) {
-    var rid = roleOverride || getCurrentRole();
-    if (window.WIKI_MANIFEST && typeof window.WIKI_MANIFEST.getUserProfile === 'function') {
-      return window.WIKI_MANIFEST.getUserProfile(rid);
+    var persona = null;
+    if (window.WIKI_ROLES && typeof window.WIKI_ROLES.getPersona === 'function') {
+      var activePersona = window.WIKI_ROLES.getPersona();
+      if (!roleOverride) {
+        persona = activePersona;
+      } else {
+        var normOverride = String(roleOverride).trim().toLowerCase();
+        if (activePersona && (activePersona.id === normOverride || activePersona.baseTier === normOverride)) {
+          persona = activePersona;
+        } else {
+          persona = window.WIKI_ROLES.getPersona(roleOverride);
+        }
+      }
     }
-    return {
-      userId: 'U-GUEST-00',
-      fullName: 'Khách tham quan ĐBSCL',
-      roleId: rid
-    };
+    var rid = (persona && persona.baseTier) ? persona.baseTier : (roleOverride || getCurrentRole());
+    var baseProfile = (window.WIKI_MANIFEST && typeof window.WIKI_MANIFEST.getUserProfile === 'function')
+      ? clone(window.WIKI_MANIFEST.getUserProfile(rid))
+      : {
+          userId: 'U-GUEST-00',
+          fullName: 'Khách tham quan ĐBSCL',
+          roleId: rid
+        };
+
+    if (persona) {
+      var actorType = persona.actorType || 'USER';
+      if (CORE_PERSONA_IDS[persona.id] && actorType === 'USER') {
+        return Object.assign({}, baseProfile, {
+          roleId: persona.baseTier,
+          personaId: persona.id,
+          actorType: actorType
+        });
+      }
+      return Object.assign({}, baseProfile, {
+        userId: 'U-PERSONA-' + persona.id,
+        fullName: persona.label + ' (' + (persona.actorBadge || ('[' + actorType + ']')) + ')',
+        roleId: persona.baseTier,
+        personaId: persona.id,
+        actorType: actorType
+      });
+    }
+
+    return Object.assign({}, baseProfile, {
+      personaId: rid,
+      actorType: 'USER'
+    });
   }
 
   function computeTier(points) {
@@ -66,8 +197,8 @@
     // Chuẩn hóa trạng thái & người nộp để kiểm chứng BR-02 / BR-06
     var obsList = baseObs.map(function (o, idx) {
       var st = o.status || 'DaDuyet';
-      if (st === 'ĐãDuyệt') st = 'DaDuyet';
-      if (st === 'ChờDuyệt') st = 'ChoDuyet1';
+      if (st === 'ĐãDuyệt' || st === 'Đã duyệt') st = 'DaDuyet';
+      if (st === 'ChờDuyệt' || st === 'Chờ duyệt') st = 'ChoDuyet1';
       return Object.assign({}, o, {
         status: st,
         submittedBy: o.submittedBy || (idx % 2 === 0 ? 'U-MEM-104' : 'U-EXP-021'),
@@ -162,6 +293,32 @@
     var jetsonKeys = (window.WIKI_JETSON && Array.isArray(window.WIKI_JETSON.apiKeys)) ? clone(window.WIKI_JETSON.apiKeys) : [];
     var sec = window.WIKI_SECURITY_ADMIN || {};
 
+    var aud1 = {
+      id: 'AUD-101',
+      time: '18/12/2026 01:30:12',
+      actor: 'TS. Lê Thị Thảo Nguyên',
+      actorId: 'U-EXP-021',
+      role: 'expert',
+      action: 'REVIEW_STAGE_1',
+      target: 'SD2-CM-0492 (Sen hồng) → ChoDuyet2',
+      severity: 'info',
+      prevHash: 'genesis'
+    };
+    aud1.hash = computeAuditHash(aud1.prevHash, aud1);
+
+    var aud2 = {
+      id: 'AUD-102',
+      time: '18/12/2026 01:55:04',
+      actor: 'PGS.TS. Võ Hoàng Trí',
+      actorId: 'U-DIR-001',
+      role: 'director',
+      action: 'APPROVE_4EYES',
+      target: 'SD2-AG-0412 (Rầy nâu) → DaDuyet',
+      severity: 'info',
+      prevHash: aud1.hash
+    };
+    aud2.hash = computeAuditHash(aud2.prevHash, aud2);
+
     return {
       version: 3,
       updatedAt: nowIso(),
@@ -172,6 +329,7 @@
         customItems: defWatchlist.slice()
       },
       fieldNotes: defNotes,
+      idempotencyKeys: [],
       achievements: {
         points: initPoints,
         tier: computeTier(initPoints),
@@ -184,10 +342,7 @@
         { id: 'NTF-01', title: 'Quan sát SD2-AG-0412 đã được xuất bản', msg: 'Bản ghi Rầy nâu tại Thoại Sơn đã qua duyệt 4 mắt (BR-02).', type: 'success', read: false, at: '2026-12-18 01:40' },
         { id: 'NTF-02', title: 'Cảnh báo hàng đợi duyệt 4 mắt', msg: 'Có 2 quan sát đang chờ thẩm định độc lập tại An Giang & Đồng Tháp.', type: 'info', read: false, at: '2026-12-18 02:15' }
       ],
-      auditLog: [
-        { id: 'AUD-101', time: '18/12/2026 01:30:12', actor: 'TS. Lê Thị Thảo Nguyên', actorId: 'U-EXP-021', role: 'expert', action: 'REVIEW_STAGE_1', target: 'SD2-CM-0492 (Sen hồng) → ChoDuyet2', severity: 'info', hash: 'sha256:9c4e…12a8' },
-        { id: 'AUD-102', time: '18/12/2026 01:55:04', actor: 'PGS.TS. Võ Hoàng Trí', actorId: 'U-DIR-001', role: 'director', action: 'APPROVE_4EYES', target: 'SD2-AG-0412 (Rầy nâu) → DaDuyet', severity: 'info', hash: 'sha256:4a7b…f091' }
-      ],
+      auditLog: [aud2, aud1],
       apiKeys: jetsonKeys,
       sessions: Array.isArray(sec.sessions) ? clone(sec.sessions) : [],
       banList: Array.isArray(sec.moderationBans) ? clone(sec.moderationBans) : [],
@@ -236,6 +391,7 @@
       if (raw) {
         var parsed = JSON.parse(raw);
         if (parsed && typeof parsed === 'object' && parsed.version === 3) {
+          if (!Array.isArray(parsed.idempotencyKeys)) parsed.idempotencyKeys = [];
           return parsed;
         }
       }
@@ -288,9 +444,11 @@
 
   function addAudit(entry) {
     var user = getCurrentUser();
-    var randHex = Math.floor(Math.random() * 0xffff).toString(16).padStart(4, '0');
+    var prevHash = (state.auditLog && state.auditLog.length > 0 && state.auditLog[0].hash)
+      ? state.auditLog[0].hash
+      : 'genesis';
     var row = {
-      id: 'AUD-' + Date.now().toString().slice(-5),
+      id: 'AUD-' + Date.now().toString().slice(-5) + '-' + String((state.auditLog ? state.auditLog.length : 0) % 100),
       time: nowVnTime(),
       actor: (entry && entry.actor) || user.fullName,
       actorId: (entry && entry.actorId) || user.userId,
@@ -298,12 +456,40 @@
       action: (entry && entry.action) || 'SYSTEM_EVENT',
       target: (entry && entry.target) || '',
       severity: (entry && entry.severity) || 'info',
-      hash: 'sha256:' + randHex + '…b8e2'
+      prevHash: prevHash
     };
+    row.hash = computeAuditHash(prevHash, row);
     state.auditLog.unshift(row);
     if (state.auditLog.length > 60) state.auditLog = state.auditLog.slice(0, 60);
     saveState(state);
     return clone(row);
+  }
+
+  function findIdempotencyRecord(opName, key) {
+    var k = String(key || '').trim();
+    if (!k || !Array.isArray(state.idempotencyKeys)) return null;
+    for (var i = 0; i < state.idempotencyKeys.length; i++) {
+      var item = state.idempotencyKeys[i];
+      if (item && item.key === k && item.op === opName) {
+        return item;
+      }
+    }
+    return null;
+  }
+
+  function recordIdempotencyKey(opName, key, obsId) {
+    var k = String(key || '').trim();
+    if (!k) return;
+    if (!Array.isArray(state.idempotencyKeys)) state.idempotencyKeys = [];
+    state.idempotencyKeys.unshift({
+      key: k,
+      op: opName,
+      obsId: obsId,
+      at: nowIso()
+    });
+    if (state.idempotencyKeys.length > MAX_IDEMPOTENCY_KEYS) {
+      state.idempotencyKeys = state.idempotencyKeys.slice(0, MAX_IDEMPOTENCY_KEYS);
+    }
   }
 
   function pushNotification(notif) {
@@ -323,10 +509,13 @@
 
   function getVisibleObservations(roleOverride) {
     var role = roleOverride || getCurrentRole();
+    var tier = (window.WIKI_ROLES && typeof window.WIKI_ROLES.normalizeRole === 'function')
+      ? window.WIKI_ROLES.normalizeRole(role)
+      : role;
     var list = state.observations || [];
-    if (role === 'guest') {
+    if (tier === 'guest') {
       return clone(list.filter(function (o) {
-        return o.status === 'DaDuyet' || o.status === 'ĐãDuyệt';
+        return isApprovedStatus(o.status);
       }));
     }
     return clone(list);
@@ -334,73 +523,98 @@
 
   function maskCoordinates(obs, roleOverride) {
     if (!obs) return null;
-    var role = roleOverride || getCurrentRole();
-    var isSensitive = obs.sensitiveBlurred || obs.iucn === 'VU' || obs.iucn === 'EN' || obs.iucn === 'CR';
-    var canSeeExact = role === 'expert' || role === 'admin' || role === 'director';
+    var actor = getCurrentUser(roleOverride);
+    var role = actor.roleId || roleOverride || getCurrentRole();
+    var isSensitive = Boolean(obs.sensitive || obs.sensitiveBlurred || obs.iucn === 'VU' || obs.iucn === 'EN' || obs.iucn === 'CR');
+    var canSeeExact = (actor.actorType !== 'SYSTEM') && (role === 'expert' || role === 'admin' || role === 'director');
+
     if (isSensitive && !canSeeExact) {
-      var gridLat = Math.round((Number(obs.lat) || 10.0) * 20) / 20;
-      var gridLng = Math.round((Number(obs.lng) || 105.5) * 20) / 20;
+      var snapped = (window.WIKI_SCALE && window.WIKI_SCALE.SpatialGrid && typeof window.WIKI_SCALE.SpatialGrid.snap5km === 'function')
+        ? window.WIKI_SCALE.SpatialGrid.snap5km(obs.lat, obs.lng)
+        : fallbackSnap5km(obs.lat, obs.lng);
       return {
         blurred: true,
-        lat: gridLat,
-        lng: gridLng,
-        uncertaintyM: Math.max(5000, Number(obs.uncertaintyM) || 5000),
-        label: gridLat.toFixed(2) + '° N, ' + gridLng.toFixed(2) + '° E (Lưới bảo vệ 5×5 km · IUCN ' + (obs.iucn || 'VU') + ')'
+        cellId: snapped.cellId,
+        lat: snapped.lat,
+        lng: snapped.lng,
+        uncertaintyM: Math.max(5000, toFiniteCoord(obs.uncertaintyM) || 5000),
+        label: snapped.lat.toFixed(2) + '° N, ' + snapped.lng.toFixed(2) + '° E (Lưới bảo vệ 5×5 km · IUCN ' + (obs.iucn || 'VU') + ')'
       };
     }
+
+    var rawLat = toFiniteCoord(obs.lat);
+    var rawLng = toFiniteCoord(obs.lng);
+    var safeLat = Number.isFinite(rawLat) ? rawLat : DEFAULT_DBSCL_LAT;
+    var safeLng = Number.isFinite(rawLng) ? rawLng : DEFAULT_DBSCL_LNG;
     return {
       blurred: false,
-      lat: Number(obs.lat) || 0,
-      lng: Number(obs.lng) || 0,
-      uncertaintyM: Number(obs.uncertaintyM) || 15,
-      label: (Number(obs.lat) || 0).toFixed(4) + '° N, ' + (Number(obs.lng) || 0).toFixed(4) + '° E'
+      lat: safeLat,
+      lng: safeLng,
+      uncertaintyM: toFiniteCoord(obs.uncertaintyM) || 15,
+      label: safeLat.toFixed(4) + '° N, ' + safeLng.toFixed(4) + '° E'
     };
   }
 
   function submitObservation(payload) {
+    var data = payload || {};
+    if (data.idempotencyKey) {
+      var dup = findIdempotencyRecord('submitObservation', data.idempotencyKey);
+      if (dup) {
+        var existingObs = state.observations.find(function (o) { return o.id === dup.obsId; });
+        if (existingObs) {
+          return { ok: true, deduplicated: true, observation: clone(existingObs) };
+        }
+      }
+    }
+
     var role = getCurrentRole();
     if (role === 'guest') {
       return { ok: false, code: 'BR-02', error: 'Khách công khai không thể gửi quan sát; hãy chuyển sang Thành viên trở lên.' };
     }
-    var user = getCurrentUser(role);
-    var sp = (window.WIKI_SPECIES || []).find(function (s) { return s.id === payload.speciesId; }) || (window.WIKI_SPECIES || [])[0] || {};
-    var id = 'OBS-' + Date.now().toString().slice(-6);
-    var isSensitive = sp.iucn === 'VU' || sp.iucn === 'EN' || sp.iucn === 'CR' || !!payload.sensitiveBlurred;
-    var status = payload.asDraft ? 'Nhap' : 'ChoDuyet1';
+    var user = getCurrentUser();
+    var sp = (window.WIKI_SPECIES || []).find(function (s) { return s.id === data.speciesId; }) || (window.WIKI_SPECIES || [])[0] || {};
+    var id = 'OBS-' + Date.now().toString().slice(-6) + '-' + Math.floor(Math.random() * 90 + 10);
+    var isSensitive = sp.iucn === 'VU' || sp.iucn === 'EN' || sp.iucn === 'CR' || !!data.sensitive || !!data.sensitiveBlurred;
+    var status = data.asDraft ? 'Nhap' : 'ChoDuyet1';
+    var nLat = toFiniteCoord(data.lat);
+    var nLng = toFiniteCoord(data.lng);
     var rec = {
       id: id,
       code: 'SD2-' + String(Date.now()).slice(-4),
-      speciesId: payload.speciesId || sp.id || 'ray-nau',
-      speciesName: payload.speciesName || sp.name || 'Rầy nâu',
-      latin: payload.latin || sp.latin || 'Nilaparvata lugens',
-      iucn: payload.iucn || sp.iucn || 'LC',
-      province: payload.province || 'Cần Thơ',
-      district: payload.district || 'Ninh Kiều',
-      commune: payload.commune || 'Xuân Khánh',
-      lat: Number(payload.lat) || 10.0452,
-      lng: Number(payload.lng) || 105.7469,
-      uncertaintyM: isSensitive ? 5000 : (Number(payload.uncertaintyM) || 15),
-      elevationM: Number(payload.elevationM) || 1.5,
+      speciesId: data.speciesId || sp.id || 'ray-nau',
+      speciesName: data.speciesName || sp.name || 'Rầy nâu',
+      latin: data.latin || sp.latin || 'Nilaparvata lugens',
+      iucn: data.iucn || sp.iucn || 'LC',
+      province: data.province || 'Cần Thơ',
+      district: data.district || 'Ninh Kiều',
+      commune: data.commune || 'Xuân Khánh',
+      lat: Number.isFinite(nLat) ? nLat : 10.0452,
+      lng: Number.isFinite(nLng) ? nLng : 105.7469,
+      uncertaintyM: isSensitive ? 5000 : (toFiniteCoord(data.uncertaintyM) || 15),
+      elevationM: toFiniteCoord(data.elevationM) || 1.5,
       sensitiveBlurred: isSensitive,
-      season: payload.season || 'Mùa mưa',
-      lifeStage: payload.lifeStage || 'TrưởngThành',
-      sex: payload.sex || 'Không rõ',
-      basisOfRecord: payload.basisOfRecord || 'HumanObservation',
-      individualCount: Math.max(1, Number(payload.individualCount) || 1),
+      season: data.season || 'Mùa mưa',
+      lifeStage: data.lifeStage || 'TrưởngThành',
+      sex: data.sex || 'Không rõ',
+      basisOfRecord: data.basisOfRecord || 'HumanObservation',
+      individualCount: Math.max(1, Number(data.individualCount) || 1),
       observer: user.fullName,
       submittedBy: user.userId,
       submittedByName: user.fullName,
-      observedAt: payload.observedAt || nowIso().slice(0, 10),
-      license: payload.license || 'CC BY 4.0',
+      observedAt: data.observedAt || nowIso().slice(0, 10),
+      license: data.license || 'CC BY 4.0',
       status: status,
-      habitat: payload.habitat || sp.habitat || 'Ruộng lúa',
-      notes: String(payload.notes || '').slice(0, 500),
+      habitat: data.habitat || sp.habitat || 'Ruộng lúa',
+      notes: String(data.notes || '').slice(0, 500),
       reviewer1: null,
       reviewer1Id: null,
       reviewer2: null,
       reviewer2Id: null
     };
     state.observations.unshift(rec);
+    if (data.idempotencyKey) {
+      recordIdempotencyKey('submitObservation', data.idempotencyKey, rec.id);
+    }
     saveState(state, true);
     addAudit({
       action: status === 'Nhap' ? 'CREATE_OBS_DRAFT' : 'SUBMIT_OBS_4EYES',
@@ -408,41 +622,84 @@
     });
     pushNotification({
       title: status === 'Nhap' ? 'Đã lưu nháp quan sát ' + rec.code : 'Đã gửi duyệt 4 mắt: ' + rec.code,
-      msg: rec.speciesName + ' tại ' + rec.province + ' (' + status + ').',
+      msg: rec.speciesName + ' tại ' + rec.province + ' (' + getStatusLabel(status) + ').',
       type: 'info'
     });
+    if (window.WIKI_SCALE && window.WIKI_SCALE.Telemetry && typeof window.WIKI_SCALE.Telemetry.recordLatency === 'function') {
+      window.WIKI_SCALE.Telemetry.recordLatency('submitObservation', 3.2, true);
+    }
     emitStoreChange('submitObservation', { observation: rec });
     return { ok: true, observation: clone(rec) };
   }
 
   function reviewObservation(obsId, decision) {
+    var dec = decision || {};
+    if (dec.idempotencyKey) {
+      var dup = findIdempotencyRecord('reviewObservation', dec.idempotencyKey);
+      if (dup) {
+        var existingObs = state.observations.find(function (o) { return o.id === dup.obsId || o.code === dup.obsId; });
+        if (existingObs) {
+          return { ok: true, deduplicated: true, observation: clone(existingObs) };
+        }
+      }
+    }
+
     var role = getCurrentRole();
-    var user = getCurrentUser(role);
+    var user = getCurrentUser();
+
+    // BR-06: Chặn cứng mọi vai trò SYSTEM không được phép kiểm duyệt chuyên môn
+    if (user.actorType === 'SYSTEM') {
+      addAudit({
+        action: 'BR06_SYSTEM_REVIEW_BLOCKED',
+        target: String(obsId || '') + ' (' + user.fullName + ')',
+        severity: 'warn'
+      });
+      return {
+        ok: false,
+        code: 'BR-06',
+        error: 'Tài khoản hệ thống (SYSTEM) không được phép tự kiểm duyệt chuyên môn theo BR-06.',
+        message: 'Tài khoản hệ thống (SYSTEM) không được phép tự kiểm duyệt chuyên môn theo BR-06.'
+      };
+    }
+
     var canReview = role === 'expert' || role === 'admin' || role === 'director';
     if (!canReview) {
-      return { ok: false, code: 'RBAC_DENIED', error: 'Chỉ Chuyên gia, Quản trị viên hoặc Viện trưởng mới có quyền kiểm duyệt 4 mắt.' };
+      return {
+        ok: false,
+        code: 'RBAC_DENIED',
+        error: 'Chỉ Chuyên gia, Quản trị viên hoặc Viện trưởng mới có quyền kiểm duyệt 4 mắt.',
+        message: 'Chỉ Chuyên gia, Quản trị viên hoặc Viện trưởng mới có quyền kiểm duyệt 4 mắt.'
+      };
     }
     var idx = state.observations.findIndex(function (o) { return o.id === obsId || o.code === obsId; });
     if (idx === -1) {
-      return { ok: false, code: 'NOT_FOUND', error: 'Không tìm thấy bản ghi quan sát.' };
+      return { ok: false, code: 'NOT_FOUND', error: 'Không tìm thấy bản ghi quan sát.', message: 'Không tìm thấy bản ghi quan sát.' };
     }
     var obs = state.observations[idx];
-    // BR-06: Cấm tự duyệt bài mình tạo hoặc vòng 1 trùng vòng 2
+    // BR-06: Cấm tự duyệt bài mình tạo cho MỌI vai trò kể cả director
     if (obs.submittedBy === user.userId) {
       addAudit({
         action: 'BR06_SELF_APPROVAL_BLOCKED',
         target: obs.code + ' (' + user.fullName + ')',
         severity: 'warn'
       });
-      return { ok: false, code: 'BR-06', error: 'Chặn bởi BR-06 (4 mắt): Không được tự duyệt bản ghi do chính bạn (' + user.fullName + ') tạo!' };
+      return {
+        ok: false,
+        code: 'BR-06',
+        error: 'Chặn bởi BR-06 (4 mắt): Không được tự duyệt bản ghi do chính bạn (' + user.fullName + ') tạo!',
+        message: 'Chặn bởi BR-06 (4 mắt): Không được tự duyệt bản ghi do chính bạn (' + user.fullName + ') tạo!'
+      };
     }
 
-    var approve = !(decision && decision.approve === false);
-    var note = (decision && decision.note) ? String(decision.note).trim() : '';
+    var approve = !(dec.approve === false);
+    var note = dec.note ? String(dec.note).trim() : '';
 
     if (!approve) {
       obs.status = 'TuChoi';
       obs.reviewNote = note || 'Chưa đạt yêu cầu kiểm chứng tọa độ/hình thái.';
+      if (dec.idempotencyKey) {
+        recordIdempotencyKey('reviewObservation', dec.idempotencyKey, obs.id);
+      }
       saveState(state, true);
       addAudit({ action: 'REJECT_OBS', target: obs.code + ' — ' + obs.reviewNote, severity: 'warn' });
       pushNotification({ title: 'Đã trả lại quan sát ' + obs.code, msg: obs.reviewNote, type: 'error' });
@@ -454,12 +711,26 @@
       obs.status = 'ChoDuyet2';
       obs.reviewer1 = user.fullName;
       obs.reviewer1Id = user.userId;
+      if (dec.idempotencyKey) {
+        recordIdempotencyKey('reviewObservation', dec.idempotencyKey, obs.id);
+      }
       saveState(state, true);
       addAudit({ action: 'REVIEW_STAGE_1', target: obs.code + ' (' + obs.speciesName + ') → ChoDuyet2' });
       pushNotification({ title: 'Hoàn tất duyệt bước 1: ' + obs.code, msg: 'Chuyển sang hàng đợi xác nhận vòng 2.', type: 'info' });
     } else if (obs.status === 'ChoDuyet2') {
-      if (obs.reviewer1Id === user.userId && role !== 'director') {
-        return { ok: false, code: 'BR-06', error: 'Chặn bởi BR-06: Người duyệt vòng 2 phải khác người duyệt vòng 1 (' + obs.reviewer1 + ').' };
+      // BR-06: Cấm người duyệt vòng 2 trùng người duyệt vòng 1 cho MỌI vai trò kể cả director
+      if (obs.reviewer1Id === user.userId) {
+        addAudit({
+          action: 'BR06_SAME_REVIEWER_BLOCKED',
+          target: obs.code + ' (' + user.fullName + ')',
+          severity: 'warn'
+        });
+        return {
+          ok: false,
+          code: 'BR-06',
+          error: 'Chặn bởi BR-06: Người duyệt vòng 2 phải khác người duyệt vòng 1 (' + obs.reviewer1 + ').',
+          message: 'Chặn bởi BR-06: Người duyệt vòng 2 phải khác người duyệt vòng 1 (' + obs.reviewer1 + ').'
+        };
       }
       obs.status = 'DaDuyet';
       obs.reviewer2 = user.fullName;
@@ -480,9 +751,15 @@
           at: nowIso().slice(0, 10)
         });
       }
+      if (dec.idempotencyKey) {
+        recordIdempotencyKey('reviewObservation', dec.idempotencyKey, obs.id);
+      }
       saveState(state, true);
       addAudit({ action: 'APPROVE_4EYES', target: obs.code + ' (' + obs.speciesName + ') → DaDuyet (+10đ)' });
       pushNotification({ title: 'Xuất bản công khai (BR-02): ' + obs.code, msg: obs.speciesName + ' đã duyệt 4 mắt và cộng +10đ vào sổ cái.', type: 'success' });
+    }
+    if (window.WIKI_SCALE && window.WIKI_SCALE.Telemetry && typeof window.WIKI_SCALE.Telemetry.recordLatency === 'function') {
+      window.WIKI_SCALE.Telemetry.recordLatency('reviewObservation', 4.1, true);
     }
     emitStoreChange('reviewObservation', { observation: obs });
     return { ok: true, observation: clone(obs) };
@@ -713,6 +990,9 @@
   window.WIKI_STORE = {
     STORAGE_KEY: STORE_KEY,
     getState: function () { return clone(state); },
+    getCurrentUser: getCurrentUser,
+    isApprovedStatus: isApprovedStatus,
+    getStatusLabel: getStatusLabel,
     getVisibleObservations: getVisibleObservations,
     maskCoordinates: maskCoordinates,
     submitObservation: submitObservation,

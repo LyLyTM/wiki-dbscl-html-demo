@@ -62,7 +62,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link rel="stylesheet" href="../css/stitch-bridge.css">
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
-  <a href="#main-content" class="skip sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 ds-btn ds-btn-sm">Bỏ qua đến nội dung chính</a>
+  <a href="#main-content" class="skip sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 ds-btn ds-btn-sm skip-link">Bỏ qua đến nội dung chính</a>
 
   <header class="sticky top-0 z-30 glass-nav border-b border-outline no-print">
     <div class="max-w-[1360px] mx-auto px-4 sm:px-xl h-[68px] flex items-center justify-between gap-4">
@@ -101,7 +101,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </nav>
           <div class="flex flex-wrap items-center gap-2">
             <span id="hb-d-code" class="ds-badge ds-badge--mono">DBSCL-HB-0041</span>
-            <span class="ds-badge">BR-02 ĐãDuyệt</span>
+            <span class="ds-badge">BR-02 Đã duyệt</span>
           </div>
           <h1 id="hb-d-name" class="font-headline text-headline-lg text-on-surface">Tràm cừ ĐBSCL</h1>
           <p id="hb-d-latin" class="font-headline italic text-headline-md text-primary-strong">Melaleuca cajuputi</p>
@@ -157,7 +157,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="p-4 rounded-xl border border-outline bg-surface-card flex flex-col gap-2">
             <span class="font-mono text-mono-sm text-primary-strong">Nguyên tắc trung thực dữ liệu (HERBARIUM.md)</span>
             <p class="font-body text-body-md text-on-surface-muted">
-              Chỉ hiển thị loài, media và tài liệu tham khảo ở trạng thái <strong class="text-on-surface">ĐãDuyệt</strong>. Mọi trường lưu trữ vật lý chưa đồng bộ đều ghi rõ <em class="text-on-surface">“Chưa có dữ liệu trong hệ thống”</em> thay vì tự suy diễn (kiểm chứng với mẫu DBSCL-HB-0205).
+              Chỉ hiển thị loài, media và tài liệu tham khảo ở trạng thái <strong class="text-on-surface">Đã duyệt</strong>. Mọi trường lưu trữ vật lý chưa đồng bộ đều ghi rõ <em class="text-on-surface">“Chưa có dữ liệu trong hệ thống”</em> thay vì tự suy diễn (kiểm chứng với mẫu DBSCL-HB-0205).
             </p>
             <div class="flex flex-wrap gap-2 pt-2 no-print">
               <a id="hb-d-species-link" href="species.html?id=tram" class="ds-btn ds-btn-sm">Xem hồ sơ loài đầy đủ</a>
@@ -169,7 +169,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       <!-- Tài liệu tham khảo đã duyệt -->
       <section class="ds-card flex flex-col gap-3">
-        <h2 class="font-headline text-headline-md text-on-surface">Tài liệu tham khảo ĐãDuyệt trong kho</h2>
+        <h2 class="font-headline text-headline-md text-on-surface">Tài liệu tham khảo Đã duyệt trong kho</h2>
         <ul id="hb-d-refs" class="grid grid-cols-1 md:grid-cols-2 gap-3"></ul>
       </section>
     </div>
@@ -180,13 +180,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <span class="font-mono text-mono-sm text-on-surface-muted">2026 · MEKONG BIOSPHERE · ĐBSCL</span>
       <div class="flex flex-wrap gap-4 font-body text-label-sm text-on-surface-muted">
         <a href="herbarium.html" class="hover:text-primary-strong">Thư viện Herbarium</a>
-        <a href="media-gallery.html" class="hover:text-primary-strong">Media SD-4</a>
+        <a href="media-library.html" class="hover:text-primary-strong">Media SD-4</a>
         <a href="species.html" class="hover:text-primary-strong">Hồ sơ loài</a>
       </div>
     </div>
   </footer>
 
   <script src="../js/data.js"></script>
+  <script src="../js/scale-engine.js"></script>
   <script src="../js/roles.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>

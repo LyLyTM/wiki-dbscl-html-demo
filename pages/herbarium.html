@@ -105,7 +105,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link rel="stylesheet" href="../css/stitch-bridge.css">
 </head>
 <body class="bg-surface text-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
-  <a href="#herbarium-archive" class="skip sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 ds-btn ds-btn-sm">Bỏ qua đến nội dung chính</a>
+  <a href="#herbarium-archive" class="skip sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 ds-btn ds-btn-sm skip-link">Bỏ qua đến nội dung chính</a>
 
   <!-- Shell Header -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
@@ -302,7 +302,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span class="font-mono text-mono-sm text-primary-strong uppercase">Mở rộng quy trình nghiên cứu</span>
             <h2 class="font-headline text-headline-md text-on-surface">Phân hệ liên kết chuyên sâu (P49–P80)</h2>
           </div>
-          <a href="about-sitemap.html" class="ds-btn ds-btn-ghost ds-btn-sm">Xem tất cả các trang →</a>
+          <a href="atlas.html" class="ds-btn ds-btn-ghost ds-btn-sm">Xem tất cả các trang →</a>
         </div>
         <div class="bento-grid">
           <article class="bento-card flex flex-col justify-between gap-3">
@@ -325,7 +325,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <h3 class="font-headline text-title-lg text-on-surface">Thư viện Media SD-4</h3>
               <p class="font-body text-body-md text-on-surface-muted">Lọc ảnh chụp 6 góc nhìn, âm sinh học và mô hình 3D (.glb).</p>
             </div>
-            <a href="media-gallery.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Mở Media SD-4 →</a>
+            <a href="media-library.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Mở Media SD-4 →</a>
           </article>
           <article class="bento-card flex flex-col justify-between gap-3">
             <div class="flex flex-col gap-1.5">
@@ -336,7 +336,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <h3 class="font-headline text-title-lg text-on-surface">Đối chiếu Backbone C17</h3>
               <p class="font-body text-body-md text-on-surface-muted">Chuẩn hóa tên khoa học và đồng nghĩa trước khi lưu trữ mẫu.</p>
             </div>
-            <a href="taxonomic-backbone.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Đối chiếu Backbone →</a>
+            <a href="backbone.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Đối chiếu Backbone →</a>
           </article>
           <article class="bento-card flex flex-col justify-between gap-3">
             <div class="flex flex-col gap-1.5">
@@ -345,9 +345,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <span class="font-mono text-mono-sm text-on-surface-muted">Liên kết chuyên sâu</span>
               </div>
               <h3 class="font-headline text-title-lg text-on-surface">Đóng gói Dữ liệu Darwin Core</h3>
-              <p class="font-body text-body-md text-on-surface-muted">Xuất danh mục loài &amp; bản ghi ĐãDuyệt kèm giấy phép mở.</p>
+              <p class="font-body text-body-md text-on-surface-muted">Xuất danh mục loài &amp; bản ghi Đã duyệt kèm giấy phép mở.</p>
             </div>
-            <a href="dataset-builder.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Tạo Dataset →</a>
+            <a href="data.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Tạo Dataset →</a>
           </article>
         </div>
       </section>
@@ -383,7 +383,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="flex flex-col gap-sm">
             <h3 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
-              <li><a href="identify.html" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
+              <li><a href="ask.html#vision" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
               <li><a href="ask.html" class="hover:text-primary-strong">Hỏi đáp có nguồn</a></li>
               <li><a href="data.html" class="hover:text-primary-strong">Dữ liệu Darwin Core</a></li>
               <li><a href="institute.html" class="hover:text-primary-strong">Giấy phép mở CC</a></li>
@@ -420,6 +420,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
 
   <script src="../js/data.js"></script>
+  <script src="../js/scale-engine.js"></script>
   <script src="../js/roles.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>

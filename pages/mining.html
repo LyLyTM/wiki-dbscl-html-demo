@@ -105,7 +105,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
-  <a href="#data-mining" class="skip sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 ds-btn ds-btn-sm">Bỏ qua đến nội dung chính</a>
+  <a href="#data-mining" class="skip sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 ds-btn ds-btn-sm skip-link">Bỏ qua đến nội dung chính</a>
 
   <!-- Shell Header -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
@@ -284,7 +284,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span class="font-mono text-mono-sm text-primary-strong uppercase">Mở rộng quy trình nghiên cứu</span>
             <h2 class="font-headline text-headline-md text-on-surface">Phân hệ liên kết chuyên sâu (P49–P80)</h2>
           </div>
-          <a href="about-sitemap.html" class="ds-btn ds-btn-ghost ds-btn-sm">Xem tất cả các trang →</a>
+          <a href="atlas.html" class="ds-btn ds-btn-ghost ds-btn-sm">Xem tất cả các trang →</a>
         </div>
         <div class="bento-grid">
           <article class="bento-card flex flex-col justify-between gap-3">
@@ -294,9 +294,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <span class="font-mono text-mono-sm text-on-surface-muted">Liên kết chuyên sâu</span>
               </div>
               <h3 class="font-headline text-title-lg text-on-surface">Xuất Dữ liệu ARFF / CSV cho ML</h3>
-              <p class="font-body text-body-md text-on-surface-muted">Đóng gói tập dữ liệu sạch ĐãDuyệt phục vụ huấn luyện mô hình.</p>
+              <p class="font-body text-body-md text-on-surface-muted">Đóng gói tập dữ liệu sạch Đã duyệt phục vụ huấn luyện mô hình.</p>
             </div>
-            <a href="dataset-builder.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Tạo tập dữ liệu ML →</a>
+            <a href="data.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Tạo tập dữ liệu ML →</a>
           </article>
           <article class="bento-card flex flex-col justify-between gap-3">
             <div class="flex flex-col gap-1.5">
@@ -318,7 +318,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <h3 class="font-headline text-title-lg text-on-surface">Sinh thái Học &amp; Luật Kết hợp</h3>
               <p class="font-body text-body-md text-on-surface-muted">Phân tích tương quan sâu hại – cây ký chủ – thiên địch IPM.</p>
             </div>
-            <a href="species-ecology.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Xem sinh thái →</a>
+            <a href="species.html#sec-ecology" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Xem sinh thái →</a>
           </article>
           <article class="bento-card flex flex-col justify-between gap-3">
             <div class="flex flex-col gap-1.5">
@@ -365,7 +365,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="flex flex-col gap-sm">
             <h3 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
-              <li><a href="identify.html" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
+              <li><a href="ask.html#vision" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
               <li><a href="ask.html" class="hover:text-primary-strong">Hỏi đáp có nguồn</a></li>
               <li><a href="data.html" class="hover:text-primary-strong">Dữ liệu Darwin Core</a></li>
               <li><a href="api-portal.html" class="hover:text-primary-strong">Cổng API &amp; SDK</a></li>
@@ -400,6 +400,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </footer>
 
   <script src="../js/data.js"></script>
+  <script src="../js/scale-engine.js"></script>
   <script src="../js/roles.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>

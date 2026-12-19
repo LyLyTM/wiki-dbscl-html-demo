@@ -112,7 +112,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link rel="stylesheet" href="../css/atlas-map.css">
 </head>
 <body class="bg-surface text-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
-  <a href="#atlas-main" class="skip sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 ds-btn ds-btn-sm">Bỏ qua đến nội dung chính</a>
+  <a href="#atlas-main" class="skip sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 ds-btn ds-btn-sm skip-link">Bỏ qua đến nội dung chính</a>
 
   <!-- Shell Header -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
@@ -251,7 +251,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="flex flex-col gap-xs pt-sm border-t border-outline">
             <span class="font-body text-label-sm font-medium text-on-surface">Điểm thực địa</span>
             <div id="quick-sites" class="flex flex-col gap-xs"></div>
-            <a id="atlas-species" class="font-body text-label-sm text-primary-strong" href="province-atlas.html">Xem phân bố loài →</a>
+            <a id="atlas-species" class="font-body text-label-sm text-primary-strong" href="map.html#atlas-main">Xem phân bố loài →</a>
           </div>
         </aside>
 
@@ -551,7 +551,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span class="font-mono text-mono-sm text-primary-strong uppercase">Mở rộng quy trình nghiên cứu</span>
             <h2 class="font-headline text-headline-md text-on-surface">Phân hệ liên kết chuyên sâu (P49–P80)</h2>
           </div>
-          <a href="about-sitemap.html" class="ds-btn ds-btn-ghost ds-btn-sm">Xem tất cả các trang →</a>
+          <a href="atlas.html" class="ds-btn ds-btn-ghost ds-btn-sm">Xem tất cả các trang →</a>
         </div>
         <div class="bento-grid">
           <article class="bento-card flex flex-col justify-between gap-3">
@@ -583,9 +583,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <span class="font-mono text-mono-sm text-on-surface-muted">Liên kết chuyên sâu</span>
               </div>
               <h3 class="font-headline text-title-lg text-on-surface">Trình tạo Dataset &amp; GeoJSON</h3>
-              <p class="font-body text-body-md text-on-surface-muted">Đóng gói tập ĐãDuyệt kèm cảnh báo nhạy cảm và xuất GeoJSON.</p>
+              <p class="font-body text-body-md text-on-surface-muted">Đóng gói tập Đã duyệt kèm cảnh báo nhạy cảm và xuất GeoJSON.</p>
             </div>
-            <a href="dataset-builder.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Tạo gói GeoJSON →</a>
+            <a href="data.html" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Tạo gói GeoJSON →</a>
           </article>
           <article class="bento-card flex flex-col justify-between gap-3">
             <div class="flex flex-col gap-1.5">
@@ -632,7 +632,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="flex flex-col gap-sm">
             <h3 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
-              <li><a href="identify.html" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
+              <li><a href="ask.html#vision" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
               <li><a href="ask.html" class="hover:text-primary-strong">Hỏi đáp có nguồn</a></li>
               <li><a href="taxonomy.html" class="hover:text-primary-strong">Dữ liệu Darwin Core</a></li>
               <li><a href="institute.html" class="hover:text-primary-strong">Giấy phép mở CC</a></li>
@@ -671,6 +671,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
 
   <script src="../js/data.js"></script>
+  <script src="../js/scale-engine.js"></script>
   <script src="../js/roles.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>

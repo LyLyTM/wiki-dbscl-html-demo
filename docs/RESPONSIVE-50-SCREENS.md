@@ -6,19 +6,20 @@
 
 ## 1. Tổng Quan Kiến Trúc Siêu Responsive 3 Tầng
 
-Hệ thống responsive của dự án kết hợp đồng thời **CSS hiện đại không phụ thuộc JS** và **cảm biến viewport nhẹ trên Shell** để đảm bảo trải nghiệm mượt mà, zero overflow từ lần vẽ đầu tiên (First Paint) cho toàn bộ **149 trang nội dung**:
+Hệ thống responsive của dự án kết hợp đồng thời **CSS hiện đại không phụ thuộc JS** và **cảm biến viewport nhẹ trên Shell** để đảm bảo trải nghiệm mượt mà, zero overflow từ lần vẽ đầu tiên (First Paint) cho toàn bộ **114 Siêu Trang hoạt động** (+ 55 trang chuyển hướng tương thích = 169 tệp HTML):
 
-### Tầng 1 — Lõi CSS Fluid & Bridge (`css/fluid.css`, `css/stitch-bridge.css`, `css/tokens.css`, `css/base.css`)
+### Tầng 1 — Lõi CSS Fluid & Bridge (`css/fluid.css`, `css/stitch-bridge.css`, `css/tokens.css`, `css/base.css`, `css/omni-studio.css`)
 - **Chống tràn ngang tuyệt đối (`240px` → `7680px`)**: áp dụng `min-width: 0; max-width: 100%; overflow-wrap: anywhere` cho các khối con lưới/flex trong `<main>`, bảo vệ khung cuộn chủ đích (`.atlas-viewport`, `#kg-svg-stage`, `.wiki-auto-table-wrap`).
 - **Typography & Container Full-Width Fluid**: đặt `--shell: 100%`, gỡ bỏ khóa cứng `1360px`/`1440px`/`1280px` để vùng nội dung chính giãn kín bề rộng màn hình (`>= 85% innerWidth` từ `1920px` đến `7680px` 8K) với `padding-inline: clamp(12px, 2.2vw, 56px)`, trong khi vẫn giữ độ dài dòng văn bản (`68ch–76ch`) dễ đọc.
-- **Lưới Card Auto-Fill tự động tăng cột**: thay lưới cột cố định bằng `repeat(auto-fit, minmax(min(100%, 260px), 1fr))` để tự động co về `1 cột` ở `240px`/`280px` và bung thành `>= 4 cột` (FHD 1920), `>= 6 cột` (UWQHD 3440), `>= 10 cột` (Super Ultrawide 5120 / 8K 7680).
+- **Lưới Card Auto-Fill & Virtualization (`WIKI_SCALE.VirtualGrid`)**: thay lưới cột cố định bằng `repeat(auto-fit, minmax(min(100%, 260px), 1fr))` để tự động co về `1 cột` ở `240px`/`280px` và bung thành `>= 4 cột` (FHD 1920), `>= 6 cột` (UWQHD 3440), `>= 10 cột` (Super Ultrawide 5120 / 8K 7680). Khi kết hợp `WIKI_SCALE.VirtualGrid`, batch đầu tiên luôn render `>= computeResponsivePageSize()` (12 ở màn nhỏ, 24 ở FHD, 36 ở Ultrawide/5K/8K) để bảo đảm mật độ cột đầy đủ ngay lần vẽ đầu.
 - **Chế độ màn hình ngắn dẹt (Short Landscape)**: kích hoạt qua `@media (max-height: 500px) and (orientation: landscape)` và `html[data-vp-short="1"]`, thu gọn chiều cao header, giảm `min-height` của hero/viewfinder/canvas, tắt sticky gây che khuất nội dung.
-- **Safe-Area cho thiết bị tai thỏ / Dynamic Island**: hỗ trợ `env(safe-area-inset-top/right/bottom/left)` cho header, footer, modal và Role Dock khi xoay ngang.
+- **Safe-Area & Vùng chạm WCAG 2.2 AA**: hỗ trợ `env(safe-area-inset-top/right/bottom/left)` cho header, footer, modal và Role Dock khi xoay ngang; các nút/chip tương tác trên thiết bị cảm ứng (`@media (pointer: coarse)` / `max-width: 720px`) bảo đảm vùng chạm tối thiểu `44×44px`.
 - **Bảo toàn tuyệt đối Palette 9 màu**: mọi sắc thái dẫn xuất đều dùng `color-mix(in srgb, ...)` và CSS custom properties, tuân thủ 100% kiểm tra tĩnh của `tools/check.py`.
 
-### Tầng 2 — 12 Stylesheet Tính Năng Chuyên Biệt (`css/*.css`)
-- `showcase.css`, `atlas-map.css`, `network.css`, `camera.css`, `dossier.css`, `dataset-download.css`, `food-web.css`, `auth.css`, `discovery.css`, `field-guide.css`, `journeys.css`, `reports.css`.
+### Tầng 2 — Stylesheet Tính Năng Chuyên Biệt (`css/*.css`)
+- `showcase.css`, `atlas-map.css`, `atlas-multiplane.css`, `ask-studio.css`, `network.css`, `camera.css`, `dossier.css`, `dataset-download.css`, `food-web.css`, `auth.css`, `discovery.css`, `field-guide.css`, `journeys.css`, `reports.css`, `taxonomy-studio.css`.
 - Loại bỏ toàn bộ `min-width` / `flex-basis` cứng gây tràn ở dải `240px–360px` (thay bằng `min(Xpx, 100%)` và lưới `auto-fit`), chuyển tablist/toolbar sang `flex-wrap: wrap` trên màn hẹp, và giới hạn `max-height` theo `dvh` trên màn xoay ngang ngắn dẹt hoặc Cinema/Ultrawide.
+- Tích hợp `#dataset-download` trong `pages/data.html#tab-download` (nạp `dataset-download.css`) bảo đảm bung Full-Width `>= 85% innerWidth` ở các màn hình rộng `>= 1920px`.
 
 ### Tầng 3 — Cảm Biến Viewport & Bảo Vệ Bảng Tự Động (`js/rbac-shell.js`)
 - **`syncResponsiveViewport()`** (lắng nghe `resize` qua `requestAnimationFrame` + `orientationchange`, xuất API `window.WIKI_RESPONSIVE`): gắn bộ thuộc tính lên `document.documentElement`:
@@ -27,7 +28,7 @@ Hệ thống responsive của dự án kết hợp đồng thời **CSS hiện �
   - Cờ nhanh: `data-vp-micro="1"` (`w <= 340`), `data-vp-short="1"` (`h <= 500`), `data-vp-ultra="1"` (`w >= 2200`), `data-vp-fold="1"` (Foldable mở), `data-vp-cinema="1"` (tỷ lệ điện ảnh).
   - Biến CSS thực thời: `--vp-w`, `--vp-h`, `--vp-ratio` và `data-vp-ratio`.
 - **`wrapLooseTables()`**: tự động bọc mọi `<table>` chưa có khung cuộn trong `<main>` bằng `.wiki-auto-table-wrap` (`overflow-x: auto; overscroll-behavior-x: contain`).
-- **Định vị thông minh cho Mega Menu, Role Dock & Command Palette**: bám sát `header.getBoundingClientRect().bottom + 4` trên màn nhỏ/ngắn để không bị khuất nút đóng.
+- **Định vị thông minh cho Mega Menu, Role Dock, Control Drawer & Command Palette**: bám sát `header.getBoundingClientRect().bottom + 4` trên màn nhỏ/ngắn để không bị khuất nút đóng và giữ focus trap bàn phím chuẩn WCAG 2.2 AA.
 
 ---
 
@@ -72,7 +73,7 @@ Hệ thống responsive của dự án kết hợp đồng thời **CSS hiện �
 | `S23` | Smartphone dài | `18:9 / 2:1` | `720×360` | Landscape | `data-vp-short="1"`, `orientation: landscape`; thu mỏng header, hạ `min-height` hero & canvas xuống `<= 68dvh`, tôn trọng `safe-area-inset`. |
 | `S24` | Smartphone dài | `18.5:9` | `360×740` | Samsung S8/S9 Portrait | `data-vp-bucket="mobile-tall"`; căn gọn padding card `12px–14px`, bộ lọc và form tìm kiếm xếp dọc không tràn biên phải. |
 | `S25` | Smartphone dài | `19:9` | `360×760` | Android Notch Portrait | `data-vp-bucket="mobile-tall"`; kết hợp `viewport-fit=cover` + `safe-area-inset-top`, thanh nhảy chương `#sp-jump-nav` tự xuống dòng. |
-| `S26` | Smartphone dài | `19.5:9` | `390×844` | iPhone chuẩn Portrait | `data-vp-bucket="mobile-tall"`; mốc mobile chủ đạo, Mega Menu bám sát đáy header, nút bấm đạt vùng chạm thoải mái. |
+| `S26` | Smartphone dài | `19.5:9` | `390×844` | iPhone chuẩn Portrait | `data-vp-bucket="mobile-tall"`; mốc mobile chủ đạo, Mega Menu bám sát đáy header, nút bấm đạt vùng chạm `>= 44×44px`. |
 | `S27` | Smartphone dài | `19.5:9` | `430×932` | iPhone Pro Max Portrait | `data-vp-bucket="mobile-tall"`; lưới nhỏ `.sc-mini-trio` tự co giãn 2–3 cột theo `auto-fit`, hình ảnh loài sắc nét không méo tỷ lệ. |
 | `S28` | Smartphone dài | `19.5:9` | `844×390` | iPhone Landscape | `data-vp-short="1"`, `safe-area-inset-left/right`; tắt sticky phụ (`.fg-preview`, `.pack-summary`, `#sp-jump-nav`), Mega Menu giới hạn `calc(100dvh - 64px)`. |
 | `S29` | Smartphone dài | `20:9` | `360×800` | Android phổ biến Portrait | `data-vp-bucket="mobile-tall"`; bố cục dọc tối ưu cuộn một tay, toàn bộ form OTP / bộ lọc tra cứu nằm gọn trong `360px`. |
@@ -86,11 +87,11 @@ Hệ thống responsive của dự án kết hợp đồng thời **CSS hiện �
 | Mã | Nhóm | Tỷ lệ | Độ phân giải | Thiết bị tiêu biểu | Chiến lược CSS / JS tương ứng |
 |---|---|---|---|---|---|
 | `S34` | Siêu rộng | `21:9` | `2560×1080` | Ultrawide WFHD | `data-vp-bucket="ultrawide"`, `data-vp-ultra="1"`; nới `--shell` lên `1760px`, bản đồ + bảng chọn tối ưu ngang và khống chế chiều cao `<= 72dvh`. |
-| `S35` | Siêu rộng | `21:9` | `3440×1440` | Ultrawide UWQHD | `data-vp-bucket="ultrawide"`, `data-vp-ultra="1"`; lưới thẻ mở rộng 4–5 cột cân xứng, `#kg-app` mở rộng tới `1840px` cho đồ thị rộng thoáng. |
+| `S35` | Siêu rộng | `21:9` | `3440×1440` | Ultrawide UWQHD | `data-vp-bucket="ultrawide"`, `data-vp-ultra="1"`; lưới thẻ mở rộng 6+ cột cân xứng, `#kg-app` mở rộng tới `1840px` cho đồ thị rộng thoáng. |
 | `S36` | Siêu rộng | `24:10` | `3840×1600` | Ultrawide QHD+ | `data-vp-bucket="ultrawide"`, `data-vp-ultra="1"`; tăng cột lưới dữ liệu/gói tải Darwin Core, giữ cột văn bản đọc ở `<= 76ch`. |
 | `S37` | Siêu rộng | `32:10` | `3840×1200` | Dual 16:10 | `data-vp-bucket="super-ultrawide"`, `data-vp-ultra="1"`; nới container tới `2240px`, hạn chế kéo giãn ngang vô hạn gây mỏi cổ khi đọc. |
 | `S38` | Siêu rộng | `32:9` | `3840×1080` | Super Ultrawide 49" | `data-vp-bucket="super-ultrawide"`, `data-vp-ultra="1"`; kết hợp mở rộng ngang `2240px` và khống chế chiều cao media/bản đồ theo `dvh`. |
-| `S39` | Siêu rộng | `32:9` | `5120×1440` | Super Ultrawide DQHD 49"/57" | `data-vp-bucket="super-ultrawide"`, `data-vp-ultra="1"`; lưới 5–6 cột `auto-fit` cho kho loài/thẻ học tập, typography tỷ lệ cao cân đối. |
+| `S39` | Siêu rộng | `32:9` | `5120×1440` | Super Ultrawide DQHD 49"/57" | `data-vp-bucket="super-ultrawide"`, `data-vp-ultra="1"`; lưới `>= 10 cột` `auto-fit` cho kho loài/thẻ học tập, typography tỷ lệ cao cân đối. |
 
 ### Nhóm 5 — Đặc thù: Màn hình gập, Dọc & Điện ảnh (11 màn: `S40`–`S50`)
 
@@ -112,40 +113,40 @@ Hệ thống responsive của dự án kết hợp đồng thời **CSS hiện �
 
 ## 3. Bộ 20 Trang Đại Diện Bao Phủ 100% Stylesheet & Họ Layout
 
-Chế độ chạy mặc định kiểm định **20 trang đại diện × 50 thể loại màn hình = 1.000 tổ hợp**, bao phủ **21/21 tệp CSS** đang được nạp trên toàn bộ 149 trang nội dung:
+Chế độ chạy mặc định kiểm định **20 trang đại diện × 50 thể loại màn hình = 1.000 tổ hợp**, bao phủ toàn bộ hệ stylesheet đang được nạp trên **114 Siêu Trang hoạt động** (và giữ tương thích ngược cho 55 trang redirect):
 
-1. `index.html` — Trang chủ Showcase (`tokens.css`, `showcase.css`, `food-web.css`, `atlas-map.css`, `62c6260c.css`)
-2. `pages/explore.html` — Khám phá & lưới card `#explore-grid` (`4f4e3e60.css`, `atlas-interactive.js`)
+1. `index.html` — Trang chủ Hybrid Atlas × Discovery (`tokens.css`, `showcase.css`, `food-web.css`, `atlas-map.css`, `omni-studio.css`)
+2. `pages/explore.html` — Khám phá 3.0 & lưới card `#explore-grid` / `#omni-explore-grid` (`atlas-interactive.js`, `omni-studio.js`)
 3. `pages/species.html` — Hồ sơ loài chi tiết (`dossier.css`, `food-web.css`, `atlas-map.css`)
-4. `pages/map.html` — Bản đồ phân bố ĐBSCL (`atlas-map.css`, `mekong-map.js`)
-5. `pages/province-atlas.html` — Atlas 13 tỉnh ĐBSCL (`atlas-map.css`, `1480b1d9.css`)
-6. `pages/ecology-web.html` — Mạng lưới sinh thái (`network.css`, `0dfa9d9c.css`)
-7. `pages/knowledge-graph.html` — Đồ thị tri thức (`network.css`, `1480b1d9.css`)
-8. `pages/identify.html` — Nhận diện AI Camera (`camera.css`, `4f4e3e60.css`)
-9. `pages/dataset-download.html` — Tải bộ dữ liệu Darwin Core & lưới `#pack-list` (`dataset-download.css`, `1480b1d9.css`)
-10. `pages/login.html` — Xác thực đăng nhập (`auth.js`, `4f4e3e60.css`)
-11. `pages/discover.html` — Khám phá nâng cao (`discovery.css`, `0dfa9d9c.css`)
-12. `pages/plants.html` — Tra cứu thực vật ký chủ (`field-guide.css`, `0dfa9d9c.css`)
-13. `pages/diseases.html` — Tra cứu bệnh hại (`field-guide.css`, `0dfa9d9c.css`)
-14. `pages/learn.html` — Học tập & trắc nghiệm (`ai-community.js`, `app.js`)
-15. `pages/redlist.html` — Sách Đỏ IUCN & lưới `#redlist-grid` (`4f4e3e60.css`, `atlas-interactive.js`)
-16. `pages/herbarium.html` — Tiêu bản Herbarium & lưới `#herbarium-grid` (`4f4e3e60.css`, `atlas-interactive.js`)
-17. `pages/field-trips.html` — Hành trình thực địa (`journeys.css`, `0dfa9d9c.css`)
-18. `pages/report-detail.html` — Báo cáo phân tích & bảng biểu (`reports.css`, `0dfa9d9c.css`)
-19. `pages/admin-moderation.html` — Quản trị kiểm duyệt 4 mắt (`5dcc1a66.css`, `platform-pages.js`)
-20. `pages/achievements.html` — Thành tích & cộng đồng (`c601146d.css`, `community-pages.js`)
+4. `pages/map.html` — Bản đồ phân bố ĐBSCL 2026 & Atlas tỉnh (`atlas-map.css`, `mekong-map.js`)
+5. `pages/ask.html` — Ask Studio (`ask-studio.css`, `ask-studio.js`, `#ask-workspace`, `#vision`, `#forum`)
+6. `pages/ecology-web.html` — Mạng lưới sinh thái (`network.css`)
+7. `pages/knowledge-graph.html` — Đồ thị tri thức (`network.css`)
+8. `pages/taxonomy.html` — Taxonomy Studio 3.0 (`taxonomy-studio.css`, `taxonomy-studio.js`)
+9. `pages/data.html#tab-download` (alias cũ `pages/dataset-download.html`) — Kho dữ liệu Darwin Core & trình đóng gói ZIP `#dataset-download` / `#pack-list` (`dataset-download.css`, `dataset-download.js`)
+10. `pages/login.html` — Xác thực đăng nhập Super-Hub (`auth.js`, `#tab-email-otp`, `#tab-phone-otp`)
+11. `pages/discover.html` — Khám phá nâng cao (`discovery.css`)
+12. `pages/plants.html` — Tra cứu thực vật ký chủ (`field-guide.css`)
+13. `pages/diseases.html` — Tra cứu bệnh hại (`field-guide.css`)
+14. `pages/learn.html` — Học viện Sinh học & Quiz Super-Hub (`ai-community.js`, `app.js`)
+15. `pages/redlist.html` — Sách Đỏ IUCN & lưới `#redlist-grid` (`atlas-interactive.js`)
+16. `pages/herbarium.html` — Tiêu bản Herbarium & lưới `#herbarium-grid` (`atlas-interactive.js`)
+17. `pages/field-trips.html` — Hành trình thực địa Super-Hub (`journeys.css`)
+18. `pages/scheduled-reports.html` — Lịch & Chi tiết báo cáo (`reports.css`, `#tab-report-detail`)
+19. `pages/admin-moderation.html` — Quản trị điều tiết (`platform-pages.js`)
+20. `pages/achievements.html` — Thành tích & cộng đồng (`community-pages.js`)
 
 ---
 
 ## 4. 6 Tiêu Chí Kiểm Định Tự Động Trên Mỗi Tổ Hợp `(Trang, Màn Hình)`
 
-1. **Zero Runtime & Local Asset Errors**: không phát sinh `pageerror`, không lỗi tải tệp nội bộ `file:` (loại trừ `net::ERR_ABORTED`), đảm bảo nạp đủ `window.WIKI_MANIFEST` và `<main>`.
+1. **Zero Runtime & Local Asset Errors**: không phát sinh `pageerror`, không lỗi tải tệp nội bộ `file:` (loại trừ `net::ERR_ABORTED`), đảm bảo nạp đủ `window.WIKI_MANIFEST`, `window.WIKI_SCALE` và `<main>`.
 2. **Zero Horizontal Overflow**: `document.documentElement`, `document.body`, `body > header`, và `main` đều có `scrollWidth <= innerWidth + 2`. Khi phát hiện tràn, công cụ tự động truy tìm top 5 phần tử thủ phạm (`tag#id.class`, `scrollWidth`, `right`, `innerWidth`).
 3. **Header Integrity**: `body > header` hiển thị rõ, không tràn ngang, chiều cao nằm trong ngưỡng `<= Math.max(120, innerHeight * 0.45)`.
 4. **Shell Viewport Classification**: kiểm tra `document.documentElement.dataset.vpBucket` đã được `js/rbac-shell.js` gắn và thuộc tập phân loại hợp lệ.
 5. **Zero Uncontained Overflows**: không có nút bấm chính (`button`, `[role="button"]`, `a.ds-btn`, nút trong `<header>`) hoặc `<form>` chính nào bị đẩy vượt ngoài `innerWidth` khi không nằm trong khung cuộn ngang hợp lệ.
 6. **Full-Width Fluid & Auto-Fill Card Grid**:
-   - Trên 4 trang danh mục card (`pages/explore.html`, `pages/redlist.html`, `pages/herbarium.html`, `pages/dataset-download.html`), xác minh ở mọi màn hình rộng `innerWidth >= 1920` (`S18`, `S35`, `S39`, `S21`, v.v.) bề rộng nội dung khung vỏ chính đạt `>= innerWidth * 0.85` (chứng minh không còn bị bó cứng `1360px`/`1440px`).
+   - Trên 4 cụm danh mục card (`pages/explore.html`, `pages/redlist.html`, `pages/herbarium.html`, và `pages/data.html#tab-download` / redirect `pages/dataset-download.html` chứa `#dataset-download`), xác minh ở mọi màn hình rộng `innerWidth >= 1920` (`S18`, `S35`, `S39`, `S21`, v.v.) bề rộng nội dung khung vỏ chính đạt `>= innerWidth * 0.85` (chứng minh không còn bị bó cứng `1360px`/`1440px`).
    - Trên `#explore-grid` (`pages/explore.html`), xác minh số lượng cột card trên hàng đầu tiên tự động tăng theo bề rộng màn hình:
      - `S01` (`240×240`) & `S40` (`280×653`): đúng **`1 cột`**
      - `S18` (`1920×1080`): **`>= 4 cột`**
@@ -162,10 +163,10 @@ Chạy từ thư mục dự án `H:\wiki\wiki-dbscl-html-demo` (yêu cầu Pytho
 # 1. Kiểm định tiêu chuẩn: 20 trang đại diện × 50 thể loại màn hình (1.000 tổ hợp)
 python -B tools/check_50_screens.py
 
-# 2. Quét toàn bộ 149 trang nội dung trên 10 màn hình cực trị đại diện đủ 5 nhóm (1.490 tổ hợp)
+# 2. Quét toàn bộ 114 Siêu Trang nội dung trên 10 màn hình cực trị đại diện đủ 5 nhóm (1.140 tổ hợp)
 python -B tools/check_50_screens.py --all-pages
 
-# 3. Quét toàn diện 149 trang nội dung × đủ 50 màn hình (7.450 tổ hợp)
+# 3. Quét toàn diện 114 Siêu Trang nội dung × đủ 50 màn hình (5.700 tổ hợp)
 python -B tools/check_50_screens.py --all-pages --full50
 
 # 4. Chụp ảnh đại diện 5 nhóm tỷ lệ (S02, S26, S39, S44, S50) cho index.html và pages/map.html
@@ -175,7 +176,7 @@ python -B tools/check_50_screens.py --screenshots docs/preview/50-screens
 python -B tools/check_50_screens.py --workers 8 --json responsive-50-report.json
 
 # 6. Chẩn đoán nhanh 1–2 trang cụ thể hoặc vài màn hình cụ thể khi sửa CSS
-python -B tools/check_50_screens.py --pages index.html,pages/map.html --screens S01,S26,S33,S39,S40,S44,S50
+python -B tools/check_50_screens.py --pages index.html,pages/map.html,pages/data.html --screens S01,S26,S33,S39,S40,S44,S50
 ```
 
 - **Mã thoát (Exit Code)**: `0` khi PASS 100% toàn bộ tổ hợp; `1` khi có bất kỳ lỗi nào.

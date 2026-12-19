@@ -90,6 +90,7 @@ globalThis.tailwind.config = {
   <link rel="stylesheet" href="../css/network.css">
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+  <a href="#main-ecology" class="skip skip-link">Bỏ qua đến nội dung chính</a>
 
   <!-- Shell Header -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
@@ -127,7 +128,7 @@ globalThis.tailwind.config = {
           <h1>Mạng liên kết sinh thái</h1>
           <p>Theo dõi quan hệ giữa cây ký chủ, sâu hại và thiên địch theo sinh cảnh.</p>
         </div>
-        <div class="net-links"><a href="knowledge-graph.html">Đồ thị tri thức</a><a href="plants.html">Cây trồng</a><a href="taxonomy.html">Phân loại</a><a href="species-ecology.html">Sinh thái loài</a></div>
+        <div class="net-links"><a href="knowledge-graph.html">Đồ thị tri thức</a><a href="plants.html">Cây trồng</a><a href="taxonomy.html">Phân loại</a><a href="species.html#sec-ecology">Sinh thái loài</a></div>
       </header>
       <section class="net-controls" aria-label="Lọc liên kết">
         <div id="eco-scenes" class="net-tabs" role="group" aria-label="Sinh cảnh">
@@ -153,7 +154,7 @@ globalThis.tailwind.config = {
           <div id="kg-svg-stage" tabindex="0" aria-label="Chọn nút hoặc đường nối. Có thể cuộn khi phóng to."></div>
           <div class="net-bar net-caption">
             <span>Chọn một nút hoặc đường nối để xem chi tiết.</span>
-            <a data-rbac-page="P165" id="net-pack" href="dataset-download.html">Tải dataset</a>
+            <a data-rbac-page="P165" id="net-pack" href="data.html#tab-download">Tải dataset</a>
           </div>
         </section>
         <aside id="kg-inspector" aria-live="polite"></aside>
@@ -200,7 +201,7 @@ globalThis.tailwind.config = {
           <div class="flex flex-col gap-sm">
             <h3 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
-              <li><a href="identify.html" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
+              <li><a href="ask.html#vision" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
               <li><a href="ask.html" class="hover:text-primary-strong">Hỏi đáp có nguồn</a></li>
               <li><a href="data.html" class="hover:text-primary-strong">Dữ liệu Darwin Core</a></li>
               <li><a href="atlas.html" class="hover:text-primary-strong">Sơ đồ Atlas hệ thống</a></li>
@@ -235,6 +236,7 @@ globalThis.tailwind.config = {
   </footer>
 
   <script src="../js/data.js"></script>
+  <script src="../js/scale-engine.js"></script>
   <script src="../js/roles.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>

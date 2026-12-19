@@ -52,6 +52,40 @@
       .replace(/"/g, '&quot;');
   }
 
+  function sanitizeUrl(url) {
+    var s = String(url || '').trim();
+    if (!s) return 'references.html';
+    // Chặn protocol-relative URL (//...) và các scheme nguy hiểm
+    if (/^\/\//.test(s)) return 'references.html';
+    if (/^(javascript|data|vbscript):/i.test(s.replace(/[\s\u0000-\u001f]+/g, ''))) return 'references.html';
+    if (s.charAt(0) === '#') return /^#[a-zA-Z0-9_\-:.]+$/.test(s) ? s : 'references.html';
+    if (/^https?:\/\//i.test(s) || /^(?:\/(?!\/)|(?:\.\.?\/)+)?[a-z0-9_.-]+(?:\/[a-z0-9_.-]+)*(?:\.html)?(?:[?#][a-z0-9_.\-=&%/:+,~]*)?$/i.test(s)) {
+      return s;
+    }
+    return 'references.html';
+  }
+
+  function sanitizeInlineRagHtml(raw) {
+    // Khớp thẻ đóng mở hoàn chỉnh không lồng '<', văn bản thường hoặc '<' lẻ chưa đóng '>'
+    return String(raw || '').replace(/<[^<>]*>|[^<]+|</g, function (tok) {
+      if (tok.charAt(0) !== '<' || tok.charAt(tok.length - 1) !== '>') {
+        return tok.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+      if (/^<\/?(strong|em)>$/i.test(tok)) return tok.toLowerCase();
+      if (/^<\/a>$/i.test(tok)) return '</a>';
+      var aMatch = tok.match(/^<a\b([^>]*)>$/i);
+      if (aMatch) {
+        var attrs = aMatch[1] || '';
+        var hrefMatch = attrs.match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+        var clsMatch = attrs.match(/\bclass\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+        var safeHref = escapeHtml(sanitizeUrl(hrefMatch ? (hrefMatch[1] !== undefined ? hrefMatch[1] : hrefMatch[2]) : 'references.html'));
+        var safeCls = escapeHtml(clsMatch ? (clsMatch[1] !== undefined ? clsMatch[1] : clsMatch[2]) : 'underline text-primary-strong');
+        return '<a href="' + safeHref + '" class="' + safeCls + '">';
+      }
+      return tok.replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    });
+  }
+
   function foldText(str) {
     return String(str || '')
       .toLowerCase()
@@ -198,13 +232,32 @@
       });
     }
 
-    // Chuyển đổi chế độ tab: 'identify' | 'ask' | 'forum' | 'both'
+    // Chuyển đổi chế độ tab: hỗ trợ cả bản 2 nhánh hợp nhất (#panel-chatbot | #panel-ai-forum) trên ask.html
+    // và bản 3 tab gốc trên identify.html ('identify' | 'ask' | 'both')
     var modeButtons = Array.prototype.slice.call(root.querySelectorAll('.ai-mode-tab'));
+    var panelChatbot = document.getElementById('panel-chatbot');
     var panelIdentify = document.getElementById('panel-ai-identify');
     var panelAsk = document.getElementById('panel-ai-ask');
     var panelForum = document.getElementById('panel-ai-forum');
 
     function applyMode(mode) {
+      if (panelChatbot && panelForum) {
+        var isForum = mode === 'forum';
+        panelChatbot.hidden = isForum;
+        panelForum.hidden = !isForum;
+        var activeHubMode = isForum ? 'forum' : 'chatbot';
+        var hubBtn = modeButtons.find(function (b) { return b.dataset.mode === activeHubMode; });
+        if (hubBtn) {
+          modeButtons.forEach(function (b) {
+            b.setAttribute('aria-selected', String(b === hubBtn));
+          });
+        }
+        try {
+          window.dispatchEvent(new CustomEvent('wiki:ai-mode-change', { detail: { mode: mode } }));
+        } catch (_) {}
+        return;
+      }
+
       if (!panelIdentify || !panelAsk) return;
       if (mode === 'identify') {
         panelIdentify.hidden = false;
@@ -353,7 +406,7 @@
       if (bestKb) {
         var cites = bestKb.citations || [];
         var inlineLinks = cites.map(function (c, idx) {
-          return ' <a href="' + escapeHtml(c.url) + '" class="font-mono text-mono-sm text-primary-strong underline">[' + (idx + 1) + ']</a>';
+          return ' <a href="' + escapeHtml(sanitizeUrl(c.url)) + '" class="font-mono text-mono-sm text-primary-strong underline">[' + (idx + 1) + ']</a>';
         }).join('');
         var citeSummary = cites.map(function (c, idx) {
           return '[' + (idx + 1) + '] ' + c.title;
@@ -450,7 +503,7 @@
         '<span class="font-mono text-mono-sm text-on-surface-muted">' + escapeHtml(item.code) + ' · ' + escapeHtml(item.date) + '</span>' +
         '</div>' +
         '<h3 class="font-headline text-title-lg text-on-surface">' + escapeHtml(item.question) + '</h3>' +
-        '<p class="font-body text-body-md text-on-surface text-pretty">' + item.answerHtml + '</p>' +
+        '<p class="font-body text-body-md text-on-surface text-pretty">' + sanitizeInlineRagHtml(item.answerHtml) + '</p>' +
         '<div class="pt-sm border-t border-outline flex flex-wrap items-center justify-between gap-sm">' +
         '<span class="font-body text-label-sm text-on-surface-muted">Trả lời RAG &amp; Đối chiếu nguồn: <strong class="text-on-surface font-medium">Trợ lý Tri thức ĐBSCL</strong></span>' +
         '<span class="font-mono text-mono-sm text-primary-strong">' + escapeHtml(item.citeText) + '</span>' +
@@ -592,25 +645,39 @@
       };
     }
 
-    // Thêm nút tải nhanh toàn bộ quan sát ĐãDuyệt (CSV chuẩn bỏ tọa độ nhạy cảm)
+    // Thêm nút tải nhanh toàn bộ quan sát đã duyệt (CSV chuẩn áp dụng BR-02 từ WIKI_STORE)
+    function isApproved(status) {
+      if (window.WIKI_STORE && typeof window.WIKI_STORE.isApprovedStatus === 'function') {
+        return window.WIKI_STORE.isApprovedStatus(status);
+      }
+      var s = String(status || '').trim().toLowerCase();
+      return s === 'daduyet' || s === 'đãduyệt' || s === 'đã duyệt' || s === 'approved';
+    }
     var pkgBtnWrap = document.getElementById('dwc-package-btn');
     if (pkgBtnWrap && pkgBtnWrap.parentNode && !document.getElementById('dwc-export-obs-csv')) {
       var obsCsvBtn = document.createElement('button');
       obsCsvBtn.type = 'button';
       obsCsvBtn.id = 'dwc-export-obs-csv';
       obsCsvBtn.className = 'inline-flex items-center justify-center px-md py-xs min-h-10 rounded border border-outline bg-surface-card hover:border-primary font-body text-label-lg text-on-surface transition-colors';
-      obsCsvBtn.textContent = 'Xuất CSV quan sát ĐãDuyệt';
+      obsCsvBtn.textContent = 'Xuất CSV quan sát Đã duyệt';
       obsCsvBtn.addEventListener('click', function () {
-        var obs = (window.WIKI_OBSERVATIONS || []).filter(function (o) { return o.status === 'ĐãDuyệt'; });
-        var rows = [['ID', 'MaSD2', 'TenLoai', 'TenKhoaHoc', 'IUCN', 'TinhCu', 'MuaVu', 'SoLuong', 'NguoiQuanSat', 'Ngay', 'GiayPhep']];
+        var role = (window.WIKI_ROLES && typeof window.WIKI_ROLES.getRole === 'function') ? window.WIKI_ROLES.getRole() : 'guest';
+        var rawObs = (window.WIKI_STORE && typeof window.WIKI_STORE.getVisibleObservations === 'function')
+          ? window.WIKI_STORE.getVisibleObservations(role)
+          : (window.WIKI_OBSERVATIONS || []);
+        var obs = rawObs.filter(function (o) { return isApproved(o.status); });
+        var rows = [['ID', 'MaSD2', 'TenLoai', 'TenKhoaHoc', 'IUCN', 'TinhCu', 'LatAnToan', 'LngAnToan', 'SaiSoMet', 'MuaVu', 'SoLuong', 'NguoiQuanSat', 'Ngay', 'GiayPhep']];
         obs.forEach(function (o) {
-          rows.push([o.id, o.code, o.speciesName, o.latin, o.iucn, o.province, o.season, o.individualCount, o.observer, o.observedAt, o.license]);
+          var masked = (window.WIKI_STORE && typeof window.WIKI_STORE.maskCoordinates === 'function')
+            ? window.WIKI_STORE.maskCoordinates(o, role)
+            : { lat: '', lng: '', uncertaintyM: 5000 };
+          rows.push([o.id, o.code, o.speciesName, o.latin, o.iucn, o.province, masked ? masked.lat : '', masked ? masked.lng : '', masked ? masked.uncertaintyM : '', o.season, o.individualCount, o.observer, o.observedAt, o.license]);
         });
         var csv = '\uFEFF' + rows.map(function (r) {
           return r.map(function (c) { return '"' + String(c || '').replace(/"/g, '""') + '"'; }).join(',');
         }).join('\r\n');
         downloadTextFile('dbscl-observations-approved.csv', csv, 'text/csv;charset=utf-8');
-        notify('Đã xuất CSV quan sát công khai (BR-02)', obs.length + ' bản ghi ĐãDuyệt (đã loại cột tọa độ nhạy cảm).');
+        notify('Đã xuất CSV quan sát công khai (BR-02)', obs.length + ' bản ghi đã duyệt (đã áp dụng che tọa độ 5×5 km).');
       });
       pkgBtnWrap.parentNode.appendChild(obsCsvBtn);
     }
@@ -1231,8 +1298,8 @@
           '<p class="font-body text-label-sm text-primary-strong">' + escapeHtml(ev.place) + '</p>' +
           '<p class="font-body text-body-md text-on-surface-muted">' + escapeHtml(ev.desc) + '</p>' +
           '<div class="mt-auto pt-sm border-t border-outline flex flex-wrap items-center justify-between gap-xs">' +
-          '<button type="button" class="event-reg-btn px-md py-xs rounded bg-primary text-on-primary font-body text-label-sm" data-event-id="' + ev.id + '" data-event-title="' + escapeHtml(ev.title) + '">Đăng ký tham gia</button>' +
-          '<button type="button" class="event-ics-btn px-sm py-xs rounded border border-outline bg-surface hover:border-primary font-mono text-mono-sm text-on-surface-muted" data-dt="' + ev.dtStart + '" data-title="' + escapeHtml(ev.title) + '" data-place="' + escapeHtml(ev.place) + '">Lưu lịch .ics</button>' +
+          '<button type="button" class="event-reg-btn px-md py-xs rounded bg-primary text-on-primary font-body text-label-sm" data-event-id="' + escapeHtml(ev.id) + '" data-event-title="' + escapeHtml(ev.title) + '">Đăng ký tham gia</button>' +
+          '<button type="button" class="event-ics-btn px-sm py-xs rounded border border-outline bg-surface hover:border-primary font-mono text-mono-sm text-on-surface-muted" data-dt="' + escapeHtml(ev.dtStart) + '" data-title="' + escapeHtml(ev.title) + '" data-place="' + escapeHtml(ev.place) + '">Lưu lịch .ics</button>' +
           '</div>';
         firstEventCard.parentNode.appendChild(card);
         cards.push(card);
@@ -1278,7 +1345,7 @@
 
       function syncBtn() {
         if (evId && regState[evId]) {
-          btn.textContent = isRemind ? 'Đã đặt lịch nhắc ✓' : 'Đã đăng ký tham gia ✓';
+          btn.textContent = isRemind ? 'Đã đặt lịch nhắc' : 'Đã đăng ký tham gia';
           btn.classList.remove('bg-primary', 'text-on-primary');
           btn.classList.add('bg-primary/10', 'text-primary-strong', 'border', 'border-primary');
         }
@@ -1526,7 +1593,7 @@
         ['Chỉ số đa dạng Shannon H\'', 'Shannon Diversity Index', 'Thước đo mức độ phong phú và cân bằng quần xã sinh vật tại một sinh cảnh khảo sát.'],
         ['Đồ thị tương tác GloBI', 'Global Biotic Interactions', 'Kho chuẩn hóa quan hệ sinh học (PREYS_ON, PARASITIZES, POLLINATES, VECTOR_OF) kèm DOI.'],
         ['Mô hình thuộc tính EAV', 'Entity–Attribute–Value', 'Thiết kế TaxonFeature + FeatureValue lưu đặc trưng hình thái linh hoạt không cần sửa bảng SQL.'],
-        ['Cổng công khai BR-02', 'Public Approval Gate', 'Bất biến đảm bảo khách và API chỉ truy xuất hồ sơ, ảnh và quan sát đã ở trạng thái ĐãDuyệt.'],
+        ['Cổng công khai BR-02', 'Public Approval Gate', 'Bất biến đảm bảo khách và API chỉ truy xuất hồ sơ, ảnh và quan sát đã ở trạng thái Đã duyệt.'],
         ['Kiểm duyệt 4 mắt BR-06', 'Four-Eyes Review', 'Chặn tác giả tự duyệt đóng góp của mình; bắt buộc chuyên gia độc lập thẩm định 2 bước.'],
         ['Lưới làm mờ 5×5 km', '5×5 km Geoprivacy Grid', 'Cơ chế ẩn tọa độ GPS gốc của loài Sách Đỏ (CR/EN/VU) đối với tài khoản phổ thông.'],
         ['Đối chiếu địa giới BR-18', 'ProvinceAlias NQ 202/2025', 'Ánh xạ hai chiều giữa 5 đơn vị vùng lõi + Tây Ninh (2026) và 13 tỉnh, thành ĐBSCL cũ.'],
@@ -1620,7 +1687,7 @@
     var searchInput = document.getElementById('news-search');
     var activeTag = 'all';
 
-    // Tự động đồng bộ thêm các bài nghiên cứu ĐãDuyệt từ WIKI_EDITORIAL vào lưới Tin tức
+    // Tự động đồng bộ thêm các bài nghiên cứu Đã duyệt từ WIKI_EDITORIAL vào lưới Tin tức
     var firstNewsCard = cards[0];
     if (firstNewsCard && firstNewsCard.parentNode && Array.isArray(window.WIKI_EDITORIAL)) {
       var existingNews = foldText(firstNewsCard.parentNode.textContent || '');

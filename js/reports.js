@@ -5,8 +5,18 @@
   if (!document.querySelector('.rp-page')) return;
   const el = id => document.getElementById('rp-' + id);
   const results = el('results');
-  const approved = (window.WIKI_OBSERVATIONS || []).filter(row => row.status === 'ĐãDuyệt');
-  const esc = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  function isApproved(st) {
+    if (window.WIKI_STORE && typeof window.WIKI_STORE.isApprovedStatus === 'function') {
+      return window.WIKI_STORE.isApprovedStatus(st);
+    }
+    return /^(daduyet|đãduyệt|đã duyệt|approved)$/i.test(String(st || '').trim());
+  }
+  const obsPool = (window.WIKI_STORE && typeof window.WIKI_STORE.getVisibleObservations === 'function')
+    ? window.WIKI_STORE.getVisibleObservations()
+    : (window.WIKI_OBSERVATIONS || []);
+  const approved = obsPool.filter(row => isApproved(row.status));
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, c =>
+    ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[c]);
   const status = message => { el('status').textContent = message; };
   const empty = message => '<p class="ds-empty">' + esc(message) + '</p>';
   const historyKey = 'wiki_imports_v1';
@@ -51,8 +61,8 @@
     if (!rows.length) return empty('Không có bản ghi phù hợp. Hãy thử thay đổi bộ lọc.');
     const cells = (row, tag) => '<tr>' + row.map(item =>
       '<' + tag + '>' + esc(item) + '</' + tag + '>').join('') + '</tr>';
-    return '<div class="rp-scroll" role="region" tabindex="0" aria-label="' + title +
-      '"><table class="ds-table"><caption class="sr-only">' + title + '</caption><thead>' +
+    return '<div class="rp-scroll" role="region" tabindex="0" aria-label="' + esc(title) +
+      '"><table class="ds-table"><caption class="sr-only">' + esc(title) + '</caption><thead>' +
       cells(headers, 'th') + '</thead><tbody>' + rows.map(r => cells(r, 'td')).join('') + '</tbody></table></div>';
   }
 
@@ -175,7 +185,7 @@
     el('commit').onclick = () => {
       if (!batch?.good.length) return;
       if (save(historyKey, [batch, ...read(historyKey)].slice(0,10))) {
-        location.href = 'import-history.html';
+        location.hash = '#tab-history';
       } else csv('ban-nhap', [fields, ...batch.good]);
     };
   }
@@ -223,7 +233,7 @@
       const rows = filtered.map(r => [r.id,r.latin,r.province,r.observedAt,r.license]);
       const sensitive = filtered.filter(r => r.sensitiveBlurred || ['CR','EN','VU'].includes(r.iucn)).length;
       results.innerHTML = metrics({'Toàn ấn bản':total.toLocaleString('vi-VN'),'Dòng mẫu':rows.length,
-        'Mẫu nhạy cảm':sensitive}) + '<h2>Ghi chú ' + version + '</h2><p>' + note + ' DOI minh họa · ' + doi +
+        'Mẫu nhạy cảm':sensitive}) + '<h2>Ghi chú ' + esc(version) + '</h2><p>' + esc(note) + ' DOI minh họa · ' + esc(doi) +
         '</p><p>Nguồn mẫu chung cho mọi phiên bản · Nhật ký quan sát SD-2. Tệp mẫu không kèm tọa độ.</p>' +
         table(['Mã quan sát',...fields,'Giấy phép'], rows, 'Quan sát đã duyệt');
       el('download').onclick = () => {
@@ -274,10 +284,10 @@
       plans.forEach((plan, index) => {
         const job = document.createElement('div');
         job.className = 'rp-job';
-        job.innerHTML = '<h3>' + esc(plan.name) + '</h3><p>' + periods[plan.period] + ' · ' + esc(plan.time) +
+        job.innerHTML = '<h3>' + esc(plan.name) + '</h3><p>' + esc(periods[plan.period]) + ' · ' + esc(plan.time) +
           ' · ' + (plan.active ? 'Đang bật' : 'Đã tạm dừng') +
           '</p><div class="next-row"><a class="ds-btn ds-btn-secondary" href="report-detail.html?period=' +
-          plan.period + '&amp;id=' + encodeURIComponent(plan.id) + '">Xem báo cáo</a><button class="ds-btn ds-btn-secondary">' +
+          encodeURIComponent(plan.period) + '&amp;id=' + encodeURIComponent(plan.id) + '">Xem báo cáo</a><button class="ds-btn ds-btn-secondary">' +
           (plan.active ? 'Tạm dừng' : 'Bật lại') + '</button><button class="ds-btn ds-btn-ghost">Xóa lịch</button></div>';
         const [toggle, remove] = job.querySelectorAll('button');
         toggle.onclick = () => update(plans.map((p,i) => index === i ? {...p,active:!p.active} : p), 'Đã đổi trạng thái lịch.');

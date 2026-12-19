@@ -83,11 +83,17 @@ html[data-vp-short="1"] section{padding-block:clamp(14px,2.8dvh,28px)}
   body{font-size:clamp(18px,0.28vw,23px)}
 }
 
-.skip{position:absolute;left:-999px;top:auto}
-.skip:focus{
-  left:16px;top:16px;background:var(--surface);color:var(--ink);
-  padding:12px 18px;border-radius:12px;border:1px solid var(--border);
-  box-shadow:var(--shadow-md);z-index:120;font-weight:700;
+.skip,.skip-link{
+  position:fixed;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;
+  white-space:nowrap;clip:rect(0 0 0 0);clip-path:inset(50%);
+}
+.skip:focus,.skip:focus-visible,
+.skip-link:focus,.skip-link:focus-visible{
+  position:fixed;left:max(16px,var(--safe-left,0px));top:max(16px,var(--safe-top,0px));
+  width:auto;height:auto;overflow:visible;clip:auto;clip-path:none;
+  background:#0D6847;color:#FFFFFF;
+  padding:12px 18px;border-radius:12px;border:2px solid #FFFFFF;
+  box-shadow:var(--shadow-md);z-index:120;font-weight:700;text-decoration:none;
 }
 
 @media (prefers-reduced-motion:reduce){

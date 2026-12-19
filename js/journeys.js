@@ -88,7 +88,7 @@
       const p = WIKI_PROVINCES.find(x => x.name === inputs.place.value);
       const related = species.filter(s => s.provinces.includes(p.name)).slice(0,3);
       $('j-destination').innerHTML = `${cover(p.name)}<p class="next-kicker">Gợi ý sinh cảnh · ${esc(p.name)}</p>
-        <h2>${esc(p.ecosystem)}</h2><div class="next-row">${related.map(s => link('species.html?id='+s.id,s.name,true)).join('')}</div>`;
+        <h2>${esc(p.ecosystem)}</h2><div class="next-row">${related.map(s => link('species.html?id='+encodeURIComponent(s.id),s.name,true)).join('')}</div>`;
     };
     inputs.place.onchange();
     form.onsubmit = event => {
@@ -104,7 +104,7 @@
     if (!t) { msg('Không tìm thấy chuyến đi trên thiết bị.'); return; }
     title(t.name, dateText(t.date)+' · '+t.place);
     root.innerHTML = `<div class="j-pair"><section class="ds-card"><div class="j-stack" aria-live="polite" id="j-progress"></div>
-      ${tasks.map((task,i) => `<label class="j-check"><input type="checkbox" value="${i}" ${t.checked.includes(i) ? 'checked' : ''}>${task}</label>`).join('')}
+      ${tasks.map((task,i) => `<label class="j-check"><input type="checkbox" value="${i}" ${t.checked.includes(i) ? 'checked' : ''}>${esc(task)}</label>`).join('')}
       </section><aside class="j-stack">${cover(t.place)}<h2>Ghi chú</h2><p>${esc(t.note || 'Chưa có ghi chú.')}</p>
       <div class="next-row">${link('trip-planner.html?id='+encodeURIComponent(t.id),'Sửa lịch',true)}
         ${link('observations.html','Nhật ký quan sát')}</div></aside></div>`;
@@ -131,8 +131,8 @@
     root.innerHTML = decks.map((deck, i) =>
       `<article class="j-flow">${photo([1,2,0][i])}
         <div class="j-stack"><p class="next-kicker">Chủ đề 0${i+1}</p>
-        <h2>${deck.name}</h2>${meter(deck.cards.filter(k => memory[k]).length, deck.cards.length,'thẻ đã nhớ')}
-        ${link('flashcards.html?id='+deck.id,deck.cards.some(k => k in memory) ? 'Luyện tiếp' : 'Bắt đầu')}</div></article>`).join('');
+        <h2>${esc(deck.name)}</h2>${meter(deck.cards.filter(k => memory[k]).length, deck.cards.length,'thẻ đã nhớ')}
+        ${link('flashcards.html?id='+encodeURIComponent(deck.id),deck.cards.some(k => k in memory) ? 'Luyện tiếp' : 'Bắt đầu')}</div></article>`).join('');
   }
   function flashcards() {
     const deck = decks.find(d => d.id === id) || decks[0];
@@ -213,8 +213,8 @@
       root.innerHTML = items.map(s => `<article class="next-row j-item">
         <img alt="" src="../${esc(s.image)}">
         <div style="flex:1 1 200px"><h2>${esc(s.name)}</h2><i>${esc(s.latin)}</i></div><span>${s.records.toLocaleString('vi')} ghi nhận</span>
-        ${link('species.html?id='+s.id,'Xem hồ sơ',true)}
-        <button class="ds-btn ds-btn-ghost" data-remove="${s.id}" aria-label="Bỏ lưu ${esc(s.name)}">Bỏ lưu</button></article>`).join('') ||
+        ${link('species.html?id='+encodeURIComponent(s.id),'Xem hồ sơ',true)}
+        <button class="ds-btn ds-btn-ghost" data-remove="${esc(s.id)}" aria-label="Bỏ lưu ${esc(s.name)}">Bỏ lưu</button></article>`).join('') ||
         '<p class="j-note">Chưa có loài nào. Chọn một loài ở trên để bắt đầu.</p>';
     };
     $('j-sort').onchange = render;
@@ -273,13 +273,13 @@
     const reg = read(key,{});
     title(event.name, [dateText(event.date),event.time,event.place].join(' · '));
     root.innerHTML = `<div class="j-pair"><div class="j-stack">${photo(index)}
-      <div class="next-row">${events.map(e => link('event-detail.html?id='+e.id,e.place,e !== event)).join('')}</div></div>
+      <div class="next-row">${events.map(e => link('event-detail.html?id='+encodeURIComponent(e.id),e.place,e !== event)).join('')}</div></div>
       <section class="j-stack"><h2>Lịch trình</h2><ol>${event.steps.map((s,i) =>
-        `<li class="j-item"><span class="next-kicker">0${i+1} · </span>${s}</li>`).join('')}</ol>
+        `<li class="j-item"><span class="next-kicker">0${i+1} · </span>${esc(s)}</li>`).join('')}</ol>
       <p>Đăng ký mô phỏng, chỉ lưu trên thiết bị.</p>
       <div class="next-row"><button id="j-register" class="ds-btn"></button>
-        ${link('trip-planner.html?id='+event.id,'Lên kế hoạch',true)}</div>
-      ${link('expert-profile.html?id='+event.expert,'Chuyên gia trong vùng',true)}</section></div>`;
+        ${link('trip-planner.html?id='+encodeURIComponent(event.id),'Lên kế hoạch',true)}</div>
+      ${link('expert-profile.html?id='+encodeURIComponent(event.expert),'Chuyên gia trong vùng',true)}</section></div>`;
     const update = () => {
       $('j-register').textContent = reg[event.id] ? (index === 2 ? 'Hủy nhắc lịch' : 'Hủy đăng ký') :
         (index === 2 ? 'Nhắc lịch cho tôi' : 'Đăng ký tham gia');

@@ -63,7 +63,7 @@ globalThis.tailwind.config = {
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
-  <a href="#main-content" class="skip">Bỏ qua đến nội dung chính</a>
+  <a href="#main-content" class="skip skip-link">Bỏ qua đến nội dung chính</a>
 
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
     <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 h-[68px] flex items-center justify-between gap-4">
@@ -74,7 +74,7 @@ globalThis.tailwind.config = {
       <nav aria-label="Điều hướng chính" class="hidden lg:flex items-center gap-6">
         <a href="schema-explorer.html" class="text-sm text-primary-strong font-semibold" aria-current="page">48 Bảng PG16</a>
         <a href="br-compliance-lab.html" class="text-sm text-on-surface-muted hover:text-on-surface">Phòng thử BR</a>
-        <a href="api-sandbox.html" class="text-sm text-on-surface-muted hover:text-on-surface">API Sandbox</a>
+        <a href="api-portal.html" class="text-sm text-on-surface-muted hover:text-on-surface">API Sandbox</a>
         <a href="ai-benchmark.html" class="text-sm text-on-surface-muted hover:text-on-surface">YOLOv12 Benchmark</a>
         <a href="thesis-showcase.html" class="text-sm text-on-surface-muted hover:text-on-surface">Bảo vệ IN4211</a>
       </nav>
@@ -147,13 +147,14 @@ globalThis.tailwind.config = {
       <div class="flex flex-wrap gap-4 text-xs text-on-surface-muted">
         <a href="br-compliance-lab.html" class="hover:text-primary-strong">Phòng thử BR-01..30</a>
         <a href="etl-pipeline.html" class="hover:text-primary-strong">Đường ống ETL</a>
-        <a href="about-sitemap.html" class="hover:text-primary-strong">Sitemap hệ thống</a>
+        <a href="atlas.html" class="hover:text-primary-strong">Sơ đồ Atlas hệ thống</a>
       </div>
     </div>
   </footer>
 
   <div id="platform-live-region" class="sr-only" aria-live="polite"></div>
   <script src="../js/data.js"></script>
+  <script src="../js/scale-engine.js"></script>
   <script src="../js/roles.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/wiki-store.js"></script>

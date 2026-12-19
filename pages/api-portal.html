@@ -105,7 +105,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
-  <a href="#api-portal" class="skip">Chuyển tới nội dung chính</a>
+  <a href="#api-portal" class="skip skip-link">Chuyển tới nội dung chính</a>
 
   <!-- Shell Header -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
@@ -275,10 +275,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <article class="bento-card justify-between min-w-0">
             <div class="flex flex-col gap-xs">
               <span class="ds-badge ds-badge--mono self-start">P57 · Dataset Builder</span>
-              <p class="font-body text-body-md text-on-surface-muted">Đóng gói và xuất dữ liệu ĐãDuyệt chuẩn DwC-A, GeoJSON, CSV, ARFF.</p>
+              <p class="font-body text-body-md text-on-surface-muted">Đóng gói và xuất dữ liệu Đã duyệt chuẩn DwC-A, GeoJSON, CSV, ARFF.</p>
             </div>
             <div class="pt-sm border-t border-outline">
-              <a href="dataset-builder.html" class="ds-btn ds-btn-secondary ds-btn-sm">Tạo gói Dữ liệu →</a>
+              <a href="data.html" class="ds-btn ds-btn-secondary ds-btn-sm">Tạo gói Dữ liệu →</a>
             </div>
           </article>
           <article class="bento-card justify-between min-w-0">
@@ -287,7 +287,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <p class="font-body text-body-md text-on-surface-muted">Chuẩn hóa nguồn provenance và trích dẫn tài liệu khoa học BR-28.</p>
             </div>
             <div class="pt-sm border-t border-outline">
-              <a href="documents.html" class="ds-btn ds-btn-secondary ds-btn-sm">Kho Tài liệu →</a>
+              <a href="references.html" class="ds-btn ds-btn-secondary ds-btn-sm">Kho Tài liệu →</a>
             </div>
           </article>
         </div>
@@ -325,7 +325,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="flex flex-col gap-sm">
             <h3 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
-              <li><a href="identify.html" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
+              <li><a href="ask.html#vision" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
               <li><a href="ask.html" class="hover:text-primary-strong">Hỏi đáp có nguồn</a></li>
               <li><a href="data.html" class="hover:text-primary-strong">Dữ liệu Darwin Core</a></li>
               <li><a href="api-portal.html" class="hover:text-primary-strong">Cổng API &amp; SDK</a></li>
@@ -360,6 +360,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </footer>
 
   <script src="../js/data.js"></script>
+  <script src="../js/scale-engine.js"></script>
   <script src="../js/roles.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>

@@ -89,6 +89,7 @@ globalThis.tailwind.config = {
 <style>.skip{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}.skip:focus{left:8px;top:8px;width:auto;height:auto;padding:10px 16px;z-index:99;background:#0D6847;color:#FFFFFF;border-radius:8px}</style><meta name="description" content="Ảnh đã duyệt theo loài và nhóm sinh vật, tách bạch ảnh huấn luyện nhận diện.">
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+  <a href="#main-media" class="skip skip-link">Bỏ qua đến nội dung chính</a>
 
   <!-- Shell Header -->
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
@@ -125,8 +126,8 @@ globalThis.tailwind.config = {
     <div>
       <p class="font-mono text-mono-sm text-primary-strong">FR-29 · FR-30 · FR-31 — KHO ẢNH ĐÃ DUYỆT THEO NHÓM</p>
       <h1 class="mt-sm font-headline text-headline-lg text-on-surface text-balance">Thư viện ảnh mẫu vật đã duyệt</h1>
-      <p class="mt-md max-w-[68ch] font-body text-body-lg text-on-surface-muted text-pretty">Bộ sưu tập ảnh thực địa đã qua kiểm duyệt, phân loại nhanh theo Sâu hại – Thiên địch – Thực vật – Bệnh cây. Để duyệt đầy đủ đa phương tiện chuẩn SD-4 (gồm âm thanh sinh học, mô hình 3D, góc chụp Dorsal/Genitalia và giấy phép CC), mở <a href="media-gallery.html" class="text-primary-strong underline font-medium">Thư viện Media SD-4 (P56)</a>.</p>
-      <div class="mt-lg flex flex-wrap gap-sm"><a href="media-gallery.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg transition-colors">Thư viện Media SD-4 (P56)</a><a href="identify.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-surface-card border border-outline text-on-surface hover:border-primary font-body text-label-lg transition-colors">Nhận diện bằng ảnh</a><a href="herbarium.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-surface-card border border-outline text-on-surface hover:border-primary font-body text-label-lg transition-colors">Tiêu bản herbarium</a></div>
+      <p class="mt-md max-w-[68ch] font-body text-body-lg text-on-surface-muted text-pretty">Bộ sưu tập ảnh thực địa đã qua kiểm duyệt, phân loại nhanh theo Sâu hại – Thiên địch – Thực vật – Bệnh cây. Để duyệt đầy đủ đa phương tiện chuẩn SD-4 (gồm âm thanh sinh học, mô hình 3D, góc chụp Dorsal/Genitalia và giấy phép CC), mở <a href="media-library.html" class="text-primary-strong underline font-medium">Thư viện Media SD-4 (P56)</a>.</p>
+      <div class="mt-lg flex flex-wrap gap-sm"><a href="media-library.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg transition-colors">Thư viện Media SD-4 (P56)</a><a href="ask.html#vision" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-surface-card border border-outline text-on-surface hover:border-primary font-body text-label-lg transition-colors">Nhận diện bằng ảnh</a><a href="herbarium.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-surface-card border border-outline text-on-surface hover:border-primary font-body text-label-lg transition-colors">Tiêu bản herbarium</a></div>
     </div>
     
   </div>
@@ -252,7 +253,7 @@ globalThis.tailwind.config = {
           <div class="flex flex-col gap-sm">
             <h3 class="font-body text-label-lg text-on-surface font-medium">AI và dữ liệu</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
-              <li><a href="identify.html" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
+              <li><a href="ask.html#vision" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
               <li><a href="ask.html" class="hover:text-primary-strong">Hỏi đáp có nguồn</a></li>
               <li><a href="data.html" class="hover:text-primary-strong">Dữ liệu Darwin Core</a></li>
               <li><a href="atlas.html" class="hover:text-primary-strong">Sơ đồ Atlas hệ thống</a></li>
@@ -287,6 +288,7 @@ globalThis.tailwind.config = {
   </footer>
 
   <script src="../js/data.js"></script>
+  <script src="../js/scale-engine.js"></script>
   <script src="../js/roles.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>

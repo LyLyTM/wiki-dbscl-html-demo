@@ -102,6 +102,27 @@
     return String(str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').trim();
   }
 
+  function isApproved(status) {
+    if (window.WIKI_STORE && typeof window.WIKI_STORE.isApprovedStatus === 'function') {
+      return window.WIKI_STORE.isApprovedStatus(status);
+    }
+    var s = String(status || '').trim().toLowerCase();
+    return s === 'daduyet' || s === 'đãduyệt' || s === 'đã duyệt' || s === 'approved';
+  }
+
+  function statusLabel(status) {
+    if (window.WIKI_STORE && typeof window.WIKI_STORE.getStatusLabel === 'function') {
+      return window.WIKI_STORE.getStatusLabel(status);
+    }
+    var s = String(status || '').trim();
+    if (isApproved(s)) return 'Đã duyệt';
+    if (s === 'ChoDuyet1' || s === 'ChờDuyệt' || s === 'Chờ duyệt') return 'Chờ duyệt vòng 1';
+    if (s === 'ChoDuyet2') return 'Chờ duyệt vòng 2';
+    if (s === 'Nhap' || s === 'Nháp') return 'Bản nháp';
+    if (s === 'TuChoi' || s === 'TừChối') return 'Từ chối';
+    return s || 'Đã duyệt';
+  }
+
   function downloadFile(filename, text, mime) {
     var blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
     var url = URL.createObjectURL(blob);
@@ -130,7 +151,7 @@
       var joined = readJson(JOIN_KEY, {});
       var st = getStoreState();
       var obsCount = st ? st.observations.length : 0;
-      var approvedCount = st ? st.observations.filter(function (o) { return o.status === 'DaDuyet'; }).length : 0;
+      var approvedCount = st ? st.observations.filter(function (o) { return isApproved(o.status); }).length : 0;
 
       // Top Bento Hero + KPI sống từ WIKI_STORE
       var top = el('div', { className: 'grid grid-cols-1 lg:grid-cols-12 gap-lg items-stretch' });
@@ -139,14 +160,14 @@
         el('div', { className: 'p-lg flex flex-col gap-xs' }, [
           el('span', { className: 'ds-badge ds-badge--accent self-start', textContent: 'Đồng bộ WIKI_STORE · BR-02 / BR-06' }),
           el('h2', { className: 'font-headline text-title-lg text-on-surface', textContent: 'Mỗi mẫu được duyệt cộng +10đ vào Sổ cái Thành tựu' }),
-          el('p', { className: 'font-body text-body-md text-on-surface-muted', textContent: 'Gửi quan sát từ chiến dịch sẽ đưa vào hàng đợi 4 mắt (ChoDuyet1 → ChoDuyet2 → DaDuyet) và cập nhật tiến độ nhiệm vụ ngay.' })
+          el('p', { className: 'font-body text-body-md text-on-surface-muted', textContent: 'Gửi quan sát từ chiến dịch sẽ đưa vào hàng đợi 4 mắt (Chờ duyệt vòng 1 → Chờ duyệt vòng 2 → Đã duyệt) và cập nhật tiến độ nhiệm vụ ngay.' })
         ])
       ]));
 
       var formCard = el('section', { className: 'bento-card lg:col-span-7 justify-between' }, [
         el('div', { className: 'flex flex-wrap items-center justify-between gap-sm' }, [
           el('h2', { className: 'font-headline text-headline-md text-on-surface', textContent: 'Gửi nhanh quan sát cho chiến dịch' }),
-          el('span', { className: 'font-mono text-mono-sm text-primary-strong tabular-nums', textContent: approvedCount + '/' + obsCount + ' bản ĐãDuyệt trong kho' })
+          el('span', { className: 'font-mono text-mono-sm text-primary-strong tabular-nums', textContent: approvedCount + '/' + obsCount + ' bản đã duyệt trong kho' })
         ])
       ]);
 
@@ -691,7 +712,7 @@
             icon('award', 28),
             el('h2', { className: 'font-headline text-display-lg-mobile tabular-nums', textContent: ach.points + ' điểm' })
           ]),
-          el('p', { className: 'font-body text-body-md ds-muted', textContent: 'Cấp hiện tại: ' + (ach.tier ? ach.tier.name : 'Người khám phá') + ' · ' + ach.approvedTaxaCount + ' hồ sơ ĐãDuyệt trong WIKI_STORE.' })
+          el('p', { className: 'font-body text-body-md ds-muted', textContent: 'Cấp hiện tại: ' + (ach.tier ? ach.tier.name : 'Người khám phá') + ' · ' + ach.approvedTaxaCount + ' hồ sơ đã duyệt trong WIKI_STORE.' })
         ]),
         el('label', { className: 'flex items-center gap-sm p-sm rounded-lg border border-outline bg-surface text-on-surface cursor-pointer min-h-[44px]' }, [
           el('input', {
@@ -947,7 +968,7 @@
       root.replaceChildren();
       var rep = extraData().impactReport || { year: 2026, pesticideReductionPct: '34%', openRecordsCount: 8994, schoolsReached: 28, stationsActive: 42, highlights: [] };
       var st = getStoreState();
-      var liveApproved = st ? st.observations.filter(function (o) { return o.status === 'DaDuyet'; }).length : 0;
+      var liveApproved = st ? st.observations.filter(function (o) { return isApproved(o.status); }).length : 0;
       var livePoints = st ? st.achievements.points : 0;
 
       var toolbar = el('div', { className: 'no-print flex flex-wrap items-center justify-between gap-sm p-md rounded-xl bg-surface-card border border-outline' }, [
@@ -1051,13 +1072,13 @@
             var res = window.WIKI_STORE.submitObservation({ speciesId: spSel.value, province: provSel.value, notes: noteIn.value.trim(), asDraft: false });
             if (!res.ok) { notify('Không thể gửi (' + (res.code || 'RBAC') + ')', res.error, true); return; }
             noteIn.value = '';
-            notify('Đã gửi vào hàng đợi ChoDuyet1', res.observation.code + ' · Chờ chuyên gia khác duyệt 4 mắt.');
+            notify('Đã gửi vào hàng đợi Chờ duyệt vòng 1', res.observation.code + ' · Chờ chuyên gia khác duyệt 4 mắt.');
             renderContributeLive();
           }
         }, [spSel, provSel, noteIn, el('button', { type: 'submit', className: 'ds-btn', textContent: 'Nộp vào WIKI_STORE' })]));
 
         var pending = st.observations.filter(function (o) { return o.status === 'ChoDuyet1' || o.status === 'ChoDuyet2'; }).slice(0, 4);
-        card.appendChild(el('p', { className: 'font-mono text-mono-sm text-on-surface-muted tabular-nums', textContent: 'Đang chờ thẩm định trong kho live: ' + pending.map(function (p) { return p.code + ' (' + p.speciesName + ' · ' + p.status + ')'; }).join(' | ') }));
+        card.appendChild(el('p', { className: 'font-mono text-mono-sm text-on-surface-muted tabular-nums', textContent: 'Đang chờ thẩm định trong kho live: ' + pending.map(function (p) { return p.code + ' (' + p.speciesName + ' · ' + statusLabel(p.status) + ')'; }).join(' | ') }));
         sec.appendChild(card);
       }
 
@@ -1087,7 +1108,7 @@
             el('div', null, [
               el('span', { className: 'ds-badge ds-badge--solid', textContent: 'Hàng đợi Sống BR-06 · Chống tự duyệt' }),
               el('h2', { className: 'font-headline text-headline-md text-on-surface mt-xs', textContent: 'Thẩm định 4 mắt Liên trang (' + queue.length + ' hồ sơ chờ)' }),
-              el('p', { className: 'font-body text-body-md text-on-surface-muted', textContent: 'Người duyệt hiện tại: ' + user.fullName + ' (' + user.userId + '). Nếu trùng người nộp hoặc trùng người duyệt vòng 1, nút duyệt bị khóa cứng bởi BR-06. Khi qua vòng 2 → xuất bản DaDuyet & cộng +10đ vào Sổ cái!' })
+              el('p', { className: 'font-body text-body-md text-on-surface-muted', textContent: 'Người duyệt hiện tại: ' + user.fullName + ' (' + user.userId + '). Nếu trùng người nộp hoặc trùng người duyệt vòng 1, nút duyệt bị khóa cứng bởi BR-06. Khi qua vòng 2 → xuất bản Đã duyệt & cộng +10đ vào Sổ cái!' })
             ]),
             el('a', { href: 'achievements.html', className: 'ds-btn ds-btn-secondary ds-btn-sm', textContent: 'Xem Sổ cái điểm (' + st.achievements.points + 'đ) →' })
           ])
@@ -1099,14 +1120,14 @@
           var list = el('div', { className: 'flex flex-col gap-sm' });
           queue.forEach(function (obs) {
             var isSelf = obs.submittedBy === user.userId;
-            var isSameR1 = obs.status === 'ChoDuyet2' && obs.reviewer1Id === user.userId && role !== 'director';
+            var isSameR1 = obs.status === 'ChoDuyet2' && obs.reviewer1Id === user.userId;
             var blocked = isSelf || isSameR1;
             var canRole = role === 'expert' || role === 'admin' || role === 'director';
             list.appendChild(el('div', { className: 'p-md rounded-lg bg-surface border border-outline flex flex-col md:flex-row md:items-center justify-between gap-md' }, [
               el('div', { className: 'flex flex-col gap-1 min-w-0' }, [
                 el('div', { className: 'flex flex-wrap items-center gap-xs' }, [
                   el('span', { className: 'ds-badge ds-badge--mono', textContent: obs.code }),
-                  el('span', { className: 'ds-badge ds-badge--accent', textContent: obs.status }),
+                  el('span', { className: 'ds-badge ds-badge--accent', textContent: statusLabel(obs.status) }),
                   el('strong', { className: 'font-body text-title-md text-on-surface', textContent: obs.speciesName + ' · ' + obs.province })
                 ]),
                 el('p', { className: 'font-body text-label-sm text-on-surface-muted', textContent: 'Người gửi: ' + obs.submittedByName + ' (' + obs.submittedBy + ')' + (obs.reviewer1 ? (' · Mắt 1: ' + obs.reviewer1) : '') }),
@@ -1121,7 +1142,7 @@
                   onclick: function () {
                     var res = window.WIKI_STORE.reviewObservation(obs.id, { approve: true });
                     if (!res.ok) { notify('Bị chặn (' + res.code + ')', res.error, true); return; }
-                    notify('Thẩm định thành công', res.observation.code + ' → ' + res.observation.status);
+                    notify('Thẩm định thành công', res.observation.code + ' → ' + statusLabel(res.observation.status));
                     renderReviewLive();
                   }
                 }),

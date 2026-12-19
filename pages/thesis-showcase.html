@@ -63,7 +63,7 @@ globalThis.tailwind.config = {
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
-  <a href="#main-content" class="skip">Bỏ qua đến nội dung chính</a>
+  <a href="#main-content" class="skip skip-link">Bỏ qua đến nội dung chính</a>
 
   <header class="sticky top-0 z-30 glass-nav border-b border-outline">
     <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 h-[68px] flex items-center justify-between gap-4">
@@ -76,7 +76,7 @@ globalThis.tailwind.config = {
         <a href="schema-explorer.html" class="text-sm text-on-surface-muted hover:text-on-surface">48 Bảng PG16</a>
         <a href="br-compliance-lab.html" class="text-sm text-on-surface-muted hover:text-on-surface">Phòng thử BR</a>
         <a href="ai-benchmark.html" class="text-sm text-on-surface-muted hover:text-on-surface">YOLOv12 Benchmark</a>
-        <a href="about-sitemap.html" class="text-sm text-on-surface-muted hover:text-on-surface">168 Trang</a>
+        <a href="atlas.html" class="text-sm text-on-surface-muted hover:text-on-surface">168 Trang</a>
       </nav>
       <div class="flex items-center gap-2 shrink-0">
         <button type="button" data-open-cmd class="hidden md:inline-flex items-center gap-2 px-3 min-h-[40px] rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary">
@@ -149,13 +149,14 @@ globalThis.tailwind.config = {
       <div class="flex flex-wrap gap-4 text-xs text-on-surface-muted">
         <a href="schema-explorer.html" class="hover:text-primary-strong">48 Bảng PG16</a>
         <a href="br-compliance-lab.html" class="hover:text-primary-strong">30 Luật BR</a>
-        <a href="about-sitemap.html" class="hover:text-primary-strong">Bản đồ 168 trang</a>
+        <a href="atlas.html" class="hover:text-primary-strong">Bản đồ 168 trang</a>
       </div>
     </div>
   </footer>
 
   <div id="platform-live-region" class="sr-only" aria-live="polite"></div>
   <script src="../js/data.js"></script>
+  <script src="../js/scale-engine.js"></script>
   <script src="../js/roles.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/wiki-store.js"></script>

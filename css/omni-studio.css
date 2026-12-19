@@ -1,0 +1,640 @@
+/* Biosphere Omni-Studio 3.0 — Global Omni-Shell, Super-Hub Switcher & 3 Flagship Studios
+   Quy tắc bất biến: CHỈ dùng biến từ stitch-bridge.css & 9 mã hex chuẩn (#0D6847, #188058, #52A882, #161B19, #5A635E, #FAF6ED, #FFFFFF, #E5DFD2, #C94040) + color-mix(in srgb, ...). */
+
+/* 1. Multi-Plane Context Bar (#wiki-plane-bar) */
+.omni-plane-bar {
+  position: relative;
+  z-index: 24;
+  background: color-mix(in srgb, var(--surface) 92%, var(--bg));
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.omni-plane-bar-inner {
+  width: 100%;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: 5px clamp(12px, 2.2vw, 48px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.omni-pb-left,
+.omni-pb-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.omni-pb-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.omni-pb-stage {
+  padding: 2px 7px;
+  border-radius: 9999px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.omni-pb-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 6px;
+  color: var(--muted);
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: color 140ms ease, background 140ms ease, border-color 140ms ease;
+}
+.omni-pb-link:hover {
+  color: var(--primary-strong);
+  background: var(--primary-soft);
+}
+.omni-pb-link.is-active {
+  color: var(--primary-strong);
+  border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+  background: var(--primary-soft);
+  font-weight: 700;
+}
+.omni-sla-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--border));
+  background: var(--bg);
+  color: var(--primary-strong);
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+.omni-sla-btn:hover {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+.omni-sla-btn.is-degraded {
+  border-color: #C94040;
+  color: #C94040;
+  background: var(--danger-soft);
+}
+.omni-dot-live {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: #188058;
+  flex-shrink: 0;
+}
+.omni-sla-btn.is-degraded .omni-dot-live {
+  background: #C94040;
+}
+
+@media (max-width: 720px), (max-height: 500px) {
+  .omni-plane-bar {
+    display: none;
+  }
+}
+
+/* 2. Global Control & Feature Flags Drawer */
+.omni-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: color-mix(in srgb, #161B19 56%, transparent);
+  backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: flex-end;
+}
+.omni-drawer {
+  width: min(430px, 94vw);
+  height: 100%;
+  background: var(--surface);
+  color: var(--ink);
+  border-left: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.omni-drawer-head {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.omni-drawer-head h2 {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  margin: 0;
+  color: var(--ink);
+}
+.omni-drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.omni-panel-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.omni-panel-title {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--primary-strong);
+  margin: 0;
+}
+.omni-flag-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+.omni-flag-row:last-child {
+  border-bottom: 0;
+}
+.omni-flag-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.omni-flag-meta strong {
+  font-size: 0.82rem;
+  color: var(--ink);
+}
+.omni-flag-meta span {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.omni-switch {
+  position: relative;
+  width: 42px;
+  height: 24px;
+  border-radius: 9999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 0;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+.omni-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--muted);
+  transition: transform 150ms ease, background 150ms ease;
+}
+.omni-switch[aria-checked="true"] {
+  background: var(--primary);
+  border-color: var(--primary-strong);
+}
+.omni-switch[aria-checked="true"]::after {
+  transform: translateX(18px);
+  background: #FFFFFF;
+}
+.omni-canary-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.omni-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 5px 10px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+.omni-chip-btn:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+.omni-chip-btn.is-active,
+.omni-chip-btn[aria-pressed="true"] {
+  background: var(--primary);
+  border-color: var(--primary-strong);
+  color: #FFFFFF;
+}
+.omni-cb-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.omni-cb-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+.omni-cb-state {
+  font-weight: 700;
+  color: var(--primary-strong);
+}
+.omni-cb-card.is-open {
+  border-color: #C94040;
+  background: var(--danger-soft);
+}
+.omni-cb-card.is-open .omni-cb-state {
+  color: #C94040;
+}
+.omni-log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 190px;
+  overflow-y: auto;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+.omni-log-item {
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  overflow-wrap: anywhere;
+}
+
+/* 3. Super-Hub Mode Switcher trên các Siêu Trang đã hợp nhất */
+.omni-superhub-bar {
+  width: 100%;
+  max-width: 100%;
+  margin: 12px auto 0;
+  padding: 0 clamp(12px, 2.2vw, 48px);
+}
+.omni-superhub-inner {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 10px 14px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.omni-superhub-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.omni-superhub-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.omni-superhub-note {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-size: 0.82rem;
+  color: var(--ink);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* 4. Cmd+K Plane Filter Bar */
+.omni-cmd-planes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+
+/* 5. Flagship Studios (Explore, Portal, System Status AIOps) */
+.omni-studio-wrap {
+  width: 100%;
+  max-width: 100%;
+  margin: 14px auto;
+  padding: 0 clamp(12px, 2.2vw, 48px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.omni-studio-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: clamp(14px, 2vw, 22px);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.omni-studio-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  padding: clamp(16px, 2.4vw, 28px);
+  color: #FAF6ED;
+  background:
+    radial-gradient(36rem 16rem at 92% 8%, color-mix(in srgb, #52A882 36%, transparent), transparent 64%),
+    linear-gradient(132deg, color-mix(in srgb, #0D6847 90%, #161B19), #0D6847 52%, #188058 100%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.omni-studio-hero h2 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.2rem, 1.8vw + 0.45rem, 1.75rem);
+  margin: 2px 0 0;
+  color: #FAF6ED;
+}
+.omni-studio-hero p {
+  font-size: 0.86rem;
+  margin: 4px 0 0;
+  color: color-mix(in srgb, #FAF6ED 86%, transparent);
+}
+.omni-pill-filter {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 0.8fr)) auto;
+  gap: 8px;
+  align-items: center;
+}
+@media (max-width: 960px) {
+  .omni-pill-filter {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 520px) {
+  .omni-pill-filter {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.omni-pill-input {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.84rem;
+  outline: none;
+}
+.omni-pill-input:focus {
+  border-color: var(--primary);
+  box-shadow: var(--focus-ring);
+}
+.omni-disc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 12px;
+}
+.omni-sp-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 150ms ease, border-color 150ms ease;
+}
+.omni-sp-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+}
+.omni-sp-media {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  background: var(--surface);
+  overflow: hidden;
+}
+.omni-sp-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.omni-heart-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  color: var(--ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+}
+.omni-heart-btn.is-saved {
+  background: #C94040;
+  border-color: #C94040;
+  color: #FFFFFF;
+}
+.omni-sp-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  background: var(--surface);
+  color: var(--primary-strong);
+  border: 1px solid var(--border);
+}
+.omni-sp-badge.is-threat {
+  background: #C94040;
+  border-color: #C94040;
+  color: #FFFFFF;
+}
+.omni-sp-body {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+}
+.omni-plane-health-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 10px;
+}
+.omni-health-tile {
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-decoration: none;
+  color: var(--ink);
+}
+.omni-health-tile:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+.omni-chaos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 10px;
+}
+.omni-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 13px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.omni-btn:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+.omni-btn--primary {
+  background: var(--primary);
+  border-color: var(--primary-strong);
+  color: #FFFFFF;
+}
+.omni-btn--primary:hover {
+  background: var(--primary-strong);
+  color: #FFFFFF;
+}
+.omni-btn--danger {
+  background: #C94040;
+  border-color: #C94040;
+  color: #FFFFFF;
+}
+.omni-btn--danger:hover {
+  opacity: 0.92;
+}
+
+@media (max-width: 360px) {
+  .omni-superhub-bar,
+  .omni-studio-wrap {
+    padding: 0 8px;
+  }
+  .omni-studio-card,
+  .omni-superhub-inner {
+    padding: 10px;
+    border-radius: 12px;
+  }
+  .omni-chip-btn,
+  .omni-btn {
+    padding: 5px 8px;
+    font-size: 0.72rem;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media print {
+  .omni-plane-bar,
+  .omni-drawer-backdrop,
+  .omni-superhub-bar {
+    display: none !important;
+  }
+}
+
+@media (pointer: coarse), (max-width: 720px) {
+  .omni-chip-btn,
+  .omni-btn,
+  .omni-sla-btn,
+  .omni-pb-link,
+  .omni-drawer-head .omni-chip-btn {
+    min-height: 44px;
+    padding-inline: 12px;
+  }
+  .omni-heart-btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 1.05rem;
+  }
+  .omni-switch {
+    min-width: 48px;
+    min-height: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .omni-pb-link,
+  .omni-sla-btn,
+  .omni-switch,
+  .omni-switch::after,
+  .omni-sp-card,
+  .omni-chip-btn {
+    transition: none !important;
+  }
+}
