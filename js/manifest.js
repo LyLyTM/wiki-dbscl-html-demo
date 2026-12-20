@@ -288,13 +288,24 @@
     { code: 'P174', title: 'Giám sát CSDL Triệu Thực thể', route: 'pages/ops-db-storage-scale.html', icon: 'database', order: 178, menuGroup: 'Telemetry, Hạ tầng & Cảm biến', showInNav: true, adminOnly: true, isSystemBypass: false, description: 'Giám sát partition PG16 + PostGIS, bloat, slow query EXPLAIN, S3 và Event Bus lag.' },
     { code: 'P175', title: 'Quản trị Chi phí AI (FinOps)', route: 'pages/ops-ai-cost-finops.html', icon: 'payments', order: 179, menuGroup: 'Platform, GitOps & Phát hành', showInNav: true, adminOnly: true, isSystemBypass: false, description: 'Theo dõi chi phí token ChatBot AI, GPU RTX 5090 vs Jetson Edge và AI Budget Guard.' },
     { code: 'P176', title: 'Tuân thủ Bảo mật & Audit Integrity', route: 'pages/ops-security-compliance.html', icon: 'verified_user', order: 180, menuGroup: 'Policy Engine & Audit Log', showInNav: true, adminOnly: true, isSystemBypass: false, description: 'Điểm OWASP ASVS L2, BR-02/BR-06, Nghị định 13/2023 và kiểm toán chuỗi băm AuditLog.' },
-    { code: 'P177', title: 'Phòng Chỉ huy War Room (Viện trưởng)', route: 'pages/ops-executive-warroom.html', icon: 'crisis_alert', order: 181, menuGroup: 'Backoffice, Kiểm duyệt & Quản trị', showInNav: true, adminOnly: true, isSystemBypass: false, description: 'Độc quyền Viện trưởng: chỉ huy 5 Plane, 12 phòng giám sát và công tắc khẩn cấp.' },
+    { code: 'P177', title: 'Phòng Chỉ huy War Room (Viện trưởng)', route: 'pages/ops-executive-warroom.html', icon: 'crisis_alert', order: 181, menuGroup: 'Backoffice, Kiểm duyệt & Quản trị', showInNav: true, adminOnly: true, isSystemBypass: false, description: 'Độc quyền Viện trưởng: chỉ huy 5 Plane, 20 phòng giám sát và công tắc khẩn cấp.' },
+
+    // --- OBSERVABILITY 2.0, AI/DATA OPS, SIEM/MITRE & SBOM/DR (P178..P185 · Ẩn 100% với user thường) ---
+    { code: 'P178', title: 'Distributed Tracing & Profiling', route: 'pages/ops-distributed-tracing.html', icon: 'account_tree', order: 182, menuGroup: 'Telemetry, Hạ tầng & Cảm biến', showInNav: true, adminOnly: true, isSystemBypass: false, description: 'OpenTelemetry Waterfall, W3C Trace Context, Tail-Based Sampling & Continuous Profiling.' },
+    { code: 'P179', title: 'RUM Core Web Vitals & Synthetic', route: 'pages/ops-rum-synthetic.html', icon: 'speed', order: 183, menuGroup: 'Telemetry, Hạ tầng & Cảm biến', showInNav: true, adminOnly: true, isSystemBypass: false, description: 'Đo LCP/INP/CLS/TTFB thực địa, nhóm lỗi JS kiểu Sentry & 8 trạm Synthetic Probes.' },
+    { code: 'P180', title: 'SRE SLO, Burn Rate & Sự cố', route: 'pages/ops-slo-incidents.html', icon: 'local_fire_department', order: 184, menuGroup: 'Cảnh báo Bất thường & Tự chữa lành', showInNav: true, adminOnly: true, isSystemBypass: false, description: 'Google SRE Multi-Window Error Budget Burn Rate, SEV-1/2/3, MTTR & Postmortem.' },
+    { code: 'P181', title: 'eBPF Kernel & Service Map', route: 'pages/ops-ebpf-servicemap.html', icon: 'hub', order: 185, menuGroup: 'Telemetry, Hạ tầng & Cảm biến', showInNav: true, adminOnly: true, isSystemBypass: false, description: 'Sơ đồ phụ thuộc dịch vụ RED từ eBPF, mạng kernel & cảnh báo syscall Falco.' },
+    { code: 'P182', title: 'AI/LLM Groundedness & Model Drift', route: 'pages/ops-ai-llm-drift.html', icon: 'psychology', order: 186, menuGroup: 'Cảnh báo Bất thường & Tự chữa lành', showInNav: true, adminOnly: true, isSystemBypass: false, description: 'Giám sát ảo giác LLM-as-a-Judge, RAG chunk trace & YOLOv12 Drift theo mùa.' },
+    { code: 'P183', title: 'Data Observability & OpenLineage', route: 'pages/ops-data-lineage-obs.html', icon: 'schema', order: 187, menuGroup: 'Telemetry, Hạ tầng & Cảm biến', showInNav: true, adminOnly: true, isSystemBypass: false, description: '5 trụ cột Freshness/Volume/Schema/Distribution/Lineage cho quy mô triệu thực thể.' },
+    { code: 'P184', title: 'SIEM, MITRE ATT&CK/ATLAS & UEBA', route: 'pages/ops-siem-mitre-ueba.html', icon: 'policy', order: 188, menuGroup: 'Policy Engine & Audit Log', showInNav: true, adminOnly: true, isSystemBypass: false, description: 'Tương quan mối đe dọa kép ATT&CK + ATLAS, UEBA 12 SYSTEM Agents & Honeytrap.' },
+    { code: 'P185', title: 'SBOM, CVE, mTLS & DR (RPO/RTO)', route: 'pages/ops-sbom-cve-dr.html', icon: 'security', order: 189, menuGroup: 'Policy Engine & Audit Log', showInNav: true, adminOnly: true, isSystemBypass: false, description: 'CycloneDX SBOM, CVE triage, xoay vòng chứng chỉ TLS/mTLS & diễn tập khôi phục DR.' },
   ];
 
-  // Tự động gắn định danh Plane (domain/plane) & Nấc lộ trình (stage: 1|2|3) cho toàn bộ 126 Siêu Trang hoạt động (+ 55 trang chuyển hướng = 181 tệp)
+  // Tự động gắn định danh Plane (domain/plane) & Nấc lộ trình (stage: 1|2|3) cho toàn bộ 134 Siêu Trang hoạt động (+ 55 trang chuyển hướng = 189 tệp)
   var STAGE3_CODES = {
     P126: 1, P157: 1, P158: 1,
-    P166: 1, P167: 1, P168: 1, P169: 1, P170: 1, P171: 1, P172: 1, P173: 1, P174: 1, P175: 1, P176: 1, P177: 1
+    P166: 1, P167: 1, P168: 1, P169: 1, P170: 1, P171: 1, P172: 1, P173: 1, P174: 1, P175: 1, P176: 1, P177: 1,
+    P178: 1, P179: 1, P180: 1, P181: 1, P182: 1, P183: 1, P184: 1, P185: 1
   };
   var STAGE2_GROUPS = {
     'Zero-Trust Auth & Cổng API': 1,
@@ -414,7 +425,7 @@
       name: 'Viện trưởng (Toàn quyền)',
       shortName: 'Viện trưởng',
       badge: 'SYSTEM · TOÀN QUYỀN',
-      description: 'Chủ thể vận hành tối cao: mở khóa toàn bộ 126 Siêu Trang (gồm 12 phòng giám sát nội bộ) và trực tiếp bật/tắt ma trận RolePages + ABAC theo thời gian thực.'
+      description: 'Chủ thể vận hành tối cao: mở khóa toàn bộ 134 Siêu Trang (gồm 20 phòng giám sát nội bộ Observability 2.0) và trực tiếp bật/tắt ma trận RolePages + ABAC theo thời gian thực.'
     }
   ];
 
@@ -480,18 +491,18 @@
       title: 'Viện trưởng · Chủ thể vận hành GĐ1',
       station: 'Ban Lãnh đạo Viện Nghiên cứu ĐBSCL',
       regionScope: 'Toàn ĐBSCL & Đối tác Quốc tế (GBIF)',
-      taxonScope: 'Toàn bộ hệ thống (126 Siêu Trang & RBAC)',
+      taxonScope: 'Toàn bộ hệ thống (134 Siêu Trang & RBAC)',
       coordPolicy: 'Toàn quyền truy xuất & cấu hình ẩn tọa độ',
       delegationExpiry: 'Nhiệm kỳ Giai đoạn 1 (2026–2030)',
       coiDeclared: true
     }
   ];
 
-  // Danh sách trang bị chặn mặc định theo từng vai trò (chỉ giữ mã thuộc PAGES; 12 trang giám sát P166..P177 ẩn hoàn toàn với user thường)
+  // Danh sách trang bị chặn mặc định theo từng vai trò (chỉ giữ mã thuộc PAGES; 20 trang giám sát P166..P185 ẩn hoàn toàn với user thường)
   var DENIED_BY_ROLE = {
-    guest: ['P114', 'P117', 'P118', 'P34', 'P35', 'P37', 'P38', 'P39', 'P40', 'P41', 'P42', 'P43', 'P36', 'P60', 'P65', 'P72', 'P75', 'P76', 'P77', 'P90', 'P91', 'P92', 'P126', 'P132', 'P133', 'P163', 'P166', 'P167', 'P168', 'P169', 'P170', 'P171', 'P172', 'P173', 'P174', 'P175', 'P176', 'P177'],
-    member: ['P114', 'P117', 'P118', 'P39', 'P40', 'P41', 'P42', 'P43', 'P36', 'P72', 'P76', 'P90', 'P92', 'P126', 'P132', 'P133', 'P163', 'P166', 'P167', 'P168', 'P169', 'P170', 'P171', 'P172', 'P173', 'P174', 'P175', 'P176', 'P177'],
-    expert: ['P117', 'P118', 'P41', 'P42', 'P43', 'P36', 'P72', 'P76', 'P90', 'P133', 'P163', 'P166', 'P167', 'P168', 'P169', 'P170', 'P171', 'P172', 'P173', 'P174', 'P175', 'P176', 'P177'],
+    guest: ['P114', 'P117', 'P118', 'P34', 'P35', 'P37', 'P38', 'P39', 'P40', 'P41', 'P42', 'P43', 'P36', 'P60', 'P65', 'P72', 'P75', 'P76', 'P77', 'P90', 'P91', 'P92', 'P126', 'P132', 'P133', 'P163', 'P166', 'P167', 'P168', 'P169', 'P170', 'P171', 'P172', 'P173', 'P174', 'P175', 'P176', 'P177', 'P178', 'P179', 'P180', 'P181', 'P182', 'P183', 'P184', 'P185'],
+    member: ['P114', 'P117', 'P118', 'P39', 'P40', 'P41', 'P42', 'P43', 'P36', 'P72', 'P76', 'P90', 'P92', 'P126', 'P132', 'P133', 'P163', 'P166', 'P167', 'P168', 'P169', 'P170', 'P171', 'P172', 'P173', 'P174', 'P175', 'P176', 'P177', 'P178', 'P179', 'P180', 'P181', 'P182', 'P183', 'P184', 'P185'],
+    expert: ['P117', 'P118', 'P41', 'P42', 'P43', 'P36', 'P72', 'P76', 'P90', 'P133', 'P163', 'P166', 'P167', 'P168', 'P169', 'P170', 'P171', 'P172', 'P173', 'P174', 'P175', 'P176', 'P177', 'P178', 'P179', 'P180', 'P181', 'P182', 'P183', 'P184', 'P185'],
     admin: ['P36', 'P177'],
     director: []
   };
@@ -506,7 +517,7 @@
         var allowed = denied.indexOf(p.code) === -1;
         var isContribPage = (p.code === 'P99' || p.code === 'P101' || p.code === 'P114' || p.code === 'P34' || p.code === 'P35' || p.code === 'P54' || p.code === 'P65' || p.code === 'P93');
         var isReviewPage = (p.code === 'P39' || p.code === 'P40' || p.code === 'P92' || p.code === 'P88' || p.code === 'P89');
-        var isAdminPage = (p.code === 'P117' || p.code === 'P118' || p.code === 'P119' || p.code === 'P41' || p.code === 'P42' || p.code === 'P43' || p.code === 'P36' || p.code === 'P72' || p.code === 'P76' || p.code === 'P79' || p.code === 'P90' || p.code === 'P92' || /^P1(6[6-9]|7[0-7])$/.test(p.code));
+        var isAdminPage = (p.code === 'P117' || p.code === 'P118' || p.code === 'P119' || p.code === 'P41' || p.code === 'P42' || p.code === 'P43' || p.code === 'P36' || p.code === 'P72' || p.code === 'P76' || p.code === 'P79' || p.code === 'P90' || p.code === 'P92' || /^P1(6[6-9]|7[0-9]|8[0-5])$/.test(p.code));
         var isDataPage = (p.code === 'P114' || p.code === 'P115' || p.code === 'P116' || p.code === 'P16' || p.code === 'P17' || p.code === 'P18' || p.code === 'P165' || p.code === 'P85');
 
         matrix[rid][p.code] = {
@@ -692,6 +703,38 @@
       description: 'Bật/tắt chế độ khóa toàn cục, chỉ đọc khẩn cấp và Geofencing toàn hệ thống.',
       abacRule: 'Độc quyền Viện trưởng (director)',
       roles: { guest: false, member: false, expert: false, admin: false, director: true }
+    },
+    {
+      code: 'F_OPS_TRACE_PROFILE',
+      pageCode: 'P178',
+      title: 'Xem Distributed Tracing & Continuous Profiling (OTel/eBPF)',
+      description: 'Truy cập trace waterfall W3C, cấu hình Tail-Based Sampling và hàm nóng CPU/RAM.',
+      abacRule: 'Chỉ Quản trị viên và Viện trưởng',
+      roles: { guest: false, member: false, expert: false, admin: true, director: true }
+    },
+    {
+      code: 'F_OPS_INCIDENT_CMD',
+      pageCode: 'P180',
+      title: 'Điều phối sự cố SEV-1/2/3 & Blameless Postmortem',
+      description: 'Chuyển trạng thái Investigating/Mitigated/Resolved và quản lý SRE Error Budget.',
+      abacRule: 'Chỉ Quản trị viên và Viện trưởng',
+      roles: { guest: false, member: false, expert: false, admin: true, director: true }
+    },
+    {
+      code: 'F_OPS_AI_FREEZE',
+      pageCode: 'P182',
+      title: 'Đóng băng phiên bản mô hình AI & Xếp tái huấn luyện Drift',
+      description: 'Dừng rollout ChatBot AI / YOLOv12 khi Groundedness giảm hoặc PSI >= 0.20.',
+      abacRule: 'Chỉ Quản trị viên và Viện trưởng',
+      roles: { guest: false, member: false, expert: false, admin: true, director: true }
+    },
+    {
+      code: 'F_OPS_SIEM_CONTAIN',
+      pageCode: 'P184',
+      title: 'Kích hoạt Containment Playbook SIEM / MITRE / UEBA',
+      description: 'Cô lập tác nhân người dùng hoặc SYSTEM Agent bất thường và quản lý Honeytrap.',
+      abacRule: 'Chỉ Quản trị viên và Viện trưởng',
+      roles: { guest: false, member: false, expert: false, admin: true, director: true }
     }
   ];
 

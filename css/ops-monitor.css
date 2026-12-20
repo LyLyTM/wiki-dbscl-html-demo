@@ -697,3 +697,184 @@ html.dark .ops-range-btn.is-active {
     padding: 14px;
   }
 }
+
+/* Observability 2.0: Distributed Tracing Waterfall, MITRE Grid, Error Budget & Trace List (P178–P185) */
+.ops-trace-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ops-trace-btn {
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid #E5DFD2;
+  background: #FAF6ED;
+  color: #161B19;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ops-trace-btn.is-selected {
+  background: #0D6847;
+  border-color: #0D6847;
+  color: #FFFFFF;
+}
+
+.ops-waterfall-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ops-waterfall {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 560px;
+}
+
+.ops-wf-row {
+  display: grid;
+  grid-template-columns: 200px 1fr 78px;
+  gap: 10px;
+  align-items: center;
+  font-size: 0.8rem;
+}
+
+.ops-wf-label {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.ops-wf-label strong {
+  color: #161B19;
+  font-size: 0.8rem;
+}
+
+.ops-wf-label span {
+  color: #5A635E;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ops-wf-track {
+  position: relative;
+  height: 18px;
+  border-radius: 6px;
+  background: color-mix(in srgb, #E5DFD2 65%, #FAF6ED);
+  overflow: hidden;
+}
+
+.ops-wf-bar {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  border-radius: 4px;
+  background: #188058;
+  min-width: 6px;
+}
+
+.ops-wf-bar--slow {
+  background: #52A882;
+}
+
+.ops-wf-bar--err {
+  background: #C94040;
+}
+
+.ops-wf-dur {
+  text-align: right;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #161B19;
+}
+
+.ops-mitre-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
+  gap: 10px;
+}
+
+.ops-mitre-cell {
+  border: 1px solid #E5DFD2;
+  border-radius: 10px;
+  padding: 12px;
+  background: #FAF6ED;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ops-mitre-cell--high {
+  border-color: color-mix(in srgb, #C94040 55%, #E5DFD2);
+  background: color-mix(in srgb, #C94040 7%, #FFFFFF);
+}
+
+.ops-mitre-cell h3 {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #161B19;
+}
+
+.ops-mitre-cell p {
+  margin: 0;
+  font-size: 0.76rem;
+  color: #5A635E;
+}
+
+.ops-budget-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, #E5DFD2 70%, #FAF6ED);
+  overflow: hidden;
+}
+
+.ops-budget-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: #0D6847;
+}
+
+.ops-budget-fill--warn {
+  background: #52A882;
+}
+
+.ops-budget-fill--danger {
+  background: #C94040;
+}
+
+html.dark .ops-trace-btn,
+html.dark .ops-mitre-cell {
+  background: color-mix(in srgb, #5A635E 24%, #161B19);
+  border-color: color-mix(in srgb, #5A635E 45%, #161B19);
+  color: #FAF6ED;
+}
+
+html.dark .ops-wf-label strong,
+html.dark .ops-wf-dur,
+html.dark .ops-mitre-cell h3 {
+  color: #FAF6ED;
+}
+
+html.dark .ops-wf-label span,
+html.dark .ops-mitre-cell p {
+  color: #E5DFD2;
+}
+
+html.dark .ops-trace-btn.is-selected {
+  background: #188058;
+  border-color: #52A882;
+  color: #FFFFFF;
+}

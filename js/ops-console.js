@@ -14,7 +14,11 @@
     query: '',
     filter: 'all',
     spikeOn: false,
-    auditScanMsg: ''
+    auditScanMsg: '',
+    selectedTrace: 0,
+    probeRunAt: 'Chưa chạy thủ công trong phiên',
+    lineageMsg: '',
+    drDrillMsg: ''
   };
 
   function el(tag, attrs, children) {
@@ -896,6 +900,430 @@
     };
   }
 
+  // --- Biểu đồ chuyên biệt Observability 2.0: Waterfall & Service/Lineage DAG ---
+  function waterfallBlock(spans, totalMs) {
+    var wrap = el('div', { className: 'ops-waterfall' });
+    spans.forEach(function (sp) {
+      var left = Math.max(0, Math.min(96, (sp.startMs / Math.max(1, totalMs)) * 100));
+      var width = Math.max(2, Math.min(100 - left, (sp.durMs / Math.max(1, totalMs)) * 100));
+      var barCls = 'ops-wf-bar' + (sp.status === 'ERR' ? ' ops-wf-bar--err' : sp.status === 'SLOW' ? ' ops-wf-bar--slow' : '');
+      wrap.appendChild(el('div', { className: 'ops-wf-row' }, [
+        el('div', { className: 'ops-wf-label' }, [
+          el('strong', { text: sp.service }),
+          el('span', { text: sp.op })
+        ]),
+        el('div', { className: 'ops-wf-track', title: sp.service + ' · ' + sp.op + ' (' + sp.startMs + '→' + (sp.startMs + sp.durMs) + 'ms)' }, [
+          el('div', { className: barCls, style: 'left:' + left.toFixed(1) + '%;width:' + width.toFixed(1) + '%;' })
+        ]),
+        el('div', { className: 'ops-wf-dur', text: sp.durMs + 'ms' })
+      ]));
+    });
+    return el('div', { className: 'ops-waterfall-wrap' }, [wrap]);
+  }
+
+  function dagMapSvg(nodes, edges, ariaLabel) {
+    var svg = svgEl('svg', { viewBox: '0 0 725 255', class: 'ops-chart-svg', role: 'img', 'aria-label': ariaLabel || 'Sơ đồ phụ thuộc dịch vụ' });
+    var defs = svgEl('defs');
+    var marker = svgEl('marker', { id: 'ops-arrow', viewBox: '0 0 10 10', refX: '8', refY: '5', markerWidth: '6', markerHeight: '6', orient: 'auto-start-reverse' });
+    marker.appendChild(svgEl('path', { d: 'M 0 0 L 10 5 L 0 10 z', fill: '#52A882' }));
+    defs.appendChild(marker);
+    svg.appendChild(defs);
+    var map = {};
+    nodes.forEach(function (n) { map[n.id] = n; });
+    edges.forEach(function (e) {
+      var a = map[e.from], b = map[e.to];
+      if (!a || !b) return;
+      svg.appendChild(svgEl('line', {
+        x1: a.x, y1: a.y, x2: b.x, y2: b.y,
+        stroke: '#52A882', 'stroke-width': '2', 'marker-end': 'url(#ops-arrow)'
+      }));
+    });
+    nodes.forEach(function (n) {
+      var g = svgEl('g');
+      g.appendChild(svgEl('rect', { x: n.x - 56, y: n.y - 24, width: '112', height: '48', rx: '10', fill: '#FFFFFF', stroke: '#0D6847', 'stroke-width': '1.8' }));
+      var t1 = svgEl('text', { x: n.x, y: n.y - 4, 'text-anchor': 'middle', fill: '#161B19', 'font-size': '10.5', 'font-weight': '700' });
+      t1.textContent = n.label;
+      var t2 = svgEl('text', { x: n.x, y: n.y + 12, 'text-anchor': 'middle', fill: '#5A635E', 'font-size': '9.2', 'font-family': 'JetBrains Mono, monospace' });
+      t2.textContent = n.rps + ' · ' + n.err;
+      g.appendChild(t1);
+      g.appendChild(t2);
+      svg.appendChild(g);
+    });
+    return el('div', { className: 'ops-chart-wrap' }, [svg]);
+  }
+
+  function renderTracing(host, d, rf, rerender) {
+    var ctrl = getControls();
+    var trList = d.TRACING.traces;
+    var cur = trList[state.selectedTrace] || trList[0];
+    host.appendChild(kpiGrid([
+      { label: 'W3C Trace Coverage', value: '99.2%', delta: 'OTel Collector', sub: 'HTTP + NATS + AI' },
+      { label: 'Tail-Based Sampling', value: ctrl.tailSampling === false ? '100% Head' : '5% OK / 100% Lỗi', delta: 'Tiết kiệm -78%', sub: 'lọc PII tại gateway' },
+      { label: 'Trace đang chọn', value: cur.totalMs + 'ms', delta: cur.status, tone: cur.status === 'ERR' ? 'danger' : cur.status === 'SLOW' ? 'warn' : 'ok', sub: cur.spans.length + ' spans' },
+      { label: 'Continuous Profiling', value: '19 Hz eBPF', delta: 'Overhead < 1%', sub: 'Pyroscope / Parca' }
+    ]));
+    var picker = el('div', { className: 'ops-trace-list' });
+    trList.forEach(function (tr, idx) {
+      var b = el('button', { type: 'button', className: 'ops-trace-btn' + (idx === state.selectedTrace ? ' is-selected' : ''), text: tr.name + ' (' + tr.totalMs + 'ms · ' + tr.status + ')' });
+      b.addEventListener('click', function () { state.selectedTrace = idx; rerender(); });
+      picker.appendChild(b);
+    });
+    host.appendChild(card('Distributed Tracing Waterfall (OpenTelemetry)', 'Trace ID: ' + cur.traceId + ' — Chọn luồng bên dưới để xem từng span', [
+      picker,
+      waterfallBlock(cur.spans, cur.totalMs),
+      makeToggleRow('Bật Tail-Based Sampling tại OTel Collector', 'Chỉ lưu 5% truy vấn 200 OK bình thường, giữ 100% lỗi & p99 chậm.', ctrl.tailSampling !== false, function (v) { setControl('tailSampling', v, 'Tail-Based Sampling'); rerender(); })
+    ]));
+    var pRows = d.TRACING.profiles.map(function (p) {
+      return el('tr', null, [
+        el('td', { className: 'ops-mono', text: p.fn }),
+        el('td', null, [pill(p.svc, 'ok')]),
+        el('td', { className: 'ops-mono', text: p.cpu }),
+        el('td', { className: 'ops-mono', text: p.alloc }),
+        el('td', { text: p.sample })
+      ]);
+    });
+    host.appendChild(card('Top Hàm Nóng CPU / Memory (Continuous Profiling)', 'Tương quan trực tiếp span chậm với stack trace tầng kernel', [dataTable(['Hàm nóng', 'Dịch vụ', 'Tỷ trọng CPU', 'Cấp phát RAM', 'Nguồn lấy mẫu'], pRows)]));
+    return { headers: ['Service', 'Op', 'StartMs', 'DurMs', 'Status'], rows: cur.spans.map(function (s) { return [s.service, s.op, s.startMs, s.durMs, s.status]; }), raw: d.TRACING };
+  }
+
+  function renderRumSynthetic(host, d, rf, rerender) {
+    var resolved = readJson('wiki_ops_resolved_errs_v1', []);
+    if (!Array.isArray(resolved)) resolved = [];
+    var runBtn = el('button', { type: 'button', className: 'ops-btn ops-btn--primary', text: 'Chạy 8 Synthetic Probes ngay' });
+    runBtn.addEventListener('click', function () {
+      state.probeRunAt = 'Hoàn tất lúc ' + new Date().toLocaleTimeString('vi-VN') + ' — 8/8 vùng phản hồi HTTP 200';
+      addAudit('OPS_SYNTHETIC_RUN', state.probeRunAt);
+      toast('Kiểm thử đa vùng hoàn tất', state.probeRunAt);
+      rerender();
+    });
+    host.appendChild(kpiGrid([
+      { label: 'LCP (p75 toàn cục)', value: '1.68s', delta: 'Chuẩn < 2.5s', sub: 'Core Web Vitals' },
+      { label: 'INP (p75 toàn cục)', value: '94ms', delta: 'Chuẩn < 200ms', sub: 'Phản hồi tương tác' },
+      { label: 'CLS (Ổn định bố cục)', value: '0.02', delta: 'Chuẩn < 0.10', sub: 'Không giật layout' },
+      { label: 'Lỗi JS còn mở', value: String(d.RUM_SYNTHETIC.jsErrors.length - resolved.length), delta: resolved.length + ' đã xử lý', tone: resolved.length === d.RUM_SYNTHETIC.jsErrors.length ? 'ok' : 'warn', sub: state.probeRunAt }
+    ]));
+    var cwvRows = d.RUM_SYNTHETIC.cwvByEnv.map(function (c) {
+      return el('tr', null, [
+        el('td', { style: 'font-weight:700;', text: c.env }),
+        el('td', { className: 'ops-mono', text: c.lcp }),
+        el('td', { className: 'ops-mono', text: c.inp }),
+        el('td', { className: 'ops-mono', text: c.cls }),
+        el('td', { className: 'ops-mono', text: c.ttfb }),
+        el('td', null, [pill(c.pass, 'ok')])
+      ]);
+    });
+    var probeRows = d.RUM_SYNTHETIC.probes.map(function (p) {
+      return el('tr', null, [
+        el('td', { style: 'font-weight:600;', text: p.pop }),
+        el('td', { className: 'ops-mono', text: p.uptime }),
+        el('td', { className: 'ops-mono', text: p.p95 }),
+        el('td', { text: p.flow }),
+        el('td', null, [pill(p.status, p.status === 'Đạt' ? 'ok' : 'warn')])
+      ]);
+    });
+    host.appendChild(el('div', { className: 'ops-grid-2' }, [
+      card('RUM Core Web Vitals theo Thiết bị & Mạng', 'Liên kết trực tiếp session thật với backend trace', [dataTable(['Môi trường', 'LCP', 'INP', 'CLS', 'TTFB', 'Đạt chuẩn'], cwvRows)]),
+      card('8 Synthetic Probes Đa vùng (Kiểm tra chủ động)', state.probeRunAt, [dataTable(['Điểm đo', 'Uptime', 'p95', 'Kịch bản', 'Trạng thái'], probeRows)], runBtn)
+    ]));
+    var errRows = d.RUM_SYNTHETIC.jsErrors.map(function (er) {
+      var done = resolved.indexOf(er.id) !== -1;
+      var btn = el('button', { type: 'button', className: 'ops-btn ' + (done ? '' : 'ops-btn--primary'), text: done ? 'Đã xử lý' : 'Đánh dấu xử lý' });
+      btn.addEventListener('click', function () {
+        var next = done ? resolved.filter(function (x) { return x !== er.id; }) : resolved.concat([er.id]);
+        writeJson('wiki_ops_resolved_errs_v1', next);
+        addAudit('OPS_RUM_ERR_TOGGLE', er.id + '=' + (!done));
+        rerender();
+      });
+      return el('tr', null, [
+        el('td', { className: 'ops-mono', text: er.id }),
+        el('td', { className: 'ops-mono', text: er.sig }),
+        el('td', { className: 'ops-mono', text: er.page }),
+        el('td', { className: 'ops-mono', text: er.events + ' / ' + er.users }),
+        el('td', null, [pill(done ? 'Resolved' : er.sev, done ? 'ok' : er.sev === 'Cao' ? 'danger' : 'warn')]),
+        el('td', null, [btn])
+      ]);
+    });
+    host.appendChild(card('Nhóm Lỗi JavaScript Thực tế (Kiểu Sentry)', 'Theo dõi số lượt gặp & số người dùng ảnh hưởng', [dataTable(['Mã', 'Chữ ký lỗi', 'Trang', 'Lượt / User', 'Mức độ', 'Thao tác'], errRows)]));
+    return { headers: ['POP', 'Uptime', 'p95', 'Flow', 'Status'], rows: d.RUM_SYNTHETIC.probes.map(function (p) { return [p.pop, p.uptime, p.p95, p.flow, p.status]; }), raw: d.RUM_SYNTHETIC };
+  }
+
+  function renderSloIncidents(host, d, rf, rerender) {
+    var incState = readJson('wiki_ops_incidents_v1', {});
+    var sloNodes = d.SLO_INCIDENTS.slos.map(function (s) {
+      var fillCls = 'ops-budget-fill' + (s.budgetLeft < 40 ? ' ops-budget-fill--danger' : s.budgetLeft < 70 ? ' ops-budget-fill--warn' : '');
+      return el('div', { className: 'ops-bar-row' }, [
+        el('div', { className: 'ops-bar-meta' }, [
+          el('span', { text: s.name + ' (Mục tiêu ' + s.target + ' · Hiện tại ' + s.current + ')' }),
+          el('strong', { className: 'ops-mono', text: 'Budget: ' + s.budgetLeft + '% · Burn 1h ' + s.burn1h })
+        ]),
+        el('div', { className: 'ops-budget-track' }, [el('div', { className: fillCls, style: 'width:' + s.budgetLeft + '%' })])
+      ]);
+    });
+    host.appendChild(kpiGrid([
+      { label: 'SLO đạt chuẩn', value: '5 / 6', delta: '1 cảnh báo Burn', tone: 'warn', sub: 'Multi-Window SRE' },
+      { label: 'MTTR Trung bình', value: '19.2 phút', delta: '-34% so Q3', sub: 'SEV-1: 3 phút' },
+      { label: 'Ngân sách lỗi BR-06', value: '100%', delta: '0 vi phạm', sub: 'Duyệt 4 mắt' },
+      { label: 'Tổng sự cố 30 ngày', value: String(d.SLO_INCIDENTS.incidents.length), delta: '4 đã Resolved', sub: 'có Postmortem' }
+    ]));
+    host.appendChild(card('Google SRE Error Budget & Multi-Window Burn Rate', 'Cảnh báo theo tốc độ đốt ngân sách lỗi thay vì ngưỡng CPU tĩnh', [el('div', { className: 'ops-bar-list' }, sloNodes)]));
+    var incRows = d.SLO_INCIDENTS.incidents.map(function (inc) {
+      var st = incState[inc.id] || inc.status;
+      var btn = el('button', { type: 'button', className: 'ops-btn', text: st === 'Resolved' ? 'Mở lại' : st === 'Mitigated' ? 'Đánh dấu Resolved' : 'Chuyển Mitigated' });
+      btn.addEventListener('click', function () {
+        var next = st === 'Investigating' ? 'Mitigated' : st === 'Mitigated' ? 'Resolved' : 'Investigating';
+        incState[inc.id] = next;
+        writeJson('wiki_ops_incidents_v1', incState);
+        addAudit('OPS_INCIDENT_STATE', inc.id + '->' + next);
+        rerender();
+      });
+      return el('tr', null, [
+        el('td', { className: 'ops-mono', text: inc.id }),
+        el('td', null, [pill(inc.sev, inc.sev === 'SEV-1' ? 'danger' : inc.sev === 'SEV-2' ? 'warn' : 'muted')]),
+        el('td', { text: inc.title }),
+        el('td', { className: 'ops-mono', text: inc.mttr }),
+        el('td', { text: inc.cause }),
+        el('td', null, [pill(st, st === 'Resolved' ? 'ok' : st === 'Mitigated' ? 'warn' : 'danger')]),
+        el('td', null, [btn])
+      ]);
+    });
+    host.appendChild(card('Incident Command & Blameless Postmortem', 'Chuyển trạng thái xử lý sự cố và lưu lịch sử kiểm toán', [dataTable(['Mã', 'SEV', 'Sự cố', 'MTTR', 'Nguyên nhân gốc', 'Trạng thái', 'Điều phối'], incRows)]));
+    return { headers: ['ID', 'SEV', 'Title', 'MTTR', 'Cause', 'Status'], rows: d.SLO_INCIDENTS.incidents.map(function (i) { return [i.id, i.sev, i.title, i.mttr, i.cause, incState[i.id] || i.status]; }), raw: d.SLO_INCIDENTS };
+  }
+
+  function renderEbpfMap(host, d, rf, rerender) {
+    var isolated = readJson('wiki_ops_ebpf_isolated_v1', []);
+    if (!Array.isArray(isolated)) isolated = [];
+    host.appendChild(kpiGrid([
+      { label: 'Node eBPF đang gắn', value: '8 / 8', delta: 'Zero-Code', sub: 'Cilium / Pixie' },
+      { label: 'TCP Retransmit Rate', value: '0.42%', delta: 'Ổn định', sub: 'Trạm Cà Mau 3.8%' },
+      { label: 'Container bị cô lập', value: String(isolated.length), delta: 'Falco Runtime', tone: isolated.length ? 'danger' : 'ok', sub: 'lưu bền vững' },
+      { label: 'DNS nội bộ p99', value: '18ms', delta: 'Bình thường', sub: 'CoreDNS' }
+    ]));
+    host.appendChild(card('Sơ đồ Phụ thuộc Dịch vụ Tự động (RED Metrics từ eBPF)', 'Hiển thị lưu lượng RPS & tỷ lệ lỗi giữa 8 cụm dịch vụ cốt lõi', [dagMapSvg(d.EBPF_MAP.nodes, d.EBPF_MAP.edges, 'Bản đồ phụ thuộc dịch vụ eBPF')]));
+    var fRows = d.EBPF_MAP.falcoAlerts.map(function (fa) {
+      var isIso = isolated.indexOf(fa.id) !== -1;
+      var btn = el('button', { type: 'button', className: 'ops-btn ' + (isIso ? '' : 'ops-btn--danger'), text: isIso ? 'Khôi phục pod' : 'Cô lập pod' });
+      btn.addEventListener('click', function () {
+        var next = isIso ? isolated.filter(function (x) { return x !== fa.id; }) : isolated.concat([fa.id]);
+        writeJson('wiki_ops_ebpf_isolated_v1', next);
+        addAudit('OPS_EBPF_ISOLATE', fa.pod + '=' + (!isIso));
+        rerender();
+      });
+      return el('tr', null, [
+        el('td', { className: 'ops-mono', text: fa.id }),
+        el('td', { className: 'ops-mono', text: fa.pod }),
+        el('td', { className: 'ops-mono', text: fa.syscall }),
+        el('td', null, [pill(isIso ? 'Đã cô lập' : fa.sev, isIso ? 'muted' : fa.sev === 'Nghiêm trọng' || fa.sev === 'Cao' ? 'danger' : 'warn')]),
+        el('td', { text: fa.detail }),
+        el('td', null, [btn])
+      ]);
+    });
+    host.appendChild(card('Cảnh báo Runtime Syscall & Mạng Kernel (Falco)', 'Cô lập container nghi vấn chỉ bằng 1 chạm', [dataTable(['Mã', 'Pod / Node', 'Syscall / Tín hiệu', 'Mức độ', 'Chi tiết', 'Phản ứng'], fRows)]));
+    return { headers: ['ID', 'Pod', 'Syscall', 'Severity', 'Isolated'], rows: d.EBPF_MAP.falcoAlerts.map(function (f) { return [f.id, f.pod, f.syscall, f.sev, isolated.indexOf(f.id) !== -1]; }), raw: d.EBPF_MAP };
+  }
+
+  function renderAiDrift(host, d, rf, rerender) {
+    var ctrl = getControls();
+    var retrain = readJson('wiki_ops_ai_retrain_v1', []);
+    if (!Array.isArray(retrain)) retrain = [];
+    host.appendChild(kpiGrid([
+      { label: 'Groundedness (LLM-as-a-Judge)', value: '96.8%', delta: '+4.4% từ T7', sub: 'trên mẫu 500 trace/ngày' },
+      { label: 'Hallucination Rate', value: '2.6%', delta: '-2.2% từ T7', sub: 'ngưỡng SLO < 4%' },
+      { label: 'Prompt Injection chặn', value: fmtNum(31 * rf), delta: '0 lọt qua', sub: 'AI Firewall' },
+      { label: 'Lớp YOLOv12 xếp tái huấn luyện', value: String(retrain.length), delta: ctrl.aiModelFrozen ? 'Model ĐÃ ĐÓNG BĂNG' : 'Sẵn sàng', tone: ctrl.aiModelFrozen ? 'danger' : 'ok', sub: 'Khô vs Nước nổi' }
+    ]));
+    host.appendChild(el('div', { className: 'ops-grid-2' }, [
+      card('Xu hướng Groundedness (%) 6 tháng', 'Đánh giá bám nguồn tự động trên RAG sinh học ĐBSCL', [el('div', { className: 'ops-chart-wrap' }, [areaChartSvg(d.AI_DRIFT.months, d.AI_DRIFT.groundednessPct, '%', '#0D6847')])]),
+      card('Xu hướng Giảm Ảo giác Hallucination (%)', 'Mục tiêu giữ dưới 3.0% ở mọi chủ đề IPM', [el('div', { className: 'ops-chart-wrap' }, [areaChartSvg(d.AI_DRIFT.months, d.AI_DRIFT.hallucinationPct, '%', '#C94040')])])
+    ]));
+    host.appendChild(card('Kiểm soát Phiên bản Mô hình', 'Đóng băng tức thì nếu phát hiện suy giảm chất lượng', [
+      makeToggleRow('Đóng băng phiên bản ChatBot AI & YOLOv12 (Model Freeze)', 'Tạm dừng mọi rollout mô hình mới và chuyển về bản ổn định trước đó.', Boolean(ctrl.aiModelFrozen), function (v) { setControl('aiModelFrozen', v, 'Model Freeze'); rerender(); })
+    ]));
+    var drRows = d.AI_DRIFT.driftClasses.map(function (c) {
+      var queued = retrain.indexOf(c.cls) !== -1;
+      var btn = el('button', { type: 'button', className: 'ops-btn ' + (queued ? '' : 'ops-btn--primary'), text: queued ? 'Đã vào hàng đợi' : 'Đưa tái huấn luyện' });
+      btn.addEventListener('click', function () {
+        if (!queued) {
+          retrain.push(c.cls);
+          writeJson('wiki_ops_ai_retrain_v1', retrain);
+          addAudit('OPS_AI_RETRAIN_QUEUE', c.cls);
+          rerender();
+        }
+      });
+      return el('tr', null, [
+        el('td', { style: 'font-weight:600;', text: c.cls }),
+        el('td', { className: 'ops-mono', text: c.dryMap }),
+        el('td', { className: 'ops-mono', text: c.floodMap }),
+        el('td', { className: 'ops-mono', text: c.psi }),
+        el('td', null, [pill(c.state, c.state === 'Drift cao' ? 'danger' : c.state === 'Theo dõi' ? 'warn' : 'ok')]),
+        el('td', null, [btn])
+      ]);
+    });
+    var rtRows = d.AI_DRIFT.ragTraces.map(function (r) {
+      return el('tr', null, [
+        el('td', { className: 'ops-mono', text: r.id }),
+        el('td', { text: r.prompt }),
+        el('td', { className: 'ops-mono', text: String(r.chunks) }),
+        el('td', null, [pill(r.grounded, r.grounded === 'N/A' ? 'muted' : 'ok')]),
+        el('td', { className: 'ops-mono', text: r.lat }),
+        el('td', null, [pill(r.guard, r.guard.indexOf('Chặn') !== -1 ? 'danger' : r.guard === 'Sạch' ? 'ok' : 'warn')])
+      ]);
+    });
+    host.appendChild(card('YOLOv12 Data / Concept Drift (Mùa Khô vs Mùa Nước Nổi)', 'Chỉ số PSI >= 0.20 cảnh báo lệch phân phối ảnh thực địa', [dataTable(['Lớp loài', 'mAP Mùa Khô', 'mAP Nước Nổi', 'PSI', 'Trạng thái', 'MLOps'], drRows)]));
+    host.appendChild(card('Mẫu Truy vết RAG Production (Ẩn danh hóa)', 'Kiểm tra chunk truy hồi & AI Firewall', [dataTable(['Trace', 'Truy vấn', 'Chunks', 'Grounded', 'Latency', 'Guardrail'], rtRows)]));
+    return { headers: ['Class', 'DryMap', 'FloodMap', 'PSI', 'State'], rows: d.AI_DRIFT.driftClasses.map(function (c) { return [c.cls, c.dryMap, c.floodMap, c.psi, c.state]; }), raw: d.AI_DRIFT };
+  }
+
+  function renderDataLineage(host, d, rf, rerender) {
+    var verifyBtn = el('button', { type: 'button', className: 'ops-btn ops-btn--primary', text: 'Kiểm định Data Contract 5 Trụ cột' });
+    verifyBtn.addEventListener('click', function () {
+      var spLen = Array.isArray(window.WIKI_SPECIES) ? window.WIKI_SPECIES.length : 0;
+      var pvLen = Array.isArray(window.WIKI_PROVINCES) ? window.WIKI_PROVINCES.length : 0;
+      state.lineageMsg = 'Data Contract PASS: ' + spLen + ' loài hợp lệ Darwin Core · ' + pvLen + '/13 tỉnh đủ unit2026 · 0 lỗi đứt gãy OpenLineage.';
+      addAudit('OPS_DATA_CONTRACT_CHECK', state.lineageMsg);
+      toast('Hoàn tất kiểm định Data Contract', state.lineageMsg);
+      rerender();
+    });
+    host.appendChild(kpiGrid([
+      { label: 'Freshness SLA', value: '99.4%', delta: '2p trễ TB', sub: 'trên 8 pipeline' },
+      { label: 'Volume Anomaly', value: '1 cảnh báo', delta: 'Edge +18.4%', tone: 'warn', sub: 'Mùa cao điểm' },
+      { label: 'Schema Drift', value: '1 bảng', delta: 'globi_edges', tone: 'warn', sub: 'chờ duyệt migration' },
+      { label: 'Tỷ lệ Null TB', value: '0.24%', delta: 'Đạt chuẩn < 1%', sub: 'toàn kho triệu+' }
+    ]));
+    if (state.lineageMsg) host.appendChild(el('div', { className: 'ops-status-banner', role: 'status', text: state.lineageMsg }));
+    host.appendChild(card('Phả hệ Dữ liệu DAG (OpenLineage)', 'Từ thiết bị thực địa ĐBSCL tới GBIF DwC-A & Parquet/HuggingFace', [dagMapSvg(d.DATA_LINEAGE.nodes, d.DATA_LINEAGE.edges, 'Phả hệ dữ liệu OpenLineage')], verifyBtn));
+    var rows = d.DATA_LINEAGE.pillars.map(function (p) {
+      return el('tr', null, [
+        el('td', { className: 'ops-mono', text: p.ds }),
+        el('td', { text: p.freshness }),
+        el('td', { className: 'ops-mono', text: p.volume }),
+        el('td', null, [pill(p.schema, p.schema === 'Ổn định' ? 'ok' : 'warn')]),
+        el('td', { className: 'ops-mono', text: p.nullPct }),
+        el('td', null, [pill(p.lineage, p.lineage === 'Hợp lệ' ? 'ok' : 'warn')])
+      ]);
+    });
+    host.appendChild(card('Bảng Giám sát 5 Trụ cột Data Observability', 'Freshness · Volume · Schema · Distribution (Null%) · Lineage', [dataTable(['Dataset / Bảng', 'Freshness', 'Biến động Volume', 'Schema', 'Null %', 'Lineage'], rows)]));
+    return { headers: ['Dataset', 'Freshness', 'Volume', 'Schema', 'NullPct', 'Lineage'], rows: d.DATA_LINEAGE.pillars.map(function (p) { return [p.ds, p.freshness, p.volume, p.schema, p.nullPct, p.lineage]; }), raw: d.DATA_LINEAGE };
+  }
+
+  function renderSiemMitre(host, d, rf, rerender) {
+    var contained = readJson('wiki_ops_siem_contained_v1', []);
+    if (!Array.isArray(contained)) contained = [];
+    host.appendChild(kpiGrid([
+      { label: 'Sự kiện SIEM 24h', value: fmtNum(331 * rf), delta: 'ATT&CK + ATLAS', sub: 'đã tương quan chéo' },
+      { label: 'Cảnh báo AI ATLAS', value: fmtNum(35 * rf), delta: '31 Prompt Injection', tone: 'danger', sub: '0 lọt vào dữ liệu' },
+      { label: 'UEBA đã cô lập', value: String(contained.length), delta: 'Playbook tự động', sub: 'Human + 12 SYSTEM' },
+      { label: 'Canary Honeytrap', value: 'AN TOÀN', delta: '0 lượt chạm', sub: '3 bẫy mồi nội bộ' }
+    ]));
+    var grid = el('div', { className: 'ops-mitre-grid' });
+    d.SIEM_MITRE.tactics.forEach(function (t) {
+      grid.appendChild(el('article', { className: 'ops-mitre-cell' + (t.level === 'high' ? ' ops-mitre-cell--high' : '') }, [
+        el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:6px;' }, [
+          pill(t.framework + ' · ' + t.id, t.framework === 'ATLAS' ? 'danger' : 'muted'),
+          el('strong', { className: 'ops-mono', text: String(t.count) })
+        ]),
+        el('h3', { text: t.name }),
+        el('p', { text: t.level === 'high' ? 'Mức độ cao — giám sát chặt' : t.level === 'medium' ? 'Mức độ trung bình' : 'Mức độ thấp' })
+      ]));
+    });
+    host.appendChild(card('Ma trận Mối đe dọa Kép MITRE ATT&CK & MITRE ATLAS', 'Bao phủ cả tấn công API/hạ tầng truyền thống lẫn tấn công AI', [grid]));
+    var uRows = d.SIEM_MITRE.ueba.map(function (u) {
+      var isC = contained.indexOf(u.id) !== -1;
+      var btn = el('button', { type: 'button', className: 'ops-btn ' + (isC ? '' : 'ops-btn--danger'), disabled: u.kind === 'HONEYTRAP', text: u.kind === 'HONEYTRAP' ? 'Đang gài bẫy' : isC ? 'Đã cô lập' : 'Chạy Playbook' });
+      if (u.kind !== 'HONEYTRAP') {
+        btn.addEventListener('click', function () {
+          var next = isC ? contained.filter(function (x) { return x !== u.id; }) : contained.concat([u.id]);
+          writeJson('wiki_ops_siem_contained_v1', next);
+          addAudit('OPS_SIEM_CONTAIN', u.id + ' actor=' + u.actor);
+          rerender();
+        });
+      }
+      return el('tr', null, [
+        el('td', { className: 'ops-mono', text: u.id }),
+        el('td', { className: 'ops-mono', text: u.actor }),
+        el('td', null, [pill(u.kind, u.kind === 'SYSTEM' ? 'muted' : u.kind === 'HONEYTRAP' ? 'ok' : 'warn')]),
+        el('td', { text: u.anomaly }),
+        el('td', { className: 'ops-mono', text: u.tactic }),
+        el('td', null, [pill(isC ? 'Đã xử lý' : String(u.risk), isC ? 'ok' : u.risk >= 80 ? 'danger' : 'muted')]),
+        el('td', null, [btn])
+      ]);
+    });
+    host.appendChild(card('UEBA — Bất thường Hành vi Người dùng & 12 SYSTEM Agents', 'Tự động phát hiện lệch chuẩn của dịch vụ AI/ETL/Jetson', [dataTable(['Mã', 'Actor', 'Loại', 'Dấu hiệu bất thường', 'Chiến thuật', 'Risk', 'Phản ứng'], uRows)]));
+    return { headers: ['ID', 'Actor', 'Kind', 'Anomaly', 'Tactic', 'Risk', 'Contained'], rows: d.SIEM_MITRE.ueba.map(function (u) { return [u.id, u.actor, u.kind, u.anomaly, u.tactic, u.risk, contained.indexOf(u.id) !== -1]; }), raw: d.SIEM_MITRE };
+  }
+
+  function renderSbomDr(host, d, rf, rerender) {
+    var patched = readJson('wiki_ops_cve_patched_v1', []);
+    if (!Array.isArray(patched)) patched = [];
+    var rotated = readJson('wiki_ops_certs_rotated_v1', []);
+    if (!Array.isArray(rotated)) rotated = [];
+    var drBtn = el('button', { type: 'button', className: 'ops-btn ops-btn--primary', text: 'Diễn tập DR Failover ngay' });
+    drBtn.addEventListener('click', function () {
+      state.drDrillMsg = 'Diễn tập DR hoàn tất lúc ' + new Date().toLocaleTimeString('vi-VN') + ' — 5/5 dịch vụ đạt RTO mục tiêu (PG16: 8.4p, AuditLog: 4.2p).';
+      addAudit('OPS_DR_FAILOVER_DRILL', state.drDrillMsg);
+      toast('DR Failover Drill ĐẠT', state.drDrillMsg);
+      rerender();
+    });
+    host.appendChild(kpiGrid([
+      { label: 'Lỗ hổng CVE còn mở', value: String(d.SBOM_DR.cves.length - patched.length), delta: patched.length + ' đã vá', tone: patched.length === d.SBOM_DR.cves.length ? 'ok' : 'danger', sub: 'CycloneDX SBOM' },
+      { label: 'Chứng chỉ sắp hết hạn', value: String(d.SBOM_DR.certs.filter(function (c) { return c.daysLeft <= 30 && rotated.indexOf(c.name) === -1; }).length), delta: '<= 30 ngày', tone: 'warn', sub: 'TLS / mTLS Edge' },
+      { label: 'RPO / RTO PG16', value: '2.1p / 8.4p', delta: 'Đạt SLA 5p/15p', sub: 'Primary + Replica' },
+      { label: 'AuditLog RPO', value: '0 giây', delta: 'Đồng bộ kép', sub: 'Hash-Chain bất biến' }
+    ]));
+    if (state.drDrillMsg) host.appendChild(el('div', { className: 'ops-status-banner', role: 'status', text: state.drDrillMsg }));
+    var cveRows = d.SBOM_DR.cves.map(function (cv) {
+      var isP = patched.indexOf(cv.id) !== -1;
+      var btn = el('button', { type: 'button', className: 'ops-btn ' + (isP ? '' : 'ops-btn--primary'), text: isP ? 'Đã vá' : 'Đánh dấu đã vá' });
+      btn.addEventListener('click', function () {
+        var next = isP ? patched.filter(function (x) { return x !== cv.id; }) : patched.concat([cv.id]);
+        writeJson('wiki_ops_cve_patched_v1', next);
+        addAudit('OPS_CVE_PATCH', cv.id + '=' + (!isP));
+        rerender();
+      });
+      return el('tr', null, [
+        el('td', { className: 'ops-mono', text: cv.id }),
+        el('td', { className: 'ops-mono', text: cv.pkg }),
+        el('td', null, [pill(isP ? 'Đã vá' : cv.sev + ' (' + cv.score + ')', isP ? 'ok' : cv.sev === 'Nghiêm trọng' || cv.sev === 'Cao' ? 'danger' : 'warn')]),
+        el('td', { text: cv.area }),
+        el('td', { text: cv.fix }),
+        el('td', null, [btn])
+      ]);
+    });
+    var certRows = d.SBOM_DR.certs.map(function (ct) {
+      var isR = rotated.indexOf(ct.name) !== -1;
+      var days = isR ? 365 : ct.daysLeft;
+      var btn = el('button', { type: 'button', className: 'ops-btn', text: isR ? 'Đã xoay (+365d)' : 'Xoay vòng khóa' });
+      btn.addEventListener('click', function () {
+        if (!isR) {
+          rotated.push(ct.name);
+          writeJson('wiki_ops_certs_rotated_v1', rotated);
+          addAudit('OPS_CERT_ROTATE', ct.name);
+          rerender();
+        }
+      });
+      return el('tr', null, [
+        el('td', { className: 'ops-mono', text: ct.name }),
+        el('td', { text: ct.issuer }),
+        el('td', null, [pill(days + ' ngày', days <= 30 ? 'danger' : 'ok')]),
+        el('td', null, [btn])
+      ]);
+    });
+    var drRows = d.SBOM_DR.drServices.map(function (s) {
+      return el('tr', null, [
+        el('td', { style: 'font-weight:600;', text: s.svc }),
+        el('td', { className: 'ops-mono', text: s.rpoTarget + ' / ' + s.rpoActual }),
+        el('td', { className: 'ops-mono', text: s.rtoTarget + ' / ' + s.rtoActual }),
+        el('td', null, [pill('Đạt Drill', 'ok')])
+      ]);
+    });
+    host.appendChild(card('Quản trị Lỗ hổng Chuỗi cung ứng (SBOM / CVE)', 'Ưu tiên xử lý lỗ hổng Nghiêm trọng/Cao theo chuẩn CycloneDX', [dataTable(['CVE', 'Gói thành phần', 'CVSS', 'Phạm vi', 'Khuyến nghị vá', 'Thao tác'], cveRows)]));
+    host.appendChild(el('div', { className: 'ops-grid-2' }, [
+      card('Vòng đời Chứng chỉ TLS & mTLS Jetson Edge', 'Xoay vòng chủ động trước mốc 30 ngày', [dataTable(['Chứng chỉ', 'Issuer', 'Còn hạn', 'Thao tác'], certRows)]),
+      card('Diễn tập Khôi phục Thảm họa (DR RPO / RTO)', 'Đảm bảo mục tiêu khôi phục khi sập server .100', [dataTable(['Dịch vụ', 'RPO (Mục tiêu/Thực)', 'RTO (Mục tiêu/Thực)', 'Kết quả'], drRows)], drBtn)
+    ]));
+    return { headers: ['CVE', 'Package', 'Severity', 'Area', 'Patched'], rows: d.SBOM_DR.cves.map(function (c) { return [c.id, c.pkg, c.sev, c.area, patched.indexOf(c.id) !== -1]; }), raw: d.SBOM_DR };
+  }
+
   function renderWarroom(host, d, rf, rerender) {
     var ctrl = getControls();
     var revoked = readJson(REVOKED_KEY, []);
@@ -903,7 +1331,7 @@
     var threat = ctrl.globalLockdown ? 'KHÓA TOÀN CỤC' : ctrl.emergencyReadOnly ? 'CHỈ ĐỌC KHẨN CẤP' : 'THẤP · ỔN ĐỊNH';
     host.appendChild(kpiGrid([
       { label: 'Mức đe dọa toàn cục', value: threat, delta: '5/5 Plane ONLINE', tone: ctrl.globalLockdown ? 'danger' : 'ok', sub: 'Độc quyền Viện trưởng' },
-      { label: 'Phòng giám sát mở', value: '12 / 12', delta: 'Ẩn với user thường', sub: 'P166–P177' },
+      { label: 'Phòng giám sát mở', value: d.NAV_ROOMS.length + ' / ' + d.NAV_ROOMS.length, delta: 'Ẩn với user thường', sub: 'P166–P185' },
       { label: 'Phiên bị thu hồi', value: String(Array.isArray(revoked) ? revoked.length : 0), delta: 'Zero-Trust', sub: 'lưu AuditLog' },
       { label: 'IP đang chặn WAF', value: String(Array.isArray(ipRules.blocked) ? ipRules.blocked.length : 0), delta: 'Bảo vệ chủ động', sub: 'CIDR/ASN' }
     ]));
@@ -926,7 +1354,7 @@
         el('p', { text: room.summary })
       ]));
     });
-    host.appendChild(card('Chỉ huy Hợp nhất 12 Phòng Giám sát Nội bộ', 'Chuyển nhanh sang từng phòng nghiệp vụ', [roomGrid]));
+    host.appendChild(card('Chỉ huy Hợp nhất ' + d.NAV_ROOMS.length + ' Phòng Giám sát Nội bộ', 'Chuyển nhanh sang từng phòng nghiệp vụ (chuẩn Observability 2.0)', [roomGrid]));
     return {
       headers: ['Code', 'Title', 'MinRole', 'Href'],
       rows: d.NAV_ROOMS.map(function (r) { return [r.code, r.title, r.minRole, r.href]; }),
@@ -946,7 +1374,15 @@
     dbScale: renderDbScale,
     finops: renderFinops,
     compliance: renderCompliance,
-    warroom: renderWarroom
+    warroom: renderWarroom,
+    tracing: renderTracing,
+    rumSynthetic: renderRumSynthetic,
+    sloIncidents: renderSloIncidents,
+    ebpfMap: renderEbpfMap,
+    aiDrift: renderAiDrift,
+    dataLineage: renderDataLineage,
+    siemMitre: renderSiemMitre,
+    sbomDr: renderSbomDr
   };
 
   function mount() {

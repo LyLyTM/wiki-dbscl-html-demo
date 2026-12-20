@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>AI/LLM Groundedness, RAG Tracing & YOLOv12 Model Drift · Nội bộ Quản lý · Biosphere Wiki ĐBSCL</title>
+  <script>
+    (function () {
+      try {
+        var r = document.documentElement;
+        var sz = localStorage.getItem('kb-text-size');
+        if (sz === '100' || sz === '112' || sz === '125') r.dataset.kbTextSize = sz;
+        var lg = localStorage.getItem('kb-lang');
+        if (lg === 'vi' || lg === 'en') r.setAttribute('lang', lg);
+        var pr = localStorage.getItem('wiki_theme_preset');
+        if (pr) r.dataset.themePreset = pr;
+        var ct = localStorage.getItem('wiki_a11y_contrast');
+        if (ct) r.dataset.a11yContrast = ct;
+        var mt = localStorage.getItem('wiki_a11y_motion');
+        if (mt) r.dataset.a11yMotion = mt;
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../css/fluid.css">
+  <link rel="stylesheet" href="../assets/styles/5dcc1a66.css">
+  <link rel="stylesheet" href="../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="../css/stitch-bridge.css">
+  <link rel="stylesheet" href="../css/ops-monitor.css">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .glass-nav { background-color: color-mix(in srgb, #FAF6ED 92%, transparent); backdrop-filter: blur(12px); }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+  <a href="#main-content" class="skip skip-link">Bỏ qua đến nội dung chính</a>
+
+  <header class="sticky top-0 z-30 glass-nav border-b border-outline">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 h-[68px] flex items-center justify-between gap-4">
+      <a href="../index.html" class="flex items-center gap-2 shrink-0 rounded">
+        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
+        <span class="font-body font-semibold text-sm sm:text-base text-on-surface">Biosphere Wiki ĐBSCL</span>
+      </a>
+      <nav aria-label="Điều hướng quản trị nội bộ" class="hidden lg:flex items-center gap-5">
+        <a href="portal.html" class="text-sm text-on-surface-muted hover:text-on-surface">Quản trị</a>
+        <a href="ops-command-analytics.html" class="text-sm text-on-surface-muted hover:text-on-surface">Điều hành BI</a>
+        <a href="ops-distributed-tracing.html" class="text-sm text-on-surface-muted hover:text-on-surface">Tracing</a>
+        <a href="ops-siem-mitre-ueba.html" class="text-sm text-on-surface-muted hover:text-on-surface">SIEM/MITRE</a>
+        <a href="system-status.html" class="text-sm text-on-surface-muted hover:text-on-surface">Hạ tầng</a>
+      </nav>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" data-open-cmd class="hidden md:inline-flex items-center gap-2 px-3 min-h-[40px] rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+          <span class="text-xs">Tìm kiếm</span>
+          <kbd class="ds-kbd">Ctrl K</kbd>
+        </button>
+        <a href="portal.html" class="inline-flex items-center justify-center px-3 min-h-[40px] rounded bg-primary text-on-primary text-sm hover:bg-primary-strong">Console</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1" class="flex-1 pb-12">
+    <div id="ops-console-root" data-ops-view="aiDrift" data-ops-code="P182"></div>
+  </main>
+
+  <footer class="border-t border-outline bg-surface-card/60">
+    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 py-5 flex flex-wrap items-center justify-between gap-3 text-xs text-on-surface-muted">
+      <span>P182 · Khu vực giám sát nội bộ chuẩn Observability 2.0 (Zero-Load RBAC)</span>
+      <span>Dữ liệu mô phỏng ẩn danh hóa theo Nghị định 13/2023/NĐ-CP &amp; GDPR</span>
+    </div>
+  </footer>
+
+  <script src="../js/roles.js"></script>
+  <script src="../js/manifest.js"></script>
+  <script src="../js/data.js"></script>
+  <script src="../js/scale-engine.js"></script>
+  <script src="../js/wiki-store.js"></script>
+  <script src="../js/ops-data.js"></script>
+  <script src="../js/ops-console.js"></script>
+  <script src="../js/rbac-shell.js"></script>
+</body></html>
