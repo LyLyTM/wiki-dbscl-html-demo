@@ -154,7 +154,6 @@ globalThis.tailwind.config = {
     </div>
   </div>
 </section>
-<script>(function(){var DB={"DBSCL-HB-0148":{n:"Sen hồng",l:"Nelumbo nucifera",w:"Trần Thị Bé Ba",d:"08/2026",s:"Đồng Tháp — đầm sen, lưu tại Herbarium CTU, tủ H-14"},"DBSCL-IN-0042":{n:"Rầy nâu",l:"Nilaparvata lugens",w:"Nguyễn Minh Khoa",d:"02/2026",s:"An Giang — ruộng lúa, lưu tại Phòng Côn trùng, khay 07"}};document.getElementById('qr-form').addEventListener('submit',function(e){e.preventDefault();var v=document.getElementById('qr-code').value.trim().toUpperCase(),r=document.getElementById('qr-result'),h=DB[v];r.innerHTML=h?'<div class="rounded border border-primary bg-surface px-md py-md"><p class="font-body text-body-md text-on-surface"><strong>'+h.n+'</strong> · <em>'+h.l+'</em></p><p class="mt-xs font-body text-body-md text-on-surface-muted">Người thu: '+h.w+' · Ngày thu: '+h.d+'<br>'+h.s+'</p></div>':'<p class="rounded border border-error bg-surface px-md py-md font-body text-body-md text-on-surface"><strong>Không thấy mẫu này.</strong> Kiểm tra lại tiền tố HB (tiêu bản cây) hay IN (côn trùng).</p>';});})();</script>
 
 <section class="w-full max-w-[min(1440px,96vw)] mx-auto px-xl mt-3xl">
   <h2 class="font-headline text-headline-md text-on-surface mb-lg">Trang liên quan</h2>
@@ -231,6 +230,7 @@ globalThis.tailwind.config = {
   <script src="../js/data.js"></script>
   <script src="../js/scale-engine.js"></script>
   <script src="../js/roles.js"></script>
+  <script src="../js/wiki-store.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>
   <script src="../js/admin-interactive.js"></script>

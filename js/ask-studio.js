@@ -1,7 +1,7 @@
 // =========================================================================
 // ASK STUDIO — Trung tâm ChatBot (Chat AI + Nhận diện Ảnh/Video AI) & Diễn đàn
 // Tích hợp RAG có trích dẫn [1][2] (BR-02, BR-28), Chụp ảnh / Quay & Tải Video
-// kèm trích xuất khung hình Keyframes (Zero Base64) và Diễn đàn Cộng đồng ĐBSCL.
+// kèm trích xuất khung hình Keyframes và Diễn đàn Cộng đồng ĐBSCL (0 innerHTML).
 // =========================================================================
 (function () {
   'use strict';
@@ -43,12 +43,48 @@
     return document.getElementById(id);
   }
 
-  function escapeHtml(str) {
-    return String(str || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+  function domEl(tag, props, children) {
+    if (window.WIKI_DOM && typeof window.WIKI_DOM.el === 'function') {
+      return window.WIKI_DOM.el(tag, props, children);
+    }
+    var node = document.createElement(tag);
+    if (props) {
+      Object.keys(props).forEach(function (k) {
+        if (k.toLowerCase().indexOf('html') !== -1) return;
+        var v = props[k];
+        if (v === undefined || v === null) return;
+        if (k === 'className') node.className = v;
+        else if (k === 'textContent') node.textContent = v;
+        else if (k === 'dataset' && typeof v === 'object') {
+          Object.keys(v).forEach(function (dk) { node.dataset[dk] = String(v[dk]); });
+        } else if (k.indexOf('on') === 0 && typeof v === 'function') {
+          node.addEventListener(k.slice(2).toLowerCase(), v);
+        } else if (k === 'href' || k === 'src') {
+          node.setAttribute(k, sanitizeUrl(v, true));
+        } else if (k in node) {
+          node[k] = v;
+        } else {
+          node.setAttribute(k, String(v));
+        }
+      });
+    }
+    if (children !== undefined && children !== null) {
+      (Array.isArray(children) ? children : [children]).forEach(function (c) {
+        if (c === undefined || c === null || c === false) return;
+        if (typeof c === 'string' || typeof c === 'number') node.appendChild(document.createTextNode(String(c)));
+        else if (c.nodeType) node.appendChild(c);
+      });
+    }
+    return node;
+  }
+
+  function domClear(node) {
+    if (!node) return;
+    if (window.WIKI_DOM && typeof window.WIKI_DOM.clear === 'function') {
+      window.WIKI_DOM.clear(node);
+      return;
+    }
+    while (node.firstChild) node.removeChild(node.firstChild);
   }
 
   function sanitizeUrl(url, allowBlob) {
@@ -580,11 +616,11 @@
       title.className = 'ask-thread-title';
       title.textContent = th.title;
 
-      var delBtn = document.createElement('button');
-      delBtn.type = 'button';
-      delBtn.className = 'ask-thread-del';
-      delBtn.setAttribute('aria-label', 'Xóa cuộc trò chuyện ' + th.title);
-      delBtn.innerHTML = '<span class="material-symbols-outlined text-[15px]" aria-hidden="true">close</span>';
+      var delBtn = domEl('button', {
+        type: 'button',
+        className: 'ask-thread-del',
+        ariaLabel: 'Xóa cuộc trò chuyện ' + th.title
+      }, domEl('span', { className: 'material-symbols-outlined text-[15px]', ariaHidden: 'true', textContent: 'close' }));
       delBtn.addEventListener('click', function (e) {
         e.stopPropagation();
         threads = threads.filter(function (x) { return x.id !== th.id; });
@@ -610,36 +646,33 @@
     });
   }
 
-  function renderMediaBlock(att) {
-    if (!att) return '';
+  function renderMediaBlockNode(att) {
+    if (!att) return null;
     if (!att.url) {
-      return '<div class="px-sm py-xs rounded bg-surface border border-outline font-mono text-mono-sm text-on-surface-muted flex items-center gap-xs">' +
-        '<span class="material-symbols-outlined text-[15px]" aria-hidden="true">attach_file</span>' +
-        '<span>Đã đính kèm tệp phiên trước: ' + escapeHtml(att.name) + ' (' + escapeHtml(att.meta || '') + ')</span></div>';
+      return domEl('div', { className: 'px-sm py-xs rounded bg-surface border border-outline font-mono text-mono-sm text-on-surface-muted flex items-center gap-xs' }, [
+        domEl('span', { className: 'material-symbols-outlined text-[15px]', ariaHidden: 'true', textContent: 'attach_file' }),
+        domEl('span', { textContent: 'Đã đính kèm tệp phiên trước: ' + att.name + ' (' + (att.meta || '') + ')' })
+      ]);
     }
     var safeMediaUrl = sanitizeUrl(att.url, true);
-    var html = '<div class="ask-media-preview">';
+    var previewKids = [];
     if (att.kind === 'video') {
-      html += '<video src="' + escapeHtml(safeMediaUrl) + '" controls playsinline preload="metadata"></video>';
+      var vid = domEl('video', { src: safeMediaUrl, controls: true, playsInline: true, preload: 'metadata' });
+      previewKids.push(vid);
     } else {
-      html += '<img src="' + escapeHtml(safeMediaUrl) + '" alt="' + escapeHtml(att.name) + '">';
+      previewKids.push(domEl('img', { src: safeMediaUrl, alt: att.name }));
     }
     var kindLabel = (att.kind === 'video' || att.kind === 'video-sim') ? '[Video] ' : '[Ảnh] ';
-    html += '<div class="font-mono text-mono-sm text-on-surface-muted">' +
-      escapeHtml(kindLabel + att.name + ' · ' + (att.meta || '')) +
-      '</div>';
+    previewKids.push(domEl('div', { className: 'font-mono text-mono-sm text-on-surface-muted', textContent: kindLabel + att.name + ' · ' + (att.meta || '') }));
     if (Array.isArray(att.keyframes) && att.keyframes.length) {
-      html += '<div class="ask-keyframes-strip">' +
-        att.keyframes.map(function (kf) {
-          return '<div class="ask-keyframe-item">' +
-            '<img src="' + escapeHtml(sanitizeUrl(kf.url, true)) + '" alt="Khung hình ' + escapeHtml(kf.timeLabel) + '">' +
-            '<span>' + escapeHtml(kf.timeLabel + ' · ' + kf.score) + '</span>' +
-            '</div>';
-        }).join('') +
-        '</div>';
+      previewKids.push(domEl('div', { className: 'ask-keyframes-strip' }, att.keyframes.map(function (kf) {
+        return domEl('div', { className: 'ask-keyframe-item' }, [
+          domEl('img', { src: sanitizeUrl(kf.url, true), alt: 'Khung hình ' + kf.timeLabel }),
+          domEl('span', { textContent: kf.timeLabel + ' · ' + kf.score })
+        ]);
+      })));
     }
-    html += '</div>';
-    return html;
+    return domEl('div', { className: 'ask-media-preview' }, previewKids);
   }
 
   function renderMessages() {
@@ -661,102 +694,111 @@
       var wrap = document.createElement('article');
       if (msg.role === 'user') {
         wrap.className = 'ask-msg ask-msg--user';
-        wrap.innerHTML =
-          '<div class="ask-user-bubble">' +
-          renderMediaBlock(msg.attachment) +
-          (msg.text ? '<div class="font-body text-body-lg text-on-surface whitespace-pre-wrap">' + escapeHtml(msg.text) + '</div>' : '') +
-          '<span class="font-mono text-mono-sm text-on-surface-muted self-end">' + escapeHtml(msg.time || '') + '</span>' +
-          '</div>';
+        var bubbleKids = [];
+        var mediaNode = renderMediaBlockNode(msg.attachment);
+        if (mediaNode) bubbleKids.push(mediaNode);
+        if (msg.text) {
+          bubbleKids.push(domEl('div', { className: 'font-body text-body-lg text-on-surface whitespace-pre-wrap', textContent: msg.text }));
+        }
+        bubbleKids.push(domEl('span', { className: 'font-mono text-mono-sm text-on-surface-muted self-end', textContent: msg.time || '' }));
+        wrap.appendChild(domEl('div', { className: 'ask-user-bubble' }, bubbleKids));
       } else {
         wrap.className = 'ask-msg ask-msg--ai';
         var modelLabel = msg.modelId === 'yolo-vision'
           ? 'YOLOv12 Vision & Video'
           : (msg.modelId === 'ipm-advisor' ? 'Cố vấn IPM Đồng ruộng' : 'Biosphere RAG + DOI');
 
-        var visionHtml = '';
+        var bodyKids = [
+          domEl('div', { className: 'flex flex-wrap items-center gap-xs' }, [
+            domEl('strong', { className: 'font-body text-label-lg text-on-surface', textContent: 'Chat AI' }),
+            domEl('span', { className: 'px-xs py-0.5 rounded bg-primary/10 text-primary-strong font-mono text-mono-sm', textContent: modelLabel }),
+            domEl('span', { className: 'font-mono text-mono-sm text-on-surface-muted', textContent: msg.time || '' })
+          ])
+        ];
+
         if (msg.vision) {
-          visionHtml =
-            '<div class="ask-vision-card">' +
-            '<div class="flex flex-col gap-0.5 min-w-0">' +
-            '<span class="font-mono text-mono-sm text-primary-strong">' + escapeHtml(msg.vision.modeLabel) + '</span>' +
-            '<div class="font-body text-title-md text-on-surface">' + escapeHtml(msg.vision.name) +
-            ' <em class="font-headline font-normal text-on-surface-muted">(' + escapeHtml(msg.vision.latin) + ')</em></div>' +
-            '</div>' +
-            '<div class="flex items-center gap-sm shrink-0">' +
-            '<span class="px-sm py-xs rounded-full bg-primary text-on-primary font-mono text-mono-sm">' + escapeHtml(msg.vision.confidence) + '</span>' +
-            '<a href="species.html?id=' + encodeURIComponent(msg.vision.slug || 'ray-nau') + '" class="font-body text-label-sm font-medium text-primary-strong underline">Mở hồ sơ →</a>' +
-            '</div>' +
-            '</div>';
+          bodyKids.push(domEl('div', { className: 'ask-vision-card' }, [
+            domEl('div', { className: 'flex flex-col gap-0.5 min-w-0' }, [
+              domEl('span', { className: 'font-mono text-mono-sm text-primary-strong', textContent: msg.vision.modeLabel }),
+              domEl('div', { className: 'font-body text-title-md text-on-surface' }, [
+                msg.vision.name + ' ',
+                domEl('em', { className: 'font-headline font-normal text-on-surface-muted', textContent: '(' + msg.vision.latin + ')' })
+              ])
+            ]),
+            domEl('div', { className: 'flex items-center gap-sm shrink-0' }, [
+              domEl('span', { className: 'px-sm py-xs rounded-full bg-primary text-on-primary font-mono text-mono-sm', textContent: msg.vision.confidence }),
+              domEl('a', { href: 'species.html?id=' + encodeURIComponent(msg.vision.slug || 'ray-nau'), className: 'font-body text-label-sm font-medium text-primary-strong underline', textContent: 'Mở hồ sơ →' })
+            ])
+          ]));
         }
 
-        var proseHtml = (msg.paragraphs || []).map(function (p, pIdx) {
-          var citeSup = (pIdx === 0 && msg.citations && msg.citations[0])
-            ? ' <a href="' + escapeHtml(sanitizeUrl(msg.citations[0].url, false)) + '" class="font-mono text-mono-sm text-primary-strong underline">[1]</a>'
-            : (pIdx === 1 && msg.citations && msg.citations[1]
-              ? ' <a href="' + escapeHtml(sanitizeUrl(msg.citations[1].url, false)) + '" class="font-mono text-mono-sm text-primary-strong underline">[2]</a>'
-              : '');
-          return '<p>' + escapeHtml(p) + citeSup + '</p>';
-        }).join('');
+        var proseBox = domEl('div', { className: 'ask-ai-prose' });
+        (msg.paragraphs || []).forEach(function (p, pIdx) {
+          var pChildren = [String(p || '')];
+          if (pIdx === 0 && msg.citations && msg.citations[0]) {
+            pChildren.push(' ');
+            pChildren.push(domEl('a', { href: sanitizeUrl(msg.citations[0].url, false), className: 'font-mono text-mono-sm text-primary-strong underline', textContent: '[1]' }));
+          } else if (pIdx === 1 && msg.citations && msg.citations[1]) {
+            pChildren.push(' ');
+            pChildren.push(domEl('a', { href: sanitizeUrl(msg.citations[1].url, false), className: 'font-mono text-mono-sm text-primary-strong underline', textContent: '[2]' }));
+          }
+          proseBox.appendChild(domEl('p', null, pChildren));
+        });
+        bodyKids.push(proseBox);
 
-        var citesHtml = (msg.citations || []).length
-          ? '<div class="ask-cite-row">' +
-            msg.citations.map(function (c, cIdx) {
-              return '<a href="' + escapeHtml(sanitizeUrl(c.url, false)) + '" class="ask-cite-chip">' +
-                '<span>[' + (cIdx + 1) + ']</span><span class="truncate">' + escapeHtml(c.title) + '</span></a>';
-            }).join('') +
-            '</div>'
-          : '';
+        if (msg.citations && msg.citations.length) {
+          bodyKids.push(domEl('div', { className: 'ask-cite-row' }, msg.citations.map(function (c, cIdx) {
+            return domEl('a', { href: sanitizeUrl(c.url, false), className: 'ask-cite-chip' }, [
+              domEl('span', { textContent: '[' + (cIdx + 1) + ']' }),
+              domEl('span', { className: 'truncate', textContent: c.title })
+            ]);
+          })));
+        }
 
-        wrap.innerHTML =
-          '<div class="ask-ai-avatar" aria-hidden="true"><span class="material-symbols-outlined text-[18px]">auto_awesome</span></div>' +
-          '<div class="ask-ai-body">' +
-          '<div class="flex flex-wrap items-center gap-xs">' +
-          '<strong class="font-body text-label-lg text-on-surface">Chat AI</strong>' +
-          '<span class="px-xs py-0.5 rounded bg-primary/10 text-primary-strong font-mono text-mono-sm">' + escapeHtml(modelLabel) + '</span>' +
-          '<span class="font-mono text-mono-sm text-on-surface-muted">' + escapeHtml(msg.time || '') + '</span>' +
-          '</div>' +
-          visionHtml +
-          '<div class="ask-ai-prose">' + proseHtml + '</div>' +
-          citesHtml +
-          '<div class="ask-msg-actions">' +
-          '<button type="button" data-ask-copy="' + idx + '" class="ask-act-btn"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">content_copy</span><span>Sao chép</span></button>' +
-          '<button type="button" data-ask-like="' + idx + '" class="ask-act-btn' + (msg.helpful ? ' is-active' : '') + '"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">thumb_up</span><span>' + (msg.helpful ? 'Đã ghi nhận' : 'Hữu ích') + '</span></button>' +
-          '<button type="button" data-ask-to-forum="' + idx + '" class="ask-act-btn"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">forum</span><span>Đăng hỏi Diễn đàn</span></button>' +
-          '</div>' +
-          '</div>';
+        bodyKids.push(domEl('div', { className: 'ask-msg-actions' }, [
+          domEl('button', {
+            type: 'button',
+            className: 'ask-act-btn',
+            onclick: function () {
+              var text = (msg.paragraphs || []).join('\n\n');
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text);
+              }
+              notify('Đã sao chép câu trả lời', 'Nội dung kèm trích dẫn đã nằm trong clipboard.');
+            }
+          }, [
+            domEl('span', { className: 'material-symbols-outlined text-[15px]', ariaHidden: 'true', textContent: 'content_copy' }),
+            domEl('span', { textContent: 'Sao chép' })
+          ]),
+          domEl('button', {
+            type: 'button',
+            className: 'ask-act-btn' + (msg.helpful ? ' is-active' : ''),
+            onclick: function () {
+              msg.helpful = !msg.helpful;
+              saveThreads();
+              renderMessages();
+            }
+          }, [
+            domEl('span', { className: 'material-symbols-outlined text-[15px]', ariaHidden: 'true', textContent: 'thumb_up' }),
+            domEl('span', { textContent: msg.helpful ? 'Đã ghi nhận' : 'Hữu ích' })
+          ]),
+          domEl('button', {
+            type: 'button',
+            className: 'ask-act-btn',
+            onclick: function () {
+              var prevUser = idx > 0 && active.messages[idx - 1].role === 'user' ? active.messages[idx - 1] : null;
+              prefillForumFromChat(prevUser, msg);
+            }
+          }, [
+            domEl('span', { className: 'material-symbols-outlined text-[15px]', ariaHidden: 'true', textContent: 'forum' }),
+            domEl('span', { textContent: 'Đăng hỏi Diễn đàn' })
+          ])
+        ]));
+
+        wrap.appendChild(domEl('div', { className: 'ask-ai-avatar', ariaHidden: 'true' }, domEl('span', { className: 'material-symbols-outlined text-[18px]', textContent: 'auto_awesome' })));
+        wrap.appendChild(domEl('div', { className: 'ask-ai-body' }, bodyKids));
       }
       messagesEl.appendChild(wrap);
-    });
-
-    messagesEl.querySelectorAll('[data-ask-copy]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var m = active.messages[Number(btn.dataset.askCopy)];
-        if (!m) return;
-        var text = (m.paragraphs || []).join('\n\n');
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text);
-        }
-        notify('Đã sao chép câu trả lời', 'Nội dung kèm trích dẫn đã nằm trong clipboard.');
-      });
-    });
-
-    messagesEl.querySelectorAll('[data-ask-like]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var m = active.messages[Number(btn.dataset.askLike)];
-        if (!m) return;
-        m.helpful = !m.helpful;
-        saveThreads();
-        renderMessages();
-      });
-    });
-
-    messagesEl.querySelectorAll('[data-ask-to-forum]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var aiIdx = Number(btn.dataset.askToForum);
-        var aiMsg = active.messages[aiIdx];
-        var prevUser = aiIdx > 0 && active.messages[aiIdx - 1].role === 'user' ? active.messages[aiIdx - 1] : null;
-        prefillForumFromChat(prevUser, aiMsg);
-      });
     });
   }
 
@@ -769,29 +811,29 @@
       return;
     }
     attachTrayEl.hidden = false;
+    domClear(attachTrayEl);
     var thumbSrc = sanitizeUrl((att.keyframes && att.keyframes[0] && att.keyframes[0].url) ? att.keyframes[0].url : att.url, true);
-    var mediaTag = att.kind === 'video'
-      ? '<video src="' + escapeHtml(sanitizeUrl(att.url, true)) + '" class="ask-attach-thumb" muted playsinline></video>'
-      : '<img src="' + escapeHtml(thumbSrc) + '" alt="" class="ask-attach-thumb">';
+    var mediaNode = att.kind === 'video'
+      ? domEl('video', { src: sanitizeUrl(att.url, true), className: 'ask-attach-thumb', muted: true, playsInline: true })
+      : domEl('img', { src: thumbSrc, alt: '', className: 'ask-attach-thumb' });
 
-    attachTrayEl.innerHTML =
-      '<div class="ask-attach-card">' +
-      mediaTag +
-      '<div class="flex flex-col min-w-0">' +
-      '<span class="font-body text-label-sm font-medium text-on-surface truncate">' + escapeHtml(att.name) + '</span>' +
-      '<span class="font-mono text-mono-sm text-primary-strong truncate">' + escapeHtml(att.meta || '') + '</span>' +
-      '</div>' +
-      '<button type="button" id="ask-clear-attach" class="px-xs py-0.5 rounded hover:bg-surface text-on-surface-muted hover:text-error" aria-label="Gỡ tệp đính kèm">' +
-      '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span></button>' +
-      '</div>';
-
-    var clr = $('ask-clear-attach');
-    if (clr) {
-      clr.addEventListener('click', function () {
-        chatState.pendingAttachment = null;
-        renderAttachmentTray();
-      });
-    }
+    attachTrayEl.appendChild(domEl('div', { className: 'ask-attach-card' }, [
+      mediaNode,
+      domEl('div', { className: 'flex flex-col min-w-0' }, [
+        domEl('span', { className: 'font-body text-label-sm font-medium text-on-surface truncate', textContent: att.name }),
+        domEl('span', { className: 'font-mono text-mono-sm text-primary-strong truncate', textContent: att.meta || '' })
+      ]),
+      domEl('button', {
+        type: 'button',
+        id: 'ask-clear-attach',
+        className: 'px-xs py-0.5 rounded hover:bg-surface text-on-surface-muted hover:text-error',
+        ariaLabel: 'Gỡ tệp đính kèm',
+        onclick: function () {
+          chatState.pendingAttachment = null;
+          renderAttachmentTray();
+        }
+      }, domEl('span', { className: 'material-symbols-outlined text-[16px]', ariaHidden: 'true', textContent: 'close' }))
+    ]));
   }
 
   function renderChatAll() {
@@ -1318,55 +1360,62 @@
       ? att.keyframes
       : [{ url: att.url, timeLabel: '0.0s', score: det.confidence }];
 
-    var playerHtml = att.kind === 'video'
-      ? '<video src="' + escapeHtml(sanitizeUrl(att.url, true)) + '" controls playsinline class="w-full max-h-56 rounded-lg bg-on-surface object-contain border border-outline"></video>'
-      : '<img src="' + escapeHtml(sanitizeUrl(att.url, true)) + '" alt="' + escapeHtml(att.name) + '" class="w-full max-h-56 rounded-lg object-cover border border-outline">';
+    domClear(vLabOutput);
+    var playerEl = att.kind === 'video'
+      ? domEl('video', { src: sanitizeUrl(att.url, true), controls: true, playsInline: true, className: 'w-full max-h-56 rounded-lg bg-on-surface object-contain border border-outline' })
+      : domEl('img', { src: sanitizeUrl(att.url, true), alt: att.name, className: 'w-full max-h-56 rounded-lg object-cover border border-outline' });
 
-    vLabOutput.innerHTML =
-      '<div class="grid grid-cols-1 lg:grid-cols-12 gap-md items-start">' +
-      '<div class="lg:col-span-5 flex flex-col gap-xs min-w-0">' +
-      playerHtml +
-      '<span class="font-mono text-mono-sm text-on-surface-muted">' + escapeHtml(att.name + ' · ' + (att.meta || '')) + '</span>' +
-      '</div>' +
-      '<div class="lg:col-span-7 flex flex-col gap-sm min-w-0">' +
-      '<div class="ask-vision-card">' +
-      '<div>' +
-      '<span class="font-mono text-mono-sm text-primary-strong">KẾT QUẢ QUÉT KHUNG HÌNH YOLOv12</span>' +
-      '<h3 class="font-headline text-title-lg text-on-surface">' + escapeHtml(det.name) + ' <em class="font-normal text-on-surface-muted">(' + escapeHtml(det.latin) + ')</em></h3>' +
-      '</div>' +
-      '<span class="px-sm py-xs rounded-full bg-primary text-on-primary font-mono text-mono-sm">' + escapeHtml(det.confidence) + '</span>' +
-      '</div>' +
-      '<div class="ask-keyframes-strip">' +
-      frames.map(function (kf) {
-        return '<div class="ask-keyframe-item"><img src="' + escapeHtml(sanitizeUrl(kf.url, true)) + '" alt="Keyframe ' + escapeHtml(kf.timeLabel) + '"><span>' + escapeHtml(kf.timeLabel + ' · ' + kf.score) + '</span></div>';
-      }).join('') +
-      '</div>' +
-      '<div class="flex flex-wrap gap-xs pt-xs">' +
-      '<button type="button" id="vlab-to-chat-btn" class="px-md py-xs min-h-9 rounded-full bg-primary text-on-primary hover:bg-primary-strong font-body text-label-sm">Đưa Video này vào Chat AI →</button>' +
-      '<button type="button" id="vlab-to-forum-btn" class="px-md py-xs min-h-9 rounded-full bg-surface border border-outline hover:border-primary font-body text-label-sm text-on-surface">Đăng lên Diễn đàn nhờ định danh</button>' +
-      '</div>' +
-      '</div>' +
-      '</div>';
-
-    var toChat = $('vlab-to-chat-btn');
-    if (toChat) {
-      toChat.addEventListener('click', function () {
-        chatState.pendingAttachment = lastVideoLabAtt;
-        renderAttachmentTray();
-        if (window.WIKI_AI_SWITCH_MODE) window.WIKI_AI_SWITCH_MODE('ask');
-        if (inputEl) inputEl.focus();
-      });
-    }
-    var toForum = $('vlab-to-forum-btn');
-    if (toForum) {
-      toForum.addEventListener('click', function () {
-        forumState.pendingAttachment = lastVideoLabAtt;
-        renderForumPendingMedia();
-        if (window.WIKI_AI_SWITCH_MODE) window.WIKI_AI_SWITCH_MODE('forum');
-        var fBox = $('forum-compose-box');
-        if (fBox) fBox.hidden = false;
-      });
-    }
+    vLabOutput.appendChild(domEl('div', { className: 'grid grid-cols-1 lg:grid-cols-12 gap-md items-start' }, [
+      domEl('div', { className: 'lg:col-span-5 flex flex-col gap-xs min-w-0' }, [
+        playerEl,
+        domEl('span', { className: 'font-mono text-mono-sm text-on-surface-muted', textContent: att.name + ' · ' + (att.meta || '') })
+      ]),
+      domEl('div', { className: 'lg:col-span-7 flex flex-col gap-sm min-w-0' }, [
+        domEl('div', { className: 'ask-vision-card' }, [
+          domEl('div', null, [
+            domEl('span', { className: 'font-mono text-mono-sm text-primary-strong', textContent: 'KẾT QUẢ QUÉT KHUNG HÌNH YOLOv12' }),
+            domEl('h3', { className: 'font-headline text-title-lg text-on-surface' }, [
+              det.name + ' ',
+              domEl('em', { className: 'font-normal text-on-surface-muted', textContent: '(' + det.latin + ')' })
+            ])
+          ]),
+          domEl('span', { className: 'px-sm py-xs rounded-full bg-primary text-on-primary font-mono text-mono-sm', textContent: det.confidence })
+        ]),
+        domEl('div', { className: 'ask-keyframes-strip' }, frames.map(function (kf) {
+          return domEl('div', { className: 'ask-keyframe-item' }, [
+            domEl('img', { src: sanitizeUrl(kf.url, true), alt: 'Keyframe ' + kf.timeLabel }),
+            domEl('span', { textContent: kf.timeLabel + ' · ' + kf.score })
+          ]);
+        })),
+        domEl('div', { className: 'flex flex-wrap gap-xs pt-xs' }, [
+          domEl('button', {
+            type: 'button',
+            id: 'vlab-to-chat-btn',
+            className: 'px-md py-xs min-h-9 rounded-full bg-primary text-on-primary hover:bg-primary-strong font-body text-label-sm',
+            textContent: 'Đưa Video này vào Chat AI →',
+            onclick: function () {
+              chatState.pendingAttachment = lastVideoLabAtt;
+              renderAttachmentTray();
+              if (window.WIKI_AI_SWITCH_MODE) window.WIKI_AI_SWITCH_MODE('ask');
+              if (inputEl) inputEl.focus();
+            }
+          }),
+          domEl('button', {
+            type: 'button',
+            id: 'vlab-to-forum-btn',
+            className: 'px-md py-xs min-h-9 rounded-full bg-surface border border-outline hover:border-primary font-body text-label-sm text-on-surface',
+            textContent: 'Đăng lên Diễn đàn nhờ định danh',
+            onclick: function () {
+              forumState.pendingAttachment = lastVideoLabAtt;
+              renderForumPendingMedia();
+              if (window.WIKI_AI_SWITCH_MODE) window.WIKI_AI_SWITCH_MODE('forum');
+              var fBox = $('forum-compose-box');
+              if (fBox) fBox.hidden = false;
+            }
+          })
+        ])
+      ])
+    ]));
   }
 
   if (vLabPickBtn && vLabInput) {
@@ -1531,6 +1580,8 @@
     writeStorage(FORUM_KEY, safe);
   }
 
+  var editingForumId = null;
+
   function renderForumPendingMedia() {
     if (!forumMediaPreviewEl) return;
     var att = forumState.pendingAttachment;
@@ -1540,25 +1591,28 @@
       return;
     }
     forumMediaPreviewEl.hidden = false;
-    forumMediaPreviewEl.innerHTML =
-      '<div class="ask-attach-card">' +
-      (att.kind === 'video'
-        ? '<video src="' + escapeHtml(sanitizeUrl(att.url, true)) + '" class="ask-attach-thumb" muted playsinline></video>'
-        : '<img src="' + escapeHtml(sanitizeUrl(att.url, true)) + '" alt="" class="ask-attach-thumb">') +
-      '<div class="flex flex-col min-w-0">' +
-      '<span class="font-body text-label-sm font-medium text-on-surface truncate">' + escapeHtml(att.name) + '</span>' +
-      '<span class="font-mono text-mono-sm text-primary-strong truncate">' + escapeHtml(att.meta || '') + '</span>' +
-      '</div>' +
-      '<button type="button" id="forum-remove-media-btn" class="px-xs py-0.5 rounded text-on-surface-muted hover:text-error" aria-label="Bỏ đính kèm">' +
-      '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span></button>' +
-      '</div>';
-    var rm = $('forum-remove-media-btn');
-    if (rm) {
-      rm.addEventListener('click', function () {
-        forumState.pendingAttachment = null;
-        renderForumPendingMedia();
-      });
-    }
+    domClear(forumMediaPreviewEl);
+    var mediaEl = att.kind === 'video'
+      ? domEl('video', { src: sanitizeUrl(att.url, true), className: 'ask-attach-thumb', muted: true, playsInline: true })
+      : domEl('img', { src: sanitizeUrl(att.url, true), alt: '', className: 'ask-attach-thumb' });
+
+    forumMediaPreviewEl.appendChild(domEl('div', { className: 'ask-attach-card' }, [
+      mediaEl,
+      domEl('div', { className: 'flex flex-col min-w-0' }, [
+        domEl('span', { className: 'font-body text-label-sm font-medium text-on-surface truncate', textContent: att.name }),
+        domEl('span', { className: 'font-mono text-mono-sm text-primary-strong truncate', textContent: att.meta || '' })
+      ]),
+      domEl('button', {
+        type: 'button',
+        id: 'forum-remove-media-btn',
+        className: 'px-xs py-0.5 rounded text-on-surface-muted hover:text-error',
+        ariaLabel: 'Bỏ đính kèm',
+        onclick: function () {
+          forumState.pendingAttachment = null;
+          renderForumPendingMedia();
+        }
+      }, domEl('span', { className: 'material-symbols-outlined text-[16px]', ariaHidden: 'true', textContent: 'close' }))
+    ]));
   }
 
   function prefillForumFromChat(userMsg, aiMsg) {
@@ -1584,23 +1638,41 @@
   }
 
   function renderForum() {
-    if (forumCountBadge) forumCountBadge.textContent = String(forumPosts.length);
+    var store = window.WIKI_STORE;
+    var who = getActiveAuthor();
+    var isExpertOrAdmin = who.tier === 'expert' || who.tier === 'admin' || who.tier === 'director';
+    var curUser = (store && typeof store.getCurrentUser === 'function') ? store.getCurrentUser(who.tier) : { id: who.tier };
+    var postsPool = forumPosts;
+    if (store && typeof store.getState === 'function' && Array.isArray(store.getState().discussions) && store.getState().discussions.length) {
+      postsPool = store.getState().discussions.map(function (d) {
+        return Object.assign({}, d, {
+          category: d.category || 'Thảo luận chuyên môn',
+          province: d.province || 'ĐBSCL',
+          status: d.status || (d.verified ? 'Chuyên gia đã xác nhận' : 'Đang thảo luận'),
+          body: d.body || d.summary || '',
+          authorBadge: d.authorBadge || '[USER]',
+          createdAt: d.createdAt || d.at || '',
+          votes: typeof d.votes === 'number' ? d.votes : 0,
+          replies: Array.isArray(d.replies) ? d.replies : []
+        });
+      });
+    }
+
+    if (forumCountBadge) forumCountBadge.textContent = String(postsPool.length);
     if (!forumGridEl) return;
 
     var kpiTotal = $('forum-kpi-total');
     var kpiVerified = $('forum-kpi-verified');
-    var vCount = forumPosts.filter(function (p) { return p.status === 'Chuyên gia đã xác nhận'; }).length;
-    if (kpiTotal) kpiTotal.textContent = forumPosts.length + ' chủ đề';
-    if (kpiVerified) {
-      kpiVerified.textContent = vCount + ' đã xác nhận';
-    }
+    var vCount = postsPool.filter(function (p) { return p.status === 'Chuyên gia đã xác nhận'; }).length;
+    if (kpiTotal) kpiTotal.textContent = postsPool.length + ' chủ đề';
+    if (kpiVerified) kpiVerified.textContent = vCount + ' đã xác nhận';
     var hubKpiForum = $('hub-kpi-forum');
     var hubKpiVerified = $('hub-kpi-verified');
-    if (hubKpiForum) hubKpiForum.textContent = String(forumPosts.length);
+    if (hubKpiForum) hubKpiForum.textContent = String(postsPool.length);
     if (hubKpiVerified) hubKpiVerified.textContent = vCount + ' đã chuyên gia xác nhận';
 
     var q = foldText(forumState.search);
-    var filtered = forumPosts.filter(function (p) {
+    var filtered = postsPool.filter(function (p) {
       if (forumState.category !== 'all' && p.category !== forumState.category) return false;
       if (forumState.statusFilter === 'verified' && p.status !== 'Chuyên gia đã xác nhận') return false;
       if (forumState.statusFilter === 'media' && !(p.media && p.media.url)) return false;
@@ -1621,133 +1693,208 @@
     forumGridEl.replaceChildren();
 
     if (!filtered.length) {
-      var empty = document.createElement('div');
-      empty.className = 'bg-surface-card border border-outline rounded-xl p-xl text-center text-on-surface-muted';
-      empty.textContent = 'Không tìm thấy chủ đề thảo luận nào khớp bộ lọc hiện tại.';
-      forumGridEl.appendChild(empty);
+      forumGridEl.appendChild(domEl('div', {
+        className: 'bg-surface-card border border-outline rounded-xl p-xl text-center text-on-surface-muted',
+        textContent: 'Không tìm thấy chủ đề thảo luận nào khớp bộ lọc hiện tại.'
+      }));
       return;
     }
 
     filtered.forEach(function (post) {
-      var card = document.createElement('article');
-      card.className = 'forum-thread-card';
-      card.dataset.forumId = post.id;
-
       var isVerified = post.status === 'Chuyên gia đã xác nhận';
-      var statusCls = isVerified
-        ? 'bg-primary text-on-primary'
-        : 'bg-primary/10 text-primary-strong';
+      var statusCls = isVerified ? 'bg-primary text-on-primary' : 'bg-primary/10 text-primary-strong';
+      var canModify = isExpertOrAdmin || post.author === who.name || post.authorId === curUser.id;
 
-      var mediaHtml = '';
+      var cardChildren = [
+        domEl('div', { className: 'flex flex-wrap items-center justify-between gap-xs' }, [
+          domEl('div', { className: 'flex flex-wrap items-center gap-xs' }, [
+            domEl('span', { className: 'px-sm py-0.5 rounded-full bg-surface border border-outline font-body text-label-sm text-primary-strong', textContent: post.category }),
+            domEl('span', { className: 'px-sm py-0.5 rounded-full font-mono text-mono-sm ' + statusCls, textContent: post.status }),
+            domEl('span', { className: 'font-mono text-mono-sm text-on-surface-muted inline-flex items-center gap-0.5' }, [
+              domEl('span', { className: 'material-symbols-outlined text-[14px]', ariaHidden: 'true', textContent: 'location_on' }),
+              post.province
+            ])
+          ]),
+          domEl('span', { className: 'font-mono text-mono-sm text-on-surface-muted', textContent: post.id })
+        ]),
+        domEl('h3', { className: 'font-headline text-title-lg text-on-surface', textContent: post.title }),
+        domEl('p', { className: 'font-body text-body-md text-on-surface-muted whitespace-pre-line', textContent: post.body })
+      ];
+
       if (post.media && post.media.url) {
-        mediaHtml = '<div class="ask-media-preview">' +
-          (post.media.kind === 'video'
-            ? '<video src="' + escapeHtml(sanitizeUrl(post.media.url, true)) + '" controls playsinline preload="metadata"></video>'
-            : '<img src="' + escapeHtml(sanitizeUrl(post.media.url, true)) + '" alt="' + escapeHtml(post.title) + '">') +
-          '<span class="font-mono text-mono-sm text-on-surface-muted">' + escapeHtml(post.media.meta || post.media.name) + '</span>' +
-          '</div>';
+        var mediaBox = domEl('div', { className: 'ask-media-preview' }, [
+          post.media.kind === 'video'
+            ? domEl('video', { src: sanitizeUrl(post.media.url, true), controls: true, playsInline: true, preload: 'metadata' })
+            : domEl('img', { src: sanitizeUrl(post.media.url, true), alt: post.title }),
+          domEl('span', { className: 'font-mono text-mono-sm text-on-surface-muted', textContent: post.media.meta || post.media.name || '' })
+        ]);
+        cardChildren.push(mediaBox);
       }
 
-      var repliesHtml = (post.replies || []).map(function (r) {
-        return '<div class="forum-reply-item">' +
-          '<div class="flex flex-wrap items-center justify-between gap-xs">' +
-          '<div class="flex flex-wrap items-center gap-xs">' +
-          '<strong class="font-body text-label-lg text-on-surface">' + escapeHtml(r.author) + '</strong>' +
-          '<span class="px-xs py-0.5 rounded bg-primary/10 text-primary-strong font-mono text-mono-sm">' + escapeHtml(r.badge || '[USER]') + '</span>' +
-          (r.doi ? '<span class="px-xs py-0.5 rounded bg-surface border border-outline font-mono text-mono-sm text-on-surface-muted">DOI: ' + escapeHtml(r.doi) + '</span>' : '') +
-          '</div>' +
-          '<span class="font-mono text-mono-sm text-on-surface-muted">' + escapeHtml(r.at) + '</span>' +
-          '</div>' +
-          '<p class="font-body text-body-md text-on-surface">' + escapeHtml(r.text) + '</p>' +
-          '</div>';
-      }).join('');
+      cardChildren.push(domEl('div', { className: 'flex flex-wrap items-center justify-between gap-xs text-label-sm text-on-surface-muted pt-xs border-t border-outline' }, [
+        domEl('span', null, [
+          'Đăng bởi ',
+          domEl('strong', { className: 'text-on-surface', textContent: post.author }),
+          ' · ',
+          domEl('span', { className: 'font-mono text-mono-sm text-primary-strong', textContent: post.authorBadge })
+        ]),
+        domEl('span', { className: 'font-mono text-mono-sm', textContent: post.createdAt })
+      ]));
 
-      card.innerHTML =
-        '<div class="flex flex-wrap items-center justify-between gap-xs">' +
-        '<div class="flex flex-wrap items-center gap-xs">' +
-        '<span class="px-sm py-0.5 rounded-full bg-surface border border-outline font-body text-label-sm text-primary-strong">' + escapeHtml(post.category) + '</span>' +
-        '<span class="px-sm py-0.5 rounded-full font-mono text-mono-sm ' + statusCls + '">' + escapeHtml(post.status) + '</span>' +
-        '<span class="font-mono text-mono-sm text-on-surface-muted inline-flex items-center gap-0.5"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">location_on</span>' + escapeHtml(post.province) + '</span>' +
-        '</div>' +
-        '<span class="font-mono text-mono-sm text-on-surface-muted">' + escapeHtml(post.id) + '</span>' +
-        '</div>' +
-        '<h3 class="font-headline text-title-lg text-on-surface">' + escapeHtml(post.title) + '</h3>' +
-        '<p class="font-body text-body-md text-on-surface-muted whitespace-pre-line">' + escapeHtml(post.body) + '</p>' +
-        mediaHtml +
-        '<div class="flex flex-wrap items-center justify-between gap-xs text-label-sm text-on-surface-muted pt-xs border-t border-outline">' +
-        '<span>Đăng bởi <strong class="text-on-surface">' + escapeHtml(post.author) + '</strong> · <span class="font-mono text-mono-sm text-primary-strong">' + escapeHtml(post.authorBadge) + '</span></span>' +
-        '<span class="font-mono text-mono-sm">' + escapeHtml(post.createdAt) + '</span>' +
-        '</div>' +
-        (post.doi ? '<div class="font-mono text-mono-sm text-primary-strong">Trích dẫn DOI: ' + escapeHtml(post.doi) + '</div>' : '') +
-        '<div class="flex flex-wrap items-center gap-xs">' +
-        '<button type="button" data-forum-vote="' + escapeHtml(post.id) + '" class="ask-act-btn' + (post.voted ? ' is-active' : '') + '">' +
-        '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">thumb_up</span>' +
-        '<span class="tabular-nums">Đồng thuận (' + (post.votes || 0) + ')</span></button>' +
-        '<button type="button" data-forum-ask-ai="' + escapeHtml(post.id) + '" class="ask-act-btn">' +
-        '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_awesome</span>' +
-        '<span>Hỏi Chat AI về bài này</span></button>' +
-        '<span class="font-mono text-mono-sm text-on-surface-muted ml-auto">' + ((post.replies || []).length) + ' phản hồi</span>' +
-        '</div>' +
-        (repliesHtml ? '<div class="forum-reply-list">' + repliesHtml + '</div>' : '') +
-        '<form data-forum-reply-form="' + escapeHtml(post.id) + '" class="flex flex-wrap items-center gap-xs pt-xs">' +
-        '<input type="text" name="replyText" required maxlength="450" placeholder="Viết phản hồi chuyên môn hoặc kinh nghiệm thực địa…" class="flex-1 min-w-[160px] px-md py-xs min-h-9 rounded-full bg-bg border border-outline font-body text-body-md text-on-surface focus:border-primary focus:outline-none">' +
-        '<button type="submit" class="px-md py-xs min-h-9 rounded-full bg-primary text-on-primary hover:bg-primary-strong font-body text-label-sm">Phản hồi</button>' +
-        '</form>';
+      if (post.doi) {
+        cardChildren.push(domEl('div', { className: 'font-mono text-mono-sm text-primary-strong', textContent: 'Trích dẫn DOI: ' + post.doi }));
+      }
 
+      var actionBar = domEl('div', { className: 'flex flex-wrap items-center gap-xs' }, [
+        domEl('button', {
+          type: 'button',
+          className: 'ask-act-btn' + (post.voted ? ' is-active' : ''),
+          onclick: function () {
+            if (store && typeof store.toggleDiscussionVote === 'function') {
+              store.toggleDiscussionVote(post.id);
+            } else {
+              post.voted = !post.voted;
+              post.votes = Math.max(0, (post.votes || 0) + (post.voted ? 1 : -1));
+              saveForumPosts();
+            }
+            renderForum();
+          }
+        }, [
+          domEl('span', { className: 'material-symbols-outlined text-[16px]', ariaHidden: 'true', textContent: 'thumb_up' }),
+          domEl('span', { className: 'tabular-nums', textContent: 'Đồng thuận (' + (post.votes || 0) + ')' })
+        ]),
+        domEl('button', {
+          type: 'button',
+          className: 'ask-act-btn',
+          onclick: function () {
+            if (post.media && post.media.url) {
+              chatState.pendingAttachment = Object.assign({}, post.media, {
+                detected: inferSpeciesFromFilename(post.title + ' ' + (post.media.name || ''), 'bph')
+              });
+            }
+            if (window.WIKI_AI_SWITCH_MODE) window.WIKI_AI_SWITCH_MODE('ask');
+            sendChatMessage('Phân tích chủ đề diễn đàn [' + post.id + ']: ' + post.title + ' — ' + post.body);
+          }
+        }, [
+          domEl('span', { className: 'material-symbols-outlined text-[16px]', ariaHidden: 'true', textContent: 'auto_awesome' }),
+          domEl('span', { textContent: 'Hỏi Chat AI về bài này' })
+        ])
+      ]);
+
+      if (canModify) {
+        actionBar.appendChild(domEl('button', {
+          type: 'button',
+          className: 'ask-act-btn',
+          onclick: function () {
+            editingForumId = post.id;
+            if (forumComposeBox) forumComposeBox.hidden = false;
+            if ($('forum-title-input')) $('forum-title-input').value = post.title || '';
+            if ($('forum-body-input')) $('forum-body-input').value = post.body || '';
+            if ($('forum-category-input')) $('forum-category-input').value = post.category || 'Thảo luận chuyên môn';
+            if ($('forum-province-input')) $('forum-province-input').value = post.province || 'Cần Thơ';
+            if ($('forum-doi-input')) $('forum-doi-input').value = post.doi || '';
+            if (forumComposeBox) forumComposeBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            notify('Đang sửa chủ đề ' + post.id, 'Chỉnh nội dung rồi bấm Đăng để cập nhật.');
+          }
+        }, [domEl('span', { textContent: 'Sửa' })]));
+
+        if (isExpertOrAdmin && store && typeof store.updateDiscussion === 'function') {
+          actionBar.appendChild(domEl('button', {
+            type: 'button',
+            className: 'ask-act-btn',
+            onclick: function () {
+              var nextSt = isVerified ? 'Đang thảo luận' : 'Chuyên gia đã xác nhận';
+              store.updateDiscussion(post.id, { status: nextSt, verified: !isVerified });
+              renderForum();
+            }
+          }, [domEl('span', { textContent: isVerified ? 'Bỏ ghim xác nhận' : 'Xác nhận chuyên gia' })]));
+        }
+
+        actionBar.appendChild(domEl('button', {
+          type: 'button',
+          className: 'ask-act-btn text-error',
+          onclick: function () {
+            if (store && typeof store.deleteDiscussion === 'function') {
+              var res = store.deleteDiscussion(post.id);
+              if (res && !res.ok) { notify('Không thể xóa', res.error, true); return; }
+            }
+            forumPosts = forumPosts.filter(function (x) { return x.id !== post.id; });
+            saveForumPosts();
+            notify('Đã xóa bài thảo luận', post.id);
+            renderForum();
+          }
+        }, [domEl('span', { textContent: 'Xóa' })]));
+      }
+
+      actionBar.appendChild(domEl('span', { className: 'font-mono text-mono-sm text-on-surface-muted ml-auto', textContent: (post.replies || []).length + ' phản hồi' }));
+      cardChildren.push(actionBar);
+
+      if (post.replies && post.replies.length) {
+        cardChildren.push(domEl('div', { className: 'forum-reply-list' }, post.replies.map(function (r, rIdx) {
+          var headRight = [domEl('span', { className: 'font-mono text-mono-sm text-on-surface-muted', textContent: r.at || '' })];
+          if (canModify && store && typeof store.deleteDiscussionReply === 'function') {
+            headRight.push(domEl('button', {
+              type: 'button',
+              className: 'font-mono text-mono-sm text-error hover:underline ml-xs',
+              textContent: 'Xóa',
+              onclick: function () {
+                store.deleteDiscussionReply(post.id, rIdx);
+                renderForum();
+              }
+            }));
+          }
+          return domEl('div', { className: 'forum-reply-item' }, [
+            domEl('div', { className: 'flex flex-wrap items-center justify-between gap-xs' }, [
+              domEl('div', { className: 'flex flex-wrap items-center gap-xs' }, [
+                domEl('strong', { className: 'font-body text-label-lg text-on-surface', textContent: r.author }),
+                domEl('span', { className: 'px-xs py-0.5 rounded bg-primary/10 text-primary-strong font-mono text-mono-sm', textContent: r.badge || '[USER]' }),
+                r.doi ? domEl('span', { className: 'px-xs py-0.5 rounded bg-surface border border-outline font-mono text-mono-sm text-on-surface-muted', textContent: 'DOI: ' + r.doi }) : null
+              ]),
+              domEl('div', { className: 'flex items-center gap-xs' }, headRight)
+            ]),
+            domEl('p', { className: 'font-body text-body-md text-on-surface', textContent: r.text })
+          ]);
+        })));
+      }
+
+      var replyInput = domEl('input', {
+        type: 'text',
+        name: 'replyText',
+        required: true,
+        maxLength: 450,
+        placeholder: 'Viết phản hồi chuyên môn hoặc kinh nghiệm thực địa…',
+        className: 'flex-1 min-w-[160px] px-md py-xs min-h-9 rounded-full bg-bg border border-outline font-body text-body-md text-on-surface focus:border-primary focus:outline-none'
+      });
+      cardChildren.push(domEl('form', {
+        className: 'flex flex-wrap items-center gap-xs pt-xs',
+        onsubmit: function (e) {
+          e.preventDefault();
+          var val = replyInput.value.trim();
+          if (!val) return;
+          var author = getActiveAuthor();
+          if (store && typeof store.addDiscussionReply === 'function') {
+            store.addDiscussionReply(post.id, val, '');
+          } else {
+            if (!Array.isArray(post.replies)) post.replies = [];
+            post.replies.push({ author: author.name, badge: author.roleBadge, at: nowTimeLabel(), doi: '', text: val });
+            if (author.tier === 'expert' || author.tier === 'admin' || author.tier === 'director') {
+              post.status = 'Chuyên gia đã xác nhận';
+            }
+            saveForumPosts();
+          }
+          notify('Đã gửi phản hồi thảo luận', post.id + ' · ' + author.roleBadge);
+          renderForum();
+        }
+      }, [
+        replyInput,
+        domEl('button', { type: 'submit', className: 'px-md py-xs min-h-9 rounded-full bg-primary text-on-primary hover:bg-primary-strong font-body text-label-sm', textContent: 'Phản hồi' })
+      ]));
+
+      var card = domEl('article', {
+        className: 'forum-thread-card',
+        dataset: { forumId: post.id }
+      }, cardChildren);
       forumGridEl.appendChild(card);
-    });
-
-    forumGridEl.querySelectorAll('[data-forum-vote]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var pid = btn.getAttribute('data-forum-vote');
-        var target = forumPosts.find(function (x) { return x.id === pid; });
-        if (!target) return;
-        target.voted = !target.voted;
-        target.votes = Math.max(0, (target.votes || 0) + (target.voted ? 1 : -1));
-        saveForumPosts();
-        renderForum();
-      });
-    });
-
-    forumGridEl.querySelectorAll('[data-forum-ask-ai]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var pid = btn.getAttribute('data-forum-ask-ai');
-        var target = forumPosts.find(function (x) { return x.id === pid; });
-        if (!target) return;
-        if (target.media && target.media.url) {
-          chatState.pendingAttachment = Object.assign({}, target.media, {
-            detected: inferSpeciesFromFilename(target.title + ' ' + target.media.name, 'bph')
-          });
-        }
-        if (window.WIKI_AI_SWITCH_MODE) window.WIKI_AI_SWITCH_MODE('ask');
-        sendChatMessage('Phân tích chủ đề diễn đàn [' + target.id + ']: ' + target.title + ' — ' + target.body);
-      });
-    });
-
-    forumGridEl.querySelectorAll('[data-forum-reply-form]').forEach(function (form) {
-      form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        var pid = form.getAttribute('data-forum-reply-form');
-        var target = forumPosts.find(function (x) { return x.id === pid; });
-        var inp = form.elements.replyText;
-        var val = inp ? inp.value.trim() : '';
-        if (!target || !val) return;
-        var who = getActiveAuthor();
-        if (!Array.isArray(target.replies)) target.replies = [];
-        target.replies.push({
-          author: who.name,
-          badge: who.roleBadge,
-          at: nowTimeLabel(),
-          doi: '',
-          text: val
-        });
-        if (who.tier === 'expert' || who.tier === 'admin' || who.tier === 'director') {
-          target.status = 'Chuyên gia đã xác nhận';
-        }
-        saveForumPosts();
-        renderForum();
-        notify('Đã gửi phản hồi thảo luận', target.id + ' · ' + who.roleBadge);
-      });
     });
   }
 
@@ -1824,30 +1971,51 @@
         return;
       }
       var who = getActiveAuthor();
-      var newPost = {
-        id: 'FR-2026-' + Math.floor(110 + Math.random() * 880),
-        category: catVal,
-        province: provVal,
-        status: (who.tier === 'expert' || who.tier === 'admin' || who.tier === 'director') ? 'Chuyên gia đã xác nhận' : 'Đang thảo luận',
-        title: titleVal,
-        body: bodyVal,
-        author: who.name,
-        authorBadge: who.roleBadge,
-        createdAt: nowTimeLabel(),
-        doi: doiVal,
-        votes: 1,
-        voted: true,
-        media: forumState.pendingAttachment,
-        replies: []
-      };
-      forumPosts.unshift(newPost);
+      var store = window.WIKI_STORE;
+      if (editingForumId) {
+        if (store && typeof store.updateDiscussion === 'function') {
+          store.updateDiscussion(editingForumId, {
+            title: titleVal,
+            body: bodyVal,
+            category: catVal,
+            province: provVal,
+            doi: doiVal
+          });
+        }
+        forumPosts = forumPosts.map(function (x) {
+          return x.id === editingForumId ? Object.assign({}, x, { title: titleVal, body: bodyVal, category: catVal, province: provVal, doi: doiVal }) : x;
+        });
+        notify('Đã cập nhật chủ đề thảo luận', editingForumId);
+        editingForumId = null;
+      } else {
+        var newPost = {
+          id: 'FR-2026-' + Math.floor(110 + Math.random() * 880),
+          category: catVal,
+          province: provVal,
+          status: (who.tier === 'expert' || who.tier === 'admin' || who.tier === 'director') ? 'Chuyên gia đã xác nhận' : 'Đang thảo luận',
+          title: titleVal,
+          body: bodyVal,
+          author: who.name,
+          authorBadge: who.roleBadge,
+          createdAt: nowTimeLabel(),
+          doi: doiVal,
+          votes: 1,
+          voted: true,
+          media: forumState.pendingAttachment,
+          replies: []
+        };
+        if (store && typeof store.addDiscussion === 'function') {
+          store.addDiscussion(newPost);
+        }
+        forumPosts.unshift(newPost);
+        notify('Đã đăng bài thảo luận mới', newPost.id + ' · ' + newPost.category);
+      }
       forumState.pendingAttachment = null;
       forumComposeForm.reset();
       renderForumPendingMedia();
       if (forumComposeBox) forumComposeBox.hidden = true;
       saveForumPosts();
       renderForum();
-      notify('Đã đăng bài thảo luận mới', newPost.id + ' · ' + newPost.category);
     });
   }
 

@@ -5,12 +5,59 @@
   var REVIEW_STATE_KEY = 'wiki_review_state_v1';
   var NOTIF_READ_KEY = 'wiki_notif_read_v1';
 
-  function escapeHtml(str) {
-    return String(str || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+  function safeUrl(url) {
+    if (window.WIKI_DOM && typeof window.WIKI_DOM.safeUrl === 'function') {
+      return window.WIKI_DOM.safeUrl(url);
+    }
+    var s = String(url || '').trim();
+    if (!s || /^\/\//.test(s)) return '404.html';
+    if (/^(javascript|data|vbscript):/i.test(s.replace(/[\s\u0000-\u001f]+/g, ''))) return '404.html';
+    return s;
+  }
+
+  function domEl(tag, props, children) {
+    if (window.WIKI_DOM && typeof window.WIKI_DOM.el === 'function') {
+      return window.WIKI_DOM.el(tag, props, children);
+    }
+    var node = document.createElement(tag);
+    if (props) {
+      Object.keys(props).forEach(function (k) {
+        if (k.toLowerCase().indexOf('html') !== -1) return;
+        var v = props[k];
+        if (v === undefined || v === null) return;
+        if (k === 'className') node.className = v;
+        else if (k === 'textContent') node.textContent = v;
+        else if (k === 'dataset' && typeof v === 'object') {
+          Object.keys(v).forEach(function (dk) { node.dataset[dk] = String(v[dk]); });
+        } else if (k.indexOf('on') === 0 && typeof v === 'function') {
+          node.addEventListener(k.slice(2).toLowerCase(), v);
+        } else if (k === 'href' || k === 'src') {
+          node.setAttribute(k, safeUrl(v));
+        } else if (k in node) {
+          node[k] = v;
+        } else {
+          node.setAttribute(k, String(v));
+        }
+      });
+    }
+    if (children !== undefined && children !== null) {
+      var list = Array.isArray(children) ? children : [children];
+      list.forEach(function (c) {
+        if (c === undefined || c === null || c === false) return;
+        if (typeof c === 'string' || typeof c === 'number') node.appendChild(document.createTextNode(String(c)));
+        else if (c.nodeType) node.appendChild(c);
+      });
+    }
+    return node;
+  }
+
+  function domClear(node) {
+    if (!node) return;
+    if (window.WIKI_DOM && typeof window.WIKI_DOM.clear === 'function') {
+      window.WIKI_DOM.clear(node);
+      return;
+    }
+    while (node.firstChild) node.removeChild(node.firstChild);
   }
 
   function foldText(str) {
@@ -123,21 +170,20 @@
       if (!groupSelect || !Array.isArray(window.WIKI_MANIFEST.MENU_DOMAINS)) return;
       var allPages = window.WIKI_MANIFEST.Pages || [];
       var prevVal = groupSelect.value || 'all';
-      var html = '<option value="all">Tất cả 5 Plane &amp; 10 Nhóm (' + allPages.length + ' trang)</option>';
+      domClear(groupSelect);
+      groupSelect.appendChild(domEl('option', { value: 'all', textContent: 'Tất cả 5 Plane & 10 Nhóm (' + allPages.length + ' trang)' }));
       window.WIKI_MANIFEST.MENU_DOMAINS.forEach(function (dom) {
         var domCount = allPages.filter(function (p) { return p.domain === dom.id; }).length;
-        html += '<optgroup label="' + escapeHtml(dom.label + ' (' + domCount + ' trang)') + '">';
-        html += '<option value="domain:' + escapeHtml(dom.id) + '">↳ Toàn bộ ' + escapeHtml(dom.label) + ' (' + domCount + ')</option>';
+        var og = domEl('optgroup', { label: dom.label + ' (' + domCount + ' trang)' });
+        og.appendChild(domEl('option', { value: 'domain:' + dom.id, textContent: '↳ Toàn bộ ' + dom.label + ' (' + domCount + ')' }));
         (dom.groups || []).forEach(function (gName) {
           var gCount = allPages.filter(function (p) { return p.menuGroup === gName; }).length;
-          html += '<option value="' + escapeHtml(gName) + '">' + escapeHtml(gName) + ' (' + gCount + ')</option>';
+          og.appendChild(domEl('option', { value: gName, textContent: gName + ' (' + gCount + ')' }));
         });
-        html += '</optgroup>';
+        groupSelect.appendChild(og);
       });
-      groupSelect.innerHTML = html;
-      if (groupSelect.querySelector('option[value="' + prevVal.replace(/"/g, '\\"') + '"]')) {
-        groupSelect.value = prevVal;
-      }
+      var hasPrev = Array.prototype.slice.call(groupSelect.options).some(function (o) { return o.value === prevVal; });
+      if (hasPrev) groupSelect.value = prevVal;
     }
 
     // Dựng động danh sách 41 Role USER & SYSTEM trong Modal Cấp quyền nội bộ
@@ -145,17 +191,16 @@
       if (!grantRoleSelectEl || !window.WIKI_ROLES || !Array.isArray(window.WIKI_ROLES.ROLE_CATALOG)) return;
       var catalog = window.WIKI_ROLES.ROLE_CATALOG;
       var branches = Array.isArray(window.WIKI_ROLES.ACTOR_BRANCHES) ? window.WIKI_ROLES.ACTOR_BRANCHES : [];
-      var html = '';
+      domClear(grantRoleSelectEl);
       branches.forEach(function (br) {
         var items = catalog.filter(function (r) { return r.actorType === br.id; });
-        html += '<optgroup label="' + escapeHtml(br.label + ' (' + items.length + ')') + '">';
+        var og = domEl('optgroup', { label: br.label + ' (' + items.length + ')' });
         items.forEach(function (r) {
           var suffix = r.actorType === 'SYSTEM' ? (r.baseTier + ' · BR-06') : r.baseTier;
-          html += '<option value="' + escapeHtml(r.id) + '">' + escapeHtml(r.actorBadge + ' ' + r.label + ' (' + suffix + ')') + '</option>';
+          og.appendChild(domEl('option', { value: r.id, textContent: r.actorBadge + ' ' + r.label + ' (' + suffix + ')' }));
         });
-        html += '</optgroup>';
+        grantRoleSelectEl.appendChild(og);
       });
-      if (html) grantRoleSelectEl.innerHTML = html;
     }
 
     populateGroupFilterOptions();
@@ -172,44 +217,48 @@
 
     function renderAuditFeed() {
       if (!auditFeedEl) return;
-      auditFeedEl.innerHTML = state.auditFeed.map(function (item) {
+      domClear(auditFeedEl);
+      state.auditFeed.forEach(function (item) {
         var cls = item.severity === 'error' ? 'text-error' : 'text-primary-strong';
-        return '<div class="bg-surface border border-outline rounded p-sm flex flex-col gap-xs">' +
-          '<div class="flex justify-between text-on-surface-muted tabular-nums">' +
-          '<span>' + escapeHtml(item.time) + '</span>' +
-          '<span class="' + cls + '">' + escapeHtml(item.code) + '</span>' +
-          '</div>' +
-          '<p class="font-body text-label-sm text-on-surface">' + escapeHtml(item.text) + '</p>' +
-          '</div>';
-      }).join('');
+        auditFeedEl.appendChild(domEl('div', { className: 'bg-surface border border-outline rounded p-sm flex flex-col gap-xs' }, [
+          domEl('div', { className: 'flex justify-between text-on-surface-muted tabular-nums' }, [
+            domEl('span', { textContent: item.time }),
+            domEl('span', { className: cls, textContent: item.code })
+          ]),
+          domEl('p', { className: 'font-body text-label-sm text-on-surface', textContent: item.text })
+        ]));
+      });
     }
 
     function renderRoleStats() {
       if (!roleStatsEl) return;
       var stats = window.WIKI_MANIFEST.getStatsByRole();
       var roles = window.WIKI_MANIFEST.Roles;
-      roleStatsEl.innerHTML = roles.map(function (r) {
+      domClear(roleStatsEl);
+      roles.forEach(function (r) {
         var st = stats[r.id] || { allowed: 0, total: 114 };
         var isInspect = r.id === state.inspectorRole;
-        return '<button type="button" data-inspect-role="' + escapeHtml(r.id) + '" class="text-left p-md rounded-lg border transition-colors ' +
-          (isInspect ? 'border-2 border-primary bg-primary/10' : 'border-outline bg-surface-card hover:border-primary') + '">' +
-          '<div class="flex items-center justify-between gap-xs">' +
-          '<span class="font-body text-label-sm text-on-surface-muted">' + escapeHtml(r.shortName) + '</span>' +
-          '<span class="font-mono text-mono-sm text-primary-strong tabular-nums">' + st.allowed + '/' + st.total + '</span>' +
-          '</div>' +
-          '<div class="font-mono text-mono-sm text-on-surface mt-xs">' + escapeHtml(r.badge) + '</div>' +
-          '</button>';
-      }).join('');
-
-      roleStatsEl.querySelectorAll('[data-inspect-role]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          state.inspectorRole = btn.dataset.inspectRole;
-          if (window.WIKI_ROLES && typeof window.WIKI_ROLES.getPersona === 'function') {
-            state.inspectedPersonaId = window.WIKI_ROLES.getPersona(state.inspectorRole).id;
+        var btn = domEl('button', {
+          type: 'button',
+          dataset: { inspectRole: r.id },
+          className: 'text-left p-md rounded-lg border transition-colors ' +
+            (isInspect ? 'border-2 border-primary bg-primary/10' : 'border-outline bg-surface-card hover:border-primary'),
+          onclick: function () {
+            state.inspectorRole = r.id;
+            if (window.WIKI_ROLES && typeof window.WIKI_ROLES.getPersona === 'function') {
+              state.inspectedPersonaId = window.WIKI_ROLES.getPersona(state.inspectorRole).id;
+            }
+            if (inspectorSelect) inspectorSelect.value = state.inspectorRole;
+            renderAllRbac();
           }
-          if (inspectorSelect) inspectorSelect.value = state.inspectorRole;
-          renderAllRbac();
-        });
+        }, [
+          domEl('div', { className: 'flex items-center justify-between gap-xs' }, [
+            domEl('span', { className: 'font-body text-label-sm text-on-surface-muted', textContent: r.shortName }),
+            domEl('span', { className: 'font-mono text-mono-sm text-primary-strong tabular-nums', textContent: st.allowed + '/' + st.total })
+          ]),
+          domEl('div', { className: 'font-mono text-mono-sm text-on-surface mt-xs', textContent: r.badge })
+        ]);
+        roleStatsEl.appendChild(btn);
       });
     }
 
@@ -229,39 +278,62 @@
       }
 
       if (inspectorBody) {
-        var personaBannerHtml = '';
+        domClear(inspectorBody);
         if (inspectedPersona) {
           var isSys = inspectedPersona.actorType === 'SYSTEM';
-          personaBannerHtml =
-            '<div class="rounded-lg border p-sm flex flex-col gap-xs ' + (isSys ? 'border-error/40 system-wash' : 'border-primary/30 tint-wash') + '">' +
-            '<div class="flex flex-wrap items-center justify-between gap-xs">' +
-            '<span class="font-mono text-mono-sm font-medium ' + (isSys ? 'text-error' : 'text-primary-strong') + '">' + escapeHtml(inspectedPersona.actorBadge + ' ' + inspectedPersona.id) + '</span>' +
-            '<span class="font-mono text-mono-sm text-on-surface-muted">' + escapeHtml(inspectedPersona.groupLabel) + '</span>' +
-            '</div>' +
-            '<div class="font-body text-title-md text-on-surface">' + escapeHtml(inspectedPersona.label) + '</div>' +
-            '<div class="font-body text-label-sm text-on-surface-muted">' + escapeHtml(inspectedPersona.description) + '</div>' +
-            (isSys ? '<div class="font-mono text-mono-sm text-error">Scope: ' + escapeHtml(inspectedPersona.serviceScope) + ' · Không tự duyệt BR-06</div>' : '') +
-            '</div>';
+          var bannerChildren = [
+            domEl('div', { className: 'flex flex-wrap items-center justify-between gap-xs' }, [
+              domEl('span', { className: 'font-mono text-mono-sm font-medium ' + (isSys ? 'text-error' : 'text-primary-strong'), textContent: inspectedPersona.actorBadge + ' ' + inspectedPersona.id }),
+              domEl('span', { className: 'font-mono text-mono-sm text-on-surface-muted', textContent: inspectedPersona.groupLabel })
+            ]),
+            domEl('div', { className: 'font-body text-title-md text-on-surface', textContent: inspectedPersona.label }),
+            domEl('div', { className: 'font-body text-label-sm text-on-surface-muted', textContent: inspectedPersona.description })
+          ];
+          if (isSys) {
+            bannerChildren.push(domEl('div', { className: 'font-mono text-mono-sm text-error', textContent: 'Scope: ' + inspectedPersona.serviceScope + ' · Không tự duyệt BR-06' }));
+          }
+          inspectorBody.appendChild(domEl('div', {
+            className: 'rounded-lg border p-sm flex flex-col gap-xs ' + (isSys ? 'border-error/40 system-wash' : 'border-primary/30 tint-wash')
+          }, bannerChildren));
         }
-        inspectorBody.innerHTML =
-          personaBannerHtml +
-          '<div>' +
-          '<h3 class="font-headline text-headline-md text-on-surface">' + escapeHtml(m.role.name) + '</h3>' +
-          '<p class="font-body text-body-md text-on-surface-muted">' + escapeHtml(m.role.description) + '</p>' +
-          '</div>' +
-          '<div class="bg-surface border border-outline rounded-lg p-md flex flex-col gap-sm">' +
-          '<span class="font-mono text-mono-sm text-on-surface-muted">HỒ SƠ & RÀNG BUỘC ABAC (UserRoles)</span>' +
-          '<div class="flex justify-between gap-sm font-body text-label-sm"><span class="text-on-surface-muted">Đại diện:</span><span class="text-on-surface font-medium text-right">' + escapeHtml(prof.fullName) + '</span></div>' +
-          '<div class="flex justify-between gap-sm font-body text-label-sm"><span class="text-on-surface-muted">Vùng địa lý:</span><span class="text-on-surface font-medium text-right">' + escapeHtml(prof.regionScope) + '</span></div>' +
-          '<div class="flex justify-between gap-sm font-body text-label-sm"><span class="text-on-surface-muted">Nhóm loài:</span><span class="text-on-surface font-medium text-right">' + escapeHtml(prof.taxonScope) + '</span></div>' +
-          '<div class="flex justify-between gap-sm font-body text-label-sm"><span class="text-on-surface-muted">Tọa độ nhạy cảm:</span><span class="text-error font-medium text-right">' + escapeHtml(prof.coordPolicy) + '</span></div>' +
-          '<div class="flex justify-between gap-sm font-body text-label-sm"><span class="text-on-surface-muted">Ủy quyền:</span><span class="font-mono text-mono-sm text-on-surface text-right">' + escapeHtml(prof.delegationExpiry) + '</span></div>' +
-          '</div>' +
-          '<div class="flex flex-col gap-xs font-body text-label-sm">' +
-          '<div class="flex items-center justify-between py-xs border-b border-outline"><span class="text-on-surface-muted">Trang được cấp phép:</span><span class="font-mono text-mono-sm text-primary-strong tabular-nums">' + m.stats.allowedCount + ' / ' + m.stats.totalCount + '</span></div>' +
-          '<div class="flex items-center justify-between py-xs border-b border-outline"><span class="text-on-surface-muted">Trang bị chặn (Zero-Load):</span><span class="font-mono text-mono-sm text-error tabular-nums">' + m.stats.deniedCount + ' trang</span></div>' +
-          '<div class="flex items-center justify-between py-xs"><span class="text-on-surface-muted">Nút chức năng mở:</span><span class="font-mono text-mono-sm text-on-surface tabular-nums">' + m.allowedFunctions.length + ' / ' + window.WIKI_MANIFEST.PageFunctions.length + '</span></div>' +
-          '</div>';
+
+        inspectorBody.appendChild(domEl('div', null, [
+          domEl('h3', { className: 'font-headline text-headline-md text-on-surface', textContent: m.role.name }),
+          domEl('p', { className: 'font-body text-body-md text-on-surface-muted', textContent: m.role.description })
+        ]));
+
+        var abacRows = [
+          { k: 'Đại diện:', v: prof.fullName, cls: 'text-on-surface font-medium text-right' },
+          { k: 'Vùng địa lý:', v: prof.regionScope, cls: 'text-on-surface font-medium text-right' },
+          { k: 'Nhóm loài:', v: prof.taxonScope, cls: 'text-on-surface font-medium text-right' },
+          { k: 'Tọa độ nhạy cảm:', v: prof.coordPolicy, cls: 'text-error font-medium text-right' },
+          { k: 'Ủy quyền:', v: prof.delegationExpiry, cls: 'font-mono text-mono-sm text-on-surface text-right' }
+        ];
+        var abacBox = domEl('div', { className: 'bg-surface border border-outline rounded-lg p-md flex flex-col gap-sm' }, [
+          domEl('span', { className: 'font-mono text-mono-sm text-on-surface-muted', textContent: 'HỒ SƠ & RÀNG BUỘC ABAC (UserRoles)' })
+        ]);
+        abacRows.forEach(function (ar) {
+          abacBox.appendChild(domEl('div', { className: 'flex justify-between gap-sm font-body text-label-sm' }, [
+            domEl('span', { className: 'text-on-surface-muted', textContent: ar.k }),
+            domEl('span', { className: ar.cls, textContent: ar.v })
+          ]));
+        });
+        inspectorBody.appendChild(abacBox);
+
+        inspectorBody.appendChild(domEl('div', { className: 'flex flex-col gap-xs font-body text-label-sm' }, [
+          domEl('div', { className: 'flex items-center justify-between py-xs border-b border-outline' }, [
+            domEl('span', { className: 'text-on-surface-muted', textContent: 'Trang được cấp phép:' }),
+            domEl('span', { className: 'font-mono text-mono-sm text-primary-strong tabular-nums', textContent: m.stats.allowedCount + ' / ' + m.stats.totalCount })
+          ]),
+          domEl('div', { className: 'flex items-center justify-between py-xs border-b border-outline' }, [
+            domEl('span', { className: 'text-on-surface-muted', textContent: 'Trang bị chặn (Zero-Load):' }),
+            domEl('span', { className: 'font-mono text-mono-sm text-error tabular-nums', textContent: m.stats.deniedCount + ' trang' })
+          ]),
+          domEl('div', { className: 'flex items-center justify-between py-xs' }, [
+            domEl('span', { className: 'text-on-surface-muted', textContent: 'Nút chức năng mở:' }),
+            domEl('span', { className: 'font-mono text-mono-sm text-on-surface tabular-nums', textContent: m.allowedFunctions.length + ' / ' + window.WIKI_MANIFEST.PageFunctions.length })
+          ])
+        ]));
       }
 
       if (manifestSummaryEl) {
@@ -303,48 +375,50 @@
         { key: 'exportData', label: 'Export' }
       ];
 
-      crudDetailEl.innerHTML =
-        '<div class="flex flex-wrap items-center justify-between gap-sm pb-sm border-b border-outline">' +
-        '<div><span class="font-mono text-mono-sm text-primary-strong">' + escapeHtml(page.code) + ' · ' + escapeHtml(page.route) + '</span>' +
-        '<h3 class="font-body text-title-md text-on-surface">Chi tiết quyền CRUD: ' + escapeHtml(page.title) + '</h3></div>' +
-        '<span class="font-body text-label-sm text-on-surface-muted">' + escapeHtml(page.description) + '</span>' +
-        '</div>' +
-        '<div class="overflow-x-auto mt-sm">' +
-        '<table class="w-full text-left border-collapse">' +
-        '<thead><tr class="bg-surface border-b border-outline font-body text-label-sm text-on-surface-muted">' +
-        '<th class="px-sm py-xs">Hành động</th>' +
-        roles.map(function (r) { return '<th class="px-sm py-xs text-center">' + escapeHtml(r.shortName) + '</th>'; }).join('') +
-        '</tr></thead>' +
-        '<tbody class="divide-y divide-outline font-body text-label-sm">' +
-        actions.map(function (act) {
-          return '<tr><td class="px-sm py-xs font-medium text-on-surface">' + escapeHtml(act.label) + '</td>' +
-            roles.map(function (r) {
-              var perm = window.WIKI_MANIFEST.getRolePagePermissions(r.id, page.code);
-              var checked = !!perm[act.key];
-              var disabled = !canEdit || (page.isSystemBypass && act.key === 'allowed');
-              return '<td class="px-sm py-xs text-center">' +
-                '<input type="checkbox" class="rounded border-outline text-primary focus:ring-primary cursor-pointer" ' +
-                'data-crud-role="' + escapeHtml(r.id) + '" data-crud-page="' + escapeHtml(page.code) + '" data-crud-action="' + escapeHtml(act.key) + '" ' +
-                (checked ? 'checked ' : '') + (disabled ? 'disabled ' : '') +
-                'aria-label="' + escapeHtml(act.label + ' cho ' + r.shortName + ' trên ' + page.code) + '">' +
-                '</td>';
-            }).join('') +
-            '</tr>';
-        }).join('') +
-        '</tbody></table></div>';
+      domClear(crudDetailEl);
+      crudDetailEl.appendChild(domEl('div', { className: 'flex flex-wrap items-center justify-between gap-sm pb-sm border-b border-outline' }, [
+        domEl('div', null, [
+          domEl('span', { className: 'font-mono text-mono-sm text-primary-strong', textContent: page.code + ' · ' + page.route }),
+          domEl('h3', { className: 'font-body text-title-md text-on-surface', textContent: 'Chi tiết quyền CRUD: ' + page.title })
+        ]),
+        domEl('span', { className: 'font-body text-label-sm text-on-surface-muted', textContent: page.description })
+      ]));
 
-      crudDetailEl.querySelectorAll('[data-crud-action]').forEach(function (cb) {
-        cb.addEventListener('change', function () {
-          var rid = cb.dataset.crudRole;
-          var pCode = cb.dataset.crudPage;
-          var actKey = cb.dataset.crudAction;
-          window.WIKI_MANIFEST.setRolePageAction(rid, pCode, actKey, cb.checked);
-          var rObj = window.WIKI_MANIFEST.getRole(rid);
-          logRbacEvent('UPDATE_CRUD', rObj.shortName + ' · ' + pCode + '.' + actKey + ' = ' + cb.checked, !cb.checked);
-          pushAuditEntry(window.WIKI_MANIFEST.getUserProfile(currentRole()).fullName, rObj.shortName, 'UPDATE_ROLE_PAGES', pCode + ' (' + actKey + '=' + cb.checked + ')', 'warn');
-          renderAllRbac();
+      var thRow = domEl('tr', { className: 'bg-surface border-b border-outline font-body text-label-sm text-on-surface-muted' }, [
+        domEl('th', { className: 'px-sm py-xs', textContent: 'Hành động' })
+      ]);
+      roles.forEach(function (r) { thRow.appendChild(domEl('th', { className: 'px-sm py-xs text-center', textContent: r.shortName })); });
+
+      var tbody = domEl('tbody', { className: 'divide-y divide-outline font-body text-label-sm' });
+      actions.forEach(function (act) {
+        var tr = domEl('tr', null, [domEl('td', { className: 'px-sm py-xs font-medium text-on-surface', textContent: act.label })]);
+        roles.forEach(function (r) {
+          var perm = window.WIKI_MANIFEST.getRolePagePermissions(r.id, page.code);
+          var cb = domEl('input', {
+            type: 'checkbox',
+            className: 'rounded border-outline text-primary focus:ring-primary cursor-pointer',
+            checked: !!perm[act.key],
+            disabled: !canEdit || (page.isSystemBypass && act.key === 'allowed'),
+            ariaLabel: act.label + ' cho ' + r.shortName + ' trên ' + page.code,
+            onchange: function () {
+              window.WIKI_MANIFEST.setRolePageAction(r.id, page.code, act.key, cb.checked);
+              var rObj = window.WIKI_MANIFEST.getRole(r.id);
+              logRbacEvent('UPDATE_CRUD', rObj.shortName + ' · ' + page.code + '.' + act.key + ' = ' + cb.checked, !cb.checked);
+              pushAuditEntry(window.WIKI_MANIFEST.getUserProfile(currentRole()).fullName, rObj.shortName, 'UPDATE_ROLE_PAGES', page.code + ' (' + act.key + '=' + cb.checked + ')', 'warn');
+              renderAllRbac();
+            }
+          });
+          tr.appendChild(domEl('td', { className: 'px-sm py-xs text-center' }, cb));
         });
+        tbody.appendChild(tr);
       });
+
+      crudDetailEl.appendChild(domEl('div', { className: 'overflow-x-auto mt-sm' }, [
+        domEl('table', { className: 'w-full text-left border-collapse' }, [
+          domEl('thead', null, thRow),
+          tbody
+        ])
+      ]));
     }
 
     function renderRolePagesTable() {
@@ -367,89 +441,94 @@
         return true;
       });
 
+      domClear(tableHost);
       if (!rows.length) {
-        tableHost.innerHTML = '<div class="p-xl text-center text-on-surface-muted font-body text-body-md">Không tìm thấy trang nào khớp với bộ lọc hiện tại.</div>';
+        tableHost.appendChild(domEl('div', {
+          className: 'p-xl text-center text-on-surface-muted font-body text-body-md',
+          textContent: 'Không tìm thấy trang nào khớp với bộ lọc hiện tại.'
+        }));
         return;
       }
 
-      var html =
-        '<div class="overflow-x-auto">' +
-        '<table class="w-full text-left border-collapse">' +
-        '<thead><tr class="bg-surface border-b border-outline font-body text-label-sm text-on-surface-muted">' +
-        '<th class="px-md py-sm">Mã &amp; Trang</th>' +
-        '<th class="px-md py-sm">Nhóm menu</th>' +
-        roles.map(function (r) {
-          return '<th class="px-sm py-sm text-center whitespace-nowrap">' + escapeHtml(r.shortName) + '</th>';
-        }).join('') +
-        '<th class="px-sm py-sm text-right">CRUD</th>' +
-        '</tr></thead>' +
-        '<tbody class="divide-y divide-outline font-body text-body-md">';
+      var theadRow = domEl('tr', { className: 'bg-surface border-b border-outline font-body text-label-sm text-on-surface-muted' }, [
+        domEl('th', { className: 'px-md py-sm', textContent: 'Mã & Trang' }),
+        domEl('th', { className: 'px-md py-sm', textContent: 'Nhóm menu' })
+      ]);
+      roles.forEach(function (r) {
+        theadRow.appendChild(domEl('th', { className: 'px-sm py-sm text-center whitespace-nowrap', textContent: r.shortName }));
+      });
+      theadRow.appendChild(domEl('th', { className: 'px-sm py-sm text-right', textContent: 'CRUD' }));
 
+      var tbody = domEl('tbody', { className: 'divide-y divide-outline font-body text-body-md' });
       rows.forEach(function (p) {
         var isSelected = p.code === state.selectedPageCode;
-        html += '<tr class="' + (isSelected ? 'bg-primary/5' : 'hover:bg-surface/60') + '" data-page-row="' + escapeHtml(p.code) + '">' +
-          '<td class="px-md py-sm">' +
-          '<div class="flex items-center gap-xs">' +
-          '<span class="font-mono text-mono-sm text-primary-strong font-medium">' + escapeHtml(p.code) + '</span>' +
-          '<span class="font-medium text-on-surface">' + escapeHtml(p.title) + '</span>' +
-          (p.isSystemBypass ? '<span class="px-xs py-0.5 rounded bg-surface border border-outline font-mono text-mono-sm text-on-surface-muted">Hệ thống</span>' : '') +
-          '</div>' +
-          '<div class="font-mono text-mono-sm text-on-surface-muted">' + escapeHtml(p.route) + '</div>' +
-          '</td>' +
-          '<td class="px-md py-sm text-on-surface-muted text-label-sm whitespace-nowrap">' +
-          '<div class="font-mono text-mono-sm text-primary-strong">' + escapeHtml(p.domainLabel || '1. Người dùng') + '</div>' +
-          '<div>' + escapeHtml(p.menuGroup) + '</div>' +
-          '</td>';
+        var titleRow = domEl('div', { className: 'flex items-center gap-xs' }, [
+          domEl('span', { className: 'font-mono text-mono-sm text-primary-strong font-medium', textContent: p.code }),
+          domEl('span', { className: 'font-medium text-on-surface', textContent: p.title })
+        ]);
+        if (p.isSystemBypass) {
+          titleRow.appendChild(domEl('span', { className: 'px-xs py-0.5 rounded bg-surface border border-outline font-mono text-mono-sm text-on-surface-muted', textContent: 'Hệ thống' }));
+        }
+        var tr = domEl('tr', {
+          className: isSelected ? 'bg-primary/5' : 'hover:bg-surface/60',
+          dataset: { pageRow: p.code }
+        }, [
+          domEl('td', { className: 'px-md py-sm' }, [
+            titleRow,
+            domEl('div', { className: 'font-mono text-mono-sm text-on-surface-muted', textContent: p.route })
+          ]),
+          domEl('td', { className: 'px-md py-sm text-on-surface-muted text-label-sm whitespace-nowrap' }, [
+            domEl('div', { className: 'font-mono text-mono-sm text-primary-strong', textContent: p.domainLabel || '1. Người dùng' }),
+            domEl('div', { textContent: p.menuGroup })
+          ])
+        ]);
 
         roles.forEach(function (r) {
           var perm = window.WIKI_MANIFEST.getRolePagePermissions(r.id, p.code);
-          var allowed = !!perm.allowed;
-          var locked = !canToggle || p.isSystemBypass;
-          html += '<td class="px-sm py-sm text-center">' +
-            '<label class="inline-flex items-center justify-center gap-xs cursor-pointer">' +
-            '<input type="checkbox" ' +
-            'class="w-4 h-4 rounded border-outline text-primary focus:ring-primary cursor-pointer" ' +
-            'data-rbac-toggle-role="' + escapeHtml(r.id) + '" ' +
-            'data-rbac-toggle-page="' + escapeHtml(p.code) + '" ' +
-            (allowed ? 'checked ' : '') +
-            (locked ? 'disabled ' : '') +
-            'aria-label="Cấp quyền ' + escapeHtml(p.code + ' ' + p.title) + ' cho role ' + escapeHtml(r.shortName) + '">' +
-            '</label>' +
-            '</td>';
+          var cb = domEl('input', {
+            type: 'checkbox',
+            className: 'w-4 h-4 rounded border-outline text-primary focus:ring-primary cursor-pointer',
+            checked: !!perm.allowed,
+            disabled: !canToggle || p.isSystemBypass,
+            ariaLabel: 'Cấp quyền ' + p.code + ' ' + p.title + ' cho role ' + r.shortName,
+            onchange: function () {
+              var nextVal = cb.checked;
+              window.WIKI_MANIFEST.setRolePageAllowed(r.id, p.code, nextVal);
+              var rObj = window.WIKI_MANIFEST.getRole(r.id);
+              state.selectedPageCode = p.code;
+              state.inspectorRole = r.id;
+              logRbacEvent(nextVal ? 'ALLOW_PAGE' : 'DENY_PAGE', rObj.shortName + ': ' + p.code + ' (' + p.route + ') -> Allowed=' + nextVal, !nextVal);
+              pushAuditEntry('Viện trưởng', rObj.shortName, 'UPDATE_ROLE_PAGES', p.code + ' -> ' + rObj.shortName + ' (Allowed=' + nextVal + ')', nextVal ? 'info' : 'warn');
+              notify('Đã cập nhật RolePages (' + p.code + ')', rObj.shortName + ' → ' + (nextVal ? 'Được phép tải trang' : 'Bị chặn Zero-Load (403)'), !nextVal);
+              renderAllRbac();
+            }
+          });
+          tr.appendChild(domEl('td', { className: 'px-sm py-sm text-center' }, [
+            domEl('label', { className: 'inline-flex items-center justify-center gap-xs cursor-pointer' }, cb)
+          ]));
         });
 
-        html += '<td class="px-sm py-sm text-right">' +
-          '<button type="button" data-select-crud="' + escapeHtml(p.code) + '" class="px-sm py-xs rounded border border-outline bg-surface-card hover:border-primary font-mono text-mono-sm text-primary-strong whitespace-nowrap">Chi tiết</button>' +
-          '</td></tr>';
+        tr.appendChild(domEl('td', { className: 'px-sm py-sm text-right' }, [
+          domEl('button', {
+            type: 'button',
+            className: 'px-sm py-xs rounded border border-outline bg-surface-card hover:border-primary font-mono text-mono-sm text-primary-strong whitespace-nowrap',
+            textContent: 'Chi tiết',
+            onclick: function () {
+              state.selectedPageCode = p.code;
+              renderAllRbac();
+              if (crudDetailEl) crudDetailEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+          })
+        ]));
+        tbody.appendChild(tr);
       });
 
-      html += '</tbody></table></div>';
-      tableHost.innerHTML = html;
-
-      tableHost.querySelectorAll('[data-rbac-toggle-page]').forEach(function (cb) {
-        cb.addEventListener('change', function () {
-          var rid = cb.dataset.rbacToggleRole;
-          var pCode = cb.dataset.rbacTogglePage;
-          var nextVal = cb.checked;
-          window.WIKI_MANIFEST.setRolePageAllowed(rid, pCode, nextVal);
-          var rObj = window.WIKI_MANIFEST.getRole(rid);
-          var pObj = window.WIKI_MANIFEST.getPage(pCode);
-          state.selectedPageCode = pCode;
-          state.inspectorRole = rid;
-          logRbacEvent(nextVal ? 'ALLOW_PAGE' : 'DENY_PAGE', rObj.shortName + ': ' + pCode + ' (' + pObj.route + ') -> Allowed=' + nextVal, !nextVal);
-          pushAuditEntry('Viện trưởng', rObj.shortName, 'UPDATE_ROLE_PAGES', pCode + ' -> ' + rObj.shortName + ' (Allowed=' + nextVal + ')', nextVal ? 'info' : 'warn');
-          notify('Đã cập nhật RolePages (' + pCode + ')', rObj.shortName + ' → ' + (nextVal ? 'Được phép tải trang' : 'Bị chặn Zero-Load (403)'), !nextVal);
-          renderAllRbac();
-        });
-      });
-
-      tableHost.querySelectorAll('[data-select-crud]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          state.selectedPageCode = btn.dataset.selectCrud;
-          renderAllRbac();
-          if (crudDetailEl) crudDetailEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        });
-      });
+      tableHost.appendChild(domEl('div', { className: 'overflow-x-auto' }, [
+        domEl('table', { className: 'w-full text-left border-collapse' }, [
+          domEl('thead', null, theadRow),
+          tbody
+        ])
+      ]));
     }
 
     function renderFunctionsTable() {
@@ -462,94 +541,96 @@
         return foldText(fn.code + ' ' + fn.title + ' ' + fn.description + ' ' + fn.abacRule).indexOf(q) !== -1;
       });
 
-      var html =
-        '<div class="overflow-x-auto">' +
-        '<table class="w-full text-left border-collapse">' +
-        '<thead><tr class="bg-surface border-b border-outline font-body text-label-sm text-on-surface-muted">' +
-        '<th class="px-md py-sm">Mã &amp; Chức năng (PageFunctions)</th>' +
-        '<th class="px-md py-sm">Trang &amp; Luật ABAC</th>' +
-        roles.map(function (r) {
-          return '<th class="px-sm py-sm text-center whitespace-nowrap">' + escapeHtml(r.shortName) + '</th>';
-        }).join('') +
-        '</tr></thead>' +
-        '<tbody class="divide-y divide-outline font-body text-body-md">';
+      domClear(tableHost);
+      var theadRow = domEl('tr', { className: 'bg-surface border-b border-outline font-body text-label-sm text-on-surface-muted' }, [
+        domEl('th', { className: 'px-md py-sm', textContent: 'Mã & Chức năng (PageFunctions)' }),
+        domEl('th', { className: 'px-md py-sm', textContent: 'Trang & Luật ABAC' })
+      ]);
+      roles.forEach(function (r) { theadRow.appendChild(domEl('th', { className: 'px-sm py-sm text-center whitespace-nowrap', textContent: r.shortName })); });
 
+      var tbody = domEl('tbody', { className: 'divide-y divide-outline font-body text-body-md' });
       funcs.forEach(function (fn) {
-        html += '<tr class="hover:bg-surface/60">' +
-          '<td class="px-md py-sm">' +
-          '<div class="font-mono text-mono-sm text-primary-strong font-medium">' + escapeHtml(fn.code) + '</div>' +
-          '<div class="font-medium text-on-surface">' + escapeHtml(fn.title) + '</div>' +
-          '<div class="text-label-sm text-on-surface-muted">' + escapeHtml(fn.description) + '</div>' +
-          '</td>' +
-          '<td class="px-md py-sm text-label-sm text-on-surface-muted">' +
-          '<span class="font-mono text-mono-sm text-on-surface">' + escapeHtml(fn.pageCode) + '</span><br>' +
-          escapeHtml(fn.abacRule) +
-          '</td>';
-
+        var tr = domEl('tr', { className: 'hover:bg-surface/60' }, [
+          domEl('td', { className: 'px-md py-sm' }, [
+            domEl('div', { className: 'font-mono text-mono-sm text-primary-strong font-medium', textContent: fn.code }),
+            domEl('div', { className: 'font-medium text-on-surface', textContent: fn.title }),
+            domEl('div', { className: 'text-label-sm text-on-surface-muted', textContent: fn.description })
+          ]),
+          domEl('td', { className: 'px-md py-sm text-label-sm text-on-surface-muted' }, [
+            domEl('span', { className: 'font-mono text-mono-sm text-on-surface block', textContent: fn.pageCode }),
+            String(fn.abacRule || '')
+          ])
+        ]);
         roles.forEach(function (r) {
-          var ok = !!fn.roles[r.id];
-          html += '<td class="px-sm py-sm text-center">' +
-            '<input type="checkbox" class="w-4 h-4 rounded border-outline text-primary focus:ring-primary cursor-pointer" ' +
-            'data-func-role="' + escapeHtml(r.id) + '" data-func-code="' + escapeHtml(fn.code) + '" ' +
-            (ok ? 'checked ' : '') + (!canToggle ? 'disabled ' : '') +
-            'aria-label="Cấp hàm ' + escapeHtml(fn.code) + ' cho role ' + escapeHtml(r.shortName) + '">' +
-            '</td>';
+          var cb = domEl('input', {
+            type: 'checkbox',
+            className: 'w-4 h-4 rounded border-outline text-primary focus:ring-primary cursor-pointer',
+            checked: !!fn.roles[r.id],
+            disabled: !canToggle,
+            ariaLabel: 'Cấp hàm ' + fn.code + ' cho role ' + r.shortName,
+            onchange: function () {
+              var nextVal = cb.checked;
+              window.WIKI_MANIFEST.setFunctionPermission(r.id, fn.code, nextVal);
+              var rObj = window.WIKI_MANIFEST.getRole(r.id);
+              logRbacEvent('PAGE_FUNC', rObj.shortName + ': ' + fn.code + ' = ' + nextVal, !nextVal);
+              notify('Đã cập nhật PageFunctions', fn.code + ' cho ' + rObj.shortName + ' → ' + (nextVal ? 'Mở' : 'Khóa'), !nextVal);
+              renderAllRbac();
+            }
+          });
+          tr.appendChild(domEl('td', { className: 'px-sm py-sm text-center' }, cb));
         });
-        html += '</tr>';
+        tbody.appendChild(tr);
       });
 
-      html += '</tbody></table></div>';
-      tableHost.innerHTML = html;
-
-      tableHost.querySelectorAll('[data-func-code]').forEach(function (cb) {
-        cb.addEventListener('change', function () {
-          var rid = cb.dataset.funcRole;
-          var fCode = cb.dataset.funcCode;
-          var nextVal = cb.checked;
-          window.WIKI_MANIFEST.setFunctionPermission(rid, fCode, nextVal);
-          var rObj = window.WIKI_MANIFEST.getRole(rid);
-          logRbacEvent('PAGE_FUNC', rObj.shortName + ': ' + fCode + ' = ' + nextVal, !nextVal);
-          notify('Đã cập nhật PageFunctions', fCode + ' cho ' + rObj.shortName + ' → ' + (nextVal ? 'Mở' : 'Khóa'), !nextVal);
-          renderAllRbac();
-        });
-      });
+      tableHost.appendChild(domEl('div', { className: 'overflow-x-auto' }, [
+        domEl('table', { className: 'w-full text-left border-collapse' }, [
+          domEl('thead', null, theadRow),
+          tbody
+        ])
+      ]));
     }
 
     function renderUserRolesTable() {
-      var users = window.WIKI_MANIFEST.UserRoles;
-      var html =
-        '<div class="divide-y divide-outline">' +
-        users.map(function (u) {
-          var rObj = window.WIKI_MANIFEST.getRole(u.roleId);
-          return '<div class="p-lg flex flex-col md:flex-row md:items-center justify-between gap-md">' +
-            '<div class="flex flex-col gap-xs">' +
-            '<div class="flex flex-wrap items-center gap-xs">' +
-            '<span class="font-mono text-mono-sm text-primary-strong">' + escapeHtml(u.userId) + '</span>' +
-            '<strong class="font-body text-title-md text-on-surface">' + escapeHtml(u.fullName) + '</strong>' +
-            '<span class="px-sm py-0.5 rounded-full bg-primary/10 text-primary-strong font-mono text-mono-sm">' + escapeHtml(rObj.shortName) + '</span>' +
-            '</div>' +
-            '<p class="font-body text-body-md text-on-surface-muted">' + escapeHtml(u.title) + ' · ' + escapeHtml(u.station) + ' (' + escapeHtml(u.email) + ')</p>' +
-            '<div class="flex flex-wrap gap-sm font-body text-label-sm text-on-surface-muted">' +
-            '<span>Vùng: <strong class="text-on-surface">' + escapeHtml(u.regionScope) + '</strong></span>' +
-            '<span>· Loài: <strong class="text-on-surface">' + escapeHtml(u.taxonScope) + '</strong></span>' +
-            '</div>' +
-            '</div>' +
-            '<div class="flex flex-col items-start md:items-end gap-xs shrink-0">' +
-            '<span class="font-mono text-mono-sm text-on-surface-muted">Hạn: ' + escapeHtml(u.delegationExpiry) + '</span>' +
-            '<button type="button" data-switch-demo-role="' + escapeHtml(u.roleId) + '" class="px-md py-xs rounded border border-outline bg-surface hover:border-primary font-body text-label-sm text-primary-strong">Xem với vai trò này</button>' +
-            '</div>' +
-            '</div>';
-        }).join('') +
-        '</div>';
-      tableHost.innerHTML = html;
-
-      tableHost.querySelectorAll('[data-switch-demo-role]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          if (window.WIKI_ROLES) {
-            window.WIKI_ROLES.setRole(btn.dataset.switchDemoRole);
+      // Hợp đồng M2 (GAP-03): nhường hoàn toàn tab userroles cho WIKI_R1_ACCOUNTS nếu đã nạp
+      if (window.WIKI_R1_ACCOUNTS && typeof window.WIKI_R1_ACCOUNTS.renderUserRolesTab === 'function') {
+        window.WIKI_R1_ACCOUNTS.renderUserRolesTab(tableHost, {
+          onAudit: function (code, text, isAlert) {
+            logRbacEvent(code || 'USER_ROLES', text || '', !!isAlert);
           }
         });
+        return;
+      }
+
+      var users = window.WIKI_MANIFEST.UserRoles;
+      domClear(tableHost);
+      var wrap = domEl('div', { className: 'divide-y divide-outline' });
+      users.forEach(function (u) {
+        var rObj = window.WIKI_MANIFEST.getRole(u.roleId);
+        wrap.appendChild(domEl('div', { className: 'p-lg flex flex-col md:flex-row md:items-center justify-between gap-md' }, [
+          domEl('div', { className: 'flex flex-col gap-xs' }, [
+            domEl('div', { className: 'flex flex-wrap items-center gap-xs' }, [
+              domEl('span', { className: 'font-mono text-mono-sm text-primary-strong', textContent: u.userId }),
+              domEl('strong', { className: 'font-body text-title-md text-on-surface', textContent: u.fullName }),
+              domEl('span', { className: 'px-sm py-0.5 rounded-full bg-primary/10 text-primary-strong font-mono text-mono-sm', textContent: rObj.shortName })
+            ]),
+            domEl('p', { className: 'font-body text-body-md text-on-surface-muted', textContent: u.title + ' · ' + u.station + ' (' + u.email + ')' }),
+            domEl('div', { className: 'flex flex-wrap gap-sm font-body text-label-sm text-on-surface-muted' }, [
+              domEl('span', null, ['Vùng: ', domEl('strong', { className: 'text-on-surface', textContent: u.regionScope })]),
+              domEl('span', null, ['· Loài: ', domEl('strong', { className: 'text-on-surface', textContent: u.taxonScope })])
+            ])
+          ]),
+          domEl('div', { className: 'flex flex-col items-start md:items-end gap-xs shrink-0' }, [
+            domEl('span', { className: 'font-mono text-mono-sm text-on-surface-muted', textContent: 'Hạn: ' + u.delegationExpiry }),
+            domEl('button', {
+              type: 'button',
+              className: 'px-md py-xs rounded border border-outline bg-surface hover:border-primary font-body text-label-sm text-primary-strong',
+              textContent: 'Xem với vai trò này',
+              onclick: function () { if (window.WIKI_ROLES) window.WIKI_ROLES.setRole(u.roleId); }
+            })
+          ])
+        ]));
       });
+      tableHost.appendChild(wrap);
     }
 
     // Render Tab 4: Kiến trúc 41 Vai trò chuẩn hóa 2 nhánh USER (29) & SYSTEM (12)
@@ -611,9 +692,10 @@
       var sysBadgeEl = document.getElementById('rbac-system-count-badge');
       var emptyStateEl = document.getElementById('rbac-role-empty-state');
 
-      function buildBranchGroupsHtml(actorType, roleList) {
+      function renderBranchGroupsDom(container, actorType, roleList) {
+        if (!container) return 0;
+        domClear(container);
         var branchGroups = groups.filter(function (g) { return g.actorType === actorType; });
-        var html = '';
         var visibleGroupCount = 0;
 
         branchGroups.forEach(function (grp) {
@@ -622,100 +704,106 @@
           visibleGroupCount++;
           var isSys = actorType === 'SYSTEM';
 
-          html +=
-            '<section class="flex flex-col gap-md min-w-0" data-role-group-id="' + escapeHtml(grp.id) + '">' +
-            '<div class="flex flex-wrap items-start justify-between gap-sm pb-sm border-b border-outline min-w-0">' +
-            '<div class="flex flex-col gap-xs min-w-0">' +
-            '<div class="flex flex-wrap items-center gap-xs">' +
-            '<span class="material-symbols-outlined text-[18px] ' + (isSys ? 'text-error' : 'text-primary-strong') + '" aria-hidden="true">' + escapeHtml(grp.icon || 'verified_user') + '</span>' +
-            '<h3 class="font-headline text-title-lg text-on-surface">' + escapeHtml(grp.title) + '</h3>' +
-            '<span class="px-xs py-0.5 rounded bg-surface border border-outline font-mono text-mono-sm ' + (isSys ? 'text-error' : 'text-primary-strong') + '">' + items.length + ' vai trò</span>' +
-            '</div>' +
-            '<p class="font-body text-label-sm text-on-surface-muted">' + escapeHtml(grp.description) + '</p>' +
-            '</div>' +
-            '<span class="px-sm py-0.5 rounded-full bg-surface border border-outline font-mono text-mono-sm text-on-surface-muted">' + escapeHtml(grp.badge) + '</span>' +
-            '</div>' +
-            '<div class="role-catalog-grid">' +
-            items.map(function (r) {
-              var tierSt = statsByTier[r.baseTier] || { allowed: 0, total: 114 };
-              var tierMeta = window.WIKI_MANIFEST.getRole(r.baseTier);
-              var isCurrentPersona = activePersona && activePersona.id === r.id;
-              var isInspected = state.inspectedPersonaId === r.id;
-              var cardBorder = isCurrentPersona
-                ? 'border-2 border-primary tint-wash'
-                : (isInspected ? 'border-primary bg-surface-card' : 'border-outline bg-surface-card hover:border-primary');
+          var grid = domEl('div', { className: 'role-catalog-grid' });
+          items.forEach(function (r) {
+            var tierSt = statsByTier[r.baseTier] || { allowed: 0, total: 114 };
+            var tierMeta = window.WIKI_MANIFEST.getRole(r.baseTier);
+            var isCurrentPersona = activePersona && activePersona.id === r.id;
+            var isInspected = state.inspectedPersonaId === r.id;
+            var cardBorder = isCurrentPersona
+              ? 'border-2 border-primary tint-wash'
+              : (isInspected ? 'border-primary bg-surface-card' : 'border-outline bg-surface-card hover:border-primary');
 
-              return '<article data-persona-card="' + escapeHtml(r.id) + '" data-actor-type="' + escapeHtml(r.actorType) + '" class="rounded-lg border p-md flex flex-col justify-between gap-sm transition-colors min-w-0 ' + cardBorder + '">' +
-                '<div class="flex flex-col gap-xs min-w-0">' +
-                '<div class="flex flex-wrap items-center justify-between gap-xs">' +
-                '<span class="px-xs py-0.5 rounded font-mono text-mono-sm font-medium ' + (isSys ? 'bg-error text-on-error' : 'bg-primary/10 text-primary-strong') + '">' + escapeHtml(r.actorBadge) + '</span>' +
-                '<code class="font-mono text-mono-sm text-on-surface-muted truncate">' + escapeHtml(r.id) + '</code>' +
-                '</div>' +
-                '<h4 class="font-body text-title-md text-on-surface">' + escapeHtml(r.label) + '</h4>' +
-                '<p class="font-body text-body-md text-on-surface-muted">' + escapeHtml(r.description) + '</p>' +
-                '</div>' +
-                '<div class="pt-sm border-t border-outline flex flex-col gap-xs min-w-0">' +
-                '<div class="flex flex-wrap items-center justify-between gap-xs font-mono text-mono-sm">' +
-                '<span class="text-on-surface-muted">Bậc nền: <strong class="text-on-surface">' + escapeHtml(tierMeta.shortName) + '</strong> (' + escapeHtml(r.baseTier) + ')</span>' +
-                '<span class="text-primary-strong tabular-nums">' + tierSt.allowed + '/' + tierSt.total + ' trang</span>' +
-                '</div>' +
-                (isSys
-                  ? '<div class="flex flex-wrap items-center justify-between gap-xs font-mono text-mono-sm">' +
-                    '<span class="px-xs py-0.5 rounded bg-surface border border-outline text-on-surface truncate" title="' + escapeHtml(r.serviceScope) + '">' + escapeHtml(r.serviceScope) + '</span>' +
-                    '<span class="text-error">Không tự duyệt BR-06</span>' +
-                    '</div>'
-                  : '<div class="font-mono text-mono-sm text-on-surface-muted truncate">Cụm: ' + escapeHtml(r.groupLabel) + '</div>') +
-                '<div class="flex flex-wrap items-center gap-xs pt-xs">' +
-                '<button type="button" data-inspect-persona="' + escapeHtml(r.id) + '" class="flex-1 px-sm py-xs rounded border border-outline bg-surface hover:border-primary font-body text-label-sm text-on-surface whitespace-nowrap">Xem Manifest</button>' +
-                '<button type="button" data-activate-persona="' + escapeHtml(r.id) + '" class="flex-1 px-sm py-xs rounded font-body text-label-sm transition-colors whitespace-nowrap ' +
-                (isCurrentPersona ? 'bg-primary-strong text-on-primary-strong' : 'bg-primary text-on-primary hover:bg-primary-strong') + '">' +
-                (isCurrentPersona ? 'Đang đóng vai' : 'Đóng vai thử') +
-                '</button>' +
-                '</div>' +
-                '</div>' +
-                '</article>';
-            }).join('') +
-            '</div>' +
-            '</section>';
+            var bottomRows = [
+              domEl('div', { className: 'flex flex-wrap items-center justify-between gap-xs font-mono text-mono-sm' }, [
+                domEl('span', { className: 'text-on-surface-muted' }, [
+                  'Bậc nền: ',
+                  domEl('strong', { className: 'text-on-surface', textContent: tierMeta.shortName }),
+                  ' (' + r.baseTier + ')'
+                ]),
+                domEl('span', { className: 'text-primary-strong tabular-nums', textContent: tierSt.allowed + '/' + tierSt.total + ' trang' })
+              ])
+            ];
+            if (isSys) {
+              bottomRows.push(domEl('div', { className: 'flex flex-wrap items-center justify-between gap-xs font-mono text-mono-sm' }, [
+                domEl('span', { className: 'px-xs py-0.5 rounded bg-surface border border-outline text-on-surface truncate', title: r.serviceScope || '', textContent: r.serviceScope || '' }),
+                domEl('span', { className: 'text-error', textContent: 'Không tự duyệt BR-06' })
+              ]));
+            } else {
+              bottomRows.push(domEl('div', { className: 'font-mono text-mono-sm text-on-surface-muted truncate', textContent: 'Cụm: ' + r.groupLabel }));
+            }
+            bottomRows.push(domEl('div', { className: 'flex flex-wrap items-center gap-xs pt-xs' }, [
+              domEl('button', {
+                type: 'button',
+                className: 'flex-1 px-sm py-xs rounded border border-outline bg-surface hover:border-primary font-body text-label-sm text-on-surface whitespace-nowrap',
+                textContent: 'Xem Manifest',
+                onclick: function () {
+                  var pObj = window.WIKI_ROLES.getPersona(r.id);
+                  state.inspectedPersonaId = pObj.id;
+                  state.inspectorRole = pObj.baseTier;
+                  if (inspectorSelect) inspectorSelect.value = pObj.baseTier;
+                  notify('Đang xem Manifest của ' + pObj.actorBadge + ' ' + pObj.label, 'Bậc quyền nền: ' + pObj.baseTier + ' · Kiểm tra cột Inspector bên phải.');
+                  renderAllRbac();
+                }
+              }),
+              domEl('button', {
+                type: 'button',
+                className: 'flex-1 px-sm py-xs rounded font-body text-label-sm transition-colors whitespace-nowrap ' +
+                  (isCurrentPersona ? 'bg-primary-strong text-on-primary-strong' : 'bg-primary text-on-primary hover:bg-primary-strong'),
+                textContent: isCurrentPersona ? 'Đang đóng vai' : 'Đóng vai thử',
+                onclick: function () {
+                  var pObj = window.WIKI_ROLES.getPersona(r.id);
+                  state.inspectedPersonaId = pObj.id;
+                  state.inspectorRole = pObj.baseTier;
+                  logRbacEvent('SET_PERSONA', 'Chuyển đóng vai sang ' + pObj.actorBadge + ' ' + pObj.label + ' (baseTier=' + pObj.baseTier + ').', pObj.actorType === 'SYSTEM');
+                  window.WIKI_ROLES.setPersona(pObj.id);
+                }
+              })
+            ]));
+
+            grid.appendChild(domEl('article', {
+              className: 'rounded-lg border p-md flex flex-col justify-between gap-sm transition-colors min-w-0 ' + cardBorder,
+              dataset: { personaCard: r.id, actorType: r.actorType }
+            }, [
+              domEl('div', { className: 'flex flex-col gap-xs min-w-0' }, [
+                domEl('div', { className: 'flex flex-wrap items-center justify-between gap-xs' }, [
+                  domEl('span', { className: 'px-xs py-0.5 rounded font-mono text-mono-sm font-medium ' + (isSys ? 'bg-error text-on-error' : 'bg-primary/10 text-primary-strong'), textContent: r.actorBadge }),
+                  domEl('code', { className: 'font-mono text-mono-sm text-on-surface-muted truncate', textContent: r.id })
+                ]),
+                domEl('h4', { className: 'font-body text-title-md text-on-surface', textContent: r.label }),
+                domEl('p', { className: 'font-body text-body-md text-on-surface-muted', textContent: r.description })
+              ]),
+              domEl('div', { className: 'pt-sm border-t border-outline flex flex-col gap-xs min-w-0' }, bottomRows)
+            ]));
+          });
+
+          container.appendChild(domEl('section', { className: 'flex flex-col gap-md min-w-0', dataset: { roleGroupId: grp.id } }, [
+            domEl('div', { className: 'flex flex-wrap items-start justify-between gap-sm pb-sm border-b border-outline min-w-0' }, [
+              domEl('div', { className: 'flex flex-col gap-xs min-w-0' }, [
+                domEl('div', { className: 'flex flex-wrap items-center gap-xs' }, [
+                  domEl('span', { className: 'material-symbols-outlined text-[18px] ' + (isSys ? 'text-error' : 'text-primary-strong'), ariaHidden: 'true', textContent: grp.icon || 'verified_user' }),
+                  domEl('h3', { className: 'font-headline text-title-lg text-on-surface', textContent: grp.title }),
+                  domEl('span', { className: 'px-xs py-0.5 rounded bg-surface border border-outline font-mono text-mono-sm ' + (isSys ? 'text-error' : 'text-primary-strong'), textContent: items.length + ' vai trò' })
+                ]),
+                domEl('p', { className: 'font-body text-label-sm text-on-surface-muted', textContent: grp.description })
+              ]),
+              domEl('span', { className: 'px-sm py-0.5 rounded-full bg-surface border border-outline font-mono text-mono-sm text-on-surface-muted', textContent: grp.badge })
+            ]),
+            grid
+          ]));
         });
 
-        return { html: html, groupCount: visibleGroupCount };
+        return visibleGroupCount;
       }
 
-      var userRender = buildBranchGroupsHtml('USER', userMatched);
-      var sysRender = buildBranchGroupsHtml('SYSTEM', sysMatched);
-
-      if (userGroupsHost) userGroupsHost.innerHTML = userRender.html;
-      if (sysGroupsHost) sysGroupsHost.innerHTML = sysRender.html;
-      if (userBadgeEl) userBadgeEl.textContent = userMatched.length + ' vai trò · ' + userRender.groupCount + ' phân nhóm';
-      if (sysBadgeEl) sysBadgeEl.textContent = sysMatched.length + ' vai trò · ' + sysRender.groupCount + ' phân nhóm';
+      var userGroupCount = renderBranchGroupsDom(userGroupsHost, 'USER', userMatched);
+      var sysGroupCount = renderBranchGroupsDom(sysGroupsHost, 'SYSTEM', sysMatched);
+      if (userBadgeEl) userBadgeEl.textContent = userMatched.length + ' vai trò · ' + userGroupCount + ' phân nhóm';
+      if (sysBadgeEl) sysBadgeEl.textContent = sysMatched.length + ' vai trò · ' + sysGroupCount + ' phân nhóm';
 
       if (userSection) userSection.hidden = (state.roleBranchFilter === 'SYSTEM') || userMatched.length === 0;
       if (sysSection) sysSection.hidden = (state.roleBranchFilter === 'USER') || sysMatched.length === 0;
       if (emptyStateEl) emptyStateEl.hidden = filteredRoles.length > 0;
-
-      host.querySelectorAll('[data-inspect-persona]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var pid = btn.getAttribute('data-inspect-persona');
-          var pObj = window.WIKI_ROLES.getPersona(pid);
-          state.inspectedPersonaId = pObj.id;
-          state.inspectorRole = pObj.baseTier;
-          if (inspectorSelect) inspectorSelect.value = pObj.baseTier;
-          notify('Đang xem Manifest của ' + pObj.actorBadge + ' ' + pObj.label, 'Bậc quyền nền: ' + pObj.baseTier + ' · Kiểm tra cột Inspector bên phải.');
-          renderAllRbac();
-        });
-      });
-
-      host.querySelectorAll('[data-activate-persona]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var pid = btn.getAttribute('data-activate-persona');
-          var pObj = window.WIKI_ROLES.getPersona(pid);
-          state.inspectedPersonaId = pObj.id;
-          state.inspectorRole = pObj.baseTier;
-          logRbacEvent('SET_PERSONA', 'Chuyển đóng vai sang ' + pObj.actorBadge + ' ' + pObj.label + ' (baseTier=' + pObj.baseTier + ').', pObj.actorType === 'SYSTEM');
-          window.WIKI_ROLES.setPersona(pObj.id);
-        });
-      });
     }
 
     function renderActiveView() {
@@ -823,29 +911,38 @@
       });
     }
 
-    // Modal cấp role nội bộ có thời hạn
+    // Modal cấp role nội bộ có thời hạn (M2 Contract: nhường handler cho WIKI_R1_ACCOUNTS nếu có)
     var grantModal = document.getElementById('rbac-grant-modal');
     var grantOpenBtn = document.getElementById('rbac-open-grant-btn');
     var grantCloseBtn = document.getElementById('rbac-close-grant-btn');
     var grantForm = document.getElementById('rbac-grant-form');
-    if (grantOpenBtn && grantModal) {
-      grantOpenBtn.addEventListener('click', function () { grantModal.hidden = false; });
-    }
-    if (grantCloseBtn && grantModal) {
-      grantCloseBtn.addEventListener('click', function () { grantModal.hidden = true; });
-    }
-    if (grantForm && grantModal) {
-      grantForm.addEventListener('submit', function (e) {
-        e.preventDefault();
-        var targetName = (document.getElementById('grant-user-name') || {}).value || 'Cán bộ mới';
-        var targetRole = (document.getElementById('grant-role-id') || {}).value || 'expert';
-        var targetRegion = (document.getElementById('grant-region') || {}).value || 'Toàn ĐBSCL';
-        var targetDays = (document.getElementById('grant-days') || {}).value || '30';
-        logRbacEvent('GRANT_ROLE', 'Cấp quyền ' + targetRole + ' cho ' + targetName + ' (' + targetRegion + ' · ' + targetDays + ' ngày).', false);
-        pushAuditEntry('Viện trưởng', 'Viện trưởng', 'GRANT_ROLE', targetName + ' → ' + targetRole + ' (' + targetDays + ' ngày)', 'info');
-        notify('Đã ghi nhận cấp vai trò có thời hạn', targetName + ' · ' + targetRole + ' (' + targetRegion + ')');
-        grantModal.hidden = true;
+    if (window.WIKI_R1_ACCOUNTS && typeof window.WIKI_R1_ACCOUNTS.bindRbacGrantModal === 'function') {
+      window.WIKI_R1_ACCOUNTS.bindRbacGrantModal({
+        onAudit: function (code, text, isAlert) {
+          logRbacEvent(code || 'GRANT_ROLE', text || '', !!isAlert);
+          renderAllRbac();
+        }
       });
+    } else {
+      if (grantOpenBtn && grantModal) {
+        grantOpenBtn.addEventListener('click', function () { grantModal.hidden = false; });
+      }
+      if (grantCloseBtn && grantModal) {
+        grantCloseBtn.addEventListener('click', function () { grantModal.hidden = true; });
+      }
+      if (grantForm && grantModal) {
+        grantForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var targetName = (document.getElementById('grant-user-name') || {}).value || 'Cán bộ mới';
+          var targetRole = (document.getElementById('grant-role-id') || {}).value || 'expert';
+          var targetRegion = (document.getElementById('grant-region') || {}).value || 'Toàn ĐBSCL';
+          var targetDays = (document.getElementById('grant-days') || {}).value || '30';
+          logRbacEvent('GRANT_ROLE', 'Cấp quyền ' + targetRole + ' cho ' + targetName + ' (' + targetRegion + ' · ' + targetDays + ' ngày).', false);
+          pushAuditEntry('Viện trưởng', 'Viện trưởng', 'GRANT_ROLE', targetName + ' → ' + targetRole + ' (' + targetDays + ' ngày)', 'info');
+          notify('Đã ghi nhận cấp vai trò có thời hạn', targetName + ' · ' + targetRole + ' (' + targetRegion + ')');
+          grantModal.hidden = true;
+        });
+      }
     }
 
     window.addEventListener('wiki:manifest-change', function () {
@@ -959,47 +1056,48 @@
           tabs.push({ id: g, label: g + ' (' + manifest.groupedNav[g].length + ')' });
         });
 
-        groupTabsEl.innerHTML =
-          '<div class="w-full flex flex-wrap items-center gap-xs pb-xs border-b border-outline" role="group" aria-label="Lọc theo 5 Plane kiến trúc">' +
-          domainTabs.map(function (dt) {
-            var onDom = activeDomain === dt.id;
-            return '<button type="button" data-atlas-domain="' + escapeHtml(dt.id) + '" class="px-md py-xs rounded-full font-body text-label-sm transition-colors ' +
-              (onDom ? 'bg-primary-strong text-on-primary-strong' : 'bg-surface border border-outline text-on-surface hover:border-primary') + '">' +
-              escapeHtml(dt.label) + '</button>';
-          }).join('') +
-          '</div>' +
-          '<div class="w-full flex flex-wrap items-center gap-xs pt-xs" role="group" aria-label="Lọc theo nhóm chức năng">' +
-          tabs.map(function (t) {
-            var on = activeGroup === t.id;
-            return '<button type="button" data-atlas-group="' + escapeHtml(t.id) + '" class="px-md py-xs rounded-full font-body text-label-sm transition-colors ' +
-              (on ? 'bg-primary text-on-primary' : 'bg-surface-card border border-outline text-on-surface-muted hover:border-primary') + '">' +
-              escapeHtml(t.label) + '</button>';
-          }).join('') +
-          '</div>';
-
-        groupTabsEl.querySelectorAll('[data-atlas-domain]').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            activeDomain = btn.dataset.atlasDomain;
-            if (activeGroup !== 'all' && activeDomain !== 'all') {
-              var gDom = window.WIKI_MANIFEST.getDomainForGroup ? window.WIKI_MANIFEST.getDomainForGroup(activeGroup) : null;
-              if (!gDom || gDom.id !== activeDomain) activeGroup = 'all';
+        domClear(groupTabsEl);
+        var domRow = domEl('div', { className: 'w-full flex flex-wrap items-center gap-xs pb-xs border-b border-outline', role: 'group', ariaLabel: 'Lọc theo 5 Plane kiến trúc' });
+        domainTabs.forEach(function (dt) {
+          var onDom = activeDomain === dt.id;
+          domRow.appendChild(domEl('button', {
+            type: 'button',
+            className: 'px-md py-xs rounded-full font-body text-label-sm transition-colors ' +
+              (onDom ? 'bg-primary-strong text-on-primary-strong' : 'bg-surface border border-outline text-on-surface hover:border-primary'),
+            textContent: dt.label,
+            onclick: function () {
+              activeDomain = dt.id;
+              if (activeGroup !== 'all' && activeDomain !== 'all') {
+                var gDom = window.WIKI_MANIFEST.getDomainForGroup ? window.WIKI_MANIFEST.getDomainForGroup(activeGroup) : null;
+                if (!gDom || gDom.id !== activeDomain) activeGroup = 'all';
+              }
+              renderAtlas();
             }
-            renderAtlas();
-          });
+          }));
         });
-
-        groupTabsEl.querySelectorAll('[data-atlas-group]').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            activeGroup = btn.dataset.atlasGroup;
-            renderAtlas();
-          });
+        var grpRow = domEl('div', { className: 'w-full flex flex-wrap items-center gap-xs pt-xs', role: 'group', ariaLabel: 'Lọc theo nhóm chức năng' });
+        tabs.forEach(function (t) {
+          var on = activeGroup === t.id;
+          grpRow.appendChild(domEl('button', {
+            type: 'button',
+            className: 'px-md py-xs rounded-full font-body text-label-sm transition-colors ' +
+              (on ? 'bg-primary text-on-primary' : 'bg-surface-card border border-outline text-on-surface-muted hover:border-primary'),
+            textContent: t.label,
+            onclick: function () {
+              activeGroup = t.id;
+              renderAtlas();
+            }
+          }));
         });
+        groupTabsEl.appendChild(domRow);
+        groupTabsEl.appendChild(grpRow);
       }
 
       if (!groupsHost) return;
       var q = foldText(searchQuery);
       var prefix = (window.WIKI_SHELL && window.WIKI_SHELL.prefix) ? window.WIKI_SHELL.prefix : '../';
-      var html = '';
+      domClear(groupsHost);
+      var renderedSections = 0;
 
       visibleGroups.forEach(function (gName) {
         if (activeGroup !== 'all' && activeGroup !== gName) return;
@@ -1011,56 +1109,61 @@
           return foldText(p.code + ' ' + p.title + ' ' + domLabel + ' ' + gName + ' ' + p.description + ' ' + p.route).indexOf(q) !== -1;
         });
         if (!pages.length) return;
+        renderedSections++;
 
-        html +=
-          '<section class="flex flex-col gap-md">' +
-          '<div class="flex flex-wrap items-center justify-between gap-sm border-b border-outline pb-sm">' +
-          '<div class="flex flex-wrap items-center gap-sm">' +
-          '<span class="px-sm py-0.5 rounded bg-surface border border-outline font-mono text-mono-sm text-primary-strong">' + escapeHtml(domLabel) + '</span>' +
-          '<h2 class="font-headline text-headline-md text-on-surface">' + escapeHtml(gName) + '</h2>' +
-          '</div>' +
-          '<span class="font-mono text-mono-sm text-primary-strong bg-primary/10 px-sm py-xs rounded">' + pages.length + ' trang được phép</span>' +
-          '</div>' +
-          '<div class="wiki-grid-auto">' +
-          pages.map(function (p) {
-            var targetHref = prefix + p.route;
-            var perms = p.permissions || {};
-            var permChips = [];
-            if (perms.view) permChips.push('Xem');
-            if (perms.create) permChips.push('Tạo');
-            if (perms.edit) permChips.push('Sửa');
-            if (perms.approve) permChips.push('Duyệt 4 mắt');
-            if (perms.exportData) permChips.push('Xuất dữ liệu');
+        var grid = domEl('div', { className: 'wiki-grid-auto' });
+        pages.forEach(function (p) {
+          var targetHref = prefix + p.route;
+          var perms = p.permissions || {};
+          var permChips = [];
+          if (perms.view) permChips.push('Xem');
+          if (perms.create) permChips.push('Tạo');
+          if (perms.edit) permChips.push('Sửa');
+          if (perms.approve) permChips.push('Duyệt 4 mắt');
+          if (perms.exportData) permChips.push('Xuất dữ liệu');
 
-            return '<a href="' + escapeHtml(targetHref) + '" class="bg-surface-card border border-outline rounded-lg p-lg flex flex-col justify-between gap-md soft-card hover:border-primary transition-colors">' +
-              '<div class="flex flex-col gap-xs">' +
-              '<div class="flex items-center justify-between gap-sm">' +
-              '<span class="inline-flex items-center gap-xs font-mono text-mono-sm text-primary-strong">' +
-              '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">' + escapeHtml(p.icon || 'article') + '</span>' +
-              escapeHtml(p.code) +
-              '</span>' +
-              '<span class="px-xs py-0.5 rounded bg-surface border border-outline font-mono text-mono-sm text-on-surface-muted">Nấc ' + escapeHtml(String(p.stage || 1)) + '</span>' +
-              '</div>' +
-              '<h3 class="font-headline text-title-lg text-on-surface">' + escapeHtml(p.title) + '</h3>' +
-              '<p class="font-body text-body-md text-on-surface-muted">' + escapeHtml(p.description) + '</p>' +
-              '</div>' +
-              '<div class="pt-sm border-t border-outline flex flex-wrap items-center justify-between gap-xs">' +
-              '<div class="flex flex-wrap gap-xs">' +
-              permChips.map(function (c) {
-                return '<span class="px-xs py-0.5 rounded bg-surface border border-outline font-body text-label-sm text-on-surface-muted">' + escapeHtml(c) + '</span>';
-              }).join('') +
-              '</div>' +
-              '<span class="font-mono text-mono-sm text-primary-strong">Mở →</span>' +
-              '</div>' +
-              '</a>';
-          }).join('') +
-          '</div></section>';
+          grid.appendChild(domEl('a', {
+            href: targetHref,
+            className: 'bg-surface-card border border-outline rounded-lg p-lg flex flex-col justify-between gap-md soft-card hover:border-primary transition-colors'
+          }, [
+            domEl('div', { className: 'flex flex-col gap-xs' }, [
+              domEl('div', { className: 'flex items-center justify-between gap-sm' }, [
+                domEl('span', { className: 'inline-flex items-center gap-xs font-mono text-mono-sm text-primary-strong' }, [
+                  domEl('span', { className: 'material-symbols-outlined text-[18px]', ariaHidden: 'true', textContent: p.icon || 'article' }),
+                  p.code
+                ]),
+                domEl('span', { className: 'px-xs py-0.5 rounded bg-surface border border-outline font-mono text-mono-sm text-on-surface-muted', textContent: 'Nấc ' + String(p.stage || 1) })
+              ]),
+              domEl('h3', { className: 'font-headline text-title-lg text-on-surface', textContent: p.title }),
+              domEl('p', { className: 'font-body text-body-md text-on-surface-muted', textContent: p.description })
+            ]),
+            domEl('div', { className: 'pt-sm border-t border-outline flex flex-wrap items-center justify-between gap-xs' }, [
+              domEl('div', { className: 'flex flex-wrap gap-xs' }, permChips.map(function (c) {
+                return domEl('span', { className: 'px-xs py-0.5 rounded bg-surface border border-outline font-body text-label-sm text-on-surface-muted', textContent: c });
+              })),
+              domEl('span', { className: 'font-mono text-mono-sm text-primary-strong', textContent: 'Mở →' })
+            ])
+          ]));
+        });
+
+        groupsHost.appendChild(domEl('section', { className: 'flex flex-col gap-md' }, [
+          domEl('div', { className: 'flex flex-wrap items-center justify-between gap-sm border-b border-outline pb-sm' }, [
+            domEl('div', { className: 'flex flex-wrap items-center gap-sm' }, [
+              domEl('span', { className: 'px-sm py-0.5 rounded bg-surface border border-outline font-mono text-mono-sm text-primary-strong', textContent: domLabel }),
+              domEl('h2', { className: 'font-headline text-headline-md text-on-surface', textContent: gName })
+            ]),
+            domEl('span', { className: 'font-mono text-mono-sm text-primary-strong bg-primary/10 px-sm py-xs rounded', textContent: pages.length + ' trang được phép' })
+          ]),
+          grid
+        ]));
       });
 
-      if (!html) {
-        html = '<div class="bg-surface-card border border-outline rounded-lg p-xl text-center text-on-surface-muted">Không có trang được cấp phép nào khớp bộ lọc hiện tại.</div>';
+      if (!renderedSections) {
+        groupsHost.appendChild(domEl('div', {
+          className: 'bg-surface-card border border-outline rounded-lg p-xl text-center text-on-surface-muted',
+          textContent: 'Không có trang được cấp phép nào khớp bộ lọc hiện tại.'
+        }));
       }
-      groupsHost.innerHTML = html;
     }
 
     // Gắn tương tác cho Sơ đồ SVG 5 Plane & Lộ trình 3 Nấc
@@ -1202,208 +1305,377 @@
   }
 
   // =========================================================================
-  // 5. REVIEW.HTML — Hàng đợi 4 mắt + lọc trạng thái + quyết định phiên
+  // 5. REVIEW.HTML — Hàng đợi Kiểm duyệt 4 mắt thống nhất từ WIKI_STORE (BR-06)
   // =========================================================================
   function initReviewWorkbench() {
     var root = document.getElementById('review-workbench');
     if (!root) return;
 
     var IMG_BASE = '../assets/stitch/p11_ki_m_duy_t_4_m_t_qu_n_tr_si_u_d_li_u_kiem_duyet_biosphere_wiki_bscl/';
-    var SUBS = {
-      sub1: {
-        id: 'sub1',
-        code: 'SUB-2026-0912 · Chờ chuyên gia thứ 2',
-        shortCode: 'SUB-2026-0912',
-        title: 'Rầy nâu (Nilaparvata lugens)',
-        badge: 'AI khớp 96,4%',
-        statusTag: '1/2 mắt',
-        category: 'pending',
-        sensitive: false,
-        coi: false,
-        img: IMG_BASE + 'image_2.png',
-        fmeta: '10.4218°N, 105.1245°E · An Giang · ThS. Phạm Quốc Bảo',
-        rmeta: 'TaxonID: DBSCL-TX-00142 · Bảo tàng ĐBSCL',
-        eye1: 'Đã duyệt định loại · 14/03/2026 (TS. Nguyễn Văn An)',
-        mask: false,
-        decision: null,
-        note: ''
-      },
-      sub2: {
-        id: 'sub2',
-        code: 'SUB-2026-0910 · Loài nguy cấp IUCN VU',
-        shortCode: 'SUB-2026-0910',
-        title: 'Sếu đầu đỏ (Grus antigone sharpii)',
-        badge: 'Bắt buộc ẩn tọa độ 5 km',
-        statusTag: 'IUCN VU',
-        category: 'sensitive',
-        sensitive: true,
-        coi: false,
-        img: IMG_BASE + 'image_3.png',
-        fmeta: '10.7142°N, 105.5619°E · VQG Tràm Chim · TS. Nguyễn Văn An',
-        rmeta: 'TaxonID: DBSCL-TX-00018 · Bảo tàng ĐBSCL',
-        eye1: 'Đã duyệt định loại · 13/03/2026 (PGS. Trần Hữu Đức)',
-        mask: true,
-        decision: null,
-        note: ''
-      },
-      sub3: {
-        id: 'sub3',
-        code: 'SUB-2026-0908 · Cần bổ sung ảnh mặt lá',
-        shortCode: 'SUB-2026-0908',
-        title: 'Đạo ôn hại lúa (Magnaporthe oryzae)',
-        badge: 'AI khớp 94,8%',
-        statusTag: 'Cần bổ sung',
-        category: 'need_info',
-        sensitive: false,
-        coi: false,
-        img: IMG_BASE + 'image_4.png',
-        fmeta: '10.1204°N, 105.5812°E · Viện Lúa ĐBSCL · KS. Lê Minh Trí',
-        rmeta: 'TaxonID: DBSCL-TX-00412 · Bảo tàng ĐBSCL',
-        eye1: 'Chưa có chuyên gia 1 duyệt',
-        mask: false,
-        decision: null,
-        note: 'Đề nghị chụp thêm mặt dưới vết bệnh ở cổ bông.'
-      },
-      sub4: {
-        id: 'sub4',
-        code: 'SUB-2026-0904 · Loài cực kỳ nguy cấp IUCN CR · COI',
-        shortCode: 'SUB-2026-0904',
-        title: 'Cá tra dầu (Pangasianodon gigas)',
-        badge: 'Bắt buộc ẩn tọa độ 5 km',
-        statusTag: 'COI · IUCN CR',
-        category: 'coi',
-        sensitive: true,
-        coi: true,
-        img: IMG_BASE + 'inline_1.png',
-        fmeta: '10.2519°N, 105.9204°E · Sông Tiền, Vĩnh Long · TS. Lê Thị Minh',
-        rmeta: 'TaxonID: DBSCL-TX-00215 · Bảo tàng ĐBSCL',
-        eye1: 'Đã duyệt định loại · 11/03/2026 (Cần chuyên gia độc lập COI)',
-        mask: true,
-        decision: null,
-        note: ''
-      }
-    };
-
-    var savedDecisions = readSessionJson(REVIEW_STATE_KEY, {});
-    Object.keys(savedDecisions).forEach(function (k) {
-      if (SUBS[k]) {
-        SUBS[k].decision = savedDecisions[k].decision;
-        SUBS[k].note = savedDecisions[k].note || SUBS[k].note;
-        if (savedDecisions[k].category) SUBS[k].category = savedDecisions[k].category;
-        if (savedDecisions[k].statusTag) SUBS[k].statusTag = savedDecisions[k].statusTag;
-      }
-    });
-
-    var activeId = 'sub1';
-    var activeFilter = 'all';
-
     var noteInput = document.getElementById('rev-decision-note');
     var statusBanner = document.getElementById('rev-decision-banner');
+    var eye1El = document.getElementById('rev-eye1');
     var eye2El = document.getElementById('rev-eye2');
     var kpiPendingEl = document.getElementById('rev-kpi-pending');
     var kpiApprovedEl = document.getElementById('rev-kpi-approved');
     var queueCountEl = document.getElementById('rev-queue-count');
+    var maskCheckEl = document.getElementById('rev-mask-check');
+    var filterBar = root.querySelector('[aria-label="Lọc hàng đợi kiểm duyệt"]');
+    var firstQueueBtn = root.querySelector('.queue-item');
+    var queueListHost = firstQueueBtn ? firstQueueBtn.parentNode : null;
 
-    function updateKpis() {
-      var list = Object.values(SUBS);
-      var approvedInSession = list.filter(function (s) { return s.decision === 'approved'; }).length;
-      var pendingCount = Math.max(0, 18 - approvedInSession);
-      if (kpiPendingEl) kpiPendingEl.textContent = String(pendingCount);
-      if (kpiApprovedEl) kpiApprovedEl.textContent = String(64 + approvedInSession);
-    }
+    var activeCategory = 'obs'; // obs | species | media
+    var activeFilter = 'all';   // all | pending | need_info | sensitive | coi
+    var activeKey = '';
 
-    function applyQueueFilter() {
-      var visibleCount = 0;
-      document.querySelectorAll('.queue-item').forEach(function (btn) {
-        var id = btn.dataset.sub;
-        var item = SUBS[id];
-        if (!item) return;
-
-        var show = true;
-        if (activeFilter === 'pending') show = (item.category === 'pending' && !item.decision);
-        else if (activeFilter === 'need_info') show = (item.category === 'need_info' || item.decision === 'need_info');
-        else if (activeFilter === 'sensitive') show = item.sensitive;
-        else if (activeFilter === 'coi') show = item.coi;
-
-        btn.hidden = !show;
-        if (show) visibleCount++;
-
-        var badgeEl = btn.querySelector('.queue-status-badge');
-        if (badgeEl) {
-          badgeEl.textContent = item.statusTag;
-        }
-
-        var isSel = id === activeId;
-        btn.className = isSel
-          ? 'queue-item p-md rounded-lg border-2 border-primary bg-primary/10 text-left flex items-center gap-sm transition-colors'
-          : 'queue-item p-md rounded-lg border border-outline bg-surface hover:border-primary text-left flex items-center gap-sm transition-colors';
+    // Tạo thanh chuyển 3 phân hệ kiểm duyệt ngay trên bộ lọc hàng đợi
+    if (filterBar && filterBar.parentNode && !document.getElementById('rev-category-tabs')) {
+      var catBar = domEl('div', { id: 'rev-category-tabs', className: 'flex flex-wrap gap-xs pb-xs border-b border-outline', role: 'tablist', ariaLabel: 'Loại hồ sơ kiểm duyệt' }, [
+        domEl('button', { type: 'button', dataset: { revCat: 'obs' }, className: 'rev-cat-btn px-sm py-xs rounded bg-primary text-on-primary font-body text-label-sm', textContent: '1. Quan sát SD-2' }),
+        domEl('button', { type: 'button', dataset: { revCat: 'species' }, className: 'rev-cat-btn px-sm py-xs rounded bg-surface border border-outline text-on-surface-muted font-body text-label-sm', textContent: '2. Loài / Cây / Bệnh / Taxon' }),
+        domEl('button', { type: 'button', dataset: { revCat: 'media' }, className: 'rev-cat-btn px-sm py-xs rounded bg-surface border border-outline text-on-surface-muted font-body text-label-sm', textContent: '3. Media SD-4' })
+      ]);
+      filterBar.parentNode.insertBefore(catBar, filterBar);
+      catBar.querySelectorAll('.rev-cat-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeCategory = btn.dataset.revCat || 'obs';
+          activeKey = '';
+          catBar.querySelectorAll('.rev-cat-btn').forEach(function (b) {
+            var on = b === btn;
+            b.className = on
+              ? 'rev-cat-btn px-sm py-xs rounded bg-primary text-on-primary font-body text-label-sm'
+              : 'rev-cat-btn px-sm py-xs rounded bg-surface border border-outline text-on-surface-muted font-body text-label-sm';
+          });
+          renderQueueAndSelection();
+        });
       });
-      if (queueCountEl) {
-        queueCountEl.textContent = visibleCount + ' hồ sơ hiển thị';
-      }
     }
 
-    function renderSelectedSub() {
-      var d = SUBS[activeId];
-      if (!d) return;
-      document.getElementById('rev-code').textContent = d.code;
-      document.getElementById('rev-title').textContent = d.title;
-      document.getElementById('rev-badge').textContent = d.badge;
-      document.getElementById('rev-field-img').src = d.img;
-      document.getElementById('rev-ref-img').src = d.img;
-      document.getElementById('rev-field-meta').textContent = d.fmeta;
-      document.getElementById('rev-ref-meta').textContent = d.rmeta;
-      document.getElementById('rev-eye1').textContent = d.eye1;
-      document.getElementById('rev-mask-check').checked = !!d.mask;
-
-      if (noteInput) noteInput.value = d.note || '';
-
-      if (eye2El) {
-        if (d.decision === 'approved') eye2El.textContent = 'Đã ký duyệt 4 mắt · Công bố công khai';
-        else if (d.decision === 'need_info') eye2El.textContent = 'Đã trả về yêu cầu bổ sung ảnh';
-        else if (d.decision === 'rejected') eye2El.textContent = 'Đã từ chối hồ sơ';
-        else eye2El.textContent = 'Đang chờ ký xác nhận';
+    function getPersonaMeta() {
+      if (window.WIKI_ROLES && typeof window.WIKI_ROLES.getPersona === 'function') {
+        return window.WIKI_ROLES.getPersona();
       }
+      return { actorType: 'USER' };
+    }
+
+    function getStoreEntries(cat) {
+      var store = window.WIKI_STORE;
+      if (!store || typeof store.getState !== 'function') return [];
+      var st = store.getState();
+      var speciesArr = Array.isArray(st.species) ? st.species : (window.WIKI_SPECIES || []);
+      var spById = {};
+      speciesArr.forEach(function (sp) { spById[sp.id] = sp; });
+
+      if (cat === 'obs') {
+        return (st.observations || []).map(function (o) {
+          var sp = spById[o.speciesId];
+          var isSens = ['CR', 'EN', 'VU'].indexOf(o.iucn || (sp && sp.iucn)) !== -1;
+          var fallbackImg = sp && sp.image ? ('../' + sp.image) : (IMG_BASE + 'image_2.png');
+          return {
+            key: 'obs:' + o.id,
+            rawId: o.id,
+            cat: 'obs',
+            code: o.code || o.id,
+            title: (o.speciesName || 'Quan sát') + (o.latin ? (' (' + o.latin + ')') : ''),
+            subLine: (o.province || 'ĐBSCL') + ' · ' + (o.submittedByName || o.observer || 'Thành viên'),
+            badge: (isSens ? 'IUCN ' + (o.iucn || (sp && sp.iucn) || 'VU') + ' · Che 5 km' : 'Kiểm tra hình thái SD-2'),
+            status: o.status,
+            statusTag: store.getStatusLabel(o.status),
+            sensitive: isSens,
+            coi: !!o.coiFlag,
+            submittedBy: o.submittedBy,
+            submittedByName: o.submittedByName || o.observer || 'Thành viên',
+            reviewer1Id: o.reviewer1Id || '',
+            reviewer1: o.reviewer1 || '',
+            reviewer2: o.reviewer2 || '',
+            note: o.reviewNote || o.notes || '',
+            fieldImg: o.imageUrl ? safeUrl(o.imageUrl) : fallbackImg,
+            refImg: fallbackImg,
+            fmeta: String(o.lat || '10.42') + '°N, ' + String(o.lng || '105.12') + '°E · ' + (o.province || 'ĐBSCL') + ' · ' + (o.submittedByName || ''),
+            rmeta: 'TaxonID: ' + (o.speciesId || 'ray-nau') + ' · Bảo tàng ĐBSCL'
+          };
+        });
+      }
+
+      if (cat === 'species') {
+        var revItems = (st.speciesRevisions || []).map(function (rv) {
+          var sp = spById[rv.speciesId];
+          var isSens = ['CR', 'EN', 'VU'].indexOf(rv.iucn || (sp && sp.iucn)) !== -1;
+          var fallbackImg = sp && sp.image ? ('../' + sp.image) : (IMG_BASE + 'image_4.png');
+          return {
+            key: 'rev:' + rv.id,
+            rawId: rv.id,
+            cat: 'species',
+            subType: 'revision',
+            code: rv.id,
+            title: (rv.name || rv.speciesId) + (rv.latin ? (' (' + rv.latin + ')') : ''),
+            subLine: (rv.kind || 'species') + ' · ' + (rv.submittedByName || 'Chuyên gia'),
+            badge: rv.status === 'ChoDuyet2' ? 'Chờ duyệt vòng 2' : store.getStatusLabel(rv.status),
+            status: rv.status,
+            statusTag: store.getStatusLabel(rv.status),
+            sensitive: isSens,
+            coi: false,
+            submittedBy: rv.submittedBy,
+            submittedByName: rv.submittedByName || 'Chuyên gia',
+            reviewer1Id: rv.reviewer1Id || '',
+            reviewer1: rv.reviewer1 || '',
+            reviewer2: rv.reviewer2 || '',
+            note: rv.reviewNote || rv.reason || '',
+            fieldImg: fallbackImg,
+            refImg: fallbackImg,
+            fmeta: 'Phiên bản đề xuất · ' + (rv.kind || 'species') + ' · ' + (rv.submittedByName || ''),
+            rmeta: 'Taxon: ' + (rv.order || 'ĐBSCL') + ' · Đề xuất khoa học'
+          };
+        });
+        var txItems = (st.taxonChanges || []).map(function (tx) {
+          return {
+            key: 'tx:' + tx.id,
+            rawId: tx.id,
+            cat: 'species',
+            subType: 'taxon',
+            code: tx.id,
+            title: (tx.synonymName || tx.nodeName || tx.newGenus || tx.id) + ' (' + (tx.kind || 'synonym') + ')',
+            subLine: 'Backbone Taxon · ' + (tx.submittedByName || 'Chuyên gia'),
+            badge: tx.doi ? ('DOI: ' + tx.doi) : 'Đề xuất Taxon',
+            status: tx.status,
+            statusTag: store.getStatusLabel(tx.status),
+            sensitive: false,
+            coi: false,
+            submittedBy: tx.submittedBy,
+            submittedByName: tx.submittedByName || 'Chuyên gia',
+            reviewer1Id: tx.reviewer1Id || '',
+            reviewer1: tx.reviewer1 || '',
+            reviewer2: tx.reviewer2 || '',
+            note: tx.reason || '',
+            fieldImg: IMG_BASE + 'image_4.png',
+            refImg: IMG_BASE + 'image_4.png',
+            fmeta: 'Áp dụng: ' + (tx.targetSpeciesId || 'taxon') + ' · ' + (tx.submittedByName || ''),
+            rmeta: 'GBIF / CoL Backbone · TaxonGraph'
+          };
+        });
+        return revItems.concat(txItems);
+      }
+
+      return (st.mediaAssets || []).map(function (m) {
+        var sp = spById[m.speciesId];
+        var fallbackImg = m.url ? safeUrl(m.url) : (sp && sp.image ? ('../' + sp.image) : (IMG_BASE + 'image_2.png'));
+        return {
+          key: 'media:' + m.id,
+          rawId: m.id,
+          cat: 'media',
+          code: m.id,
+          title: (m.title || 'Tài nguyên Media SD-4') + ' (' + (m.kind || 'image') + ')',
+          subLine: (m.province || 'ĐBSCL') + ' · ' + (m.submittedByName || m.author || 'Thành viên'),
+          badge: m.license || 'CC BY-NC 4.0',
+          status: m.status,
+          statusTag: store.getStatusLabel(m.status),
+          sensitive: false,
+          coi: false,
+          submittedBy: m.submittedBy,
+          submittedByName: m.submittedByName || m.author || 'Thành viên',
+          reviewer1Id: m.reviewer1Id || '',
+          reviewer1: m.reviewer1 || '',
+          reviewer2: m.reviewer2 || '',
+          note: m.reviewNote || '',
+          fieldImg: fallbackImg,
+          refImg: fallbackImg,
+          fmeta: (m.kind || 'image') + ' · ' + (m.province || 'ĐBSCL') + ' · ' + (m.submittedByName || m.author || ''),
+          rmeta: 'Media SD-4 · Giấy phép ' + (m.license || 'CC BY-NC 4.0')
+        };
+      });
+    }
+
+    function matchesFilter(item) {
+      if (activeFilter === 'pending') return item.status === 'ChoDuyet1' || item.status === 'ChoDuyet2' || item.status === 'Nhap';
+      if (activeFilter === 'need_info') return item.status === 'ChoDuyetLai';
+      if (activeFilter === 'sensitive') return item.sensitive;
+      if (activeFilter === 'coi') return item.coi;
+      return true;
+    }
+
+    function checkBr06Block(item) {
+      var store = window.WIKI_STORE;
+      if (!store) return { blocked: false, reason: '' };
+      var role = currentRole();
+      var user = store.getCurrentUser(role);
+      var persona = getPersonaMeta();
+      if (persona && persona.actorType === 'SYSTEM') {
+        return { blocked: true, reason: 'Khóa BR-06: Tài khoản SYSTEM không được duyệt.' };
+      }
+      if (role !== 'expert' && role !== 'admin' && role !== 'director') {
+        return { blocked: true, reason: 'Cần vai trò Chuyên gia / Quản trị / Viện trưởng.' };
+      }
+      if (item.submittedBy && item.submittedBy === user.id) {
+        return { blocked: true, reason: 'Khóa tự duyệt BR-06: Trùng người gửi (' + user.id + ').' };
+      }
+      if (item.status === 'ChoDuyet2' && item.reviewer1Id && item.reviewer1Id === user.id) {
+        return { blocked: true, reason: 'Khóa BR-06: Trùng người duyệt vòng 1 (' + user.id + ').' };
+      }
+      if (store.isApprovedStatus(item.status) || item.status === 'TuChoi') {
+        return { blocked: true, reason: 'Hồ sơ đã hoàn tất trạng thái ' + item.statusTag + '.' };
+      }
+      return { blocked: false, reason: '' };
+    }
+
+    function updateKpis(allItems) {
+      var pendingCount = allItems.filter(function (i) {
+        return i.status === 'ChoDuyet1' || i.status === 'ChoDuyet2' || i.status === 'ChoDuyetLai';
+      }).length;
+      var approvedCount = allItems.filter(function (i) {
+        return window.WIKI_STORE && window.WIKI_STORE.isApprovedStatus(i.status);
+      }).length;
+      if (kpiPendingEl) kpiPendingEl.textContent = String(pendingCount);
+      if (kpiApprovedEl) kpiApprovedEl.textContent = String(approvedCount);
+    }
+
+    function renderSelectedItem(item) {
+      if (!item) {
+        if (statusBanner) {
+          statusBanner.hidden = false;
+          statusBanner.textContent = 'Không có hồ sơ nào trong bộ lọc hiện tại.';
+        }
+        return;
+      }
+      var setText = function (id, txt) { var n = document.getElementById(id); if (n) n.textContent = txt; };
+      setText('rev-code', item.code + ' · ' + item.statusTag);
+      setText('rev-title', item.title);
+      setText('rev-badge', item.badge);
+      setText('rev-field-meta', item.fmeta);
+      setText('rev-ref-meta', item.rmeta);
+      var fImg = document.getElementById('rev-field-img');
+      var rImg = document.getElementById('rev-ref-img');
+      if (fImg && item.fieldImg) fImg.src = item.fieldImg;
+      if (rImg && item.refImg) rImg.src = item.refImg;
+      if (maskCheckEl) maskCheckEl.checked = !!item.sensitive;
+      if (noteInput) noteInput.value = item.note || '';
+
+      if (eye1El) {
+        eye1El.textContent = item.reviewer1
+          ? ('Đã duyệt vòng 1 · ' + item.reviewer1)
+          : (item.status === 'ChoDuyetLai' ? 'Đã trả yêu cầu bổ sung' : 'Chưa có chuyên gia 1 duyệt');
+      }
+      if (eye2El) {
+        if (window.WIKI_STORE && window.WIKI_STORE.isApprovedStatus(item.status)) {
+          eye2El.textContent = 'Đã ký duyệt 4 mắt · Công bố công khai' + (item.reviewer2 ? (' (' + item.reviewer2 + ')') : '');
+        } else if (item.status === 'ChoDuyet2') {
+          eye2El.textContent = 'Chờ chuyên gia thứ 2 (BR-06)';
+        } else if (item.status === 'TuChoi') {
+          eye2El.textContent = 'Đã từ chối hồ sơ';
+        } else {
+          eye2El.textContent = 'Đang chờ duyệt vòng 1';
+        }
+      }
+
+      var br06 = checkBr06Block(item);
+      var approveBtn = root.querySelector('[data-review-action="approved"]');
+      var needInfoBtn = root.querySelector('[data-review-action="need_info"]');
+      var rejectBtn = root.querySelector('[data-review-action="rejected"]');
+      var isSelfSubmit = window.WIKI_STORE && item.submittedBy === window.WIKI_STORE.getCurrentUser(currentRole()).id;
+
+      if (approveBtn) {
+        approveBtn.disabled = br06.blocked;
+        approveBtn.classList.toggle('opacity-50', br06.blocked);
+        var labelSpan = approveBtn.querySelector('span:last-child');
+        if (labelSpan) {
+          labelSpan.textContent = br06.blocked
+            ? 'Khóa BR-06'
+            : (item.status === 'ChoDuyet2' ? 'Phê duyệt & Công bố (Vòng 2)' : 'Duyệt vòng 1 (Mắt 1)');
+        }
+      }
+      if (needInfoBtn) needInfoBtn.disabled = isSelfSubmit;
+      if (rejectBtn) rejectBtn.disabled = isSelfSubmit;
 
       if (statusBanner) {
-        if (d.decision) {
+        if (br06.blocked && br06.reason) {
           statusBanner.hidden = false;
-          var labelMap = {
-            approved: 'Đã phê duyệt 4 mắt & công bố công khai (BR-02 + BR-06).',
-            need_info: 'Đã gửi yêu cầu bổ sung ảnh thực địa tới người đóng góp.',
-            rejected: 'Đã từ chối hồ sơ và ghi nhận lý do vào Audit Log.'
-          };
-          statusBanner.textContent = labelMap[d.decision] + (d.note ? ' Ghi chú: ' + d.note : '');
+          statusBanner.textContent = br06.reason;
+        } else if (window.WIKI_STORE && window.WIKI_STORE.isApprovedStatus(item.status)) {
+          statusBanner.hidden = false;
+          statusBanner.textContent = 'Đã phê duyệt 4 mắt & công bố công khai (BR-02 + BR-06).';
+        } else if (item.status === 'ChoDuyetLai' || item.status === 'TuChoi') {
+          statusBanner.hidden = false;
+          statusBanner.textContent = item.statusTag + (item.note ? (': ' + item.note) : '');
         } else {
           statusBanner.hidden = true;
         }
       }
-      applyQueueFilter();
     }
 
-    document.querySelectorAll('.queue-item').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        activeId = btn.dataset.sub;
-        renderSelectedSub();
-      });
-    });
+    function renderQueueAndSelection() {
+      var allCatItems = getStoreEntries(activeCategory);
+      updateKpis(allCatItems);
+      var filtered = allCatItems.filter(matchesFilter);
+      if (queueCountEl) queueCountEl.textContent = filtered.length + ' hồ sơ hiển thị';
 
-    document.querySelectorAll('[data-review-filter]').forEach(function (tab) {
+      if (!filtered.some(function (i) { return i.key === activeKey; })) {
+        activeKey = filtered[0] ? filtered[0].key : '';
+      }
+      var selectedItem = filtered.find(function (i) { return i.key === activeKey; }) || null;
+
+      if (queueListHost) {
+        domClear(queueListHost);
+        if (!filtered.length) {
+          queueListHost.appendChild(domEl('p', {
+            className: 'p-md rounded border border-outline bg-surface font-body text-body-md text-on-surface-muted',
+            textContent: 'Không có hồ sơ nào trong nhóm và bộ lọc hiện tại.'
+          }));
+        } else {
+          filtered.forEach(function (item) {
+            var isSel = item.key === activeKey;
+            var badgeCls = (item.sensitive || item.status === 'TuChoi')
+              ? 'queue-status-badge px-xs py-0.5 rounded bg-error text-on-error font-mono text-mono-sm'
+              : 'queue-status-badge px-xs py-0.5 rounded bg-surface-card border border-outline font-mono text-mono-sm text-primary-strong';
+            queueListHost.appendChild(domEl('button', {
+              type: 'button',
+              className: isSel
+                ? 'queue-item p-md rounded-lg border-2 border-primary bg-primary/10 text-left flex items-center gap-sm transition-colors'
+                : 'queue-item p-md rounded-lg border border-outline bg-surface hover:border-primary text-left flex items-center gap-sm transition-colors',
+              onclick: function () {
+                activeKey = item.key;
+                renderQueueAndSelection();
+              }
+            }, [
+              domEl('img', { src: item.fieldImg, alt: item.title, className: 'w-12 h-12 rounded object-cover border border-outline shrink-0' }),
+              domEl('div', { className: 'min-w-0 flex-1' }, [
+                domEl('div', { className: 'flex items-center justify-between gap-xs' }, [
+                  domEl('span', { className: 'font-mono text-mono-sm ' + (isSel ? 'text-primary-strong' : 'text-on-surface-muted'), textContent: item.code }),
+                  domEl('span', { className: badgeCls, textContent: item.statusTag })
+                ]),
+                domEl('p', { className: 'font-body text-title-md text-on-surface truncate', textContent: item.title }),
+                domEl('span', { className: 'font-body text-label-sm text-on-surface-muted', textContent: item.subLine })
+              ])
+            ]));
+          });
+        }
+      }
+      renderSelectedItem(selectedItem);
+    }
+
+    root.querySelectorAll('[data-review-filter]').forEach(function (tab) {
       tab.addEventListener('click', function () {
         activeFilter = tab.dataset.reviewFilter;
-        document.querySelectorAll('[data-review-filter]').forEach(function (t) {
+        root.querySelectorAll('[data-review-filter]').forEach(function (t) {
           var on = t === tab;
           t.className = on
             ? 'px-md py-xs rounded-full bg-primary text-on-primary font-body text-label-sm transition-colors'
             : 'px-md py-xs rounded-full bg-surface border border-outline text-on-surface-muted hover:border-primary font-body text-label-sm transition-colors';
         });
-        applyQueueFilter();
+        renderQueueAndSelection();
       });
     });
 
     function commitDecision(actionType) {
-      var d = SUBS[activeId];
-      if (!d) return;
+      var store = window.WIKI_STORE;
+      if (!store) return;
+      var persona = getPersonaMeta();
+      if (persona && persona.actorType === 'SYSTEM') {
+        notify('Bị chặn bởi BR-06', 'Tài khoản SYSTEM không được phép phê duyệt dữ liệu khoa học.', true);
+        return;
+      }
+      var allItems = getStoreEntries(activeCategory);
+      var item = allItems.find(function (i) { return i.key === activeKey; });
+      if (!item) return;
+
       var noteVal = noteInput ? noteInput.value.trim() : '';
       if ((actionType === 'need_info' || actionType === 'rejected') && !noteVal) {
         noteVal = actionType === 'need_info'
@@ -1411,51 +1683,52 @@
           : 'Không đủ độ tin cậy định loại khoa học hoặc sai sinh cảnh.';
         if (noteInput) noteInput.value = noteVal;
       }
-      d.decision = actionType;
-      d.note = noteVal;
-      d.mask = !!document.getElementById('rev-mask-check').checked;
-      if (actionType === 'approved') {
-        d.statusTag = 'Đã công bố';
-        d.category = 'approved';
-      } else if (actionType === 'need_info') {
-        d.statusTag = 'Cần bổ sung';
-        d.category = 'need_info';
-      } else {
-        d.statusTag = 'Từ chối';
-        d.category = 'rejected';
+
+      var decisionPayload = {
+        approve: actionType === 'approved',
+        needInfo: actionType === 'need_info',
+        action: actionType,
+        note: noteVal
+      };
+
+      var res = { ok: false, error: 'Chưa hỗ trợ loại hồ sơ này.' };
+      if (item.cat === 'obs') {
+        res = store.reviewObservation(item.rawId, decisionPayload);
+      } else if (item.cat === 'species') {
+        res = store.reviewSpeciesEntity(item.rawId, decisionPayload);
+      } else if (item.cat === 'media') {
+        res = store.reviewMediaAsset(item.rawId, decisionPayload);
       }
 
-      savedDecisions[activeId] = {
-        decision: d.decision,
-        note: d.note,
-        category: d.category,
-        statusTag: d.statusTag
-      };
-      writeSessionJson(REVIEW_STATE_KEY, savedDecisions);
+      if (!res || !res.ok) {
+        notify('Bị chặn (' + ((res && res.code) || 'BR-06') + ')', (res && res.error) || 'Không đủ quyền thẩm định.', true);
+        return;
+      }
 
       var titleMap = {
-        approved: 'Đã phê duyệt 4 mắt: ' + d.shortCode,
-        need_info: 'Đã yêu cầu bổ sung ảnh: ' + d.shortCode,
-        rejected: 'Đã từ chối hồ sơ: ' + d.shortCode
+        approved: 'Đã thẩm định thành công: ' + item.code,
+        need_info: 'Đã trả yêu cầu bổ sung: ' + item.code,
+        rejected: 'Đã từ chối hồ sơ: ' + item.code
       };
-      notify(titleMap[actionType], d.title + (noteVal ? ' — ' + noteVal : ''), actionType === 'rejected');
-      pushAuditEntry('Chuyên gia thẩm định', 'Chuyên gia', 'FOUR_EYES_' + actionType.toUpperCase(), d.shortCode + ' · ' + d.title, actionType === 'rejected' ? 'error' : 'info');
-      updateKpis();
-      renderSelectedSub();
+      notify(titleMap[actionType], item.title + (noteVal ? (' — ' + noteVal) : ''), actionType === 'rejected');
+      renderQueueAndSelection();
     }
 
-    document.querySelectorAll('[data-review-action]').forEach(function (btn) {
+    root.querySelectorAll('[data-review-action]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         commitDecision(btn.dataset.reviewAction);
       });
     });
 
-    updateKpis();
-    renderSelectedSub();
+    renderQueueAndSelection();
+    if (window.WIKI_STORE && typeof window.WIKI_STORE.subscribe === 'function') {
+      window.WIKI_STORE.subscribe(renderQueueAndSelection);
+    }
+    window.addEventListener('wiki:role-change', renderQueueAndSelection);
   }
 
   // =========================================================================
-  // 6. CONFLICT.HTML — Xử lý khiếu nại 24h & Khai báo COI
+  // 6. CONFLICT.HTML — Xử lý khiếu nại 24h & Khai báo COI qua WIKI_STORE
   // =========================================================================
   function initConflictPage() {
     var root = document.getElementById('conflict-complaints');
@@ -1464,45 +1737,139 @@
     var urgentBadge = document.getElementById('conflict-urgent-badge');
     var coiForm = document.getElementById('coi-declare-form');
     var coiList = document.getElementById('coi-history-list');
+    var caseContainer = root.querySelector('.divide-y.divide-outline');
+    var activeFilter = 'all';
 
-    document.querySelectorAll('[data-conflict-filter]').forEach(function (btn) {
+    function renderConflicts() {
+      var store = window.WIKI_STORE;
+      if (!store || !caseContainer) return;
+      var list = store.getState().conflicts || [];
+      domClear(caseContainer);
+
+      var urgentCount = list.filter(function (c) { return c.status === 'urgent'; }).length;
+      if (urgentBadge) urgentBadge.textContent = urgentCount + ' KHẨN CẤP';
+
+      list.forEach(function (c) {
+        if (activeFilter !== 'all' && c.status !== activeFilter) return;
+        var isUrgent = c.status === 'urgent';
+        var itemEl = domEl('div', {
+          className: 'conflict-case-item p-lg flex flex-col gap-sm',
+          dataset: { caseId: c.id, caseStatus: c.status }
+        }, [
+          domEl('div', { className: 'flex items-center justify-between gap-sm' }, [
+            domEl('span', {
+              className: 'conflict-status-label font-mono text-mono-sm ' + (isUrgent ? 'text-error' : 'text-primary-strong'),
+              textContent: c.id + ' · ' + (isUrgent ? ('SLA ' + (c.slaLeft || '24h')) : 'Đã xử lý SLA (< 24h)')
+            }),
+            domEl('span', {
+              className: 'px-sm py-xs rounded-full font-mono text-mono-sm ' + (isUrgent ? 'bg-error text-on-error' : 'bg-primary/10 text-primary-strong'),
+              textContent: c.badge || 'IUCN'
+            })
+          ]),
+          domEl('p', { className: 'font-body text-title-md text-on-surface', textContent: c.title }),
+          domEl('p', { className: 'font-body text-body-md text-on-surface-muted', textContent: c.source || c.note || '' })
+        ]);
+
+        if (c.resolution) {
+          itemEl.appendChild(domEl('p', { className: 'conflict-resolution-note font-body text-label-sm text-primary-strong', textContent: c.resolution }));
+        }
+
+        var btnBar = domEl('div', { className: 'flex flex-wrap gap-sm pt-xs' });
+        if (isUrgent) {
+          btnBar.appendChild(domEl('button', {
+            type: 'button',
+            className: 'px-md py-xs rounded bg-error text-on-error font-body text-label-sm',
+            textContent: 'Khóa ẩn khẩn cấp',
+            onclick: function () {
+              var res = store.resolveConflictCase(c.id, 'hide');
+              if (res && res.ok) {
+                notify('Đã xử lý khiếu nại tọa độ', res.conflictCase.resolution);
+                renderConflicts();
+              } else {
+                notify('Thiếu quyền xử lý', (res && res.error) || 'Cần vai trò Chuyên gia trở lên.', true);
+              }
+            }
+          }));
+          btnBar.appendChild(domEl('button', {
+            type: 'button',
+            className: 'px-md py-xs rounded bg-surface border border-outline text-on-surface hover:border-primary font-body text-label-sm',
+            textContent: 'Nâng tầng làm mờ 20km',
+            onclick: function () {
+              var res = store.resolveConflictCase(c.id, 'blur20');
+              if (res && res.ok) {
+                notify('Đã nâng tầng làm mờ 20 km', res.conflictCase.resolution);
+                renderConflicts();
+              } else {
+                notify('Thiếu quyền xử lý', (res && res.error) || 'Cần vai trò Chuyên gia trở lên.', true);
+              }
+            }
+          }));
+        }
+        btnBar.appendChild(domEl('button', {
+          type: 'button',
+          className: 'px-md py-xs rounded bg-surface border border-outline text-error hover:border-error font-body text-label-sm',
+          textContent: 'Xóa hồ sơ',
+          onclick: function () {
+            var res = store.deleteConflictCase(c.id);
+            if (res && res.ok) {
+              notify('Đã xóa hồ sơ khiếu nại', c.id);
+              renderConflicts();
+            } else {
+              notify('Không thể xóa', (res && res.error) || 'Cần quyền Quản trị/Chuyên gia.', true);
+            }
+          }
+        }));
+        itemEl.appendChild(btnBar);
+        caseContainer.appendChild(itemEl);
+      });
+
+      if (!caseContainer.children.length) {
+        caseContainer.appendChild(domEl('p', {
+          className: 'p-lg font-body text-body-md text-on-surface-muted',
+          textContent: 'Không có khiếu nại nào khớp bộ lọc hiện tại.'
+        }));
+      }
+    }
+
+    if (caseContainer && caseContainer.parentNode && !document.getElementById('conflict-create-form')) {
+      var titleIn = domEl('input', { id: 'conflict-new-title', type: 'text', required: true, placeholder: 'Mô tả khiếu nại lộ tọa độ / metadata EXIF...', className: 'px-sm py-xs rounded border border-outline bg-surface font-body text-body-md text-on-surface flex-1' });
+      var badgeIn = domEl('input', { id: 'conflict-new-badge', type: 'text', value: 'IUCN CR · Sách Đỏ', className: 'px-sm py-xs rounded border border-outline bg-surface font-mono text-mono-sm text-on-surface w-44' });
+      var createForm = domEl('form', {
+        id: 'conflict-create-form',
+        className: 'p-md border-b border-outline bg-surface/50 flex flex-wrap gap-xs items-center',
+        onsubmit: function (e) {
+          e.preventDefault();
+          if (!window.WIKI_STORE) return;
+          var res = window.WIKI_STORE.createConflictCase({
+            title: titleIn.value.trim(),
+            badge: badgeIn.value.trim() || 'IUCN VU',
+            source: 'Báo cáo trực tiếp từ Ban Kiểm duyệt / Trạm Vùng',
+            status: 'urgent'
+          });
+          if (res && res.ok) {
+            titleIn.value = '';
+            notify('Đã mở khiếu nại SLA 24h mới', res.conflictCase.id);
+            renderConflicts();
+          }
+        }
+      }, [
+        titleIn,
+        badgeIn,
+        domEl('button', { type: 'submit', className: 'px-md py-xs rounded bg-primary text-on-primary font-body text-label-sm', textContent: 'Báo cáo khiếu nại' })
+      ]);
+      caseContainer.parentNode.insertBefore(createForm, caseContainer);
+    }
+
+    root.querySelectorAll('[data-conflict-filter]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        var filter = btn.dataset.conflictFilter;
-        document.querySelectorAll('[data-conflict-filter]').forEach(function (b) {
+        activeFilter = btn.dataset.conflictFilter || 'all';
+        root.querySelectorAll('[data-conflict-filter]').forEach(function (b) {
           var on = b === btn;
           b.className = on
             ? 'px-md py-xs rounded-full bg-primary text-on-primary font-body text-label-sm transition-colors'
             : 'px-md py-xs rounded-full bg-surface border border-outline text-on-surface-muted hover:border-primary font-body text-label-sm transition-colors';
         });
-        document.querySelectorAll('.conflict-case-item').forEach(function (card) {
-          if (filter === 'all') card.hidden = false;
-          else card.hidden = card.dataset.caseStatus !== filter;
-        });
-      });
-    });
-
-    root.querySelectorAll('[data-conflict-action]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var card = btn.closest('.conflict-case-item');
-        var act = btn.dataset.conflictAction;
-        if (!card) return;
-        var statusLine = card.querySelector('.conflict-status-label');
-        var msg = act === 'hide'
-          ? 'Đã khóa ẩn khẩn cấp lớp tọa độ chi tiết & ghi AuditLog.'
-          : 'Đã nâng tầng làm mờ từ 5 km lên 20 km cho toàn vùng.';
-        card.dataset.caseStatus = 'resolved';
-        if (statusLine) {
-          statusLine.textContent = card.dataset.caseId + ' · Đã xử lý SLA (< 24h)';
-          statusLine.className = 'conflict-status-label font-mono text-mono-sm text-primary-strong';
-        }
-        var noteEl = card.querySelector('.conflict-resolution-note');
-        if (noteEl) {
-          noteEl.textContent = msg;
-          noteEl.hidden = false;
-        }
-        var urgentLeft = root.querySelectorAll('.conflict-case-item[data-case-status="urgent"]').length;
-        if (urgentBadge) urgentBadge.textContent = urgentLeft + ' KHẨN CẤP';
-        notify('Đã xử lý khiếu nại tọa độ', msg);
+        renderConflicts();
       });
     });
 
@@ -1518,18 +1885,38 @@
           return;
         }
         var caseVal = sel ? sel.value : 'OBS-2026-0891';
+        if (window.WIKI_STORE) {
+          window.WIKI_STORE.createConflictCase({
+            title: 'Chuyển lượt COI: ' + caseVal,
+            badge: 'COI · Né duyệt',
+            source: 'Lý do: ' + reason,
+            status: 'resolved',
+            resolution: 'Đã xác nhận né duyệt & chuyển lượt sang chuyên gia độc lập.'
+          });
+          renderConflicts();
+        }
         if (coiList) {
-          var item = document.createElement('div');
-          item.className = 'p-sm rounded bg-surface border border-outline text-label-sm';
-          item.innerHTML =
-            '<div class="flex justify-between font-mono text-mono-sm text-primary-strong"><span>CHUYỂN LƯỢT COI</span><span>' + escapeHtml(nowTimeStr().slice(11)) + '</span></div>' +
-            '<p class="text-on-surface mt-xs"><strong>' + escapeHtml(caseVal) + '</strong> — Lý do: ' + escapeHtml(reason) + '</p>';
+          var item = domEl('div', { className: 'p-sm rounded bg-surface border border-outline text-label-sm' }, [
+            domEl('div', { className: 'flex justify-between font-mono text-mono-sm text-primary-strong' }, [
+              domEl('span', { textContent: 'CHUYỂN LƯỢT COI' }),
+              domEl('span', { textContent: nowTimeStr().slice(11) })
+            ]),
+            domEl('p', { className: 'text-on-surface mt-xs' }, [
+              domEl('strong', { textContent: caseVal }),
+              ' — Lý do: ' + reason
+            ])
+          ]);
           coiList.prepend(item);
           coiList.hidden = false;
         }
         if (reasonEl) reasonEl.value = '';
         notify('Đã xác nhận né duyệt & chuyển lượt', 'Hồ sơ ' + caseVal + ' đã được điều phối sang chuyên gia độc lập.');
       });
+    }
+
+    renderConflicts();
+    if (window.WIKI_STORE && typeof window.WIKI_STORE.subscribe === 'function') {
+      window.WIKI_STORE.subscribe(renderConflicts);
     }
   }
 
@@ -1652,6 +2039,25 @@
     ];
 
     function getAllLogs() {
+      var store = window.WIKI_STORE;
+      if (store && typeof store.getState === 'function') {
+        var storeLogs = (store.getState().auditLog || []).slice(0, 200);
+        if (storeLogs.length) {
+          return storeLogs.map(function (entry) {
+            var r = String(entry.role || '').toLowerCase();
+            var grp = (r === 'expert' || r === 'reviewer') ? 'expert' : (r === 'system' ? 'system' : 'admin');
+            return {
+              time: entry.at || entry.time || '',
+              actor: (entry.actor || 'Hệ thống') + (entry.role ? (' (' + entry.role + ')') : ''),
+              actorGroup: grp,
+              action: entry.action || 'AUDIT',
+              target: entry.target || '',
+              severity: entry.severity || (String(entry.action || '').indexOf('BLOCK') !== -1 || String(entry.action || '').indexOf('DELETE') !== -1 ? 'error' : 'info'),
+              hash: entry.hash || entry.prevHash || 'sha256:0000'
+            };
+          });
+        }
+      }
       var sessionLogs = readSessionJson(AUDIT_SESSION_KEY, []).map(function (s) {
         var grp = 'admin';
         if (s.roleLabel === 'Chuyên gia') grp = 'expert';
@@ -1667,6 +2073,21 @@
         };
       });
       return sessionLogs.concat(baseLogs);
+    }
+
+    function renderChainBadge() {
+      if (!countEl || !countEl.parentNode || !window.WIKI_STORE || typeof window.WIKI_STORE.verifyAuditChain !== 'function') return;
+      var chainRes = window.WIKI_STORE.verifyAuditChain();
+      var badge = document.getElementById('audit-chain-status');
+      if (!badge) {
+        badge = domEl('span', { id: 'audit-chain-status', className: 'ml-xs px-sm py-0.5 rounded-full font-mono text-mono-sm' });
+        countEl.parentNode.appendChild(badge);
+      }
+      badge.className = 'ml-xs px-sm py-0.5 rounded-full font-mono text-mono-sm ' +
+        (chainRes.valid ? 'bg-primary/10 text-primary-strong' : 'bg-error text-on-error');
+      badge.textContent = chainRes.valid
+        ? ('Chuỗi băm toàn vẹn (' + chainRes.checkedCount + ' bản ghi)')
+        : ('Chuỗi băm lỗi tại #' + chainRes.brokenIndex);
     }
 
     function renderAuditTable() {
@@ -1686,24 +2107,30 @@
       });
 
       if (countEl) countEl.textContent = filtered.length + ' bản ghi';
+      renderChainBadge();
+      domClear(tbody);
 
       if (!filtered.length) {
-        tbody.innerHTML = '<tr><td colspan="5" class="p-lg text-center text-on-surface-muted">Không có nhật ký nào khớp bộ lọc.</td></tr>';
+        tbody.appendChild(domEl('tr', null, domEl('td', {
+          colSpan: 5,
+          className: 'p-lg text-center text-on-surface-muted',
+          textContent: 'Không có nhật ký nào khớp bộ lọc.'
+        })));
         return;
       }
 
-      tbody.innerHTML = filtered.map(function (r) {
+      filtered.forEach(function (r) {
         var badgeCls = r.severity === 'error'
           ? 'bg-error text-on-error'
           : (r.severity === 'warn' ? 'bg-primary/10 text-primary-strong' : 'bg-surface border border-outline text-on-surface');
-        return '<tr>' +
-          '<td class="p-md font-mono text-mono-sm tabular-nums">' + escapeHtml(r.time) + '</td>' +
-          '<td class="p-md">' + escapeHtml(r.actor) + '</td>' +
-          '<td class="p-md"><span class="px-sm py-xs rounded-full font-mono text-mono-sm ' + badgeCls + '">' + escapeHtml(r.action) + '</span></td>' +
-          '<td class="p-md">' + escapeHtml(r.target) + '</td>' +
-          '<td class="p-md font-mono text-mono-sm text-primary-strong">' + escapeHtml(r.hash) + '</td>' +
-          '</tr>';
-      }).join('');
+        tbody.appendChild(domEl('tr', null, [
+          domEl('td', { className: 'p-md font-mono text-mono-sm tabular-nums', textContent: r.time }),
+          domEl('td', { className: 'p-md', textContent: r.actor }),
+          domEl('td', { className: 'p-md' }, domEl('span', { className: 'px-sm py-xs rounded-full font-mono text-mono-sm ' + badgeCls, textContent: r.action })),
+          domEl('td', { className: 'p-md', textContent: r.target }),
+          domEl('td', { className: 'p-md font-mono text-mono-sm text-primary-strong', textContent: r.hash })
+        ]));
+      });
     }
 
     if (searchEl) searchEl.addEventListener('input', renderAuditTable);
@@ -1767,11 +2194,14 @@
   }
 
   // =========================================================================
-  // 11. PROFILE.HTML — Đồng bộ UserRoles, chuyển tab hồ sơ & lọc quan sát
+  // 11. PROFILE.HTML — Đồng bộ UserRoles & Nhật ký quan sát WIKI_STORE
   // =========================================================================
   function initProfilePage() {
     var root = document.getElementById('user-profile');
     if (!root || !window.WIKI_MANIFEST) return;
+
+    var activeObsFilter = 'all';
+    var obsTbody = root.querySelector('#profile-panel-observations tbody');
 
     function syncProfileHeader() {
       var role = currentRole();
@@ -1787,6 +2217,75 @@
       if (nameEl) nameEl.textContent = prof.fullName;
       if (badgeEl) badgeEl.textContent = roleObj.shortName + ' · ' + roleObj.badge;
       if (metaEl) metaEl.textContent = prof.title + ' · ' + prof.station + ' · ' + prof.email;
+    }
+
+    function mapObsCategory(status) {
+      if (window.WIKI_STORE && window.WIKI_STORE.isApprovedStatus(status)) return 'approved';
+      if (status === 'ChoDuyetLai' || status === 'Nhap') return 'need_info';
+      return 'pending';
+    }
+
+    function renderProfileObservations() {
+      var store = window.WIKI_STORE;
+      if (!obsTbody || !store || typeof store.getVisibleObservations !== 'function') return;
+      var role = currentRole();
+      var list = store.getVisibleObservations(role, { includeDrafts: true });
+      domClear(obsTbody);
+
+      var shown = 0;
+      list.forEach(function (o) {
+        var cat = mapObsCategory(o.status);
+        if (activeObsFilter !== 'all' && cat !== activeObsFilter) return;
+        shown++;
+        var stLabel = store.getStatusLabel(o.status);
+        var badgeCls = cat === 'approved'
+          ? 'px-xs py-0.5 rounded bg-primary/10 text-primary-strong font-body text-label-sm'
+          : (cat === 'need_info'
+            ? 'px-xs py-0.5 rounded bg-error text-on-error font-body text-label-sm'
+            : 'px-xs py-0.5 rounded bg-surface border border-outline font-body text-label-sm text-primary-strong');
+
+        var actionWrap = domEl('div', { className: 'flex flex-wrap items-center gap-xs' }, [
+          domEl('a', {
+            href: 'species.html?id=' + encodeURIComponent(o.speciesId || 'ray-nau'),
+            className: 'font-body text-label-sm text-primary-strong hover:underline',
+            textContent: 'Xem loài →'
+          })
+        ]);
+        if (o.status === 'Nhap') {
+          actionWrap.appendChild(domEl('button', {
+            type: 'button',
+            className: 'px-xs py-0.5 rounded border border-outline text-error hover:border-error font-body text-label-sm',
+            textContent: 'Xóa nháp',
+            onclick: function () {
+              var res = store.deleteObservation(o.id);
+              if (res && res.ok) {
+                notify('Đã xóa bản nháp', o.code || o.id);
+                renderProfileObservations();
+              }
+            }
+          }));
+        }
+
+        obsTbody.appendChild(domEl('tr', { className: 'profile-obs-row', dataset: { obsStatus: cat } }, [
+          domEl('td', { className: 'px-md py-xs font-mono text-mono-sm text-primary-strong', textContent: o.code || o.id }),
+          domEl('td', { className: 'px-md py-xs' }, [
+            domEl('span', { className: 'font-medium text-on-surface', textContent: o.speciesName || 'Quan sát' }),
+            o.latin ? domEl('span', { className: 'font-headline italic text-on-surface-muted', textContent: ' · ' + o.latin }) : null
+          ]),
+          domEl('td', { className: 'px-md py-xs text-on-surface', textContent: o.province || 'ĐBSCL' }),
+          domEl('td', { className: 'px-md py-xs font-mono text-mono-sm text-on-surface-muted', textContent: o.observedAt || '' }),
+          domEl('td', { className: 'px-md py-xs' }, domEl('span', { className: badgeCls, textContent: stLabel })),
+          domEl('td', { className: 'px-md py-xs' }, actionWrap)
+        ]));
+      });
+
+      if (!shown) {
+        obsTbody.appendChild(domEl('tr', null, domEl('td', {
+          colSpan: 6,
+          className: 'px-md py-lg text-center font-body text-body-md text-on-surface-muted',
+          textContent: 'Chưa có quan sát nào trong bộ lọc này.'
+        })));
+      }
     }
 
     root.querySelectorAll('[data-profile-tab]').forEach(function (tab) {
@@ -1806,80 +2305,179 @@
 
     root.querySelectorAll('[data-obs-filter]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        var f = btn.dataset.obsFilter;
+        activeObsFilter = btn.dataset.obsFilter || 'all';
         root.querySelectorAll('[data-obs-filter]').forEach(function (b) {
           var on = b === btn;
           b.className = on
             ? 'px-sm py-xs rounded-full bg-primary text-on-primary font-body text-label-sm'
             : 'px-sm py-xs rounded-full bg-surface border border-outline text-on-surface-muted hover:border-primary font-body text-label-sm';
         });
-        root.querySelectorAll('.profile-obs-row').forEach(function (tr) {
-          tr.hidden = (f !== 'all' && tr.dataset.obsStatus !== f);
-        });
+        renderProfileObservations();
       });
     });
 
-    window.addEventListener('wiki:role-change', syncProfileHeader);
+    window.addEventListener('wiki:role-change', function () {
+      syncProfileHeader();
+      renderProfileObservations();
+    });
+    if (window.WIKI_STORE && typeof window.WIKI_STORE.subscribe === 'function') {
+      window.WIKI_STORE.subscribe(renderProfileObservations);
+    }
     syncProfileHeader();
+    renderProfileObservations();
   }
 
   // =========================================================================
-  // 12. NOTIFICATIONS.HTML — Lọc thông báo & Đánh dấu đã đọc
+  // 12. NOTIFICATIONS.HTML — Trung tâm Thông báo CRUD qua WIKI_STORE
   // =========================================================================
   function initNotificationsPage() {
     var root = document.getElementById('notifications-alerts');
     if (!root) return;
 
-    var readIds = readSessionJson(NOTIF_READ_KEY, []);
     var unreadBadge = document.getElementById('notif-unread-count');
     var markAllBtn = document.getElementById('notif-mark-all-read');
+    var filterBar = root.querySelector('[aria-label="Lọc loại thông báo"]');
+    var listContainer = filterBar ? filterBar.parentNode : null;
     var activeFilter = 'all';
 
-    function renderNotifs() {
-      var cards = root.querySelectorAll('.notif-card');
-      var unreadCount = 0;
-      cards.forEach(function (card) {
-        var id = card.dataset.notifId;
-        var isRead = readIds.indexOf(id) !== -1;
-        card.classList.toggle('opacity-75', isRead);
-        var btn = card.querySelector('.notif-read-btn');
-        var dot = card.querySelector('.notif-unread-dot');
-        if (dot) dot.hidden = isRead;
-        if (btn) {
-          btn.textContent = isRead ? 'Đã đọc' : 'Đánh dấu đã đọc';
-          btn.disabled = isRead;
-        }
-        if (!isRead) unreadCount++;
-
-        var type = card.dataset.notifType;
-        var show = true;
-        if (activeFilter === 'unread') show = !isRead;
-        else if (activeFilter !== 'all') show = (type === activeFilter);
-        card.hidden = !show;
+    // Vùng chứa danh sách động thay thế các thẻ tĩnh ban đầu
+    var dynamicHost = document.getElementById('notif-live-list');
+    if (!dynamicHost && listContainer) {
+      dynamicHost = domEl('div', { id: 'notif-live-list', className: 'flex flex-col gap-md' });
+      listContainer.appendChild(dynamicHost);
+      root.querySelectorAll('article.notif-card').forEach(function (oldCard) {
+        oldCard.remove();
       });
-      if (unreadBadge) unreadBadge.textContent = unreadCount + ' chưa đọc';
     }
 
-    root.querySelectorAll('.notif-read-btn').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var card = btn.closest('.notif-card');
-        if (!card) return;
-        var id = card.dataset.notifId;
-        if (readIds.indexOf(id) === -1) {
-          readIds.push(id);
-          writeSessionJson(NOTIF_READ_KEY, readIds);
+    // Panel tạo thông báo cho Admin/Director
+    if (listContainer && !document.getElementById('notif-admin-create')) {
+      var titleIn = domEl('input', { id: 'notif-new-title', type: 'text', required: true, placeholder: 'Tiêu đề thông báo / cảnh báo toàn vùng...', className: 'px-sm py-xs rounded border border-outline bg-surface font-body text-body-md text-on-surface flex-1 min-w-[200px]' });
+      var msgIn = domEl('input', { id: 'notif-new-msg', type: 'text', required: true, placeholder: 'Nội dung hướng dẫn hoặc khuyến cáo IPM...', className: 'px-sm py-xs rounded border border-outline bg-surface font-body text-body-md text-on-surface flex-1 min-w-[220px]' });
+      var typeSel = domEl('select', { id: 'notif-new-type', className: 'px-sm py-xs rounded border border-outline bg-surface font-body text-label-sm text-on-surface' }, [
+        domEl('option', { value: 'pest', textContent: 'Cảnh báo dịch hại' }),
+        domEl('option', { value: 'review', textContent: 'Kiểm duyệt 4 mắt' }),
+        domEl('option', { value: 'gap', textContent: 'Khoảng trống dữ liệu' })
+      ]);
+      var createCard = domEl('form', {
+        id: 'notif-admin-create',
+        className: 'bg-surface-card border border-outline rounded-lg p-md flex flex-wrap items-center gap-xs soft-card',
+        dataset: { roleMin: 'admin' },
+        onsubmit: function (e) {
+          e.preventDefault();
+          if (!window.WIKI_STORE) return;
+          var res = window.WIKI_STORE.createNotification({
+            title: titleIn.value.trim(),
+            msg: msgIn.value.trim(),
+            type: typeSel.value
+          });
+          if (res && res.ok) {
+            titleIn.value = '';
+            msgIn.value = '';
+            notify('Đã phát thông báo mới', res.notification.title);
+            renderNotifs();
+          } else {
+            notify('Không thể tạo thông báo', (res && res.error) || 'Chỉ Admin/Viện trưởng được phát thông báo.', true);
+          }
         }
-        renderNotifs();
+      }, [
+        typeSel,
+        titleIn,
+        msgIn,
+        domEl('button', { type: 'submit', className: 'px-md py-xs rounded bg-primary text-on-primary font-body text-label-sm', textContent: 'Phát thông báo' }),
+        domEl('button', {
+          type: 'button',
+          className: 'px-md py-xs rounded border border-outline bg-surface hover:border-error font-body text-label-sm text-error',
+          textContent: 'Xóa đã đọc',
+          onclick: function () {
+            if (!window.WIKI_STORE) return;
+            window.WIKI_STORE.clearReadNotifications();
+            notify('Đã dọn các thông báo đã đọc', 'Danh sách đã được làm gọn.');
+            renderNotifs();
+          }
+        })
+      ]);
+      listContainer.insertBefore(createCard, dynamicHost);
+    }
+
+    function renderNotifs() {
+      if (!dynamicHost) return;
+      var store = window.WIKI_STORE;
+      var role = currentRole();
+      var adminBar = document.getElementById('notif-admin-create');
+      if (adminBar) adminBar.hidden = (role !== 'admin' && role !== 'director');
+
+      var items = (store && typeof store.getState === 'function') ? (store.getState().notifications || []) : [];
+      var unreadCount = items.filter(function (n) { return !n.read; }).length;
+      if (unreadBadge) unreadBadge.textContent = unreadCount + ' chưa đọc';
+
+      domClear(dynamicHost);
+      var shown = 0;
+      items.forEach(function (n) {
+        var nType = n.type || 'review';
+        if (activeFilter === 'unread' && n.read) return;
+        if (activeFilter !== 'all' && activeFilter !== 'unread' && nType !== activeFilter) return;
+        shown++;
+
+        var typeText = nType === 'pest' ? 'Cảnh báo dịch hại' : (nType === 'gap' ? 'Khoảng trống dữ liệu' : 'Kiểm duyệt 4 mắt');
+        var badgeCls = nType === 'pest'
+          ? 'px-xs py-0.5 rounded bg-error text-on-error font-body text-label-sm'
+          : 'px-xs py-0.5 rounded bg-primary/10 text-primary-strong font-body text-label-sm';
+
+        var card = domEl('article', {
+          className: 'notif-card bg-surface-card border border-outline rounded-lg p-lg flex flex-col sm:flex-row sm:items-center justify-between gap-md soft-card' + (n.read ? ' opacity-75' : ''),
+          dataset: { notifId: n.id, notifType: nType }
+        }, [
+          domEl('div', { className: 'flex flex-col gap-xs' }, [
+            domEl('div', { className: 'flex items-center gap-xs' }, [
+              !n.read ? domEl('span', { className: 'notif-unread-dot w-2 h-2 rounded-full bg-error', ariaHidden: 'true' }) : null,
+              domEl('span', { className: badgeCls, textContent: typeText }),
+              domEl('span', { className: 'font-mono text-mono-sm text-on-surface-muted', textContent: n.at || '' })
+            ]),
+            domEl('h2', { className: 'font-headline text-title-lg text-on-surface', textContent: n.title || '' }),
+            domEl('p', { className: 'font-body text-body-md text-on-surface-muted', textContent: n.msg || '' })
+          ]),
+          domEl('div', { className: 'flex flex-wrap items-center gap-xs shrink-0' }, [
+            domEl('button', {
+              type: 'button',
+              disabled: !!n.read,
+              className: 'notif-read-btn px-md py-xs min-h-10 rounded bg-surface border border-outline hover:border-primary font-body text-label-sm text-on-surface',
+              textContent: n.read ? 'Đã đọc' : 'Đánh dấu đã đọc',
+              onclick: function () {
+                if (store) store.markNotificationRead(n.id);
+                renderNotifs();
+              }
+            }),
+            domEl('button', {
+              type: 'button',
+              className: 'px-sm py-xs min-h-10 rounded bg-surface border border-outline hover:border-error font-body text-label-sm text-error',
+              textContent: 'Xóa',
+              onclick: function () {
+                if (store) store.deleteNotification(n.id);
+                renderNotifs();
+              }
+            }),
+            n.link ? domEl('a', {
+              href: safeUrl(n.link),
+              className: 'inline-flex items-center justify-center px-md py-xs min-h-10 rounded bg-surface border border-outline hover:border-primary font-body text-label-lg text-primary-strong',
+              textContent: 'Mở →'
+            }) : null
+          ])
+        ]);
+        dynamicHost.appendChild(card);
       });
-    });
+
+      if (!shown) {
+        dynamicHost.appendChild(domEl('p', {
+          className: 'p-lg rounded border border-outline bg-surface-card font-body text-body-md text-on-surface-muted',
+          textContent: 'Không có thông báo nào trong mục này.'
+        }));
+      }
+    }
 
     if (markAllBtn) {
       markAllBtn.addEventListener('click', function () {
-        root.querySelectorAll('.notif-card').forEach(function (card) {
-          var id = card.dataset.notifId;
-          if (readIds.indexOf(id) === -1) readIds.push(id);
-        });
-        writeSessionJson(NOTIF_READ_KEY, readIds);
+        if (window.WIKI_STORE) window.WIKI_STORE.markNotificationRead();
         notify('Đã đánh dấu tất cả là đã đọc', 'Trung tâm cảnh báo đã được dọn sạch trạng thái chưa đọc.');
         renderNotifs();
       });
@@ -1887,7 +2485,7 @@
 
     root.querySelectorAll('[data-notif-filter]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        activeFilter = btn.dataset.notifFilter;
+        activeFilter = btn.dataset.notifFilter || 'all';
         root.querySelectorAll('[data-notif-filter]').forEach(function (b) {
           var on = b === btn;
           b.className = on
@@ -1898,6 +2496,10 @@
       });
     });
 
+    if (window.WIKI_STORE && typeof window.WIKI_STORE.subscribe === 'function') {
+      window.WIKI_STORE.subscribe(renderNotifs);
+    }
+    window.addEventListener('wiki:role-change', renderNotifs);
     renderNotifs();
   }
 
@@ -1922,6 +2524,521 @@
     }
   }
 
+  // =========================================================================
+  // 14. SPECIMEN-QR.HTML & DNA-BARCODE.HTML (Zero inline script, Zero DOM HTML string)
+  // =========================================================================
+  function initSpecimenQrPage() {
+    var form = document.getElementById('qr-form');
+    var codeIn = document.getElementById('qr-code');
+    var resBox = document.getElementById('qr-result');
+    if (!form || !codeIn || !resBox) return;
+
+    var DB = {
+      'DBSCL-HB-0148': { n: 'Sen hồng', l: 'Nelumbo nucifera', w: 'Trần Thị Bé Ba', d: '08/2026', s: 'Đồng Tháp — đầm sen, lưu tại Herbarium CTU, tủ H-14' },
+      'DBSCL-IN-0042': { n: 'Rầy nâu', l: 'Nilaparvata lugens', w: 'Nguyễn Minh Khoa', d: '02/2026', s: 'An Giang — ruộng lúa, lưu tại Phòng Côn trùng, khay 07' }
+    };
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = codeIn.value.trim().toUpperCase();
+      var h = DB[v];
+      if (!h && window.WIKI_STORE && typeof window.WIKI_STORE.getState === 'function') {
+        var obsMatch = (window.WIKI_STORE.getState().observations || []).find(function (o) {
+          return String(o.code || '').toUpperCase() === v || String(o.id || '').toUpperCase() === v;
+        });
+        if (obsMatch) {
+          h = {
+            n: obsMatch.speciesName || 'Mẫu vật',
+            l: obsMatch.latin || '',
+            w: obsMatch.submittedByName || obsMatch.observer || 'Thành viên',
+            d: obsMatch.observedAt || '2026',
+            s: (obsMatch.province || 'ĐBSCL') + ' — ' + (obsMatch.notes || 'Đã lưu kho điện tử ĐBSCL')
+          };
+        }
+      }
+      domClear(resBox);
+      if (h) {
+        resBox.appendChild(domEl('div', { className: 'rounded border border-primary bg-surface px-md py-md' }, [
+          domEl('p', { className: 'font-body text-body-md text-on-surface' }, [
+            domEl('strong', { textContent: h.n }),
+            ' · ',
+            domEl('em', { textContent: h.l })
+          ]),
+          domEl('p', { className: 'mt-xs font-body text-body-md text-on-surface-muted' }, [
+            'Người thu: ' + h.w + ' · Ngày thu: ' + h.d,
+            domEl('br'),
+            h.s
+          ])
+        ]));
+      } else {
+        resBox.appendChild(domEl('p', { className: 'rounded border border-error bg-surface px-md py-md font-body text-body-md text-on-surface' }, [
+          domEl('strong', { textContent: 'Không thấy mẫu này.' }),
+          ' Kiểm tra lại tiền tố HB (tiêu bản cây), IN (côn trùng) hoặc mã SD-2.'
+        ]));
+      }
+    });
+  }
+
+  function initDnaBarcodePage() {
+    var form = document.getElementById('dna-form');
+    var codeIn = document.getElementById('dna-code');
+    var resBox = document.getElementById('dna-result');
+    if (!form || !codeIn || !resBox) return;
+
+    var DB = {
+      'DBSCL-DNA-001': { name: 'Rầy nâu', latin: 'Nilaparvata lugens', hit: '99,4%', n: 643, id: 'ray-nau' },
+      'DBSCL-DNA-002': { name: 'Bọ xít hôi', latin: 'Leptocorisa acuta', hit: '99,1%', n: 658, id: 'bo-xit-hoi' },
+      'DBSCL-DNA-003': { name: 'Sâu cuốn lá nhỏ', latin: 'Cnaphalocrocis medinalis', hit: '98,7%', n: 652, id: 'sau-cuon-la' }
+    };
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = codeIn.value.trim().toUpperCase();
+      var h = DB[v];
+      domClear(resBox);
+      if (h) {
+        resBox.appendChild(domEl('div', { className: 'rounded border border-primary bg-surface px-md py-md' }, [
+          domEl('p', { className: 'font-body text-body-md text-on-surface' }, [
+            domEl('strong', { textContent: 'Khớp cao: ' + h.name }),
+            ' · ',
+            domEl('em', { textContent: h.latin })
+          ]),
+          domEl('p', { className: 'mt-xs font-body text-body-md text-on-surface-muted' }, [
+            'Độ khớp ' + h.hit + ' trên ' + h.n + ' bp COI. Xem hồ sơ ',
+            domEl('a', { className: 'text-primary-strong underline', href: 'species.html?id=' + encodeURIComponent(h.id), textContent: 'trong danh mục' }),
+            '.'
+          ])
+        ]));
+      } else {
+        resBox.appendChild(domEl('p', { className: 'rounded border border-error bg-surface px-md py-md font-body text-body-md text-on-surface' }, [
+          domEl('strong', { textContent: 'Chưa có mẫu này trong thư viện demo.' }),
+          ' Thử DBSCL-DNA-001 đến 003.'
+        ]));
+      }
+    });
+  }
+
+  // =========================================================================
+  // 15. MEDIA-LIBRARY.HTML — Lọc nhóm + CRUD Media SD-4 qua WIKI_STORE
+  // =========================================================================
+  function initMediaLibraryPage() {
+    var root = document.getElementById('main-media');
+    if (!root) return;
+
+    var btns = root.querySelectorAll('[data-filter]');
+    var cards = root.querySelectorAll('[data-group]');
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        btns.forEach(function (x) { x.setAttribute('aria-pressed', 'false'); x.classList.remove('filter-on'); });
+        b.setAttribute('aria-pressed', 'true');
+        b.classList.add('filter-on');
+        var f = b.getAttribute('data-filter');
+        cards.forEach(function (c) {
+          var show = f === 'all' || (' ' + (c.getAttribute('data-group') || '') + ' ').indexOf(' ' + f + ' ') > -1;
+          c.hidden = !show;
+        });
+      });
+    });
+
+    root.querySelectorAll('[data-tab]').forEach(function (t) {
+      t.addEventListener('click', function () {
+        root.querySelectorAll('[data-tab]').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); x.classList.remove('filter-on'); });
+        t.setAttribute('aria-pressed', 'true');
+        t.classList.add('filter-on');
+        var p = t.getAttribute('data-tab');
+        root.querySelectorAll('[data-panel]').forEach(function (x) { x.hidden = x.getAttribute('data-panel') !== p; });
+      });
+    });
+
+    // Bổ sung khu vực quản lý tài nguyên Media SD-4 đồng bộ WIKI_STORE
+    var store = window.WIKI_STORE;
+    if (!store || document.getElementById('media-store-crud')) return;
+
+    var titleIn = domEl('input', { id: 'media-new-title', type: 'text', required: true, placeholder: 'Tiêu đề ảnh / âm thanh / mô hình...', className: 'px-sm py-xs rounded border border-outline bg-surface font-body text-body-md text-on-surface flex-1' });
+    var kindSel = domEl('select', { id: 'media-new-kind', className: 'px-sm py-xs rounded border border-outline bg-surface font-body text-label-sm text-on-surface' }, [
+      domEl('option', { value: 'image', textContent: 'Ảnh cận cảnh (SD-4)' }),
+      domEl('option', { value: 'audio', textContent: 'Âm thanh sinh học' }),
+      domEl('option', { value: 'herbarium', textContent: 'Tiêu bản Herbarium' })
+    ]);
+    var provIn = domEl('input', { id: 'media-new-prov', type: 'text', value: 'An Giang', className: 'px-sm py-xs rounded border border-outline bg-surface font-body text-label-sm text-on-surface w-36' });
+    var listHost = domEl('div', { id: 'media-store-list', className: 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-md' });
+
+    function renderMediaStore() {
+      domClear(listHost);
+      var assets = store.getState().mediaAssets || [];
+      assets.forEach(function (m) {
+        var stLabel = store.getStatusLabel(m.status);
+        var actRow = domEl('div', { className: 'flex flex-wrap items-center gap-xs pt-xs border-t border-outline' }, [
+          domEl('button', {
+            type: 'button',
+            className: 'px-xs py-0.5 rounded border border-outline bg-surface hover:border-primary font-body text-label-sm',
+            textContent: 'Đổi nhãn',
+            onclick: function () {
+              var nextTitle = (m.title || '') + ' (Đã chuẩn hóa SD-4)';
+              store.updateMediaAsset(m.id, { title: nextTitle });
+              notify('Đã cập nhật Media SD-4', m.id);
+              renderMediaStore();
+            }
+          }),
+          domEl('button', {
+            type: 'button',
+            className: 'px-xs py-0.5 rounded border border-outline bg-surface hover:border-error font-body text-label-sm text-error',
+            textContent: 'Xóa',
+            onclick: function () {
+              var res = store.deleteMediaAsset(m.id);
+              if (res && res.ok) {
+                notify('Đã xóa tài nguyên Media', m.id);
+                renderMediaStore();
+              } else {
+                notify('Không thể xóa', (res && res.error) || 'Cần quyền tác giả hoặc quản trị.', true);
+              }
+            }
+          })
+        ]);
+        listHost.appendChild(domEl('article', { className: 'bg-surface-card border border-outline rounded-lg p-md flex flex-col gap-xs' }, [
+          domEl('div', { className: 'flex items-center justify-between gap-xs' }, [
+            domEl('span', { className: 'font-mono text-mono-sm text-primary-strong', textContent: m.id }),
+            domEl('span', { className: 'px-xs py-0.5 rounded bg-surface border border-outline font-mono text-mono-sm', textContent: stLabel })
+          ]),
+          domEl('h3', { className: 'font-body text-title-md text-on-surface', textContent: m.title || 'Tài nguyên Media' }),
+          domEl('p', { className: 'font-body text-label-sm text-on-surface-muted', textContent: (m.kind || 'image') + ' · ' + (m.province || 'ĐBSCL') + ' · ' + (m.license || 'CC BY-NC 4.0') }),
+          actRow
+        ]));
+      });
+    }
+
+    var crudSec = domEl('section', { id: 'media-store-crud', className: 'w-full max-w-[min(1440px,96vw)] mx-auto px-xl mt-2xl flex flex-col gap-md' }, [
+      domEl('h2', { className: 'font-headline text-headline-md text-on-surface', textContent: 'Kho Media SD-4 Trực tiếp (WIKI_STORE)' }),
+      domEl('form', {
+        className: 'bg-surface-card border border-outline rounded-lg p-md flex flex-wrap items-center gap-xs',
+        onsubmit: function (e) {
+          e.preventDefault();
+          var res = store.createMediaAsset({
+            title: titleIn.value.trim(),
+            kind: kindSel.value,
+            province: provIn.value.trim() || 'An Giang'
+          });
+          if (res && res.ok) {
+            titleIn.value = '';
+            notify('Đã gửi Media SD-4 vào hàng đợi 4 mắt', res.mediaAsset.id);
+            renderMediaStore();
+          } else {
+            notify('Không thể thêm Media', (res && res.error) || 'Cần đăng nhập thành viên.', true);
+          }
+        }
+      }, [
+        kindSel,
+        titleIn,
+        provIn,
+        domEl('button', { type: 'submit', className: 'px-md py-xs rounded bg-primary text-on-primary font-body text-label-sm', textContent: 'Thêm tài nguyên SD-4' })
+      ]),
+      listHost
+    ]);
+    root.appendChild(crudSec);
+    renderMediaStore();
+    store.subscribe(renderMediaStore);
+  }
+
+  // =========================================================================
+  // 16. ALERTS.HTML — Theo dõi tỉnh & CRUD Cảnh báo dịch hại WIKI_STORE
+  // =========================================================================
+  function initAlertsPage() {
+    var statusEl = document.getElementById('al-status');
+    var chips = document.querySelectorAll('.al-chip');
+    if (!statusEl || !chips.length) return;
+
+    var KEY = 'wiki_alert_units_v1';
+    function loadUnits() {
+      try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (_) { return []; }
+    }
+    function renderUnits() {
+      var a = loadUnits();
+      chips.forEach(function (b) {
+        var on = a.indexOf(b.getAttribute('data-unit')) > -1;
+        b.setAttribute('aria-pressed', String(on));
+        b.classList.toggle('filter-on', on);
+      });
+      statusEl.textContent = a.length
+        ? ('Đang theo dõi: ' + a.join(', ') + '. Cảnh báo đỏ sẽ hiện đầu trang Thông báo.')
+        : 'Chưa chọn đơn vị nào — bấm để bật theo dõi.';
+    }
+    chips.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var a = loadUnits();
+        var u = b.getAttribute('data-unit');
+        var i = a.indexOf(u);
+        if (i > -1) a.splice(i, 1);
+        else a.push(u);
+        try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (_) {}
+        renderUnits();
+      });
+    });
+    renderUnits();
+
+    var store = window.WIKI_STORE;
+    var parentSec = statusEl.closest('section');
+    if (!store || !parentSec || document.getElementById('alerts-store-crud')) return;
+
+    var spIn = domEl('input', { type: 'text', required: true, placeholder: 'Loài / Dịch hại cảnh báo (VD: Rầy nâu)...', className: 'px-sm py-xs rounded border border-outline bg-surface font-body text-body-md text-on-surface flex-1' });
+    var unitIn = domEl('input', { type: 'text', value: 'An Giang', className: 'px-sm py-xs rounded border border-outline bg-surface font-body text-label-sm text-on-surface w-36' });
+    var msgIn = domEl('input', { type: 'text', required: true, placeholder: 'Ngưỡng vượt & Khuyến cáo IPM...', className: 'px-sm py-xs rounded border border-outline bg-surface font-body text-body-md text-on-surface flex-1' });
+    var listBox = domEl('div', { className: 'flex flex-col gap-xs' });
+
+    function renderPestAlerts() {
+      domClear(listBox);
+      var alerts = store.getState().pestAlerts || [];
+      alerts.forEach(function (al) {
+        listBox.appendChild(domEl('div', { className: 'p-md rounded-lg border border-outline bg-surface flex flex-wrap items-center justify-between gap-sm' }, [
+          domEl('div', null, [
+            domEl('div', { className: 'flex items-center gap-xs' }, [
+              domEl('span', { className: 'font-mono text-mono-sm text-error', textContent: al.id }),
+              domEl('strong', { className: 'font-body text-title-md text-on-surface', textContent: al.speciesName + ' · ' + al.province }),
+              domEl('span', { className: 'px-xs py-0.5 rounded bg-surface-card border border-outline font-mono text-mono-sm', textContent: al.status || 'active' })
+            ]),
+            domEl('p', { className: 'font-body text-body-md text-on-surface-muted', textContent: al.message || '' })
+          ]),
+          domEl('div', { className: 'flex items-center gap-xs' }, [
+            domEl('button', {
+              type: 'button',
+              className: 'px-sm py-xs rounded border border-outline bg-surface-card hover:border-primary font-body text-label-sm',
+              textContent: al.status === 'active' ? 'Đánh dấu đã kiểm soát' : 'Kích hoạt lại',
+              onclick: function () {
+                store.updatePestAlert(al.id, { status: al.status === 'active' ? 'resolved' : 'active' });
+                renderPestAlerts();
+              }
+            }),
+            domEl('button', {
+              type: 'button',
+              className: 'px-sm py-xs rounded border border-outline bg-surface-card hover:border-error font-body text-label-sm text-error',
+              textContent: 'Xóa',
+              onclick: function () {
+                store.deletePestAlert(al.id);
+                renderPestAlerts();
+              }
+            })
+          ])
+        ]));
+      });
+    }
+
+    var wrap = domEl('div', { id: 'alerts-store-crud', className: 'mt-xl rounded-xl border border-outline bg-surface-card p-lg flex flex-col gap-md' }, [
+      domEl('h2', { className: 'font-headline text-headline-md text-on-surface', textContent: 'Quản lý Cảnh báo Dịch hại Sống (WIKI_STORE)' }),
+      domEl('form', {
+        className: 'flex flex-wrap gap-xs',
+        onsubmit: function (e) {
+          e.preventDefault();
+          var res = store.createPestAlert({ speciesName: spIn.value.trim(), province: unitIn.value.trim(), message: msgIn.value.trim(), severity: 'high' });
+          if (res && res.ok) {
+            spIn.value = '';
+            msgIn.value = '';
+            notify('Đã phát cảnh báo dịch hại mới', res.pestAlert.id);
+            renderPestAlerts();
+          } else {
+            notify('Thiếu quyền phát cảnh báo', (res && res.error) || 'Cần vai trò Chuyên gia trở lên.', true);
+          }
+        }
+      }, [
+        spIn,
+        unitIn,
+        msgIn,
+        domEl('button', { type: 'submit', className: 'px-md py-xs rounded bg-primary text-on-primary font-body text-label-sm', textContent: 'Phát cảnh báo' })
+      ]),
+      listBox
+    ]);
+    parentSec.appendChild(wrap);
+    renderPestAlerts();
+    store.subscribe(renderPestAlerts);
+  }
+
+  // =========================================================================
+  // 17. BACKUP.HTML, MODEL-VERSIONS.HTML, VERSION-HISTORY.HTML, SOUND-LIBRARY.HTML, DATA-QUALITY.HTML
+  // =========================================================================
+  function initBackupPage() {
+    var runBtn = document.getElementById('bk-run');
+    var statusEl = document.getElementById('bk-status');
+    if (!runBtn || !statusEl) return;
+
+    var store = window.WIKI_STORE;
+    var tbody = document.querySelector('#main-backup tbody, main table tbody');
+
+    function renderBackups() {
+      if (!store || !tbody) return;
+      var list = store.getState().backups || [];
+      if (!list.length) return;
+      domClear(tbody);
+      list.forEach(function (bk) {
+        var isVer = bk.status === 'verified';
+        tbody.appendChild(domEl('tr', { className: 'border-b border-outline' }, [
+          domEl('td', { className: 'py-md pr-md font-mono text-mono-sm text-primary-strong', textContent: bk.id }),
+          domEl('td', { className: 'py-md pr-md font-body text-body-md text-on-surface-muted tabular-nums', textContent: bk.createdAt || '' }),
+          domEl('td', { className: 'py-md pr-md font-body text-body-md text-on-surface-muted', textContent: bk.scope || 'pg_dump toàn kho' }),
+          domEl('td', { className: 'py-md pr-md font-body text-body-md text-on-surface-muted', textContent: bk.trigger || 'Thủ công' }),
+          domEl('td', { className: 'py-md flex flex-wrap items-center gap-xs' }, [
+            domEl('span', { className: 'inline-flex items-center px-sm py-xs rounded-full border font-body text-label-sm ' + (isVer ? 'bg-primary-strong text-on-primary-strong border-primary-strong' : 'bg-surface border-outline text-on-surface-muted'), textContent: isVer ? 'Đã kiểm chứng mở được' : 'Chờ kiểm chứng' }),
+            domEl('button', {
+              type: 'button',
+              className: 'px-xs py-1 rounded border border-outline bg-surface hover:border-primary font-body text-label-sm',
+              textContent: isVer ? 'Khôi phục thử' : 'Kiểm chứng',
+              onclick: function () {
+                var act = isVer ? 'restore' : 'verify';
+                var res = store.verifyOrRestoreBackup(bk.id, act);
+                if (res && res.ok) {
+                  statusEl.textContent = act === 'verify' ? ('Đã kiểm chứng bản sao ' + bk.id + ' thành công.') : ('Đã kích hoạt khôi phục kiểm thử từ ' + bk.id + ' và ghi AuditLog.');
+                  renderBackups();
+                } else {
+                  notify('Thiếu quyền Admin/Director', (res && res.error) || 'Không thể thao tác bản sao.', true);
+                }
+              }
+            }),
+            domEl('button', {
+              type: 'button',
+              className: 'px-xs py-1 rounded border border-outline bg-surface hover:border-error font-body text-label-sm text-error',
+              textContent: 'Xóa',
+              onclick: function () {
+                var res = store.deleteBackup(bk.id);
+                if (res && res.ok) renderBackups();
+              }
+            })
+          ])
+        ]));
+      });
+    }
+
+    runBtn.addEventListener('click', function () {
+      if (store && typeof store.createBackup === 'function') {
+        var res = store.createBackup({ scope: 'pg_dump toàn kho + media', trigger: 'Thủ công bởi Quản trị' });
+        if (res && res.ok) {
+          statusEl.textContent = 'Đã tạo bản sao ' + res.backup.id + ' trong WIKI_STORE và ghi AuditLog.';
+          renderBackups();
+          return;
+        }
+        statusEl.textContent = (res && res.error) || 'Cần vai trò Quản trị hoặc Viện trưởng.';
+        return;
+      }
+      statusEl.textContent = 'Đã xếp hàng tạo bản sao backup-' + new Date().toISOString().slice(0, 10) + '.';
+    });
+
+    if (store) {
+      renderBackups();
+      store.subscribe(renderBackups);
+    }
+  }
+
+  function initModelVersionsPage() {
+    var pushBtn = document.getElementById('mv-push');
+    var statusEl = document.getElementById('mv-status');
+    if (!pushBtn || !statusEl) return;
+
+    var store = window.WIKI_STORE;
+    var parent = pushBtn.parentNode;
+    var listHost = null;
+
+    function renderModels() {
+      if (!store || !listHost) return;
+      domClear(listHost);
+      var models = store.getState().modelVersions || [];
+      models.forEach(function (m) {
+        listHost.appendChild(domEl('div', { className: 'p-sm rounded border border-outline bg-surface flex flex-wrap items-center justify-between gap-xs' }, [
+          domEl('span', { className: 'font-mono text-mono-sm text-on-surface', textContent: m.version + ' · Ngưỡng ' + (m.threshold || 0.5) + ' · ' + (m.status || 'deployed') }),
+          domEl('div', { className: 'flex items-center gap-xs' }, [
+            domEl('button', {
+              type: 'button',
+              className: 'px-xs py-0.5 rounded border border-outline bg-surface-card hover:border-primary font-body text-label-sm',
+              textContent: m.status === 'deployed' ? 'Hạ phiên bản' : 'Triển khai',
+              onclick: function () {
+                store.updateModelVersion(m.id, { status: m.status === 'deployed' ? 'staged' : 'deployed' });
+                renderModels();
+              }
+            }),
+            domEl('button', {
+              type: 'button',
+              className: 'px-xs py-0.5 rounded border border-outline bg-surface-card hover:border-error font-body text-label-sm text-error',
+              textContent: 'Xóa',
+              onclick: function () {
+                store.deleteModelVersion(m.id);
+                renderModels();
+              }
+            })
+          ])
+        ]));
+      });
+    }
+
+    if (store && parent && !document.getElementById('mv-store-list')) {
+      listHost = domEl('div', { id: 'mv-store-list', className: 'mt-md flex flex-col gap-xs' });
+      parent.appendChild(listHost);
+      renderModels();
+      store.subscribe(renderModels);
+    }
+
+    pushBtn.addEventListener('click', function () {
+      if (store && typeof store.createModelVersion === 'function') {
+        var ver = 'YOLOv12-v3.' + (3 + (store.getState().modelVersions || []).length);
+        var res = store.createModelVersion({ version: ver, threshold: 0.52, status: 'deployed', notes: 'Đẩy snapshot 312 nhãn xuống 6 trạm edge' });
+        if (res && res.ok) {
+          statusEl.textContent = 'Đã đẩy ' + ver + ' + snapshot xuống 6 trạm và ghi AuditLog.';
+          renderModels();
+          return;
+        }
+        statusEl.textContent = (res && res.error) || 'Cần vai trò Quản trị hoặc Viện trưởng.';
+        return;
+      }
+      statusEl.textContent = 'Đã xếp hàng đẩy v3.2 + snapshot 312 nhãn xuống 6 trạm.';
+    });
+  }
+
+  function initVersionHistoryPage() {
+    var restoreBtn = document.getElementById('vh-restore');
+    var statusEl = document.getElementById('vh-status');
+    if (!restoreBtn || !statusEl) return;
+
+    var store = window.WIKI_STORE;
+    restoreBtn.addEventListener('click', function () {
+      if (store && typeof store.upsertSpeciesEntity === 'function') {
+        var res = store.upsertSpeciesEntity({
+          id: 'ray-nau',
+          kind: 'species',
+          name: 'Rầy nâu',
+          latin: 'Nilaparvata lugens (Stål, 1854)',
+          reason: 'Khôi phục từ phiên bản v13 trên Version History',
+          asDraft: true
+        });
+        if (res && res.ok) {
+          statusEl.textContent = 'Đã tạo bản nháp khôi phục ' + res.revision.id + ' từ v13 trong WIKI_STORE. Mở trang Biên tập loài hoặc Kiểm duyệt 4 mắt để tiếp tục.';
+          notify('Đã tạo nháp khôi phục v13', res.revision.id);
+          return;
+        }
+      }
+      statusEl.textContent = 'Đã tạo nháp mới từ v13. Nháp nằm ở trang Biên tập / Đóng góp để bạn sửa rồi gửi duyệt lại.';
+    });
+  }
+
+  function initSoundLibraryPage() {
+    var btns = document.querySelectorAll('.snd-btn');
+    if (!btns.length) return;
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var on = b.getAttribute('aria-pressed') === 'true';
+        b.setAttribute('aria-pressed', String(!on));
+        b.textContent = on ? 'Nghe mô phỏng' : 'Tạm dừng';
+        var s = b.parentElement ? b.parentElement.querySelector('.snd-state') : null;
+        if (s) s.textContent = on ? '' : 'Đang phát mô phỏng tín hiệu sinh học — bản tĩnh chưa gắn tệp WAV ngoài.';
+      });
+    });
+  }
+
+  function initDataQualityPage() {
+    var root = document.getElementById('main-data-quality');
+    if (!root || !window.WIKI_STORE || typeof window.WIKI_STORE.getState !== 'function') return;
+    var st = window.WIKI_STORE.getState();
+    var pendingObs = (st.observations || []).filter(function (o) { return o.status === 'ChoDuyet1' || o.status === 'ChoDuyet2'; }).length;
+    root.querySelectorAll('tbody tr').forEach(function (tr) {
+      if (tr.textContent.indexOf('Hồ sơ chờ duyệt') !== -1 && tr.cells[1]) {
+        tr.cells[1].textContent = pendingObs + ' hồ sơ';
+      }
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     initRbacMatrix();
     initDynamicAtlas();
@@ -1936,5 +3053,14 @@
     initProfilePage();
     initNotificationsPage();
     initOfflinePage();
+    initSpecimenQrPage();
+    initDnaBarcodePage();
+    initMediaLibraryPage();
+    initAlertsPage();
+    initBackupPage();
+    initModelVersionsPage();
+    initVersionHistoryPage();
+    initSoundLibraryPage();
+    initDataQualityPage();
   });
 })();

@@ -111,6 +111,10 @@ globalThis.tailwind.config = {
         </div>
       </section>
 
+      <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 pt-6">
+        <div id="acc-locked-banner" hidden role="alert" class="rounded-xl border-2 border-error bg-surface-card p-4 mb-2"></div>
+      </div>
+
       <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 py-6 bento-12 items-start">
         <!-- Form hồ sơ & riêng tư -->
         <section class="bento-span-7 ds-card flex flex-col gap-4 min-w-0">
@@ -122,6 +126,12 @@ globalThis.tailwind.config = {
                 <input id="acc-display-name" type="text" class="ds-input text-sm" required>
               </div>
               <div class="ds-field mb-0">
+                <label for="acc-email">Email tài khoản</label>
+                <input id="acc-email" type="email" class="ds-input text-sm" required>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="ds-field mb-0">
                 <label for="acc-province">Tỉnh công tác mặc định</label>
                 <select id="acc-province" class="ds-select text-sm">
                   <option value="Cần Thơ">Cần Thơ</option>
@@ -130,12 +140,13 @@ globalThis.tailwind.config = {
                   <option value="Kiên Giang">Kiên Giang</option>
                   <option value="Cà Mau">Cà Mau</option>
                   <option value="Vĩnh Long">Vĩnh Long</option>
+                  <option value="Toàn ĐBSCL (13 tỉnh)">Toàn ĐBSCL (13 tỉnh)</option>
                 </select>
               </div>
-            </div>
-            <div class="ds-field mb-0">
-              <label for="acc-station">Đơn vị / Trạm quan trắc ĐBSCL</label>
-              <input id="acc-station" type="text" class="ds-input text-sm">
+              <div class="ds-field mb-0">
+                <label for="acc-station">Đơn vị / Trạm quan trắc ĐBSCL</label>
+                <input id="acc-station" type="text" class="ds-input text-sm">
+              </div>
             </div>
 
             <div class="p-4 rounded-xl border border-outline bg-surface flex flex-col gap-3">
@@ -144,6 +155,14 @@ globalThis.tailwind.config = {
                 <div>
                   <strong class="text-sm block text-on-surface">Công khai Hồ sơ Thành tựu &amp; Bảng tri ân (<code class="font-mono">AchievementsPublic</code>)</strong>
                   <span id="acc-public-status" class="text-xs text-on-surface-muted block mt-0.5"></span>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-3 cursor-pointer pt-2 border-t border-outline">
+                <input id="acc-coi-declared" type="checkbox" class="mt-1 rounded text-primary">
+                <div>
+                  <strong class="text-sm block text-on-surface">Khai báo minh bạch Xung đột Lợi ích (COI)</strong>
+                  <span class="text-xs text-on-surface-muted">Xác nhận tuân thủ nguyên tắc thẩm định 4 mắt độc lập (BR-06).</span>
                 </div>
               </label>
 
@@ -169,6 +188,18 @@ globalThis.tailwind.config = {
               <a href="notifications.html" class="ds-btn ds-btn-secondary">Trung tâm thông báo</a>
             </div>
           </form>
+
+          <div class="pt-4 mt-2 border-t border-outline flex flex-col gap-3">
+            <div>
+              <h3 class="font-headline text-lg font-semibold text-on-surface">Quyền Dữ liệu Cá nhân (Nghị định 13/2023/NĐ-CP)</h3>
+              <p class="text-xs text-on-surface-muted">Xuất toàn bộ dữ liệu đóng góp của bạn dưới dạng JSON hoặc yêu cầu tạm khóa tài khoản (xóa mềm, ghi AuditLog).</p>
+            </div>
+            <div class="flex flex-wrap gap-3">
+              <button type="button" id="acc-export-json-btn" class="ds-btn ds-btn-secondary">Xuất dữ liệu cá nhân (JSON)</button>
+              <button type="button" id="acc-deactivate-btn" class="ds-btn ds-btn-danger">Tạm khóa / Hủy kích hoạt tài khoản</button>
+            </div>
+            <p id="acc-export-status" role="status" class="text-xs font-mono text-primary-strong" aria-live="polite"></p>
+          </div>
         </section>
 
         <!-- Đổi mật khẩu Argon2id -->
@@ -193,6 +224,25 @@ globalThis.tailwind.config = {
             <button type="submit" class="ds-btn ds-btn-secondary w-full">Cập nhật mật khẩu &amp; Xoay Stamp</button>
           </form>
         </aside>
+      </div>
+    </div>
+
+    <!-- Modal xác nhận Tạm khóa / Hủy kích hoạt tài khoản -->
+    <div id="acc-deactivate-modal" hidden class="ds-modal-backdrop">
+      <div role="dialog" aria-modal="true" aria-labelledby="acc-deactivate-title" class="ds-modal w-full max-w-[min(640px,94vw)] max-h-[90vh] overflow-y-auto flex flex-col gap-4">
+        <div class="flex items-center justify-between border-b border-outline pb-3">
+          <h2 id="acc-deactivate-title" class="font-headline text-xl font-semibold text-error">Xác nhận tạm khóa tài khoản</h2>
+          <button type="button" id="acc-deactivate-close" class="ds-btn ds-btn-secondary ds-btn-sm">Đóng</button>
+        </div>
+        <p class="text-sm text-on-surface">Sau khi tạm khóa, tài khoản sẽ bị chặn mọi thao tác ghi trên WIKI_STORE (mã ACCOUNT_LOCKED) cho tới khi Quản trị viên mở lại.</p>
+        <div class="ds-field mb-0">
+          <label for="acc-deactivate-reason">Lý do tạm khóa / hủy kích hoạt</label>
+          <input id="acc-deactivate-reason" type="text" class="ds-input text-sm" placeholder="VD: Tạm ngưng công tác thực địa">
+        </div>
+        <div class="flex flex-wrap justify-end gap-2 pt-2 border-t border-outline">
+          <button type="button" id="acc-deactivate-cancel" class="ds-btn ds-btn-secondary ds-btn-sm">Hủy bỏ</button>
+          <button type="button" id="acc-deactivate-confirm" class="ds-btn ds-btn-danger ds-btn-sm">Xác nhận tạm khóa</button>
+        </div>
       </div>
     </div>
   </main>

@@ -146,8 +146,125 @@ globalThis.tailwind.config = {
     <button type="button" id="bb-run" class="ui-press mt-md inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg transition-colors">Chạy đối chiếu ngay</button>
     <p id="bb-status" role="status" class="mt-md font-body text-body-md text-on-surface-muted"></p>
   </div>
+
+  <!-- Khu vực Đối chiếu Danh pháp C17 (TaxonSynonym, MoveToGenus & GBIF/COL/WFO) -->
+  <section id="backbone-app" class="mt-3xl flex flex-col gap-lg" aria-label="Đối chiếu Backbone C17 và Đồng danh">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-md">
+      <div>
+        <p class="font-mono text-mono-sm text-primary-strong">C17 · TAXON SYNONYM &amp; MOVE TO GENUS (BR-06 / BR-07)</p>
+        <h2 class="mt-xs font-headline text-headline-md text-on-surface">Bảng đối chiếu Danh pháp GBIF · COL · WFO &amp; Quản trị Đồng danh</h2>
+      </div>
+      <div class="flex flex-wrap items-center gap-xs" role="group" aria-label="Lọc trạng thái khớp Backbone">
+        <button type="button" data-bb-status="all" aria-pressed="true" class="ds-btn ds-btn-sm">Tất cả</button>
+        <button type="button" data-bb-status="Khớp" aria-pressed="false" class="ds-btn ds-btn-secondary ds-btn-sm">Khớp</button>
+        <button type="button" data-bb-status="CầnXemLại" aria-pressed="false" class="ds-btn ds-btn-secondary ds-btn-sm">CầnXemLại</button>
+        <button type="button" data-bb-status="KhôngKhớp" aria-pressed="false" class="ds-btn ds-btn-secondary ds-btn-sm">KhôngKhớp</button>
+        <button type="button" data-bb-status="ChưaCóTrongBackbone" aria-pressed="false" class="ds-btn ds-btn-secondary ds-btn-sm">ChưaCóTrongBackbone</button>
+        <select id="bb-source-filter" aria-label="Lọc nguồn Backbone" class="ds-select">
+          <option value="all">Mọi nguồn (GBIF/COL/WFO/NBDS)</option>
+          <option value="GBIF">GBIF</option>
+          <option value="COL">COL</option>
+          <option value="WFO">WFO</option>
+          <option value="NBDS">NBDS</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto rounded-xl border border-outline bg-surface-card">
+      <table class="ds-table w-full min-w-[820px]">
+        <caption class="sr-only">Bảng đối chiếu C17 danh pháp khoa học, đồng danh TaxonSynonym và trạng thái khớp Backbone</caption>
+        <thead>
+          <tr>
+            <th>Tên Việt &amp; Danh pháp chuẩn</th>
+            <th>Nguồn Backbone &amp; Key</th>
+            <th>Trạng thái &amp; Tin cậy</th>
+            <th>Đồng danh (TaxonSynonym)</th>
+            <th>Ghi chú chuyên môn</th>
+            <th>Thao tác 4 mắt</th>
+          </tr>
+        </thead>
+        <tbody id="bb-table-body"></tbody>
+      </table>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-lg items-start">
+      <!-- Form Tạo/Sửa TaxonSynonym trong WIKI_STORE -->
+      <form id="bb-synonym-form" class="ds-card flex flex-col gap-sm">
+        <h3 class="font-title text-title-lg text-on-surface">Quản trị Đồng danh (TaxonSynonym)</h3>
+        <input id="bb-syn-edit-id" type="hidden" value="">
+        <label class="flex flex-col gap-xs">
+          <span class="font-body text-label-sm">Chọn loài trong kho</span>
+          <select id="bb-syn-species" class="ds-select" required></select>
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-body text-label-sm">Tên đồng nghĩa (Synonym Latin)</span>
+          <input id="bb-syn-name" type="text" class="ds-input" placeholder="Vd: Delphax lugens Stål, 1854" required>
+        </label>
+        <div class="grid grid-cols-2 gap-sm">
+          <label class="flex flex-col gap-xs">
+            <span class="font-body text-label-sm">Nguồn</span>
+            <select id="bb-syn-source" class="ds-select">
+              <option value="GBIF Backbone">GBIF Backbone</option>
+              <option value="Catalogue of Life">Catalogue of Life</option>
+              <option value="WFO Plant List">WFO Plant List</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-xs">
+            <span class="font-body text-label-sm">Trạng thái khớp</span>
+            <select id="bb-syn-status" class="ds-select">
+              <option value="Khớp">Khớp</option>
+              <option value="CầnXemLại">CầnXemLại</option>
+              <option value="KhôngKhớp">KhôngKhớp</option>
+              <option value="ChưaCóTrongBackbone">ChưaCóTrongBackbone</option>
+            </select>
+          </label>
+        </div>
+        <div class="flex flex-wrap gap-sm pt-xs">
+          <button type="submit" id="bb-syn-submit" class="ds-btn ds-btn-sm">Lưu đồng danh</button>
+          <button type="button" id="bb-syn-cancel" class="ds-btn ds-btn-secondary ds-btn-sm" hidden>Hủy sửa</button>
+        </div>
+      </form>
+
+      <!-- Form Kiểm tra nội bộ & MoveToGenus FR-75/BR-07 -->
+      <div class="ds-card flex flex-col gap-md">
+        <form id="bb-internal-form" class="flex flex-col gap-sm">
+          <h3 class="font-title text-title-lg text-on-surface">Kiểm tra danh pháp nội bộ</h3>
+          <label class="flex flex-col gap-xs">
+            <span class="font-body text-label-sm">Nhập tên khoa học (Chi + loài)</span>
+            <input id="bb-check-input" type="text" class="ds-input" placeholder="Vd: Nilaparvata lugens">
+          </label>
+          <button type="submit" class="ds-btn ds-btn-secondary ds-btn-sm self-start">Đối chiếu kho duyệt</button>
+          <div id="bb-internal-result" aria-live="polite"></div>
+        </form>
+
+        <form id="bb-move-form" class="pt-md border-t border-outline flex flex-col gap-sm">
+          <h3 class="font-title text-title-lg text-on-surface">Chuyển Chi bảo toàn SpeciesId (FR-75 / BR-07)</h3>
+          <label class="flex flex-col gap-xs">
+            <span class="font-body text-label-sm">Taxon cần chuyển Chi</span>
+            <select id="bb-move-species" class="ds-select"></select>
+          </label>
+          <label class="flex flex-col gap-xs">
+            <span class="font-body text-label-sm">Chi đích (New Genus)</span>
+            <input id="bb-move-genus" type="text" class="ds-input" value="Magnaporthe" required>
+          </label>
+          <button type="submit" class="ds-btn ds-btn-sm self-start">Đề xuất MoveToGenus</button>
+        </form>
+      </div>
+
+      <!-- Nhật ký đối chiếu & Danh sách Đồng danh trong WIKI_STORE -->
+      <div class="ds-card flex flex-col gap-md">
+        <div>
+          <h3 class="font-title text-title-lg text-on-surface mb-sm">Đồng danh đã lưu (WIKI_STORE)</h3>
+          <div id="bb-store-synonyms" class="flex flex-col gap-xs"></div>
+        </div>
+        <div class="pt-md border-t border-outline">
+          <h3 class="font-title text-title-lg text-on-surface mb-sm">Nhật ký đối chiếu Backbone</h3>
+          <ul id="bb-audit-log" class="flex flex-col gap-sm"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
 </section>
-<script>(function(){document.getElementById('bb-run').addEventListener('click',function(){document.getElementById('bb-status').textContent='Đã xếp hàng đối chiếu 18 hồ sơ vừa duyệt (demo). Kết quả sẽ hiện ở hàng đợi khi xong.';});})();</script>
 </main>
 
   <!-- Shell Footer -->
@@ -217,8 +334,10 @@ globalThis.tailwind.config = {
   <script src="../js/data.js"></script>
   <script src="../js/scale-engine.js"></script>
   <script src="../js/roles.js"></script>
+  <script src="../js/wiki-store.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>
+  <script src="../js/science-pages.js"></script>
   <script src="../js/admin-interactive.js"></script>
 </body>
 </html>

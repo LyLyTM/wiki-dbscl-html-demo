@@ -195,32 +195,6 @@ globalThis.tailwind.config = {
   <p class="font-body text-label-sm text-on-surface-muted">Vườn xoài · Đồng Tháp · Đã duyệt</p></figcaption>
 </figure></div>
 <p class="mt-lg font-body text-body-md text-on-surface-muted">Ảnh của bạn được chọn làm ảnh đại diện? Gửi quan sát mới qua <a class="text-primary-strong underline" href="contribute.html">trang đóng góp</a>; ảnh vào kho công khai sau khi qua kiểm tra ảnh 5 mục.</p></section>
-
-<script>
-(function () {
-  var btns = document.querySelectorAll('[data-filter]');
-  var cards = document.querySelectorAll('[data-group]');
-  btns.forEach(function (b) {
-    b.addEventListener('click', function () {
-      btns.forEach(function (x) { x.setAttribute('aria-pressed', 'false'); x.classList.remove('filter-on'); });
-      b.setAttribute('aria-pressed', 'true'); b.classList.add('filter-on');
-      var f = b.getAttribute('data-filter');
-      cards.forEach(function (c) {
-        var show = f === 'all' || (' ' + c.getAttribute('data-group') + ' ').indexOf(' ' + f + ' ') > -1;
-        c.hidden = !show;
-      });
-    });
-  });
-  document.querySelectorAll('[data-tab]').forEach(function (t) {
-    t.addEventListener('click', function () {
-      document.querySelectorAll('[data-tab]').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); x.classList.remove('filter-on'); });
-      t.setAttribute('aria-pressed', 'true'); t.classList.add('filter-on');
-      var p = t.getAttribute('data-tab');
-      document.querySelectorAll('[data-panel]').forEach(function (x) { x.hidden = x.getAttribute('data-panel') !== p; });
-    });
-  });
-})();
-</script>
 </main>
 
   <!-- Shell Footer -->
@@ -290,6 +264,7 @@ globalThis.tailwind.config = {
   <script src="../js/data.js"></script>
   <script src="../js/scale-engine.js"></script>
   <script src="../js/roles.js"></script>
+  <script src="../js/wiki-store.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>
   <script src="../js/admin-interactive.js"></script>

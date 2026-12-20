@@ -387,33 +387,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </section>
 
-    <script>
-      (function () {
-        function syncDataTabFromHash() {
-          var h = (location.hash || '').toLowerCase();
-          var cat = document.getElementById('tab-catalog');
-          var det = document.getElementById('tab-detail');
-          var dl = document.getElementById('tab-download');
-          var hasId = /[?&]id=/.test(location.search || '');
-          if (h === '#tab-download' || (!h && hasId)) {
-            if (cat) cat.hidden = true;
-            if (det) det.hidden = true;
-            if (dl) dl.hidden = false;
-          } else if (h === '#tab-detail') {
-            if (cat) cat.hidden = true;
-            if (det) det.hidden = false;
-            if (dl) dl.hidden = true;
-          } else {
-            if (cat) cat.hidden = false;
-            if (det) det.hidden = true;
-            if (dl) dl.hidden = true;
-          }
-        }
-        syncDataTabFromHash();
-        window.addEventListener('hashchange', syncDataTabFromHash);
-      })();
-    </script>
-  
       <!-- Phân hệ liên kết chéo P49–P80 (Đợt 2 Polish) -->
       <section data-batch2-crosslinks="1" aria-label="Phân hệ khoa học liên quan" class="max-w-[1360px] mx-auto px-4 sm:px-xl mt-xl">
         <div class="flex flex-wrap items-end justify-between gap-2 mb-4">

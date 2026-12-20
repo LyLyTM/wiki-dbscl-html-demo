@@ -147,7 +147,6 @@ globalThis.tailwind.config = {
     <p id="al-status" role="status" class="mt-md font-body text-body-md text-on-surface-muted">Chưa chọn đơn vị nào.</p>
   </form>
 </section>
-<script>(function(){var KEY='wiki_alert_units_v1';function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){return [];}}function run(){var a=load();document.querySelectorAll('.al-chip').forEach(function(b){var on=a.indexOf(b.getAttribute('data-unit'))>-1;b.setAttribute('aria-pressed',String(on));b.classList.toggle('filter-on',on);});document.getElementById('al-status').textContent=a.length?('Đang theo dõi: '+a.join(', ')+'. Cảnh báo đỏ sẽ hiện đầu trang Thông báo.'):'Chưa chọn đơn vị nào — bấm để bật theo dõi.';}document.querySelectorAll('.al-chip').forEach(function(b){b.addEventListener('click',function(){var a=load(),u=b.getAttribute('data-unit'),i=a.indexOf(u);if(i>-1)a.splice(i,1);else a.push(u);localStorage.setItem(KEY,JSON.stringify(a));run();});});run();})();</script>
 
 <section class="w-full max-w-[min(1440px,96vw)] mx-auto px-xl mt-3xl">
   <h2 class="font-headline text-headline-md text-on-surface mb-lg">Trang liên quan</h2>
@@ -224,6 +223,7 @@ globalThis.tailwind.config = {
   <script src="../js/data.js"></script>
   <script src="../js/scale-engine.js"></script>
   <script src="../js/roles.js"></script>
+  <script src="../js/wiki-store.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>
   <script src="../js/admin-interactive.js"></script>

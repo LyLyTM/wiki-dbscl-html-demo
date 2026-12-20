@@ -122,31 +122,158 @@ globalThis.tailwind.config = {
   <main id="main-admin-users" class="pb-3xl">
 
 <section class="w-full max-w-[min(1440px,96vw)] mx-auto px-xl pt-2xl pb-xl">
-  <div class="grid grid-cols-1  gap-xl items-end">
+  <div id="au-locked-banner" hidden role="alert" class="mb-lg rounded-xl border-2 border-error bg-surface-card p-md"></div>
+  <div class="grid grid-cols-1 gap-xl items-end">
     <div>
-      <p class="font-mono text-mono-sm text-primary-strong">FR-39 — QUẢN TRỊ NGƯỜI DÙNG</p>
+      <p class="font-mono text-mono-sm text-primary-strong">FR-39 — QUẢN TRỊ NGƯỜI DÙNG · 41 VAI TRÒ (29 USER / 12 SYSTEM)</p>
       <h1 class="mt-sm font-headline text-headline-lg text-on-surface text-balance">Tài khoản &amp; phân vai trò</h1>
-      <p class="mt-md max-w-[62ch] font-body text-body-lg text-on-surface-muted text-pretty">Admin cấp và thu hồi vai trò; mỗi thay đổi ghi AuditLog và có hiệu lực ngay ở lần truy cập kế tiếp. Tài khoản thiết bị dùng khóa API chỉ-đọc, không đăng nhập web.</p>
-      <div class="mt-lg flex flex-wrap gap-sm"><a href="rbac-matrix.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg transition-colors">Ma trận RBAC</a><a href="audit-log.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-surface-card border border-outline text-on-surface hover:border-primary font-body text-label-lg transition-colors">Nhật ký kiểm toán</a></div>
+      <p class="mt-md max-w-[62ch] font-body text-body-lg text-on-surface-muted text-pretty">Admin cấp, sửa phạm vi ABAC, khóa hoặc xóa mềm tài khoản; mọi thay đổi ghi AuditLog Hash-Chain qua WIKI_STORE và có hiệu lực ngay. Tài khoản nhánh SYSTEM luôn khóa đăng nhập web (loginAllowed = false).</p>
+      <div class="mt-lg flex flex-wrap gap-sm">
+        <button type="button" id="au-create-btn" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg transition-colors">+ Tạo tài khoản mới</button>
+        <a href="rbac-matrix.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-surface-card border border-outline text-on-surface hover:border-primary font-body text-label-lg transition-colors">Ma trận RBAC</a>
+        <a href="audit-log.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-surface-card border border-outline text-on-surface hover:border-primary font-body text-label-lg transition-colors">Nhật ký kiểm toán</a>
+      </div>
     </div>
-    
   </div>
+  <div id="au-kpi-summary" class="mt-lg grid grid-cols-2 lg:grid-cols-4 gap-md"></div>
 </section>
 <section class="w-full max-w-[min(1440px,96vw)] mx-auto px-xl">
-  <label class="block max-w-[520px] mb-lg"><span class="font-body text-label-lg text-on-surface">Tìm tài khoản</span>
-    <input id="au-search" type="search" placeholder="Gõ tên hoặc email…" autocomplete="off" class="mt-xs w-full min-h-11 rounded bg-surface-card border border-outline px-md font-body text-body-md"></label>
-  <div class="overflow-x-auto rounded-xl border border-outline bg-surface-card px-lg">
-    <table class="w-full min-w-[900px]"><caption class="sr-only">Danh sách tài khoản và vai trò hiện hành</caption>
-    <thead><tr class="border-b border-outline text-left"><th scope="col" class="py-md pr-md font-body text-label-lg text-on-surface">Tài khoản</th><th scope="col" class="py-md pr-md font-body text-label-lg text-on-surface">Vai trò</th><th scope="col" class="py-md pr-md font-body text-label-lg text-on-surface">Phạm vi trạm vùng</th><th scope="col" class="py-md pr-md font-body text-label-lg text-on-surface">Trạng thái</th><th scope="col" class="py-md font-body text-label-lg text-on-surface">Thao tác</th></tr></thead>
-    <tbody><tr class="user-row border-b border-outline" data-role="Thành viên & CTV"><td class="py-md pr-md font-body text-label-lg text-on-surface">Nguyễn Minh Khoa<span class="block font-body text-label-sm text-on-surface-muted">khoa.nguyen@ctu.edu.vn</span></td><td class="py-md pr-md"><span class="inline-flex items-center px-sm py-xs rounded-full border font-body text-label-sm bg-surface border-outline text-on-surface-muted">Thành viên & CTV</span></td><td class="py-md pr-md font-body text-body-md text-on-surface-muted">Trạm Cần Thơ – Hậu Giang</td><td class="py-md pr-md"><span class="inline-flex items-center px-sm py-xs rounded-full border font-body text-label-sm bg-primary-strong text-on-primary-strong border-primary-strong">Đang hoạt động</span></td><td class="py-md"><button type="button" class="ui-press role-cycle min-h-11 px-md rounded border border-outline font-body text-label-lg hover:border-primary">Đổi vai trò</button></td></tr><tr class="user-row border-b border-outline" data-role="Chuyên gia kiểm duyệt"><td class="py-md pr-md font-body text-label-lg text-on-surface">TS. Lê Thị Thảo Nguyên<span class="block font-body text-label-sm text-on-surface-muted">thaonguyen.le@vien-sinhhoc.vn</span></td><td class="py-md pr-md"><span class="inline-flex items-center px-sm py-xs rounded-full border font-body text-label-sm bg-primary-strong text-on-primary-strong border-primary-strong">Chuyên gia kiểm duyệt</span></td><td class="py-md pr-md font-body text-body-md text-on-surface-muted">An Giang · Đồng Tháp · Kiên Giang</td><td class="py-md pr-md"><span class="inline-flex items-center px-sm py-xs rounded-full border font-body text-label-sm bg-primary-strong text-on-primary-strong border-primary-strong">Đang hoạt động</span></td><td class="py-md"><button type="button" class="ui-press role-cycle min-h-11 px-md rounded border border-outline font-body text-label-lg hover:border-primary">Đổi vai trò</button></td></tr><tr class="user-row border-b border-outline" data-role="Quản trị viên"><td class="py-md pr-md font-body text-label-lg text-on-surface">ThS. Trần Quốc Bảo<span class="block font-body text-label-sm text-on-surface-muted">quocbao.tran@biosphere-wiki.vn</span></td><td class="py-md pr-md"><span class="inline-flex items-center px-sm py-xs rounded-full border font-body text-label-sm bg-primary-strong text-on-primary-strong border-primary-strong">Quản trị viên</span></td><td class="py-md pr-md font-body text-body-md text-on-surface-muted">Toàn ĐBSCL</td><td class="py-md pr-md"><span class="inline-flex items-center px-sm py-xs rounded-full border font-body text-label-sm bg-primary-strong text-on-primary-strong border-primary-strong">Đang hoạt động</span></td><td class="py-md"><button type="button" class="ui-press role-cycle min-h-11 px-md rounded border border-outline font-body text-label-lg hover:border-primary">Đổi vai trò</button></td></tr><tr class="user-row border-b border-outline" data-role="Thành viên & CTV"><td class="py-md pr-md font-body text-label-lg text-on-surface">Trần Thị Bé Ba<span class="block font-body text-label-sm text-on-surface-muted">beba.tran@…</span></td><td class="py-md pr-md"><span class="inline-flex items-center px-sm py-xs rounded-full border font-body text-label-sm bg-surface border-outline text-on-surface-muted">Thành viên & CTV</span></td><td class="py-md pr-md font-body text-body-md text-on-surface-muted">Vườn xoài Đồng Tháp</td><td class="py-md pr-md"><span class="inline-flex items-center px-sm py-xs rounded-full border font-body text-label-sm bg-surface-card border-primary text-primary-strong">Chờ xác minh</span></td><td class="py-md"><button type="button" class="ui-press role-cycle min-h-11 px-md rounded border border-outline font-body text-label-lg hover:border-primary">Đổi vai trò</button></td></tr><tr class="user-row border-b border-outline" data-role="Thiết bị API"><td class="py-md pr-md font-body text-label-lg text-on-surface">Máy Jetson trạm U Minh<span class="block font-body text-label-sm text-on-surface-muted">jetson-umin@api</span></td><td class="py-md pr-md"><span class="inline-flex items-center px-sm py-xs rounded-full border font-body text-label-sm bg-surface border-outline text-on-surface-muted">Thiết bị API</span></td><td class="py-md pr-md font-body text-body-md text-on-surface-muted">Trạm U Minh</td><td class="py-md pr-md"><span class="inline-flex items-center px-sm py-xs rounded-full border font-body text-label-sm bg-surface border-outline text-on-surface-muted">Khóa chỉ đọc</span></td><td class="py-md"><button type="button" class="ui-press role-cycle min-h-11 px-md rounded border border-outline font-body text-label-lg hover:border-primary">Đổi vai trò</button></td></tr><tr class="user-row border-b border-outline" data-role="Thành viên & CTV"><td class="py-md pr-md font-body text-label-lg text-on-surface">Phạm Hồng Nhung<span class="block font-body text-label-sm text-on-surface-muted">nhung.pham@…</span></td><td class="py-md pr-md"><span class="inline-flex items-center px-sm py-xs rounded-full border font-body text-label-sm bg-surface border-outline text-on-surface-muted">Thành viên & CTV</span></td><td class="py-md pr-md font-body text-body-md text-on-surface-muted">Ngập mặn Cà Mau</td><td class="py-md pr-md"><span class="inline-flex items-center px-sm py-xs rounded-full border font-body text-label-sm bg-primary-strong text-on-primary-strong border-primary-strong">Đang hoạt động</span></td><td class="py-md"><button type="button" class="ui-press role-cycle min-h-11 px-md rounded border border-outline font-body text-label-lg hover:border-primary">Đổi vai trò</button></td></tr></tbody></table>
+  <div class="grid grid-cols-1 md:grid-cols-12 gap-md mb-lg items-end">
+    <label class="md:col-span-6 block min-w-0">
+      <span class="font-body text-label-lg text-on-surface">Tìm tài khoản</span>
+      <input id="au-search" type="search" placeholder="Tìm theo tên, email, mã tài khoản, trạm hoặc vùng ABAC…" autocomplete="off" class="mt-xs w-full min-h-11 rounded bg-surface-card border border-outline px-md font-body text-body-md">
+    </label>
+    <label class="md:col-span-3 block min-w-0">
+      <span class="font-body text-label-lg text-on-surface">Nhánh vai trò</span>
+      <select id="au-branch-filter" class="mt-xs w-full min-h-11 rounded bg-surface-card border border-outline px-md font-body text-body-md">
+        <option value="all">Tất cả nhánh (41 vai trò)</option>
+        <option value="USER">USER · Con người (29)</option>
+        <option value="SYSTEM">SYSTEM · Máy / Hệ thống (12)</option>
+      </select>
+    </label>
+    <label class="md:col-span-3 block min-w-0">
+      <span class="font-body text-label-lg text-on-surface">Trạng thái</span>
+      <select id="au-status-filter" class="mt-xs w-full min-h-11 rounded bg-surface-card border border-outline px-md font-body text-body-md">
+        <option value="all">Tất cả trạng thái</option>
+        <option value="active">Đang hoạt động</option>
+        <option value="pending_verify">Chờ xác minh</option>
+        <option value="locked">Đã khóa</option>
+        <option value="deleted">Đã xóa mềm</option>
+      </select>
+    </label>
   </div>
-  <p id="au-status" role="status" class="mt-md font-body text-body-md text-on-surface-muted"></p>
-  <p class="mt-md font-body text-body-md text-on-surface-muted">Thu hồi vai trò có hiệu lực ngay: người dùng mất quyền mà không cần đăng xuất. Khóa tài khoản bị khóa sau nhiều lần đăng nhập sai được Admin mở lại tại đây.</p>
+  <div class="overflow-x-auto rounded-xl border border-outline bg-surface-card px-lg">
+    <table id="au-table" class="w-full min-w-[960px]">
+      <caption class="sr-only">Danh sách tài khoản, nhánh vai trò USER/SYSTEM và phạm vi ABAC</caption>
+      <thead>
+        <tr class="border-b border-outline text-left">
+          <th scope="col" class="py-md pr-md font-body text-label-lg text-on-surface">Tài khoản</th>
+          <th scope="col" class="py-md pr-md font-body text-label-lg text-on-surface">Nhánh &amp; Vai trò (41 role)</th>
+          <th scope="col" class="py-md pr-md font-body text-label-lg text-on-surface">Phạm vi ABAC &amp; Trạm</th>
+          <th scope="col" class="py-md pr-md font-body text-label-lg text-on-surface">Trạng thái</th>
+          <th scope="col" class="py-md font-body text-label-lg text-on-surface">Thao tác</th>
+        </tr>
+      </thead>
+      <tbody id="au-tbody"></tbody>
+    </table>
+  </div>
+  <p id="au-status" role="status" aria-live="polite" class="mt-md font-body text-body-md text-on-surface-muted"></p>
+  <p class="mt-sm font-body text-body-md text-on-surface-muted">Thu hồi vai trò hoặc khóa tài khoản có hiệu lực tức thì: mọi thao tác ghi trên WIKI_STORE sẽ bị chặn với mã ACCOUNT_LOCKED.</p>
 </section>
-<script>(function(){var inp=document.getElementById('au-search'),st=document.getElementById('au-status');inp.addEventListener('input',function(){var q=inp.value.trim().toLowerCase(),n=0;document.querySelectorAll('.user-row').forEach(function(r){var ok=!q||r.textContent.toLowerCase().indexOf(q)>-1;r.style.display=ok?'':'none';if(ok)n++;});st.textContent=q?('Tìm thấy '+n+' tài khoản.'):'Hiển thị toàn bộ tài khoản mẫu.';});var roles=['Khách','Thành viên & CTV','Chuyên gia kiểm duyệt','Quản trị viên'];document.querySelectorAll('.role-cycle').forEach(function(b){b.addEventListener('click',function(){var td=b.closest('tr').querySelectorAll('td')[1];var cur=-1;roles.forEach(function(r,i){if(td.textContent.trim()===r)cur=i;});var nxt=roles[(cur+1)%roles.length];td.innerHTML='<span class="inline-flex items-center px-sm py-xs rounded-full border font-body text-label-sm bg-surface-card border-outline text-on-surface-muted">'+nxt+'</span>';st.textContent='Đã đổi vai trò thành “'+nxt+'” (demo) — thay đổi thật sẽ ghi AuditLog.';});});})();</script>
-</main>
 
-  </main>
+<!-- Modal Tạo / Sửa tài khoản -->
+<div id="au-form-modal" hidden class="ds-modal-backdrop">
+  <div role="dialog" aria-modal="true" aria-labelledby="au-modal-title" class="ds-modal bg-surface-card border border-outline rounded-xl w-full max-w-[min(640px,94vw)] max-h-[90vh] overflow-y-auto p-md sm:p-lg soft-card flex flex-col gap-md">
+    <div class="flex items-center justify-between border-b border-outline pb-sm gap-sm">
+      <h2 id="au-modal-title" class="font-headline text-headline-md text-on-surface">Tạo tài khoản mới</h2>
+      <button type="button" id="au-close-form-btn" class="min-h-11 px-md rounded border border-outline text-on-surface-muted hover:text-on-surface font-body text-label-sm">Đóng</button>
+    </div>
+    <p id="au-form-error" hidden role="alert" class="rounded-lg border border-error bg-surface p-sm font-body text-label-sm text-error"></p>
+    <form id="au-account-form" class="flex flex-col gap-md">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+        <label class="block min-w-0">
+          <span class="block font-body text-label-sm text-on-surface-muted mb-xs">Họ tên / Tên Service</span>
+          <input id="au-field-fullname" type="text" required placeholder="VD: TS. Nguyễn Văn An" class="w-full min-h-11 rounded bg-surface border border-outline px-md font-body text-body-md text-on-surface">
+        </label>
+        <label class="block min-w-0">
+          <span class="block font-body text-label-sm text-on-surface-muted mb-xs">Email định danh</span>
+          <input id="au-field-email" type="email" required placeholder="ten@biosphere-wiki.vn" class="w-full min-h-11 rounded bg-surface border border-outline px-md font-body text-body-md text-on-surface">
+        </label>
+      </div>
+      <label class="block min-w-0">
+        <span class="block font-body text-label-sm text-on-surface-muted mb-xs">Vai trò chi tiết (41 Role · 29 USER / 12 SYSTEM)</span>
+        <select id="au-field-role" class="w-full min-h-11 rounded bg-surface border border-outline px-md font-body text-body-md text-on-surface"></select>
+        <span id="au-role-login-hint" class="block mt-xs font-mono text-mono-sm text-primary-strong"></span>
+      </label>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+        <label class="block min-w-0">
+          <span class="block font-body text-label-sm text-on-surface-muted mb-xs">Đơn vị / Trạm công tác</span>
+          <input id="au-field-station" type="text" class="w-full min-h-11 rounded bg-surface border border-outline px-md font-body text-body-md text-on-surface">
+        </label>
+        <label class="block min-w-0">
+          <span class="block font-body text-label-sm text-on-surface-muted mb-xs">Phạm vi vùng (ABAC)</span>
+          <input id="au-field-region" type="text" class="w-full min-h-11 rounded bg-surface border border-outline px-md font-body text-body-md text-on-surface">
+        </label>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-md">
+        <label class="sm:col-span-2 block min-w-0">
+          <span class="block font-body text-label-sm text-on-surface-muted mb-xs">Phạm vi nhóm loài (Taxon Scope)</span>
+          <input id="au-field-taxon" type="text" class="w-full min-h-11 rounded bg-surface border border-outline px-md font-body text-body-md text-on-surface">
+        </label>
+        <label class="block min-w-0">
+          <span class="block font-body text-label-sm text-on-surface-muted mb-xs">Hạn ủy quyền</span>
+          <input id="au-field-expiry" type="date" class="w-full min-h-11 rounded bg-surface border border-outline px-md font-mono text-mono-md text-on-surface">
+        </label>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-md items-center">
+        <label class="block min-w-0">
+          <span class="block font-body text-label-sm text-on-surface-muted mb-xs">Trạng thái tài khoản</span>
+          <select id="au-field-status" class="w-full min-h-11 rounded bg-surface border border-outline px-md font-body text-body-md text-on-surface">
+            <option value="active">Đang hoạt động (active)</option>
+            <option value="pending_verify">Chờ xác minh (pending_verify)</option>
+            <option value="locked">Đã khóa (locked)</option>
+          </select>
+        </label>
+        <label class="flex items-center gap-sm pt-md cursor-pointer">
+          <input id="au-field-coi" type="checkbox" class="rounded border-outline text-primary">
+          <span class="font-body text-label-sm text-on-surface">Đã khai báo xung đột lợi ích (COI)</span>
+        </label>
+      </div>
+      <div class="flex flex-wrap justify-end gap-sm pt-sm border-t border-outline">
+        <button type="button" id="au-cancel-form-btn" class="min-h-11 px-lg rounded border border-outline bg-surface text-on-surface font-body text-label-lg">Hủy</button>
+        <button type="submit" class="min-h-11 px-lg rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg">Lưu tài khoản &amp; Ghi AuditLog</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Drawer Chi tiết tài khoản & ABAC -->
+<div id="au-detail-drawer" hidden class="ds-drawer-backdrop">
+  <div role="dialog" aria-modal="true" aria-labelledby="au-drawer-title" class="ds-drawer bg-surface-card border-l border-outline w-full max-w-[min(520px,94vw)] max-h-screen overflow-y-auto p-md sm:p-lg flex flex-col gap-md">
+    <div class="flex items-center justify-between border-b border-outline pb-sm gap-sm">
+      <h2 id="au-drawer-title" class="font-headline text-headline-md text-on-surface">Hồ sơ chi tiết &amp; ABAC</h2>
+      <button type="button" id="au-close-drawer-btn" class="min-h-11 px-md rounded border border-outline text-on-surface-muted hover:text-on-surface font-body text-label-sm">Đóng</button>
+    </div>
+    <div id="au-drawer-body" class="flex flex-col gap-md"></div>
+  </div>
+</div>
+
+<!-- Modal Xác nhận Xóa mềm -->
+<div id="au-confirm-modal" hidden class="ds-modal-backdrop">
+  <div role="dialog" aria-modal="true" aria-labelledby="au-confirm-title" class="ds-modal bg-surface-card border border-outline rounded-xl w-full max-w-[min(520px,94vw)] max-h-[90vh] overflow-y-auto p-md sm:p-lg soft-card flex flex-col gap-md">
+    <h2 id="au-confirm-title" class="font-headline text-headline-md text-error">Xác nhận xóa mềm tài khoản</h2>
+    <p id="au-confirm-desc" class="font-body text-body-md text-on-surface"></p>
+    <label class="block">
+      <span class="block font-body text-label-sm text-on-surface-muted mb-xs">Lý do thu hồi / xóa mềm (ghi AuditLog)</span>
+      <input id="au-confirm-reason" type="text" class="w-full min-h-11 rounded bg-surface border border-outline px-md font-body text-body-md text-on-surface">
+    </label>
+    <div class="flex flex-wrap justify-end gap-sm pt-sm border-t border-outline">
+      <button type="button" id="au-confirm-cancel" class="min-h-11 px-lg rounded border border-outline bg-surface text-on-surface font-body text-label-lg">Hủy bỏ</button>
+      <button type="button" id="au-confirm-submit" class="min-h-11 px-lg rounded bg-error text-on-error font-body text-label-lg">Xác nhận xóa mềm</button>
+    </div>
+  </div>
+</div>
+</main>
 
   <!-- Shell Footer -->
   <footer class="bg-surface border-t border-outline">
@@ -215,8 +342,10 @@ globalThis.tailwind.config = {
   <script src="../js/data.js"></script>
   <script src="../js/scale-engine.js"></script>
   <script src="../js/roles.js"></script>
+  <script src="../js/wiki-store.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>
+  <script src="../js/r1-accounts-crud.js"></script>
   <script src="../js/admin-interactive.js"></script>
 </body>
 </html>

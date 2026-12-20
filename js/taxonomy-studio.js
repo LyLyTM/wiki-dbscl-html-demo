@@ -190,20 +190,22 @@
   }
 
   function buildCatalog() {
-    var raw = Array.isArray(window.WIKI_SPECIES) ? window.WIKI_SPECIES : [];
+    var raw = (window.WIKI_STORE && typeof window.WIKI_STORE.getVisibleSpecies === 'function')
+      ? window.WIKI_STORE.getVisibleSpecies()
+      : (Array.isArray(window.WIKI_SPECIES) ? window.WIKI_SPECIES : []);
     return raw.map(function (sp, idx) {
       var m = TAXON_META_MAP[sp.id] || {
-        kingdom: sp.group === 'plant' ? 'Plantae' : sp.group === 'disease' ? 'Fungi' : 'Animalia',
-        kingdomVi: sp.group === 'plant' ? 'Thực vật' : sp.group === 'disease' ? 'Nấm' : 'Động vật',
-        phylum: sp.group === 'plant' ? 'Tracheophyta' : sp.group === 'disease' ? 'Ascomycota' : 'Arthropoda',
-        phylumVi: 'Chưa phân loại',
-        className: 'Inc. sedis',
-        classVi: 'Chưa rõ lớp',
-        taxonId: 'DBSCL-TX-' + String(500 + idx).padStart(5, '0'),
-        gbif: String(2500000 + idx * 17),
-        code: sp.group === 'plant' || sp.group === 'disease' ? 'ICN' : 'ICZN',
-        author: 'ĐBSCL Catalog, 2026',
-        barcode: sp.group === 'plant' ? 'rbcL+matK' : sp.group === 'disease' ? 'ITS' : 'COI'
+        kingdom: sp.kingdom || (sp.group === 'plant' ? 'Plantae' : sp.group === 'disease' ? 'Fungi' : 'Animalia'),
+        kingdomVi: sp.kingdomVi || (sp.group === 'plant' ? 'Thực vật' : sp.group === 'disease' ? 'Nấm' : 'Động vật'),
+        phylum: sp.phylum || (sp.group === 'plant' ? 'Tracheophyta' : sp.group === 'disease' ? 'Ascomycota' : 'Arthropoda'),
+        phylumVi: sp.phylumVi || 'Chưa phân loại',
+        className: sp.className || 'Inc. sedis',
+        classVi: sp.classVi || 'Chưa rõ lớp',
+        taxonId: sp.taxonId || ('DBSCL-TX-' + String(500 + idx).padStart(5, '0')),
+        gbif: sp.gbifKey || String(2500000 + idx * 17),
+        code: sp.nomenCode || (sp.group === 'plant' || sp.group === 'disease' ? 'ICN' : 'ICZN'),
+        author: sp.author || 'ĐBSCL Catalog, 2026',
+        barcode: sp.barcode || (sp.group === 'plant' ? 'rbcL+matK' : sp.group === 'disease' ? 'ITS' : 'COI')
       };
       var ord = splitOrder(sp.order);
       var iucn = String(sp.iucn || 'NE').toUpperCase();
@@ -384,9 +386,17 @@
   }
 
   var cachedTaxonGraph = null;
+  function invalidateTaxonGraphCache() {
+    cachedTaxonGraph = null;
+    if (window.WIKI_SCALE && window.WIKI_SCALE.TaxonGraph && typeof window.WIKI_SCALE.TaxonGraph.invalidate === 'function') {
+      window.WIKI_SCALE.TaxonGraph.invalidate();
+    }
+  }
   function getTaxonGraph(speciesList) {
     if (!cachedTaxonGraph && window.WIKI_SCALE && window.WIKI_SCALE.TaxonGraph && typeof window.WIKI_SCALE.TaxonGraph.build === 'function') {
-      cachedTaxonGraph = window.WIKI_SCALE.TaxonGraph.build(speciesList || window.WIKI_SPECIES || []);
+      cachedTaxonGraph = speciesList
+        ? window.WIKI_SCALE.TaxonGraph.build(speciesList)
+        : window.WIKI_SCALE.TaxonGraph.build();
     }
     return cachedTaxonGraph;
   }
@@ -1869,6 +1879,433 @@
     }
 
     // Expose nhẹ để debug/kiểm thử
+    function refreshFromStore() {
+      catalog = buildCatalog();
+      byId = {};
+      catalog.forEach(function (s) { byId[s.id] = s; });
+      if (!byId[state.selectedId] && catalog[0]) state.selectedId = catalog[0].id;
+      cachedTaxonGraph = null;
+    }
+
+    function initTaxonAdminPanel() {
+      var comparatorSec = document.getElementById('tx-comparator');
+      var hostParent = comparatorSec ? comparatorSec.parentElement : document.querySelector('.tx-shell');
+      if (!hostParent || document.getElementById('tx-admin-panel')) return function () {};
+
+      var panel = el('section', {
+        id: 'tx-admin-panel',
+        className: 'tx-section',
+        'aria-label': 'Quản trị Phân loại nhanh'
+      });
+
+      var head = el('div', { className: 'tx-section-head' });
+      var titleWrap = el('div');
+      titleWrap.appendChild(el('h2', null, 'Quản trị Phân loại nhanh (Taxon · Đồng danh · Chuyển Chi BR-07)'));
+      titleWrap.appendChild(el('p', null, 'Thêm Taxon mới, quản lý TaxonSynonym hoặc đề xuất MoveToGenus giữ nguyên SpeciesId và đồng bộ WIKI_SCALE.TaxonGraph'));
+      var roleBadge = el('span', { id: 'tx-admin-role-badge', className: 'tx-count-badge' }, '');
+      head.appendChild(titleWrap);
+      head.appendChild(roleBadge);
+      panel.appendChild(head);
+
+      var guestNotice = el('p', {
+        id: 'tx-admin-guest-notice',
+        className: 'hidden font-body text-body-md text-on-surface-muted bg-surface-card border border-outline rounded-lg px-md py-sm mb-md'
+      }, 'Vai trò Khách công khai (guest) chỉ xem cây phân loại và danh mục đã duyệt (BR-02). Chuyển sang Thành viên hoặc Chuyên gia để chỉnh sửa phân loại.');
+      panel.appendChild(guestNotice);
+
+      var grid = el('div', { className: 'grid grid-cols-1 lg:grid-cols-12 gap-lg items-start' });
+
+      // Cột trái: Form thao tác phân loại
+      var formCard = el('form', {
+        id: 'tx-admin-form',
+        className: 'lg:col-span-5 bg-surface-card border border-outline rounded-lg p-md flex flex-col gap-sm'
+      });
+
+      var editSynIdInput = el('input', { id: 'tx-admin-syn-id', type: 'hidden', value: '' });
+      var kindSelect = el('select', {
+        id: 'tx-admin-kind',
+        className: 'w-full px-sm py-xs min-h-9 rounded border border-outline bg-surface text-on-surface font-body text-body-md'
+      });
+      [
+        { v: 'synonym', l: 'Thêm / Sửa Đồng danh (TaxonSynonym)' },
+        { v: 'move_genus', l: 'Đề xuất Chuyển Chi (MoveToGenus · BR-07)' },
+        { v: 'taxon', l: 'Thêm Taxon mới (Cấp Bộ/Họ/Chi/Loài)' }
+      ].forEach(function (opt) {
+        kindSelect.appendChild(el('option', { value: opt.v }, opt.l));
+      });
+
+      var speciesSelect = el('select', {
+        id: 'tx-admin-species',
+        className: 'w-full px-sm py-xs min-h-9 rounded border border-outline bg-surface text-on-surface font-body text-body-md'
+      });
+
+      // Nhóm trường Synonym
+      var synNameInput = el('input', {
+        id: 'tx-admin-syn-name',
+        type: 'text',
+        placeholder: 'VD: Delphax lugens / Melaleuca leucadendra',
+        className: 'w-full px-sm py-xs min-h-9 rounded border border-outline bg-surface text-on-surface font-mono text-mono-sm'
+      });
+      var synSourceSelect = el('select', {
+        id: 'tx-admin-syn-source',
+        className: 'w-full px-sm py-xs min-h-9 rounded border border-outline bg-surface text-on-surface font-body text-body-md'
+      });
+      ['GBIF Backbone', 'Catalogue of Life (COL)', 'World Flora Online (WFO)', 'Tài liệu ĐBSCL'].forEach(function (s) {
+        synSourceSelect.appendChild(el('option', { value: s }, s));
+      });
+      var synStatusSelect = el('select', {
+        id: 'tx-admin-syn-status',
+        className: 'w-full px-sm py-xs min-h-9 rounded border border-outline bg-surface text-on-surface font-body text-body-md'
+      });
+      ['Khớp', 'Cần đối chiếu', 'Đồng danh cũ'].forEach(function (s) {
+        synStatusSelect.appendChild(el('option', { value: s }, s));
+      });
+
+      // Nhóm trường MoveToGenus
+      var newGenusInput = el('input', {
+        id: 'tx-admin-new-genus',
+        type: 'text',
+        placeholder: 'Tên Chi mới (VD: Nilaparvata / Melaleuca)',
+        className: 'w-full px-sm py-xs min-h-9 rounded border border-outline bg-surface text-on-surface font-mono text-mono-sm'
+      });
+      var newFamilyInput = el('input', {
+        id: 'tx-admin-new-family',
+        type: 'text',
+        placeholder: 'Tên Họ cập nhật (nếu đổi, tùy chọn)',
+        className: 'w-full px-sm py-xs min-h-9 rounded border border-outline bg-surface text-on-surface font-mono text-mono-sm'
+      });
+
+      // Nhóm trường Taxon mới
+      var rankSelect = el('select', {
+        id: 'tx-admin-rank',
+        className: 'w-full px-sm py-xs min-h-9 rounded border border-outline bg-surface text-on-surface font-body text-body-md'
+      });
+      ['Bộ (Order)', 'Họ (Family)', 'Chi (Genus)', 'Loài phụ (Subspecies)'].forEach(function (r) {
+        rankSelect.appendChild(el('option', { value: r }, r));
+      });
+      var taxonNameInput = el('input', {
+        id: 'tx-admin-taxon-name',
+        type: 'text',
+        placeholder: 'Tên tiếng Việt của Taxon mới',
+        className: 'w-full px-sm py-xs min-h-9 rounded border border-outline bg-surface text-on-surface font-body text-body-md'
+      });
+      var taxonLatinInput = el('input', {
+        id: 'tx-admin-taxon-latin',
+        type: 'text',
+        placeholder: 'Danh pháp Latin (VD: Delphacidae)',
+        className: 'w-full px-sm py-xs min-h-9 rounded border border-outline bg-surface text-on-surface font-mono text-mono-sm'
+      });
+      var parentInput = el('input', {
+        id: 'tx-admin-parent',
+        type: 'text',
+        placeholder: 'Nhánh cha (VD: Hemiptera / Myrtales)',
+        className: 'w-full px-sm py-xs min-h-9 rounded border border-outline bg-surface text-on-surface font-body text-body-md'
+      });
+
+      var reasonInput = el('input', {
+        id: 'tx-admin-reason',
+        type: 'text',
+        placeholder: 'Lý do / trích dẫn nguồn kiểm chứng phân loại...',
+        className: 'w-full px-sm py-xs min-h-9 rounded border border-outline bg-surface text-on-surface font-body text-body-md'
+      });
+
+      function wrapField(lbl, inputNode) {
+        var wrap = el('label', { className: 'flex flex-col gap-xs font-body text-label-sm text-on-surface-muted' });
+        wrap.appendChild(el('span', null, lbl));
+        wrap.appendChild(inputNode);
+        return wrap;
+      }
+
+      var speciesField = wrapField('Loài mục tiêu (giữ nguyên SpeciesId)', speciesSelect);
+      var synBox = el('div', { id: 'tx-admin-syn-fields', className: 'flex flex-col gap-sm' });
+      synBox.appendChild(wrapField('Tên đồng nghĩa (TaxonSynonym) *', synNameInput));
+      var synRow = el('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-sm' });
+      synRow.appendChild(wrapField('Nguồn đối chiếu', synSourceSelect));
+      synRow.appendChild(wrapField('Trạng thái khớp', synStatusSelect));
+      synBox.appendChild(synRow);
+
+      var moveBox = el('div', { id: 'tx-admin-move-fields', className: 'hidden flex flex-col gap-sm' });
+      moveBox.appendChild(wrapField('Chi đích mới (NewGenus) *', newGenusInput));
+      moveBox.appendChild(wrapField('Họ mới (tùy chọn)', newFamilyInput));
+
+      var taxonBox = el('div', { id: 'tx-admin-taxon-fields', className: 'hidden flex flex-col gap-sm' });
+      taxonBox.appendChild(wrapField('Bậc phân loại (Rank)', rankSelect));
+      taxonBox.appendChild(wrapField('Tên tiếng Việt *', taxonNameInput));
+      taxonBox.appendChild(wrapField('Danh pháp Latin *', taxonLatinInput));
+      taxonBox.appendChild(wrapField('Taxon cha (Parent)', parentInput));
+
+      var reasonField = wrapField('Ghi chú / Tài liệu dẫn chứng', reasonInput);
+      var feedbackEl = el('p', { id: 'tx-admin-feedback', className: 'hidden font-body text-label-sm px-sm py-xs rounded border border-outline' });
+
+      var submitBtn = el('button', { id: 'tx-admin-submit', type: 'submit', className: 'tx-btn tx-btn--primary' }, 'Lưu cập nhật phân loại');
+      var cancelEditBtn = el('button', { id: 'tx-admin-cancel-edit', type: 'button', className: 'hidden tx-btn' }, 'Hủy sửa đồng danh');
+      var btnRow = el('div', { className: 'flex flex-wrap gap-sm pt-xs' });
+      btnRow.appendChild(submitBtn);
+      btnRow.appendChild(cancelEditBtn);
+
+      formCard.appendChild(editSynIdInput);
+      formCard.appendChild(wrapField('Loại thao tác phân loại', kindSelect));
+      formCard.appendChild(speciesField);
+      formCard.appendChild(synBox);
+      formCard.appendChild(moveBox);
+      formCard.appendChild(taxonBox);
+      formCard.appendChild(reasonField);
+      formCard.appendChild(feedbackEl);
+      formCard.appendChild(btnRow);
+
+      // Cột phải: Bảng TaxonSynonym & Lịch sử TaxonNode / MoveToGenus
+      var listCard = el('div', { className: 'lg:col-span-7 flex flex-col gap-md' });
+      var synCard = el('div', { className: 'bg-surface-card border border-outline rounded-lg p-md flex flex-col gap-sm' });
+      synCard.appendChild(el('h3', { className: 'font-headline text-title-md text-on-surface m-0' }, 'Danh sách Đồng danh (TaxonSynonym) đang lưu'));
+      var synTableWrap = el('div', { className: 'overflow-x-auto' });
+      var synTable = el('table', { id: 'tx-admin-syn-table', className: 'tx-table' });
+      var synThead = el('thead');
+      var synHeadRow = el('tr');
+      ['Loài', 'Tên đồng danh', 'Nguồn & Trạng thái', 'Thao tác'].forEach(function (h) {
+        synHeadRow.appendChild(el('th', null, h));
+      });
+      synThead.appendChild(synHeadRow);
+      var synTbody = el('tbody', { id: 'tx-admin-syn-list' });
+      synTable.appendChild(synThead);
+      synTable.appendChild(synTbody);
+      synTableWrap.appendChild(synTable);
+      synCard.appendChild(synTableWrap);
+
+      var nodeCard = el('div', { className: 'bg-surface-card border border-outline rounded-lg p-md flex flex-col gap-sm' });
+      nodeCard.appendChild(el('h3', { className: 'font-headline text-title-md text-on-surface m-0' }, 'Lịch sử Taxon mới & Đề xuất MoveToGenus (BR-07)'));
+      var nodeList = el('ul', { id: 'tx-admin-node-list', className: 'flex flex-col gap-xs m-0 p-0 list-none' });
+      nodeCard.appendChild(nodeList);
+
+      listCard.appendChild(synCard);
+      listCard.appendChild(nodeCard);
+
+      grid.appendChild(formCard);
+      grid.appendChild(listCard);
+      panel.appendChild(grid);
+
+      if (comparatorSec && comparatorSec.parentElement === hostParent) {
+        hostParent.insertBefore(panel, comparatorSec);
+      } else {
+        hostParent.appendChild(panel);
+      }
+
+      function syncFieldVisibility() {
+        var k = kindSelect.value;
+        synBox.classList.toggle('hidden', k !== 'synonym');
+        moveBox.classList.toggle('hidden', k !== 'move_genus');
+        taxonBox.classList.toggle('hidden', k !== 'taxon');
+        speciesField.classList.toggle('hidden', k === 'taxon');
+        reasonField.classList.toggle('hidden', k === 'synonym');
+      }
+
+      function resetSynEditMode() {
+        editSynIdInput.value = '';
+        synNameInput.value = '';
+        cancelEditBtn.classList.add('hidden');
+        submitBtn.textContent = 'Lưu cập nhật phân loại';
+      }
+
+      kindSelect.addEventListener('change', function () {
+        resetSynEditMode();
+        feedbackEl.classList.add('hidden');
+        syncFieldVisibility();
+      });
+      cancelEditBtn.addEventListener('click', function () {
+        resetSynEditMode();
+        feedbackEl.classList.add('hidden');
+      });
+
+      formCard.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        if (!window.WIKI_STORE || typeof window.WIKI_STORE.upsertTaxonChange !== 'function') return;
+        var k = kindSelect.value;
+        var spObj = byId[speciesSelect.value] || catalog[0];
+        var payload = { kind: k };
+
+        if (k === 'synonym') {
+          payload.id = editSynIdInput.value || undefined;
+          payload.speciesId = spObj ? spObj.id : '';
+          payload.speciesName = spObj ? spObj.name : '';
+          payload.acceptedName = spObj ? spObj.latin : '';
+          payload.synonymName = synNameInput.value.trim();
+          payload.source = synSourceSelect.value;
+          payload.matchStatus = synStatusSelect.value;
+        } else if (k === 'move_genus') {
+          if (!newGenusInput.value.trim()) {
+            feedbackEl.textContent = 'Vui lòng nhập tên Chi đích mới (NewGenus).';
+            feedbackEl.className = 'font-body text-label-sm px-sm py-xs rounded border border-outline bg-danger-soft text-danger';
+            return;
+          }
+          payload.speciesId = spObj ? spObj.id : '';
+          payload.name = spObj ? spObj.name : '';
+          payload.newGenus = newGenusInput.value.trim();
+          payload.newFamily = newFamilyInput.value.trim();
+          payload.latin = newGenusInput.value.trim();
+          payload.reason = reasonInput.value.trim() || 'Đề xuất chuyển Chi (BR-07 giữ nguyên SpeciesId)';
+        } else {
+          if (!taxonNameInput.value.trim() || !taxonLatinInput.value.trim()) {
+            feedbackEl.textContent = 'Vui lòng nhập đầy đủ Tên tiếng Việt và Danh pháp Latin cho Taxon mới.';
+            feedbackEl.className = 'font-body text-label-sm px-sm py-xs rounded border border-outline bg-danger-soft text-danger';
+            return;
+          }
+          payload.rank = rankSelect.value;
+          payload.name = taxonNameInput.value.trim();
+          payload.latin = taxonLatinInput.value.trim();
+          payload.parentId = parentInput.value.trim();
+          payload.reason = reasonInput.value.trim() || 'Bổ sung nhánh phân loại ĐBSCL';
+        }
+
+        var res = window.WIKI_STORE.upsertTaxonChange(payload);
+        if (!res || !res.ok) {
+          feedbackEl.textContent = (res && res.error) ? res.error : 'Không thể lưu cập nhật phân loại.';
+          feedbackEl.className = 'font-body text-label-sm px-sm py-xs rounded border border-outline bg-danger-soft text-danger';
+          return;
+        }
+
+        invalidateTaxonGraphCache();
+        feedbackEl.textContent = k === 'synonym'
+          ? 'Đã lưu TaxonSynonym và cập nhật chỉ mục phân loại.'
+          : (k === 'move_genus'
+            ? ('Đã lưu MoveToGenus (BR-07 giữ SpeciesId: ' + payload.speciesId + ') & làm mới TaxonGraph.')
+            : 'Đã lưu Taxon mới & làm mới đồ thị TaxonGraph.');
+        feedbackEl.className = 'font-body text-label-sm px-sm py-xs rounded border border-outline bg-surface text-primary-strong';
+
+        resetSynEditMode();
+        newGenusInput.value = '';
+        newFamilyInput.value = '';
+        taxonNameInput.value = '';
+        taxonLatinInput.value = '';
+        parentInput.value = '';
+        reasonInput.value = '';
+
+        refreshFromStore();
+        renderAdminPanel();
+        renderComparator();
+        renderAll();
+      });
+
+      function renderAdminPanel() {
+        var user = (window.WIKI_STORE && typeof window.WIKI_STORE.getCurrentUser === 'function')
+          ? window.WIKI_STORE.getCurrentUser()
+          : { roleId: 'guest', actorType: 'USER', fullName: 'Khách' };
+        var isGuest = !user || user.roleId === 'guest';
+        var isReviewer = !isGuest && user.actorType !== 'SYSTEM' && ['expert', 'admin', 'director'].indexOf(user.roleId) !== -1;
+
+        roleBadge.textContent = user.fullName + ' (' + user.roleId + ')';
+        guestNotice.classList.toggle('hidden', !isGuest);
+        formCard.classList.toggle('hidden', isGuest);
+
+        var curSpVal = speciesSelect.value || state.selectedId;
+        while (speciesSelect.firstChild) speciesSelect.removeChild(speciesSelect.firstChild);
+        catalog.forEach(function (s) {
+          speciesSelect.appendChild(el('option', { value: s.id }, s.name + ' (' + s.latin + ' · ' + s.id + ')'));
+        });
+        if (curSpVal && byId[curSpVal]) speciesSelect.value = curSpVal;
+
+        var storeState = (window.WIKI_STORE && typeof window.WIKI_STORE.getState === 'function')
+          ? window.WIKI_STORE.getState()
+          : { taxonSynonyms: [], taxonNodes: [] };
+        var syns = Array.isArray(storeState.taxonSynonyms) ? storeState.taxonSynonyms : [];
+        var nodes = Array.isArray(storeState.taxonNodes) ? storeState.taxonNodes : [];
+
+        while (synTbody.firstChild) synTbody.removeChild(synTbody.firstChild);
+        if (!syns.length) {
+          var emptyRow = el('tr');
+          emptyRow.appendChild(el('td', { colspan: '4', className: 'font-body text-body-md text-on-surface-muted' }, 'Chưa có tên đồng nghĩa bổ sung trong phiên.'));
+          synTbody.appendChild(emptyRow);
+        } else {
+          syns.forEach(function (syn) {
+            var tr = el('tr');
+            var tdSp = el('td', { className: 'font-body text-body-md' }, syn.speciesName || syn.speciesId);
+            var tdSyn = el('td', { className: 'font-mono text-mono-sm text-on-surface' }, syn.synonymName);
+            var tdSrc = el('td', { className: 'font-body text-label-sm text-on-surface-muted' }, (syn.source || 'GBIF') + ' · ' + (syn.matchStatus || 'Khớp'));
+            var tdAct = el('td');
+            var actWrap = el('div', { className: 'flex flex-wrap gap-xs' });
+            if (!isGuest) {
+              var editBtn = el('button', { type: 'button', className: 'tx-btn tx-btn--sm' }, 'Sửa');
+              editBtn.addEventListener('click', function () {
+                kindSelect.value = 'synonym';
+                syncFieldVisibility();
+                editSynIdInput.value = syn.id;
+                if (syn.speciesId && byId[syn.speciesId]) speciesSelect.value = syn.speciesId;
+                synNameInput.value = syn.synonymName || '';
+                synSourceSelect.value = syn.source || 'GBIF Backbone';
+                synStatusSelect.value = syn.matchStatus || 'Khớp';
+                cancelEditBtn.classList.remove('hidden');
+                submitBtn.textContent = 'Cập nhật đồng danh';
+                synNameInput.focus();
+              });
+              actWrap.appendChild(editBtn);
+            }
+            if (isReviewer) {
+              var delBtn = el('button', { type: 'button', className: 'tx-btn tx-btn--sm text-error' }, 'Xóa');
+              delBtn.addEventListener('click', function () {
+                if (!window.WIKI_STORE || typeof window.WIKI_STORE.deleteTaxonSynonym !== 'function') return;
+                var dr = window.WIKI_STORE.deleteTaxonSynonym(syn.id);
+                if (dr && dr.ok) {
+                  invalidateTaxonGraphCache();
+                  notify('Đã xóa đồng danh', syn.synonymName + ' đã được gỡ bỏ.');
+                  renderAdminPanel();
+                } else if (dr && dr.error) {
+                  notify('Không thể xóa', dr.error);
+                }
+              });
+              actWrap.appendChild(delBtn);
+            }
+            if (!actWrap.firstChild) {
+              actWrap.appendChild(el('span', { className: 'font-body text-label-sm text-on-surface-muted' }, 'Chỉ xem'));
+            }
+            tdAct.appendChild(actWrap);
+            tr.appendChild(tdSp);
+            tr.appendChild(tdSyn);
+            tr.appendChild(tdSrc);
+            tr.appendChild(tdAct);
+            synTbody.appendChild(tr);
+          });
+        }
+
+        while (nodeList.firstChild) nodeList.removeChild(nodeList.firstChild);
+        if (!nodes.length) {
+          nodeList.appendChild(el('li', { className: 'font-body text-body-md text-on-surface-muted' }, 'Chưa có Taxon mới hoặc đề xuất MoveToGenus trong phiên.'));
+        } else {
+          nodes.slice(0, 8).forEach(function (nd) {
+            var li = el('li', { className: 'p-sm rounded border border-outline bg-surface flex flex-wrap items-center justify-between gap-xs' });
+            var desc = nd.kind === 'move_genus'
+              ? ('[MoveToGenus BR-07] ' + (nd.name || nd.speciesId) + ' (SpeciesId: ' + nd.speciesId + ') → Chi ' + (nd.newGenus || nd.latin))
+              : ('[Taxon mới · ' + (nd.rank || 'Loài') + '] ' + (nd.name || '') + ' (' + (nd.latin || '') + ')');
+            li.appendChild(el('span', { className: 'font-body text-label-sm text-on-surface' }, desc));
+            li.appendChild(el('span', { className: 'tx-count-badge' }, nd.status || 'DaDuyet'));
+            nodeList.appendChild(li);
+          });
+        }
+      }
+
+      syncFieldVisibility();
+      renderAdminPanel();
+      return renderAdminPanel;
+    }
+
+    var renderAdminPanel = initTaxonAdminPanel();
+
+    window.addEventListener('wiki:storechange', function () {
+      refreshFromStore();
+      renderAdminPanel();
+      renderComparator();
+      renderAll();
+    });
+    window.addEventListener('wiki:rolechange', function () {
+      refreshFromStore();
+      renderAdminPanel();
+      renderComparator();
+      renderAll();
+    });
+    window.addEventListener('wiki:role-change', function () {
+      refreshFromStore();
+      renderAdminPanel();
+      renderComparator();
+      renderAll();
+    });
+
     window.WIKI_TAXONOMY_STUDIO = {
       getCatalogSize: function () { return catalog.length; },
       getFilteredCount: function () { return getFiltered().length; },

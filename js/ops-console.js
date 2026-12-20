@@ -93,7 +93,7 @@
   }
 
   function getControls() {
-    return readJson(CONTROLS_KEY, {
+    var base = readJson(CONTROLS_KEY, {
       rateLimitStrict: true,
       geoFenceStrict: false,
       aiBudgetGuard: true,
@@ -103,14 +103,38 @@
       forceMfaStaff: true,
       lastVacuum: 'Chưa chạy trong phiên này'
     });
+    if (window.WIKI_STORE && typeof window.WIKI_STORE.getState === 'function') {
+      var lock = window.WIKI_STORE.getState().opsEmergencyLock;
+      if (lock) {
+        base.globalLockdown = !!lock.globalLockdown;
+        base.emergencyReadOnly = !!lock.readOnlyMode;
+        base.geoFenceStrict = !!lock.geofencing;
+      }
+    }
+    return base;
   }
 
   function setControl(key, val, label) {
+    var isEmergencySwitch = (key === 'globalLockdown' || key === 'emergencyReadOnly' || key === 'geoFenceStrict');
+    if (isEmergencySwitch && window.WIKI_STORE && typeof window.WIKI_STORE.setOpsEmergencyLock === 'function') {
+      var cur = getControls();
+      var patch = {
+        globalLockdown: key === 'globalLockdown' ? val : cur.globalLockdown,
+        readOnlyMode: key === 'emergencyReadOnly' ? val : cur.emergencyReadOnly,
+        geofencing: key === 'geoFenceStrict' ? val : cur.geoFenceStrict
+      };
+      var res = window.WIKI_STORE.setOpsEmergencyLock(patch);
+      if (!res || !res.ok) {
+        toast('Bị chặn (F_OPS_EMERGENCY_SWITCH)', (res && res.error) || 'Chỉ Viện trưởng (director) được thay đổi công tắc War Room.', true);
+        return false;
+      }
+    }
     var ctrl = getControls();
     ctrl[key] = val;
     writeJson(CONTROLS_KEY, ctrl);
     addAudit('OPS_CONTROL_TOGGLE', key + '=' + String(val));
     toast('Đã cập nhật cấu hình', (label || key) + ': ' + (val ? 'BẬT' : 'TẮT'));
+    return true;
   }
 
   function downloadFile(filename, content, mime) {
@@ -604,11 +628,23 @@
   }
 
   function renderIpSoc(host, d, rf, rerender) {
+    var store = window.WIKI_STORE;
+    var banList = (store && typeof store.getState === 'function' && Array.isArray(store.getState().banList))
+      ? store.getState().banList
+      : null;
     var rules = readJson(IP_RULES_KEY, { blocked: ['185.220.101.47', '45.134.26.192', '194.26.135.88', '198.51.100.42'], custom: [] });
     if (!rules || !Array.isArray(rules.blocked)) rules = { blocked: [], custom: [] };
-    var allIps = d.IP_SOC.concat((rules.custom || []).map(function (c) {
-      return { ip: c, asn: 'Quy tắc tùy chỉnh', country: 'N/A', rep: 15, kind: 'Chặn thủ công SOC', reqs: 0, status: 'blocked' };
-    }));
+    if (banList) {
+      rules.blocked = banList.filter(function (b) { return b.active !== false; }).map(function (b) { return b.ip || b.key; });
+      rules.custom = banList.filter(function (b) { return b.custom; }).map(function (b) { return b.ip || b.key; });
+    }
+
+    var allIps = d.IP_SOC.slice();
+    (rules.custom || []).forEach(function (c) {
+      if (!allIps.some(function (x) { return x.ip === c; })) {
+        allIps.push({ ip: c, asn: 'Quy tắc tùy chỉnh', country: 'N/A', rep: 15, kind: 'Chặn thủ công SOC', reqs: 0, status: 'blocked', custom: true });
+      }
+    });
     var q = fold(state.query);
     var shown = allIps.filter(function (x) {
       var isBlk = rules.blocked.indexOf(x.ip) !== -1;
@@ -617,7 +653,7 @@
       return mQ && mF;
     });
     host.appendChild(kpiGrid([
-      { label: 'IP / CIDR đang chặn', value: String(rules.blocked.length), delta: 'WAF đồng bộ', tone: 'danger', sub: 'lưu bền localStorage' },
+      { label: 'IP / CIDR đang chặn', value: String(rules.blocked.length), delta: 'WAF đồng bộ', tone: 'danger', sub: 'đồng bộ WIKI_STORE' },
       { label: 'Bot Scraping chặn 24h', value: fmtNum(8420 * rf), delta: '+34%', tone: 'danger', sub: 'bảo vệ dataset' },
       { label: 'SQLi / XSS Probe', value: fmtNum(580 * rf), delta: '0 lọt qua', sub: 'OWASP CRS v4' },
       { label: 'Tỷ lệ IP tin cậy VN', value: '81.6%', delta: 'Ổn định', sub: 'VNPT / Viettel / FPT' }
@@ -629,9 +665,14 @@
     addBtn.addEventListener('click', function () {
       var v = addInp.value.trim();
       if (!v) return;
-      if (rules.blocked.indexOf(v) === -1) rules.blocked.push(v);
-      if (rules.custom.indexOf(v) === -1 && !d.IP_SOC.some(function (x) { return x.ip === v; })) rules.custom.push(v);
-      writeJson(IP_RULES_KEY, rules);
+      if (store && typeof store.toggleBan === 'function') {
+        var res = store.toggleBan(v, { ip: v, reason: 'Chặn thủ công từ SOC/WAF', custom: true, active: true });
+        if (res && res.ok === false) { toast('Không thể chặn IP', res.error, true); return; }
+      } else {
+        if (rules.blocked.indexOf(v) === -1) rules.blocked.push(v);
+        if (rules.custom.indexOf(v) === -1 && !d.IP_SOC.some(function (x) { return x.ip === v; })) rules.custom.push(v);
+        writeJson(IP_RULES_KEY, rules);
+      }
       addAudit('OPS_IP_BLOCK', v);
       toast('Đã thêm quy tắc chặn WAF', v);
       rerender();
@@ -649,16 +690,26 @@
       var isBlk = rules.blocked.indexOf(x.ip) !== -1;
       var btn = el('button', { type: 'button', className: 'ops-btn ' + (isBlk ? '' : 'ops-btn--danger'), text: isBlk ? 'Gỡ chặn' : 'Chặn nóng' });
       btn.addEventListener('click', function () {
-        if (isBlk) {
-          rules.blocked = rules.blocked.filter(function (ip) { return ip !== x.ip; });
-          addAudit('OPS_IP_UNBLOCK', x.ip);
+        if (store && typeof store.toggleBan === 'function') {
+          var res = store.toggleBan(x.ip, { ip: x.ip, reason: x.kind || 'WAF SOC', active: !isBlk });
+          if (res && res.ok === false) { toast('Thiếu quyền WAF', res.error, true); return; }
         } else {
-          rules.blocked.push(x.ip);
-          addAudit('OPS_IP_BLOCK', x.ip);
+          if (isBlk) rules.blocked = rules.blocked.filter(function (ip) { return ip !== x.ip; });
+          else rules.blocked.push(x.ip);
+          writeJson(IP_RULES_KEY, rules);
         }
-        writeJson(IP_RULES_KEY, rules);
+        addAudit(isBlk ? 'OPS_IP_UNBLOCK' : 'OPS_IP_BLOCK', x.ip);
         rerender();
       });
+      var actionWrap = el('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;' }, [btn]);
+      if (x.custom && store && typeof store.deleteBan === 'function') {
+        var delBtn = el('button', { type: 'button', className: 'ops-btn', text: 'Xóa' });
+        delBtn.addEventListener('click', function () {
+          store.deleteBan(x.ip);
+          rerender();
+        });
+        actionWrap.appendChild(delBtn);
+      }
       return el('tr', null, [
         el('td', { className: 'ops-mono', text: x.ip }),
         el('td', { text: x.asn }),
@@ -667,10 +718,10 @@
         el('td', { text: x.kind }),
         el('td', { className: 'ops-mono', text: fmtNum(x.reqs) }),
         el('td', null, [pill(isBlk ? 'Đang chặn' : x.status === 'watch' ? 'Theo dõi' : 'Cho phép', isBlk ? 'danger' : x.status === 'watch' ? 'warn' : 'ok')]),
-        el('td', null, [btn])
+        el('td', null, [actionWrap])
       ]);
     });
-    host.appendChild(card('Bảng Điều tra IP / ASN & Tường lửa WAF', 'Thao tác chặn/gỡ chặn lưu bền vững trong phiên SOC mô phỏng', [tb, dataTable(['Địa chỉ IP', 'ASN / Nhà mạng', 'QG', 'Reputation', 'Phân loại', 'Req/24h', 'Trạng thái', 'WAF'], rows)]));
+    host.appendChild(card('Bảng Điều tra IP / ASN & Tường lửa WAF', 'Thao tác chặn/gỡ chặn đồng bộ trực tiếp với WIKI_STORE.banList', [tb, dataTable(['Địa chỉ IP', 'ASN / Nhà mạng', 'QG', 'Reputation', 'Phân loại', 'Req/24h', 'Trạng thái', 'WAF'], rows)]));
     return {
       headers: ['IP', 'ASN', 'Country', 'Reputation', 'Category', 'Requests', 'Blocked'],
       rows: shown.map(function (x) { return [x.ip, x.asn, x.country, x.rep, x.kind, x.reqs, rules.blocked.indexOf(x.ip) !== -1]; }),
@@ -1048,7 +1099,12 @@
   }
 
   function renderSloIncidents(host, d, rf, rerender) {
+    var store = window.WIKI_STORE;
+    var incList = (store && typeof store.getState === 'function' && Array.isArray(store.getState().opsIncidents) && store.getState().opsIncidents.length)
+      ? store.getState().opsIncidents
+      : d.SLO_INCIDENTS.incidents;
     var incState = readJson('wiki_ops_incidents_v1', {});
+
     var sloNodes = d.SLO_INCIDENTS.slos.map(function (s) {
       var fillCls = 'ops-budget-fill' + (s.budgetLeft < 40 ? ' ops-budget-fill--danger' : s.budgetLeft < 70 ? ' ops-budget-fill--warn' : '');
       return el('div', { className: 'ops-bar-row' }, [
@@ -1063,14 +1119,39 @@
       { label: 'SLO đạt chuẩn', value: '5 / 6', delta: '1 cảnh báo Burn', tone: 'warn', sub: 'Multi-Window SRE' },
       { label: 'MTTR Trung bình', value: '19.2 phút', delta: '-34% so Q3', sub: 'SEV-1: 3 phút' },
       { label: 'Ngân sách lỗi BR-06', value: '100%', delta: '0 vi phạm', sub: 'Duyệt 4 mắt' },
-      { label: 'Tổng sự cố 30 ngày', value: String(d.SLO_INCIDENTS.incidents.length), delta: '4 đã Resolved', sub: 'có Postmortem' }
+      { label: 'Tổng sự cố 30 ngày', value: String(incList.length), delta: incList.filter(function (i) { return (incState[i.id] || i.status) === 'Resolved'; }).length + ' đã Resolved', sub: 'đồng bộ WIKI_STORE' }
     ]));
     host.appendChild(card('Google SRE Error Budget & Multi-Window Burn Rate', 'Cảnh báo theo tốc độ đốt ngân sách lỗi thay vì ngưỡng CPU tĩnh', [el('div', { className: 'ops-bar-list' }, sloNodes)]));
-    var incRows = d.SLO_INCIDENTS.incidents.map(function (inc) {
-      var st = incState[inc.id] || inc.status;
+
+    var tbInc = el('div', { className: 'ops-toolbar' });
+    var sevSel = el('select', { className: 'ops-select', 'aria-label': 'Mức độ SEV' }, [
+      el('option', { value: 'SEV-1', text: 'SEV-1 (Khẩn cấp)' }),
+      el('option', { value: 'SEV-2', text: 'SEV-2 (Cao)' }),
+      el('option', { value: 'SEV-3', text: 'SEV-3 (Trung bình)' })
+    ]);
+    var incTitleIn = el('input', { type: 'text', className: 'ops-input', placeholder: 'Mô tả sự cố mới (vd: Trễ đồng bộ Trạm Cờ Đỏ)...' });
+    var incCreateBtn = el('button', { type: 'button', className: 'ops-btn ops-btn--danger', text: '+ Mở sự cố SEV' });
+    incCreateBtn.addEventListener('click', function () {
+      var ttl = incTitleIn.value.trim();
+      if (!ttl) return;
+      if (store && typeof store.createOpsIncident === 'function') {
+        var res = store.createOpsIncident({ sev: sevSel.value, title: ttl, mttr: 'Đang đo', cause: 'Đang điều tra gốc rễ' });
+        if (res && !res.ok) { toast('Thiếu quyền tạo sự cố', res.error, true); return; }
+      }
+      toast('Đã mở sự cố mới', sevSel.value + ' · ' + ttl);
+      rerender();
+    });
+    tbInc.appendChild(sevSel); tbInc.appendChild(incTitleIn); tbInc.appendChild(incCreateBtn);
+
+    var incRows = incList.map(function (inc) {
+      var st = (store && typeof store.getState === 'function') ? inc.status : (incState[inc.id] || inc.status);
       var btn = el('button', { type: 'button', className: 'ops-btn', text: st === 'Resolved' ? 'Mở lại' : st === 'Mitigated' ? 'Đánh dấu Resolved' : 'Chuyển Mitigated' });
       btn.addEventListener('click', function () {
         var next = st === 'Investigating' ? 'Mitigated' : st === 'Mitigated' ? 'Resolved' : 'Investigating';
+        if (store && typeof store.updateOpsIncident === 'function') {
+          var res = store.updateOpsIncident(inc.id, next);
+          if (res && !res.ok) { toast('Thiếu quyền điều phối', res.error, true); return; }
+        }
         incState[inc.id] = next;
         writeJson('wiki_ops_incidents_v1', incState);
         addAudit('OPS_INCIDENT_STATE', inc.id + '->' + next);
@@ -1080,14 +1161,14 @@
         el('td', { className: 'ops-mono', text: inc.id }),
         el('td', null, [pill(inc.sev, inc.sev === 'SEV-1' ? 'danger' : inc.sev === 'SEV-2' ? 'warn' : 'muted')]),
         el('td', { text: inc.title }),
-        el('td', { className: 'ops-mono', text: inc.mttr }),
-        el('td', { text: inc.cause }),
+        el('td', { className: 'ops-mono', text: inc.mttr || '—' }),
+        el('td', { text: inc.cause || '—' }),
         el('td', null, [pill(st, st === 'Resolved' ? 'ok' : st === 'Mitigated' ? 'warn' : 'danger')]),
         el('td', null, [btn])
       ]);
     });
-    host.appendChild(card('Incident Command & Blameless Postmortem', 'Chuyển trạng thái xử lý sự cố và lưu lịch sử kiểm toán', [dataTable(['Mã', 'SEV', 'Sự cố', 'MTTR', 'Nguyên nhân gốc', 'Trạng thái', 'Điều phối'], incRows)]));
-    return { headers: ['ID', 'SEV', 'Title', 'MTTR', 'Cause', 'Status'], rows: d.SLO_INCIDENTS.incidents.map(function (i) { return [i.id, i.sev, i.title, i.mttr, i.cause, incState[i.id] || i.status]; }), raw: d.SLO_INCIDENTS };
+    host.appendChild(card('Incident Command & Blameless Postmortem', 'Chuyển trạng thái và tạo sự cố SEV đồng bộ WIKI_STORE', [tbInc, dataTable(['Mã', 'SEV', 'Sự cố', 'MTTR', 'Nguyên nhân gốc', 'Trạng thái', 'Điều phối'], incRows)]));
+    return { headers: ['ID', 'SEV', 'Title', 'MTTR', 'Cause', 'Status'], rows: incList.map(function (i) { return [i.id, i.sev, i.title, i.mttr, i.cause, i.status]; }), raw: d.SLO_INCIDENTS };
   }
 
   function renderEbpfMap(host, d, rf, rerender) {
@@ -1335,7 +1416,9 @@
       { label: 'Phiên bị thu hồi', value: String(Array.isArray(revoked) ? revoked.length : 0), delta: 'Zero-Trust', sub: 'lưu AuditLog' },
       { label: 'IP đang chặn WAF', value: String(Array.isArray(ipRules.blocked) ? ipRules.blocked.length : 0), delta: 'Bảo vệ chủ động', sub: 'CIDR/ASN' }
     ]));
-    host.appendChild(card('Công tắc Khẩn cấp Cấp Viện trưởng', 'Mọi thao tác thay đổi trạng thái toàn cục đều ghi AuditLog bất biến', [
+    var role = currentRole();
+    var isDirector = role === 'director';
+    host.appendChild(card('Công tắc Khẩn cấp Cấp Viện trưởng (F_OPS_EMERGENCY_SWITCH)', isDirector ? 'Mọi thao tác thay đổi trạng thái toàn cục đều ghi AuditLog bất biến' : 'Đang ở vai trò ' + role + ' — Công tắc khẩn cấp chỉ cho phép Viện trưởng (director)', [
       el('div', { className: 'ops-toggle-list' }, [
         makeToggleRow('Global Lockdown (Khóa khẩn cấp toàn hệ thống)', 'Tạm dừng mọi API ghi dữ liệu và thu hồi token quản trị phụ.', ctrl.globalLockdown, function (v) { setControl('globalLockdown', v, 'Global Lockdown'); rerender(); }),
         makeToggleRow('Emergency Read-Only Mode', 'Giữ cổng tra cứu sinh học trực tuyến, tạm khóa đăng bài/biên tập.', ctrl.emergencyReadOnly, function (v) { setControl('emergencyReadOnly', v, 'Emergency Read-Only'); rerender(); }),

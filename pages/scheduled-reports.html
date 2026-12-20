@@ -139,6 +139,13 @@ globalThis.tailwind.config = {
           </form>
           <section class="rp-note"><h2>Lịch của bạn</h2><div id="rp-results" aria-live="polite"></div></section>
         </div>
+        <section id="tab-report-detail" hidden class="mt-lg flex flex-col gap-md">
+          <div class="flex flex-wrap items-center justify-between gap-sm">
+            <h2 id="rp-detail-title">Xem trước Báo cáo Quan sát Đã duyệt (SD-2)</h2>
+            <a href="#tab-schedule" class="ds-btn ds-btn-secondary ds-btn-sm">← Quay lại Lịch báo cáo</a>
+          </div>
+          <div id="rp-detail-results" aria-live="polite"></div>
+        </section>
   <p id="rp-status" role="status"></p>
 </div>
   </main>
@@ -210,6 +217,7 @@ globalThis.tailwind.config = {
   <script src="../js/data.js"></script>
   <script src="../js/scale-engine.js"></script>
   <script src="../js/roles.js"></script>
+  <script src="../js/wiki-store.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>
   <script src="../js/illustrations.js"></script>

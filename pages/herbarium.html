@@ -157,7 +157,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </p>
         </div>
 
-        <div class="flex items-center gap-sm shrink-0">
+        <div class="flex flex-wrap items-center gap-sm shrink-0">
+          <button type="button" id="hb-create-btn" data-rbac-func="F_SUBMIT_OBSERVATION" class="inline-flex items-center gap-xs px-md py-xs min-h-10 rounded border border-primary bg-surface-card text-primary-strong hover:bg-primary/10 font-body text-label-lg transition-colors">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_circle</span>
+            <span>+ Nhập tiêu bản mới</span>
+          </button>
           <button type="button" id="herbarium-loan-btn" data-rbac-func="F_SUBMIT_OBSERVATION" class="inline-flex items-center gap-xs px-lg py-xs min-h-10 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg transition-colors">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">science</span>
             <span>Đăng ký mượn mẫu nghiên cứu</span>
@@ -422,6 +426,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <script src="../js/data.js"></script>
   <script src="../js/scale-engine.js"></script>
   <script src="../js/roles.js"></script>
+  <script src="../js/wiki-store.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>
   <script src="../js/atlas-interactive.js"></script>

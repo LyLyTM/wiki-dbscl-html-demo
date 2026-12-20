@@ -348,6 +348,72 @@
           reusable: hasProvenance && hasModified
         }
       };
+    },
+
+    validateObservationInput: function (payload) {
+      var p = payload || {};
+      var errors = [];
+      var nLat = toFiniteNumber(p.lat !== undefined ? p.lat : p.decimalLatitude);
+      var nLng = toFiniteNumber(p.lng !== undefined ? p.lng : p.decimalLongitude);
+
+      if (!Number.isFinite(nLat) || nLat < -90 || nLat > 90) {
+        errors.push('Vĩ độ (lat) phải là số thực trong khoảng [-90, 90].');
+      }
+      if (!Number.isFinite(nLng) || nLng < -180 || nLng > 180) {
+        errors.push('Kinh độ (lng) phải là số thực trong khoảng [-180, 180].');
+      }
+      if (Number.isFinite(nLat) && Number.isFinite(nLng) && nLat === 0 && nLng === 0) {
+        errors.push('Tọa độ (0, 0) ngoài khơi không hợp lệ cho quan sát thực địa.');
+      }
+
+      var rawDate = String(p.observedAt || p.eventDate || '').trim();
+      if (rawDate) {
+        var parsedTs = Date.parse(rawDate);
+        if (Number.isNaN(parsedTs)) {
+          errors.push('Ngày quan sát (observedAt) không đúng định dạng ngày hợp lệ.');
+        } else {
+          // Cho phép đến cuối ngày hiện tại theo giờ địa phương
+          var todayEnd = new Date();
+          todayEnd.setHours(23, 59, 59, 999);
+          if (parsedTs > todayEnd.getTime()) {
+            errors.push('Ngày quan sát không được vượt quá ngày hiện tại.');
+          }
+        }
+      }
+
+      return {
+        ok: errors.length === 0,
+        errors: errors,
+        lat: Number.isFinite(nLat) ? nLat : null,
+        lng: Number.isFinite(nLng) ? nLng : null,
+        fair: DarwinCore.validateFAIR(p)
+      };
+    },
+
+    validateSpeciesInput: function (payload) {
+      var p = payload || {};
+      var errors = [];
+      var vnName = String(p.name || p.speciesName || '').trim();
+      var latinName = String(p.latin || p.scientificName || '').trim();
+      var rank = String(p.rank || 'Loài').trim();
+
+      if (!vnName || vnName.length < 2) {
+        errors.push('Tên tiếng Việt là bắt buộc (tối thiểu 2 ký tự).');
+      }
+      if (!latinName) {
+        errors.push('Tên khoa học (Latin) là bắt buộc.');
+      } else if (rank === 'Loài') {
+        var words = latinName.split(/\s+/).filter(Boolean);
+        if (words.length < 2) {
+          errors.push('Danh pháp loài chuẩn phải gồm tối thiểu 2 từ khoa học (Chi + loài).');
+        }
+      }
+
+      return {
+        ok: errors.length === 0,
+        errors: errors,
+        fair: DarwinCore.validateFAIR(p)
+      };
     }
   };
 
@@ -425,48 +491,149 @@
     return parseInt(m[1], 10) || 0;
   }
 
+  function insertSortedId(arr, id) {
+    var lo = 0;
+    var hi = arr.length;
+    while (lo < hi) {
+      var mid = (lo + hi) >>> 1;
+      if (arr[mid] < id) lo = mid + 1;
+      else hi = mid;
+    }
+    if (arr[lo] !== id) arr.splice(lo, 0, id);
+  }
+
+  function removeSortedId(arr, id) {
+    var lo = 0;
+    var hi = arr.length - 1;
+    while (lo <= hi) {
+      var mid = (lo + hi) >>> 1;
+      if (arr[mid] === id) {
+        arr.splice(mid, 1);
+        return;
+      }
+      if (arr[mid] < id) lo = mid + 1;
+      else hi = mid - 1;
+    }
+  }
+
+  function collectIndexTokens(foldedText) {
+    var out = [];
+    if (!foldedText) return out;
+    var tokens = foldedText.split(' ');
+    var seen = Object.create(null);
+    for (var t = 0; t < tokens.length; t++) {
+      var tok = tokens[t];
+      if (!tok) continue;
+      if (!seen[tok]) {
+        seen[tok] = true;
+        out.push(tok);
+      }
+      var maxPrefix = Math.min(tok.length, 12);
+      for (var pLen = 2; pLen < maxPrefix; pLen++) {
+        var pref = tok.slice(0, pLen);
+        if (!seen[pref]) {
+          seen[pref] = true;
+          out.push(pref);
+        }
+      }
+    }
+    return out;
+  }
+
+  function indexItemAt(idxObj, docIdx, item) {
+    var extract = typeof idxObj.extract === 'function' ? idxObj.extract : defaultFieldExtractor;
+    var folded = foldVi(extract(item));
+    idxObj.docsText[docIdx] = folded;
+    var toks = collectIndexTokens(folded);
+    for (var i = 0; i < toks.length; i++) {
+      var tok = toks[i];
+      if (!idxObj.postings.has(tok)) idxObj.postings.set(tok, []);
+      insertSortedId(idxObj.postings.get(tok), docIdx);
+    }
+  }
+
+  function unindexItemAt(idxObj, docIdx) {
+    var oldText = idxObj.docsText[docIdx] || '';
+    if (!oldText) return;
+    var toks = collectIndexTokens(oldText);
+    for (var i = 0; i < toks.length; i++) {
+      var tok = toks[i];
+      var plist = idxObj.postings.get(tok);
+      if (plist) {
+        removeSortedId(plist, docIdx);
+        if (plist.length === 0) idxObj.postings.delete(tok);
+      }
+    }
+    idxObj.docsText[docIdx] = '';
+  }
+
+  function findItemDocIndex(idxObj, id) {
+    var targetId = String(id || '').trim();
+    if (!targetId) return -1;
+    var items = idxObj.items || [];
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (it && (it.id === targetId || it.code === targetId)) return i;
+    }
+    return -1;
+  }
+
   var SearchIndex = {
     foldVi: foldVi,
 
     createIndex: function (items, fieldExtractor) {
-      var list = Array.isArray(items) ? items : [];
+      var list = Array.isArray(items) ? items.slice() : [];
       var extract = typeof fieldExtractor === 'function' ? fieldExtractor : defaultFieldExtractor;
       var postings = new Map();
       var docsText = new Array(list.length);
 
-      for (var idx = 0; idx < list.length; idx++) {
-        var folded = foldVi(extract(list[idx]));
-        docsText[idx] = folded;
-        if (!folded) continue;
-        var tokens = folded.split(' ');
-        var seenDocTokens = Object.create(null);
+      var idxObj = {
+        items: list,
+        docsText: docsText,
+        postings: postings,
+        extract: extract
+      };
 
-        for (var t = 0; t < tokens.length; t++) {
-          var tok = tokens[t];
-          if (!tok) continue;
-          if (!seenDocTokens[tok]) {
-            seenDocTokens[tok] = true;
-            if (!postings.has(tok)) postings.set(tok, []);
-            postings.get(tok).push(idx);
-          }
-          // Lập chỉ mục tiền tố (prefix >= 2 ký tự) để tìm kiếm gõ tới đâu lọc tới đó
-          var maxPrefix = Math.min(tok.length, 12);
-          for (var pLen = 2; pLen < maxPrefix; pLen++) {
-            var pref = tok.slice(0, pLen);
-            if (!seenDocTokens[pref]) {
-              seenDocTokens[pref] = true;
-              if (!postings.has(pref)) postings.set(pref, []);
-              postings.get(pref).push(idx);
-            }
-          }
+      for (var idx = 0; idx < list.length; idx++) {
+        if (list[idx]) {
+          indexItemAt(idxObj, idx, list[idx]);
+        } else {
+          docsText[idx] = '';
         }
       }
 
-      return {
-        items: list,
-        docsText: docsText,
-        postings: postings
-      };
+      return idxObj;
+    },
+
+    upsertItem: function (index, item) {
+      if (!index || !item || typeof item !== 'object') return index;
+      if (!Array.isArray(index.items)) index.items = [];
+      if (!Array.isArray(index.docsText)) index.docsText = [];
+      if (!(index.postings instanceof Map)) index.postings = new Map();
+
+      var itemKey = item.id || item.code || '';
+      var existingIdx = itemKey ? findItemDocIndex(index, itemKey) : -1;
+      if (existingIdx !== -1) {
+        unindexItemAt(index, existingIdx);
+        index.items[existingIdx] = item;
+        indexItemAt(index, existingIdx, item);
+        return index;
+      }
+
+      var newIdx = index.items.length;
+      index.items.push(item);
+      index.docsText.push('');
+      indexItemAt(index, newIdx, item);
+      return index;
+    },
+
+    removeItem: function (index, id) {
+      if (!index || !Array.isArray(index.items)) return false;
+      var docIdx = findItemDocIndex(index, id);
+      if (docIdx === -1) return false;
+      unindexItemAt(index, docIdx);
+      index.items[docIdx] = null;
+      return true;
     },
 
     query: function (index, opts) {
@@ -696,9 +863,40 @@
   var defaultTaxonGraphInstance = null;
 
   function buildTaxonGraph(speciesList) {
-    var list = Array.isArray(speciesList)
+    var hasExplicitList = Array.isArray(speciesList);
+    var rawList = hasExplicitList
       ? speciesList
-      : (Array.isArray(root.WIKI_SPECIES) ? root.WIKI_SPECIES : []);
+      : ((root.WIKI_STORE && typeof root.WIKI_STORE.getVisibleSpecies === 'function')
+          ? root.WIKI_STORE.getVisibleSpecies()
+          : (Array.isArray(root.WIKI_SPECIES) ? root.WIKI_SPECIES : []));
+
+    var list = rawList.map(function (item) {
+      return item && typeof item === 'object' ? Object.assign({}, item) : item;
+    });
+
+    // Hợp nhất các thay đổi taxonNodes (MoveToGenus / Taxon mới) từ WIKI_STORE nếu không truyền danh sách tĩnh
+    var extraTaxonNodes = [];
+    if (!hasExplicitList && root.WIKI_STORE && typeof root.WIKI_STORE.getState === 'function') {
+      var st = root.WIKI_STORE.getState();
+      var tNodes = (st && Array.isArray(st.taxonNodes)) ? st.taxonNodes : [];
+      var moveBySpecies = Object.create(null);
+      for (var tn = 0; tn < tNodes.length; tn++) {
+        var tNode = tNodes[tn];
+        if (!tNode || (tNode.status && tNode.status !== 'DaDuyet')) continue;
+        if (tNode.kind === 'move_genus' && tNode.speciesId && tNode.newGenus) {
+          if (!moveBySpecies[tNode.speciesId]) moveBySpecies[tNode.speciesId] = tNode;
+        } else if (tNode.kind === 'taxon') {
+          extraTaxonNodes.push(tNode);
+        }
+      }
+      for (var si = 0; si < list.length; si++) {
+        var spItem = list[si];
+        if (spItem && spItem.id && moveBySpecies[spItem.id]) {
+          spItem.genus = moveBySpecies[spItem.id].newGenus;
+          if (moveBySpecies[spItem.id].newFamily) spItem.family = moveBySpecies[spItem.id].newFamily;
+        }
+      }
+    }
 
     var nodes = [];
     var nodeIndexById = Object.create(null);
@@ -749,6 +947,15 @@
       var fIdx = ensureNode('family:' + orderSci + ':' + familyName, 'Họ', familyName, familyName, oIdx);
       var gIdx = ensureNode('genus:' + familyName + ':' + genusName, 'Chi', genusName, genusName, fIdx);
       ensureNode(sp.id, 'Loài', sp.name || sp.latin, sp.latin || sp.name, gIdx);
+    }
+
+    // Thêm các nút phân loại bổ sung từ WIKI_STORE.taxonNodes
+    for (var ex = 0; ex < extraTaxonNodes.length; ex++) {
+      var exNode = extraTaxonNodes[ex];
+      var parentIdx = (exNode.parentId && nodeIndexById[exNode.parentId] !== undefined)
+        ? nodeIndexById[exNode.parentId]
+        : rootIdx;
+      ensureNode(exNode.id, exNode.rank || 'Chi', exNode.name || exNode.latin, exNode.latin || exNode.name, parentIdx);
     }
 
     // Euler Tour + Binary Lifting trên cây gốc rootIdx (0)
@@ -859,6 +1066,9 @@
       var inst = buildTaxonGraph(speciesList);
       if (!speciesList) defaultTaxonGraphInstance = inst;
       return inst;
+    },
+    invalidate: function () {
+      defaultTaxonGraphInstance = null;
     },
     lca: function (idA, idB) {
       if (!defaultTaxonGraphInstance) {

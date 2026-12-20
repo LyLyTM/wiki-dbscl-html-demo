@@ -1464,8 +1464,8 @@
       { id: 'WH-RYNAN', name: 'RYNAN InSENTINEL Telemetry', event: 'sensor.threshold', threshold: 'Cảnh báo di cư cao điểm T1–T2', endpoint: 'https://wiki-dbscl.vn/api/v1/webhooks/rynan', active: false }
     ];
 
-    var hooks = readStorage(STORAGE_WEBHOOKS, defaultHooks);
-    var dispatchLogs = readStorage(STORAGE_WEBHOOK_LOGS, [
+    var store = window.WIKI_STORE;
+    var localLogs = readStorage(STORAGE_WEBHOOK_LOGS, [
       { time: '18/12/2026 02:10:00', channel: 'Zalo OA Nông nghiệp ĐBSCL', event: 'pest.outbreak', status: '200 OK', summary: 'Trạm Cờ Đỏ đạt 1.633 con/ngày' }
     ]);
 
@@ -1475,11 +1475,144 @@
     var eventSelect = document.getElementById('webhook-test-event');
     var payloadPreview = document.getElementById('webhook-payload-preview');
     var logsBody = document.getElementById('webhook-logs-tbody');
+    var editingHookId = null;
+
+    function getHooks() {
+      if (store && typeof store.getState === 'function') {
+        var stHooks = store.getState().webhooks;
+        if (Array.isArray(stHooks) && stHooks.length) return stHooks;
+      }
+      return readStorage(STORAGE_WEBHOOKS, defaultHooks);
+    }
+
+    function getLogs() {
+      if (store && typeof store.getState === 'function') {
+        var stLogs = store.getState().webhookLogs;
+        if (Array.isArray(stLogs) && stLogs.length) return stLogs;
+      }
+      return localLogs;
+    }
+
+    // Chèn form tạo Webhook mới ngay trên #webhooks-channel-grid
+    if (hookGrid && hookGrid.parentNode && !document.getElementById('webhook-create-form')) {
+      var nameIn = el('input', { id: 'wh-new-name', type: 'text', required: true, placeholder: 'Tên kênh (vd: Webhook Trạm An Giang)...', className: 'ds-input flex-1 min-w-[180px]' });
+      var evSel = el('select', { id: 'wh-new-event', className: 'ds-select w-48' }, [
+        el('option', { value: 'pest.outbreak', textContent: 'pest.outbreak' }),
+        el('option', { value: 'observation.approved', textContent: 'observation.approved' }),
+        el('option', { value: 'dataset.published', textContent: 'dataset.published' }),
+        el('option', { value: 'sensor.threshold', textContent: 'sensor.threshold' })
+      ]);
+      var epIn = el('input', { id: 'wh-new-endpoint', type: 'url', required: true, placeholder: 'https://endpoint.vn/hook', className: 'ds-input flex-1 min-w-[200px]' });
+      var thrIn = el('input', { id: 'wh-new-threshold', type: 'text', placeholder: 'Điều kiện kích hoạt / ngưỡng...', className: 'ds-input flex-1 min-w-[180px]' });
+      var createForm = el('form', {
+        id: 'webhook-create-form',
+        className: 'ds-card flex flex-wrap items-center gap-2 mb-4',
+        onsubmit: function (e) {
+          e.preventDefault();
+          if (store && typeof store.createWebhook === 'function') {
+            var res = store.createWebhook({
+              name: nameIn.value.trim(),
+              event: evSel.value,
+              endpoint: epIn.value.trim(),
+              threshold: thrIn.value.trim() || 'Sự kiện tức thời'
+            });
+            if (!res.ok) { notify('Thiếu quyền Admin/Director', res.error || 'Không thể tạo Webhook.', true); return; }
+          } else {
+            var cur = getHooks();
+            cur.unshift({ id: 'WH-' + Date.now().toString().slice(-4), name: nameIn.value.trim(), event: evSel.value, endpoint: epIn.value.trim(), threshold: thrIn.value.trim() || 'Sự kiện tức thời', active: true });
+            writeStorage(STORAGE_WEBHOOKS, cur);
+          }
+          nameIn.value = '';
+          epIn.value = '';
+          thrIn.value = '';
+          notify('Đã tạo Webhook mới', 'Đã lưu vào WIKI_STORE.');
+          renderChannels();
+        }
+      }, [
+        nameIn, evSel, epIn, thrIn,
+        el('button', { type: 'submit', className: 'ds-btn ds-btn--sm', textContent: '+ Thêm Webhook' })
+      ]);
+      hookGrid.parentNode.insertBefore(createForm, hookGrid);
+    }
 
     function renderChannels() {
       if (!hookGrid) return;
+      var hooks = getHooks();
       clearNode(hookGrid);
       hooks.forEach(function (hk) {
+        if (editingHookId === hk.id) {
+          var editEp = el('input', { type: 'url', value: hk.endpoint || '', className: 'ds-input text-xs' });
+          var editThr = el('input', { type: 'text', value: hk.threshold || '', className: 'ds-input text-xs' });
+          hookGrid.appendChild(el('div', { className: 'ds-card flex flex-col gap-2 border-primary' }, [
+            el('strong', { className: 'text-sm font-semibold text-on-surface', textContent: 'Sửa: ' + hk.name }),
+            editEp,
+            editThr,
+            el('div', { className: 'flex gap-2' }, [
+              el('button', {
+                type: 'button',
+                className: 'ds-btn ds-btn--sm',
+                textContent: 'Lưu',
+                onclick: function () {
+                  if (store && typeof store.updateWebhook === 'function') {
+                    store.updateWebhook(hk.id, { endpoint: editEp.value.trim(), threshold: editThr.value.trim() });
+                  }
+                  editingHookId = null;
+                  notify('Đã cập nhật Webhook', hk.name);
+                  renderChannels();
+                }
+              }),
+              el('button', {
+                type: 'button',
+                className: 'ds-btn ds-btn--secondary ds-btn--sm',
+                textContent: 'Hủy',
+                onclick: function () { editingHookId = null; renderChannels(); }
+              })
+            ])
+          ]));
+          return;
+        }
+
+        var btnRow = el('div', { className: 'flex flex-wrap items-center gap-2 mt-1' }, [
+          el('button', {
+            type: 'button',
+            className: 'ds-btn ds-btn--secondary ds-btn--sm',
+            textContent: hk.active ? 'Tạm tắt' : 'Kích hoạt',
+            onclick: function () {
+              var nextActive = !hk.active;
+              if (store && typeof store.updateWebhook === 'function') {
+                store.updateWebhook(hk.id, { active: nextActive });
+              } else {
+                hk.active = nextActive;
+                writeStorage(STORAGE_WEBHOOKS, hooks);
+              }
+              renderChannels();
+              recordAudit('TOGGLE_WEBHOOK', hk.id + ' -> ' + (nextActive ? 'ACTIVE' : 'PAUSED'));
+            }
+          }),
+          el('button', {
+            type: 'button',
+            className: 'ds-btn ds-btn--secondary ds-btn--sm',
+            textContent: 'Sửa',
+            onclick: function () { editingHookId = hk.id; renderChannels(); }
+          })
+        ]);
+        if (store && typeof store.deleteWebhook === 'function') {
+          btnRow.appendChild(el('button', {
+            type: 'button',
+            className: 'ds-btn ds-btn--secondary ds-btn--sm text-error',
+            textContent: 'Xóa',
+            onclick: function () {
+              var res = store.deleteWebhook(hk.id);
+              if (res && res.ok) {
+                notify('Đã xóa Webhook', hk.name);
+                renderChannels();
+              } else {
+                notify('Không thể xóa', (res && res.error) || 'Cần quyền Admin/Director.', true);
+              }
+            }
+          }));
+        }
+
         hookGrid.appendChild(el('div', { className: 'ds-card flex flex-col gap-2' }, [
           el('div', { className: 'flex items-center justify-between gap-2' }, [
             el('strong', { className: 'text-sm font-semibold text-on-surface', textContent: hk.name }),
@@ -1488,17 +1621,7 @@
           el('span', { className: 'font-mono text-xs text-primary-strong', textContent: hk.event }),
           el('p', { className: 'text-xs text-on-surface-muted', textContent: hk.threshold }),
           el('code', { className: 'font-mono text-[11px] p-2 rounded bg-surface border border-outline truncate', textContent: hk.endpoint }),
-          el('button', {
-            type: 'button',
-            className: 'ds-btn ds-btn--secondary ds-btn--sm mt-1 w-fit',
-            textContent: hk.active ? 'Tạm tắt kênh' : 'Kích hoạt kênh',
-            onclick: function () {
-              hk.active = !hk.active;
-              writeStorage(STORAGE_WEBHOOKS, hooks);
-              renderChannels();
-              recordAudit('TOGGLE_WEBHOOK', hk.id + ' -> ' + (hk.active ? 'ACTIVE' : 'PAUSED'));
-            }
-          })
+          btnRow
         ]));
       });
 
@@ -1513,9 +1636,9 @@
     function renderLogs() {
       if (!logsBody) return;
       clearNode(logsBody);
-      dispatchLogs.slice(0, 8).forEach(function (lg) {
+      getLogs().slice(0, 8).forEach(function (lg) {
         logsBody.appendChild(el('tr', {}, [
-          el('td', { className: 'font-mono text-xs', textContent: lg.time }),
+          el('td', { className: 'font-mono text-xs', textContent: lg.time || lg.at || '' }),
           el('td', { className: 'text-xs font-semibold text-on-surface', textContent: lg.channel }),
           el('td', { className: 'font-mono text-xs text-primary-strong', textContent: lg.event }),
           el('td', {}, el('span', { className: 'ds-badge ds-badge--primary font-mono', textContent: lg.status })),
@@ -1527,7 +1650,9 @@
     if (form) {
       form.addEventListener('submit', function (e) {
         e.preventDefault();
+        var hooks = getHooks();
         var hk = hooks.find(function (h) { return h.id === (channelSelect ? channelSelect.value : 'WH-ZALO'); }) || hooks[0];
+        if (!hk) return;
         var ev = eventSelect ? eventSelect.value : hk.event;
         var payload = {
           id: 'EVT-' + Date.now().toString().slice(-5),
@@ -1542,19 +1667,24 @@
           }
         };
         if (payloadPreview) payloadPreview.textContent = JSON.stringify(payload, null, 2);
-        dispatchLogs.unshift({
+        var entry = {
           time: new Date().toLocaleString('vi-VN'),
           channel: hk.name,
           event: ev,
           status: hk.active ? '200 OK' : '409 PAUSED',
           summary: hk.active ? 'Gửi thành công sự kiện ' + payload.id : 'Kênh đang tạm tắt'
-        });
-        dispatchLogs = dispatchLogs.slice(0, 12);
-        writeStorage(STORAGE_WEBHOOK_LOGS, dispatchLogs);
+        };
+        if (store && typeof store.logWebhookDispatch === 'function') {
+          store.logWebhookDispatch(entry);
+        } else {
+          localLogs.unshift(entry);
+          localLogs = localLogs.slice(0, 12);
+          writeStorage(STORAGE_WEBHOOK_LOGS, localLogs);
+        }
         renderLogs();
         recordAudit('WEBHOOK_TEST_DISPATCH', hk.id + ' · ' + ev);
-        if (window.WIKI_STORE && typeof window.WIKI_STORE.pushNotification === 'function') {
-          window.WIKI_STORE.pushNotification({
+        if (store && typeof store.pushNotification === 'function') {
+          store.pushNotification({
             title: 'Webhook ' + hk.name,
             msg: 'Đã phát sự kiện thử ' + ev + ' (' + (hk.active ? '200 OK' : 'Đang tạm tắt') + ').',
             type: hk.active ? 'success' : 'info'
@@ -1566,6 +1696,12 @@
 
     renderChannels();
     renderLogs();
+    if (store && typeof store.subscribe === 'function') {
+      store.subscribe(function () {
+        renderChannels();
+        renderLogs();
+      });
+    }
   }
 
   // ===== P110 (P164): Trình diễn Khóa luận & Bảo vệ IN4211 (thesis-showcase.html) =====

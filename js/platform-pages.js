@@ -10,13 +10,16 @@
   var STORAGE_ACCOUNT = 'wiki_account_settings_v1';
   var STORAGE_APPEALS = 'wiki_admin_appeals_v1';
 
-  // ===== Tiện ích DOM an toàn & Storage =====
+  // ===== Tiện ích DOM an toàn (ưu tiên window.WIKI_DOM) & Storage =====
   function el(tag, attrs, children) {
+    if (window.WIKI_DOM && typeof window.WIKI_DOM.el === 'function') {
+      return window.WIKI_DOM.el(tag, attrs, children);
+    }
     var node = document.createElement(tag);
     if (attrs) {
       Object.keys(attrs).forEach(function (k) {
         var val = attrs[k];
-        if (val === null || val === undefined) return;
+        if (val === null || val === undefined || k.toLowerCase().indexOf('html') !== -1) return;
         if (k === 'className') {
           node.className = val;
         } else if (k === 'textContent') {
@@ -49,11 +52,18 @@
   }
 
   function clearNode(node) {
-    if (!node) return;
+    if (window.WIKI_DOM && typeof window.WIKI_DOM.clear === 'function') {
+      return window.WIKI_DOM.clear(node);
+    }
+    if (!node) return node;
     while (node.firstChild) node.removeChild(node.firstChild);
+    return node;
   }
 
   function svgEl(tag, attrs, children) {
+    if (window.WIKI_DOM && typeof window.WIKI_DOM.svgEl === 'function') {
+      return window.WIKI_DOM.svgEl(tag, attrs, children);
+    }
     var node = document.createElementNS('http://www.w3.org/2000/svg', tag);
     if (attrs) {
       Object.keys(attrs).forEach(function (k) {
@@ -69,6 +79,41 @@
       });
     }
     return node;
+  }
+
+  function getLockedAccountUser() {
+    if (!window.WIKI_STORE || typeof window.WIKI_STORE.getCurrentUser !== 'function') return null;
+    var u = window.WIKI_STORE.getCurrentUser();
+    if (u && (u.status === 'locked' || u.status === 'deleted')) return u;
+    return null;
+  }
+
+  function syncAccountLockedBanner(bannerEl, containerToLock) {
+    var lockedUser = getLockedAccountUser();
+    if (bannerEl) {
+      clearNode(bannerEl);
+      if (lockedUser) {
+        bannerEl.hidden = false;
+        bannerEl.appendChild(el('strong', {
+          className: 'text-sm text-error block',
+          textContent: 'CẢNH BÁO BẢO MẬT: TÀI KHOẢN ĐANG BỊ KHÓA (ACCOUNT_LOCKED)'
+        }));
+        bannerEl.appendChild(el('p', {
+          className: 'text-xs text-on-surface mt-1',
+          textContent: 'Tài khoản "' + lockedUser.fullName + '" đang ở trạng thái ' + lockedUser.status + '. Mọi thao tác ghi và thay đổi cấu hình đã bị khóa tức thì.'
+        }));
+      } else {
+        bannerEl.hidden = true;
+      }
+    }
+    if (containerToLock) {
+      var controls = containerToLock.querySelectorAll('input, select, textarea, button[type="submit"], button[data-lock-sensitive="1"]');
+      controls.forEach(function (ctrl) {
+        if (ctrl.id === 'acc-export-json-btn') return;
+        ctrl.disabled = !!lockedUser;
+      });
+    }
+    return lockedUser;
   }
 
   function notify(title, msg, isError) {
@@ -798,6 +843,8 @@
       ? storeApi.getState().apiKeys
       : readStorage(STORAGE_KEYS, DEFAULT_KEYS);
     var tbody = document.getElementById('apikeys-table-body');
+    var lockedBanner = document.getElementById('apikey-locked-banner');
+
     var onceBanner = document.getElementById('apikey-once-banner');
     var oncePlain = document.getElementById('apikey-once-plaintext');
     var onceHash = document.getElementById('apikey-once-hash');
@@ -805,11 +852,36 @@
     var copyOnceBtn = document.getElementById('apikey-copy-once');
     var hideOnceBtn = document.getElementById('apikey-hide-once');
 
+    var editModal = document.getElementById('apikey-edit-modal');
+    var editForm = document.getElementById('apikey-edit-form');
+    var editClose = document.getElementById('apikey-edit-close');
+    var editCancel = document.getElementById('apikey-edit-cancel');
+    var editDeviceInp = document.getElementById('edit-key-device');
+    var editRateInp = document.getElementById('edit-key-ratelimit');
+    var editExpInp = document.getElementById('edit-key-expires');
+    var editingKeyId = null;
+
     function syncKeysFromStore() {
       if (window.WIKI_STORE && typeof window.WIKI_STORE.getState === 'function') {
         var stKeys = window.WIKI_STORE.getState().apiKeys;
         if (Array.isArray(stKeys)) keys = stKeys;
       }
+    }
+
+    function openEditModal(k) {
+      if (!editModal || !k) return;
+      editingKeyId = k.id;
+      if (editDeviceInp) editDeviceInp.value = k.deviceName || k.deviceId || '';
+      if (editRateInp) editRateInp.value = String(k.rateLimit || 60);
+      if (editExpInp) editExpInp.value = /^\d{4}-\d{2}-\d{2}$/.test(k.expiresAt || '') ? k.expiresAt : '2027-12-31';
+      editModal.hidden = false;
+      if (editDeviceInp) setTimeout(function () { try { editDeviceInp.focus(); } catch (_) {} }, 10);
+    }
+
+    function closeEditModal() {
+      if (!editModal) return;
+      editModal.hidden = true;
+      editingKeyId = null;
     }
 
     function showOneTimeSecret(deviceId, plainKey, salt, hash) {
@@ -821,6 +893,7 @@
 
     function renderKeys() {
       if (!tbody) return;
+      var lockedUser = syncAccountLockedBanner(lockedBanner, createForm);
       syncKeysFromStore();
       clearNode(tbody);
       var activeCount = 0;
@@ -830,12 +903,20 @@
         var hashText = k.hash || ('lastUsed: ' + (k.lastUsed || 'Hôm nay'));
         if (k.status === 'active') activeCount++;
         var statusCls = k.status === 'active' ? 'ds-badge' : 'ds-badge ds-badge--danger';
-        var statusLabel = k.status === 'active' ? 'Hoạt động' : (k.status === 'expired' ? 'Hết hạn (403)' : 'Đã thu hồi (403)');
+        var statusText = k.status === 'active' ? 'Hoạt động' : (k.status === 'expired' ? 'Hết hạn (403)' : 'Đã thu hồi (403)');
 
         var actionsCell = el('td', { className: 'flex flex-wrap gap-2' });
         if (k.status === 'active') {
           actionsCell.appendChild(el('button', {
             type: 'button',
+            disabled: !!lockedUser,
+            className: 'ds-btn ds-btn-secondary ds-btn-sm',
+            textContent: 'Sửa',
+            onClick: function () { openEditModal(k); }
+          }));
+          actionsCell.appendChild(el('button', {
+            type: 'button',
+            disabled: !!lockedUser,
             className: 'ds-btn ds-btn-secondary ds-btn-sm',
             textContent: 'Xoay khóa',
             onClick: function () {
@@ -864,6 +945,7 @@
           }));
           actionsCell.appendChild(el('button', {
             type: 'button',
+            disabled: !!lockedUser,
             className: 'ds-btn ds-btn-danger ds-btn-sm',
             textContent: 'Thu hồi',
             onClick: function () {
@@ -885,7 +967,28 @@
             }
           }));
         } else {
-          actionsCell.appendChild(el('span', { className: 'text-xs text-on-surface-muted font-mono', textContent: 'Không thể khôi phục' }));
+          actionsCell.appendChild(el('span', { className: 'text-xs text-on-surface-muted font-mono self-center', textContent: 'Đã vô hiệu hóa' }));
+          actionsCell.appendChild(el('button', {
+            type: 'button',
+            disabled: !!lockedUser,
+            className: 'ds-btn ds-btn-danger ds-btn-sm',
+            textContent: 'Xóa',
+            onClick: function () {
+              if (window.WIKI_STORE && typeof window.WIKI_STORE.deleteApiKey === 'function') {
+                var res = window.WIKI_STORE.deleteApiKey(k.id);
+                if (!res.ok) {
+                  notify('Không thể xóa API Key', res.error || 'Yêu cầu quyền Quản trị.', true);
+                  return;
+                }
+                renderKeys();
+                notify('Đã xóa API Key', 'Đã gỡ ' + devLabel + ' khỏi danh sách (đã ghi AuditLog).');
+                return;
+              }
+              keys = keys.filter(function (x) { return x.id !== k.id; });
+              writeStorage(STORAGE_KEYS, keys);
+              renderKeys();
+            }
+          }));
         }
 
         tbody.appendChild(el('tr', {}, [
@@ -897,7 +1000,7 @@
           el('td', { className: 'font-mono text-xs', textContent: k.scope }),
           el('td', { className: 'font-mono text-xs tabular-nums', textContent: reqMin + ' / ' + k.rateLimit + ' req/phút' }),
           el('td', { className: 'font-mono text-xs tabular-nums', textContent: k.expiresAt }),
-          el('td', {}, [el('span', { className: statusCls, textContent: statusLabel })]),
+          el('td', {}, [el('span', { className: statusCls, textContent: statusText })]),
           actionsCell
         ]));
       });
@@ -911,11 +1014,16 @@
         e.preventDefault();
         var devInput = document.getElementById('new-key-device');
         var daysInput = document.getElementById('new-key-days');
+        var rateInput = document.getElementById('new-key-ratelimit');
         var devName = (devInput ? devInput.value : '').trim();
         if (!devName) {
           notify('Thiếu Device ID', 'Nhập mã thiết bị duy nhất (một key cho một thiết bị, quy tắc R15).', true);
           return;
         }
+        var days = parseInt(daysInput ? daysInput.value : '180', 10) || 180;
+        var rateLimit = Math.max(10, Math.min(600, parseInt(rateInput ? rateInput.value : '60', 10) || 60));
+        var expDate = new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
+
         syncKeysFromStore();
         var dup = keys.some(function (k) { return (k.deviceName || k.deviceId) === devName && k.status === 'active'; });
         if (dup) {
@@ -923,7 +1031,7 @@
           return;
         }
         if (window.WIKI_STORE && typeof window.WIKI_STORE.rotateApiKey === 'function') {
-          var res = window.WIKI_STORE.rotateApiKey({ deviceName: devName }, 'create');
+          var res = window.WIKI_STORE.rotateApiKey({ deviceName: devName, rateLimit: rateLimit, expiresAt: expDate }, 'create');
           if (!res.ok) {
             notify('Yêu cầu quyền Quản trị', res.error || 'Chuyển sang Admin để cấp khóa mới.', true);
             return;
@@ -934,8 +1042,6 @@
           notify('Tạo API Key thành công (WIKI_STORE)', 'Sao chép khóa plaintext ngay — đã ghi AuditLog.');
           return;
         }
-        var days = parseInt(daysInput ? daysInput.value : '180', 10) || 180;
-        var expDate = new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
         var plain = 'kb_live_' + randomToken(32);
         var salt = 's' + randomHex(4);
         var hash = 'sha256:' + randomHex(16) + '...' + randomHex(4);
@@ -946,7 +1052,7 @@
           salt: salt,
           hash: hash,
           scope: 'metadata:read',
-          rateLimit: 60,
+          rateLimit: rateLimit,
           reqMinute: 0,
           expiresAt: expDate,
           status: 'active'
@@ -959,9 +1065,36 @@
       });
     }
 
+    if (editForm) {
+      editForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!editingKeyId || !window.WIKI_STORE || typeof window.WIKI_STORE.updateApiKey !== 'function') return;
+        var res = window.WIKI_STORE.updateApiKey(editingKeyId, {
+          deviceName: editDeviceInp ? editDeviceInp.value.trim() : '',
+          rateLimit: editRateInp ? editRateInp.value : 60,
+          expiresAt: editExpInp ? editExpInp.value : '2027-12-31'
+        });
+        if (!res.ok) {
+          notify('Không thể cập nhật API Key', res.error || 'Lỗi phân quyền.', true);
+          return;
+        }
+        closeEditModal();
+        renderKeys();
+        notify('Đã cập nhật API Key', res.keyItem.deviceName + ' · ' + res.keyItem.rateLimit + ' req/phút.');
+      });
+    }
+
+    if (editClose) editClose.addEventListener('click', closeEditModal);
+    if (editCancel) editCancel.addEventListener('click', closeEditModal);
+    if (editModal) {
+      editModal.addEventListener('click', function (e) { if (e.target === editModal) closeEditModal(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !editModal.hidden) closeEditModal(); });
+    }
+
     if (window.WIKI_STORE && typeof window.WIKI_STORE.subscribe === 'function') {
       window.WIKI_STORE.subscribe(renderKeys);
     }
+    window.addEventListener('wiki:role-change', renderKeys);
 
     if (copyOnceBtn && oncePlain) {
       copyOnceBtn.addEventListener('click', function () {
@@ -1258,7 +1391,7 @@
       { id: 'sess_lab_03', device: 'Ubuntu 24.04 · Firefox (Trạm Tràm Chim)', deviceId: 'dev-33d0-55a1', ip: '100.101.100.18', created: '14/12/2026 09:00', lastSeen: '1 ngày trước', slidingExp: '18/12/2026 19:00', current: false, active: true }
     ];
 
-    var state = readStorage(STORAGE_SESSIONS, {
+    var fallbackState = readStorage(STORAGE_SESSIONS, {
       sessions: DEFAULT_SESSIONS,
       totpEnabled: true,
       passkeys: [
@@ -1268,29 +1401,56 @@
       securityStamp: 14
     });
 
+    var lockedBanner = document.getElementById('sec-locked-banner');
     var listEl = document.getElementById('sessions-list');
     var revokeAllBtn = document.getElementById('sessions-revoke-all');
     var stampEl = document.getElementById('sessions-security-stamp');
     var totpToggle = document.getElementById('sec-totp-toggle');
     var passkeyListEl = document.getElementById('sec-passkey-list');
-    var addPasskeyBtn = document.getElementById('sec-add-passkey');
+    var passkeyForm = document.getElementById('sec-passkey-create-form');
+    var passkeyNameInp = document.getElementById('sec-new-passkey-name');
+    var regenRecoveryBtn = document.getElementById('sec-regen-recovery-btn');
+    var recoveryBanner = document.getElementById('sec-recovery-once-banner');
+    var recoveryList = document.getElementById('sec-recovery-codes-list');
+    var copyRecoveryBtn = document.getElementById('sec-copy-recovery-btn');
+    var hideRecoveryBtn = document.getElementById('sec-hide-recovery-btn');
+    var renamingPasskeyId = null;
+
+    function getStoreData() {
+      if (window.WIKI_STORE && typeof window.WIKI_STORE.getState === 'function') {
+        var st = window.WIKI_STORE.getState();
+        var user = window.WIKI_STORE.getCurrentUser();
+        return {
+          sessions: Array.isArray(st.sessions) ? st.sessions : fallbackState.sessions,
+          passkeys: Array.isArray(st.passkeys) ? st.passkeys : fallbackState.passkeys,
+          totpEnabled: typeof st.totpEnabled === 'boolean' ? st.totpEnabled : fallbackState.totpEnabled,
+          securityStamp: (user && user.securityStamp) || fallbackState.securityStamp
+        };
+      }
+      return fallbackState;
+    }
 
     function renderSessions() {
-      if (stampEl) stampEl.textContent = 'SecurityStamp v' + state.securityStamp;
-      if (totpToggle) {
-        totpToggle.checked = !!state.totpEnabled;
-      }
+      var lockedUser = syncAccountLockedBanner(lockedBanner, root);
+      if (revokeAllBtn) revokeAllBtn.disabled = !!lockedUser;
+      if (regenRecoveryBtn) regenRecoveryBtn.disabled = !!lockedUser;
+
+      var data = getStoreData();
+      if (stampEl) stampEl.textContent = 'SecurityStamp v' + data.securityStamp;
+      if (totpToggle) totpToggle.checked = !!data.totpEnabled;
 
       if (listEl) {
         clearNode(listEl);
-        var activeSessions = (window.WIKI_STORE && Array.isArray(window.WIKI_STORE.getState().sessions) && window.WIKI_STORE.getState().sessions.length)
-          ? window.WIKI_STORE.getState().sessions
-          : state.sessions;
-        activeSessions.forEach(function (s) {
+        if (!data.sessions.length) {
+          listEl.appendChild(el('p', { className: 'text-sm text-on-surface-muted', textContent: 'Không còn phiên đăng nhập nào đang hoạt động.' }));
+        }
+        data.sessions.forEach(function (s) {
           var isAct = s.active !== false;
           var devTitle = s.device || s.id;
-          var subMeta = s.deviceId ? ('DeviceID: ' + s.deviceId + ' · IP: ' + s.ip + ' · Hoạt động: ' + s.lastSeen) : ('IP: ' + (s.ip || '100.101.12.48') + ' · Vị trí: ' + (s.location || 'ĐBSCL') + ' · ' + (s.lastActive || s.lastSeen || 'Gần đây'));
-          var subExp = s.slidingExp ? ('Tạo lúc: ' + s.created + ' · Hạn trượt 24h: ' + s.slidingExp) : ('Hạn phiên trượt: 24h · OIDC PKCE');
+          var subMeta = s.deviceId
+            ? ('DeviceID: ' + s.deviceId + ' · IP: ' + s.ip + ' · Hoạt động: ' + s.lastSeen)
+            : ('IP: ' + (s.ip || '100.101.12.48') + ' · Vị trí: ' + (s.location || 'ĐBSCL') + ' · ' + (s.lastActive || s.lastSeen || 'Gần đây'));
+          var subExp = s.slidingExp ? ('Tạo lúc: ' + s.created + ' · Hạn trượt 24h: ' + s.slidingExp) : 'Hạn phiên trượt: 24h · OIDC PKCE';
           var row = el('div', { className: 'p-4 rounded-xl border border-outline bg-surface flex flex-col md:flex-row md:items-center justify-between gap-4' }, [
             el('div', { className: 'flex flex-col gap-1 min-w-0' }, [
               el('div', { className: 'flex flex-wrap items-center gap-2' }, [
@@ -1307,13 +1467,14 @@
                 : (isAct
                   ? el('button', {
                       type: 'button',
+                      disabled: !!lockedUser,
                       className: 'ds-btn ds-btn-danger ds-btn-sm',
                       textContent: 'Thu hồi phiên',
                       onClick: function () {
                         if (window.WIKI_STORE && typeof window.WIKI_STORE.revokeSession === 'function') {
                           var res = window.WIKI_STORE.revokeSession(s.id);
                           if (!res.ok) {
-                            notify('Cần đăng nhập', res.error || 'Chuyển vai trò Thành viên trở lên.', true);
+                            notify('Không thể thu hồi phiên', res.error || 'Chuyển vai trò Thành viên trở lên.', true);
                             return;
                           }
                           renderSessions();
@@ -1321,9 +1482,8 @@
                           return;
                         }
                         s.active = false;
-                        writeStorage(STORAGE_SESSIONS, state);
+                        writeStorage(STORAGE_SESSIONS, fallbackState);
                         renderSessions();
-                        notify('Đã thu hồi phiên', 'Phiên trên "' + devTitle + '" đã bị hủy (header X-Kb-OneLogin: 1).');
                       }
                     })
                   : el('span', { className: 'font-mono text-xs text-on-surface-muted', textContent: 'Hết hiệu lực' }))
@@ -1335,23 +1495,87 @@
 
       if (passkeyListEl) {
         clearNode(passkeyListEl);
-        state.passkeys.forEach(function (pk) {
-          passkeyListEl.appendChild(el('div', { className: 'p-3 rounded-lg border border-outline bg-surface flex items-center justify-between gap-3' }, [
-            el('div', { className: 'min-w-0' }, [
+        if (!data.passkeys.length) {
+          passkeyListEl.appendChild(el('p', { className: 'text-xs text-on-surface-muted', textContent: 'Chưa có Passkey nào được đăng ký.' }));
+        }
+        data.passkeys.forEach(function (pk) {
+          if (renamingPasskeyId === pk.id) {
+            var renameInput = el('input', {
+              type: 'text',
+              value: pk.name,
+              'aria-label': 'Tên mới cho Passkey ' + pk.name,
+              className: 'ds-input text-sm flex-1 min-w-[160px]'
+            });
+            passkeyListEl.appendChild(el('form', {
+              className: 'p-3 rounded-lg border border-primary bg-surface flex flex-wrap items-center gap-2',
+              onSubmit: function (e) {
+                e.preventDefault();
+                var nextName = renameInput.value.trim();
+                if (!nextName) return;
+                if (window.WIKI_STORE && typeof window.WIKI_STORE.managePasskey === 'function') {
+                  var res = window.WIKI_STORE.managePasskey('rename', { id: pk.id, name: nextName });
+                  if (!res.ok) {
+                    notify('Không thể đổi tên Passkey', res.error || 'Lỗi phân quyền.', true);
+                    return;
+                  }
+                } else {
+                  pk.name = nextName;
+                  writeStorage(STORAGE_SESSIONS, fallbackState);
+                }
+                renamingPasskeyId = null;
+                renderSessions();
+                notify('Đã đổi tên Passkey', 'Cập nhật thành "' + nextName + '" và ghi AuditLog.');
+              }
+            }, [
+              renameInput,
+              el('button', { type: 'submit', className: 'ds-btn ds-btn-sm', textContent: 'Lưu' }),
+              el('button', {
+                type: 'button',
+                className: 'ds-btn ds-btn-secondary ds-btn-sm',
+                textContent: 'Hủy',
+                onClick: function () { renamingPasskeyId = null; renderSessions(); }
+              })
+            ]));
+            return;
+          }
+
+          passkeyListEl.appendChild(el('div', { className: 'p-3 rounded-lg border border-outline bg-surface flex flex-wrap items-center justify-between gap-3' }, [
+            el('div', { className: 'min-w-0 flex-1' }, [
               el('span', { className: 'text-sm font-medium text-on-surface block truncate', textContent: pk.name }),
               el('span', { className: 'font-mono text-xs text-on-surface-muted', textContent: 'Thêm: ' + pk.added + ' · Dùng gần nhất: ' + pk.lastUsed })
             ]),
-            el('button', {
-              type: 'button',
-              className: 'ds-btn ds-btn-secondary ds-btn-sm',
-              textContent: 'Gỡ bỏ',
-              onClick: function () {
-                state.passkeys = state.passkeys.filter(function (x) { return x.id !== pk.id; });
-                writeStorage(STORAGE_SESSIONS, state);
-                renderSessions();
-                notify('Đã gỡ Passkey', pk.name + ' đã xóa khỏi tài khoản.');
-              }
-            })
+            el('div', { className: 'flex flex-wrap gap-1 shrink-0' }, [
+              el('button', {
+                type: 'button',
+                disabled: !!lockedUser,
+                className: 'ds-btn ds-btn-secondary ds-btn-sm',
+                textContent: 'Đổi tên',
+                onClick: function () {
+                  renamingPasskeyId = pk.id;
+                  renderSessions();
+                }
+              }),
+              el('button', {
+                type: 'button',
+                disabled: !!lockedUser,
+                className: 'ds-btn ds-btn-danger ds-btn-sm',
+                textContent: 'Gỡ bỏ',
+                onClick: function () {
+                  if (window.WIKI_STORE && typeof window.WIKI_STORE.managePasskey === 'function') {
+                    var res = window.WIKI_STORE.managePasskey('remove', { id: pk.id });
+                    if (!res.ok) {
+                      notify('Không thể gỡ Passkey', res.error || 'Lỗi phân quyền.', true);
+                      return;
+                    }
+                  } else {
+                    fallbackState.passkeys = fallbackState.passkeys.filter(function (x) { return x.id !== pk.id; });
+                    writeStorage(STORAGE_SESSIONS, fallbackState);
+                  }
+                  renderSessions();
+                  notify('Đã gỡ Passkey', pk.name + ' đã xóa khỏi tài khoản (đã ghi AuditLog).');
+                }
+              })
+            ])
           ]));
         });
       }
@@ -1362,45 +1586,103 @@
         if (window.WIKI_STORE && typeof window.WIKI_STORE.revokeSession === 'function') {
           var res = window.WIKI_STORE.revokeSession('others');
           if (!res.ok) {
-            notify('Cần đăng nhập', res.error || 'Chuyển vai trò Thành viên trở lên.', true);
+            notify('Không thể đăng xuất thiết bị khác', res.error || 'Chuyển vai trò Thành viên trở lên.', true);
             return;
           }
         }
-        state.sessions.forEach(function (s) {
+        fallbackState.sessions.forEach(function (s) {
           if (!s.current) s.active = false;
         });
-        state.securityStamp += 1;
-        writeStorage(STORAGE_SESSIONS, state);
+        fallbackState.securityStamp += 1;
+        writeStorage(STORAGE_SESSIONS, fallbackState);
         renderSessions();
-        notify('Đã đăng xuất mọi thiết bị khác', 'Tăng SecurityStamp lên v' + state.securityStamp + ' và thu hồi toàn bộ phiên khác trong WIKI_STORE.');
+        notify('Đã đăng xuất mọi thiết bị khác', 'Đã thu hồi toàn bộ phiên khác trong WIKI_STORE và ghi AuditLog.');
       });
-    }
-    if (window.WIKI_STORE && typeof window.WIKI_STORE.subscribe === 'function') {
-      window.WIKI_STORE.subscribe(renderSessions);
     }
 
     if (totpToggle) {
       totpToggle.addEventListener('change', function () {
-        state.totpEnabled = totpToggle.checked;
-        writeStorage(STORAGE_SESSIONS, state);
-        notify(state.totpEnabled ? 'Đã bật 2FA TOTP' : 'Đã tắt 2FA TOTP', state.totpEnabled ? 'Yêu cầu OTP khi đăng nhập thiết bị lạ.' : 'Khuyến cáo luôn giữ 2FA cho vai trò Chuyên gia/Admin.', !state.totpEnabled);
+        if (window.WIKI_STORE && typeof window.WIKI_STORE.setTotpEnabled === 'function') {
+          var res = window.WIKI_STORE.setTotpEnabled(totpToggle.checked);
+          if (!res.ok) {
+            totpToggle.checked = !totpToggle.checked;
+            notify('Không thể thay đổi 2FA', res.error || 'Cần đăng nhập.', true);
+            return;
+          }
+          renderSessions();
+          notify(res.totpEnabled ? 'Đã bật 2FA TOTP' : 'Đã tắt 2FA TOTP', res.totpEnabled ? 'Yêu cầu OTP khi đăng nhập thiết bị lạ.' : 'Khuyến cáo luôn giữ 2FA cho vai trò Chuyên gia/Admin.', !res.totpEnabled);
+          return;
+        }
+        fallbackState.totpEnabled = totpToggle.checked;
+        writeStorage(STORAGE_SESSIONS, fallbackState);
       });
     }
 
-    if (addPasskeyBtn) {
-      addPasskeyBtn.addEventListener('click', function () {
+    if (passkeyForm) {
+      passkeyForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var customName = (passkeyNameInp ? passkeyNameInp.value : '').trim();
+        if (window.WIKI_STORE && typeof window.WIKI_STORE.managePasskey === 'function') {
+          var res = window.WIKI_STORE.managePasskey('add', { name: customName || undefined });
+          if (!res.ok) {
+            notify('Không thể thêm Passkey', res.error || 'Cần đăng nhập.', true);
+            return;
+          }
+          if (passkeyNameInp) passkeyNameInp.value = '';
+          renderSessions();
+          notify('Đã đăng ký Passkey FIDO2', res.passkey.name + ' sẵn sàng cho xác thực không mật khẩu.');
+          return;
+        }
         var newPk = {
           id: 'pk-' + Date.now(),
-          name: 'Passkey FIDO2 Mới #' + (state.passkeys.length + 1),
+          name: customName || ('Passkey FIDO2 Mới #' + (fallbackState.passkeys.length + 1)),
           added: new Date().toLocaleDateString('vi-VN'),
           lastUsed: 'Vừa đăng ký'
         };
-        state.passkeys.push(newPk);
-        writeStorage(STORAGE_SESSIONS, state);
+        fallbackState.passkeys.push(newPk);
+        if (passkeyNameInp) passkeyNameInp.value = '';
+        writeStorage(STORAGE_SESSIONS, fallbackState);
         renderSessions();
         notify('Đã đăng ký Passkey FIDO2', newPk.name + ' sẵn sàng cho xác thực không mật khẩu.');
       });
     }
+
+    if (regenRecoveryBtn) {
+      regenRecoveryBtn.addEventListener('click', function () {
+        if (!window.WIKI_STORE || typeof window.WIKI_STORE.regenerateRecoveryCodes !== 'function') return;
+        var res = window.WIKI_STORE.regenerateRecoveryCodes();
+        if (!res.ok) {
+          notify('Không thể tái sinh mã dự phòng', res.error || 'Cần đăng nhập.', true);
+          return;
+        }
+        if (recoveryBanner && recoveryList) {
+          clearNode(recoveryList);
+          (res.codesOnce || []).forEach(function (code) {
+            recoveryList.appendChild(el('code', { className: 'px-2 py-1 rounded bg-surface-card border border-outline text-primary-strong', textContent: code }));
+          });
+          recoveryBanner.hidden = false;
+        }
+        notify('Đã tái sinh 8 mã dự phòng 2FA', 'Các mã cũ đã bị vô hiệu hóa; hãy lưu lại ngay (chỉ hiện 1 lần).');
+      });
+    }
+
+    if (copyRecoveryBtn && recoveryList) {
+      copyRecoveryBtn.addEventListener('click', function () {
+        var codes = Array.prototype.slice.call(recoveryList.querySelectorAll('code')).map(function (c) { return c.textContent; }).join('\n');
+        copyText(codes, 'Đã sao chép 8 mã dự phòng 2FA.');
+      });
+    }
+    if (hideRecoveryBtn && recoveryBanner && recoveryList) {
+      hideRecoveryBtn.addEventListener('click', function () {
+        clearNode(recoveryList);
+        recoveryBanner.hidden = true;
+      });
+    }
+
+    if (window.WIKI_STORE && typeof window.WIKI_STORE.subscribe === 'function') {
+      window.WIKI_STORE.subscribe(renderSessions);
+    }
+    window.addEventListener('wiki:role-change', renderSessions);
 
     renderSessions();
   }
@@ -1413,30 +1695,35 @@
     if (!root) return;
 
     var DEFAULT_BANS = [
-      { id: 901, type: 'ip', banKey: 'ip:113.161.78.202', ip: '113.161.78.202', deviceId: '—', reason: 'Vượt ngưỡng 200 req / 5 phút tại /Species', reqCount: 248, windowSec: 300, expires: '25/12/2026 08:14', system: true, revoked: false },
-      { id: 902, type: 'apikey', banKey: 'apikey:8a91e4...f20c', ip: '14.241.19.88', deviceId: 'jetson-test-bad', reason: 'Spam 10 lần HTTP 429 liên tục trong 5 phút', reqCount: 132, windowSec: 60, expires: '24/12/2026 17:30', system: true, revoked: false },
-      { id: 903, type: 'device', banKey: 'device:3c12b9...001a', ip: '171.244.10.5', deviceId: 'dev-client-9910', reason: 'Dò quét tham số IDOR trên /oauth2/sessions', reqCount: 109, windowSec: 60, expires: '23/12/2026 11:05', system: true, revoked: false }
-    ];
-
-    var DEFAULT_APPEALS = [
-      { id: 'KN-402', title: 'Báo lỗi tọa độ nhạy cảm Sếu đầu đỏ lộ trên bản thảo nháp', reporter: 'Nguyễn Minh Khoa (CTV Đồng Tháp)', target: 'OBS-2026-1182', sla: 'Còn 14 giờ (SLA 24h)', status: 'pending' },
-      { id: 'KN-398', title: 'Đề nghị gỡ ban IP trạm trường ĐH Cần Thơ do chạy script thu thập hợp lệ', reporter: 'ThS. Trần Quốc Bảo', target: 'ip:113.161.78.202', sla: 'Ưu tiên cao', status: 'pending' }
+      { id: 901, type: 'ip', banKey: 'ip:113.161.78.202', ip: '113.161.78.202', deviceId: '—', reason: 'Vượt ngưỡng 200 req / 5 phút tại /Species', reqCount: 248, windowSec: 300, expires: '25/12/2026 08:14', system: true, revoked: false }
     ];
 
     var bans = readStorage(STORAGE_BANS, DEFAULT_BANS);
-    var appeals = readStorage(STORAGE_APPEALS, DEFAULT_APPEALS);
+    var appeals = readStorage(STORAGE_APPEALS, []);
     var auditEntries = [];
 
+    var lockedBanner = document.getElementById('mod-locked-banner');
+    var banCreateForm = document.getElementById('mod-ban-create-form');
+    var banTypeInp = document.getElementById('mod-ban-type');
+    var banTargetInp = document.getElementById('mod-ban-target');
+    var banReasonInp = document.getElementById('mod-ban-reason');
     var bansBody = document.getElementById('mod-bans-body');
     var banFilter = document.getElementById('mod-ban-filter');
     var auditList = document.getElementById('mod-audit-list');
     var appealsBox = document.getElementById('mod-appeals-list');
 
     function getLiveBans() {
-      if (window.WIKI_STORE && Array.isArray(window.WIKI_STORE.getState().banList) && window.WIKI_STORE.getState().banList.length) {
+      if (window.WIKI_STORE && Array.isArray(window.WIKI_STORE.getState().banList)) {
         return window.WIKI_STORE.getState().banList;
       }
       return bans;
+    }
+
+    function getLiveAppeals() {
+      if (window.WIKI_STORE && Array.isArray(window.WIKI_STORE.getState().conflicts)) {
+        return window.WIKI_STORE.getState().conflicts;
+      }
+      return appeals;
     }
 
     function addAudit(action, target, note) {
@@ -1476,6 +1763,7 @@
 
     function renderBans() {
       if (!bansBody) return;
+      var lockedUser = syncAccountLockedBanner(lockedBanner, banCreateForm);
       clearNode(bansBody);
       var f = banFilter ? banFilter.value : 'all';
       var liveBans = getLiveBans();
@@ -1483,6 +1771,13 @@
         if (f === 'all') return true;
         return String(b.type || '').toLowerCase() === f.toLowerCase();
       });
+
+      if (!list.length) {
+        bansBody.appendChild(el('tr', {}, [
+          el('td', { colSpan: 6, className: 'py-6 text-center text-xs text-on-surface-muted', textContent: 'Chưa có lệnh chặn nào khớp bộ lọc.' })
+        ]));
+        return;
+      }
 
       list.forEach(function (b) {
         var isRevoked = b.revoked || b.status === 'lifted';
@@ -1493,11 +1788,12 @@
           el('td', { className: 'text-xs', textContent: b.reason }),
           el('td', { className: 'font-mono text-xs tabular-nums', textContent: hitsLabel }),
           el('td', { className: 'font-mono text-xs tabular-nums', textContent: b.expires || b.expiresAt || '—' }),
-          el('td', {}, [
+          el('td', { className: 'flex flex-wrap gap-2' }, [
             el('button', {
               type: 'button',
+              disabled: !!lockedUser,
               className: 'ds-btn ds-btn-sm ' + (isRevoked ? 'ds-btn-secondary' : 'ds-btn-danger'),
-              textContent: isRevoked ? 'Đã gỡ (Chặn lại)' : 'Gỡ ban (POST + Audit)',
+              textContent: isRevoked ? 'Đã gỡ (Chặn lại)' : 'Gỡ ban',
               onClick: function () {
                 if (window.WIKI_STORE && typeof window.WIKI_STORE.toggleBan === 'function') {
                   var res = window.WIKI_STORE.toggleBan(b.banKey, { target: b.target || b.ip, type: b.type, reason: b.reason });
@@ -1515,6 +1811,28 @@
                 addAudit('Update / RequestBan', b.banKey, 'Admin cập nhật trạng thái lệnh chặn');
                 renderBans();
               }
+            }),
+            el('button', {
+              type: 'button',
+              disabled: !!lockedUser,
+              className: 'ds-btn ds-btn-secondary ds-btn-sm',
+              textContent: 'Xóa',
+              onClick: function () {
+                if (window.WIKI_STORE && typeof window.WIKI_STORE.deleteBan === 'function') {
+                  var res = window.WIKI_STORE.deleteBan(b.banKey);
+                  if (!res.ok) {
+                    notify('Không thể xóa lệnh chặn', res.error || 'Yêu cầu quyền Expert/Admin.', true);
+                    return;
+                  }
+                  renderBans();
+                  renderAudit();
+                  notify('Đã xóa lệnh chặn', b.banKey + ' đã xóa khỏi danh sách và ghi AuditLog.');
+                  return;
+                }
+                bans = bans.filter(function (x) { return x.banKey !== b.banKey; });
+                writeStorage(STORAGE_BANS, bans);
+                renderBans();
+              }
             })
           ])
         ]));
@@ -1523,39 +1841,112 @@
 
     function renderAppeals() {
       if (!appealsBox) return;
+      var lockedUser = getLockedAccountUser();
       clearNode(appealsBox);
-      appeals.forEach(function (ap) {
+      var liveAppeals = getLiveAppeals();
+      if (!liveAppeals.length) {
+        appealsBox.appendChild(el('p', { className: 'text-xs text-on-surface-muted', textContent: 'Không còn hồ sơ khiếu nại hoặc COI nào cần xử lý.' }));
+        return;
+      }
+      liveAppeals.forEach(function (ap) {
+        var isResolved = ap.status === 'resolved';
+        var badgeLabel = isResolved ? 'Đã xử lý' : (ap.status === 'urgent' ? 'Khẩn cấp SLA 24h' : 'Đang chờ xử lý');
         appealsBox.appendChild(el('div', { className: 'p-4 rounded-xl border border-outline bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-3' }, [
           el('div', { className: 'min-w-0' }, [
             el('div', { className: 'flex flex-wrap items-center gap-2 mb-1' }, [
               el('span', { className: 'ds-badge ds-badge--mono', textContent: ap.id }),
-              el('span', { className: ap.status === 'resolved' ? 'ds-badge' : 'ds-badge ds-badge--danger', textContent: ap.status === 'resolved' ? 'Đã xử lý' : ap.sla })
+              el('span', { className: isResolved ? 'ds-badge' : 'ds-badge ds-badge--danger', textContent: badgeLabel })
             ]),
             el('h3', { className: 'text-sm font-semibold text-on-surface', textContent: ap.title }),
-            el('p', { className: 'text-xs text-on-surface-muted', textContent: 'Người gửi: ' + ap.reporter + ' · Đối tượng: ' + ap.target })
+            el('p', { className: 'text-xs text-on-surface-muted', textContent: 'Hồ sơ: ' + (ap.caseRef || ap.target || '—') + ' · Tỉnh: ' + (ap.province || 'ĐBSCL') + ' · Ngày: ' + (ap.createdAt || '—') }),
+            ap.resolution ? el('p', { className: 'text-xs text-primary-strong mt-1', textContent: 'Kết quả: ' + ap.resolution }) : null
           ]),
-          ap.status === 'resolved'
-            ? el('span', { className: 'font-mono text-xs text-primary-strong', textContent: 'Hoàn tất' })
-            : el('button', {
-                type: 'button',
-                className: 'ds-btn ds-btn-sm shrink-0',
-                textContent: 'Đánh dấu đã xử lý',
-                onClick: function () {
-                  ap.status = 'resolved';
-                  writeStorage(STORAGE_APPEALS, appeals);
-                  addAudit('Resolve / Appeal', ap.id, 'Đã xử lý khiếu nại và cập nhật trạng thái ẩn tọa độ/gỡ chặn.');
+          el('div', { className: 'flex flex-wrap gap-2 shrink-0' }, [
+            isResolved
+              ? el('span', { className: 'font-mono text-xs text-primary-strong self-center', textContent: 'Hoàn tất' })
+              : el('button', {
+                  type: 'button',
+                  disabled: !!lockedUser,
+                  className: 'ds-btn ds-btn-sm',
+                  textContent: 'Đánh dấu đã xử lý',
+                  onClick: function () {
+                    if (window.WIKI_STORE && typeof window.WIKI_STORE.resolveConflictCase === 'function') {
+                      var res = window.WIKI_STORE.resolveConflictCase(ap.id, 'Đã xử lý từ Trung tâm Điều tiết P76 & ghi AuditLog.');
+                      if (!res.ok) {
+                        notify('Không thể xử lý khiếu nại', res.error || 'Cần quyền Chuyên gia trở lên.', true);
+                        return;
+                      }
+                      renderAppeals();
+                      renderAudit();
+                      notify('Đã xử lý khiếu nại', ap.id + ' đã chuyển sang Hoàn tất.');
+                      return;
+                    }
+                    ap.status = 'resolved';
+                    writeStorage(STORAGE_APPEALS, appeals);
+                    addAudit('Resolve / Appeal', ap.id, 'Đã xử lý khiếu nại.');
+                    renderAppeals();
+                  }
+                }),
+            el('button', {
+              type: 'button',
+              disabled: !!lockedUser,
+              className: 'ds-btn ds-btn-danger ds-btn-sm',
+              textContent: 'Xóa',
+              onClick: function () {
+                if (window.WIKI_STORE && typeof window.WIKI_STORE.deleteConflictCase === 'function') {
+                  var res = window.WIKI_STORE.deleteConflictCase(ap.id);
+                  if (!res.ok) {
+                    notify('Không thể xóa khiếu nại', res.error || 'Yêu cầu quyền Quản trị.', true);
+                    return;
+                  }
                   renderAppeals();
-                  notify('Đã xử lý khiếu nại', ap.id + ' đã chuyển sang trạng thái Hoàn tất.');
+                  renderAudit();
+                  notify('Đã xóa hồ sơ khiếu nại', ap.id + ' đã gỡ khỏi danh sách.');
                 }
-              })
+              }
+            })
+          ])
         ]));
+      });
+    }
+
+    if (banCreateForm) {
+      banCreateForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var typeVal = banTypeInp ? banTypeInp.value : 'ip';
+        var targetVal = (banTargetInp ? banTargetInp.value : '').trim();
+        var reasonVal = (banReasonInp ? banReasonInp.value : '').trim();
+        if (!targetVal || !reasonVal) {
+          notify('Thiếu thông tin lệnh chặn', 'Nhập đối tượng và lý do chặn.', true);
+          return;
+        }
+        var banKey = typeVal + ':' + targetVal;
+        if (window.WIKI_STORE && typeof window.WIKI_STORE.toggleBan === 'function') {
+          var res = window.WIKI_STORE.toggleBan(banKey, {
+            type: typeVal,
+            target: targetVal,
+            reason: reasonVal,
+            hits: 1,
+            expiresAt: new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10) + ' 23:59'
+          });
+          if (!res.ok) {
+            notify('Không thể tạo lệnh chặn', res.error || 'Yêu cầu quyền Expert/Admin.', true);
+            return;
+          }
+          if (banTargetInp) banTargetInp.value = '';
+          if (banReasonInp) banReasonInp.value = '';
+          renderBans();
+          renderAudit();
+          notify('Đã tạo lệnh chặn (WIKI_STORE)', banKey + ' có hiệu lực 7 ngày.');
+        }
       });
     }
 
     if (banFilter) banFilter.addEventListener('change', renderBans);
     if (window.WIKI_STORE && typeof window.WIKI_STORE.subscribe === 'function') {
-      window.WIKI_STORE.subscribe(function () { renderBans(); renderAudit(); });
+      window.WIKI_STORE.subscribe(function () { renderBans(); renderAppeals(); renderAudit(); });
     }
+    window.addEventListener('wiki:role-change', function () { renderBans(); renderAppeals(); });
     renderBans();
     renderAppeals();
     renderAudit();
@@ -1578,28 +1969,58 @@
       notifyDelegation: true
     });
 
+    var lockedBanner = document.getElementById('acc-locked-banner');
     var formProfile = document.getElementById('acc-profile-form');
     var nameInp = document.getElementById('acc-display-name');
+    var emailInp = document.getElementById('acc-email');
     var stationInp = document.getElementById('acc-station');
     var provInp = document.getElementById('acc-province');
     var pubToggle = document.getElementById('acc-achievements-public');
+    var coiToggle = document.getElementById('acc-coi-declared');
     var n4Toggle = document.getElementById('acc-notify-4eyes');
     var nSeasonToggle = document.getElementById('acc-notify-season');
     var pubStatusEl = document.getElementById('acc-public-status');
+
+    var exportJsonBtn = document.getElementById('acc-export-json-btn');
+    var exportStatusEl = document.getElementById('acc-export-status');
+    var deactivateBtn = document.getElementById('acc-deactivate-btn');
+    var deactivateModal = document.getElementById('acc-deactivate-modal');
+    var deactivateClose = document.getElementById('acc-deactivate-close');
+    var deactivateCancel = document.getElementById('acc-deactivate-cancel');
+    var deactivateConfirm = document.getElementById('acc-deactivate-confirm');
+    var deactivateReason = document.getElementById('acc-deactivate-reason');
 
     var pwdForm = document.getElementById('acc-password-form');
     var newPwdInp = document.getElementById('acc-new-pwd');
     var pwdMeterEl = document.getElementById('acc-pwd-strength');
 
-    if (window.WIKI_STORE && window.WIKI_STORE.getState().achievements) {
-      settings.achievementsPublic = !!window.WIKI_STORE.getState().achievements.publicProfile;
-    }
-
     function syncForm() {
-      if (nameInp) nameInp.value = settings.displayName;
-      if (stationInp) stationInp.value = settings.station;
-      if (provInp) provInp.value = settings.province;
+      var lockedUser = syncAccountLockedBanner(lockedBanner, root);
+      if (deactivateBtn) deactivateBtn.disabled = !!lockedUser;
+
+      if (window.WIKI_STORE && typeof window.WIKI_STORE.getCurrentUser === 'function') {
+        var u = window.WIKI_STORE.getCurrentUser();
+        var st = window.WIKI_STORE.getState();
+        if (u && u.roleId !== 'guest') {
+          settings.displayName = u.fullName || settings.displayName;
+          settings.email = u.email || (u.personaId + '@biosphere-wiki.vn');
+          settings.station = u.station || settings.station;
+          if (u.regionScope && provInp && provInp.querySelector('option[value="' + u.regionScope.replace(/"/g, '\\"') + '"]')) {
+            settings.province = u.regionScope;
+          }
+          settings.coiDeclared = !!u.coiDeclared;
+        }
+        if (st && st.achievements) {
+          settings.achievementsPublic = !!st.achievements.publicProfile;
+        }
+      }
+
+      if (nameInp) nameInp.value = settings.displayName || '';
+      if (emailInp) emailInp.value = settings.email || 'khoa.nguyen@ctu.edu.vn';
+      if (stationInp) stationInp.value = settings.station || '';
+      if (provInp && settings.province) provInp.value = settings.province;
       if (pubToggle) pubToggle.checked = !!settings.achievementsPublic;
+      if (coiToggle) coiToggle.checked = !!settings.coiDeclared;
       if (n4Toggle) n4Toggle.checked = !!settings.notify4Eyes;
       if (nSeasonToggle) nSeasonToggle.checked = !!settings.notifySeason;
       if (pubStatusEl) {
@@ -1613,18 +2034,32 @@
       formProfile.addEventListener('submit', function (e) {
         e.preventDefault();
         settings.displayName = nameInp ? nameInp.value.trim() || settings.displayName : settings.displayName;
+        settings.email = emailInp ? emailInp.value.trim() || settings.email : settings.email;
         settings.station = stationInp ? stationInp.value.trim() || settings.station : settings.station;
         settings.province = provInp ? provInp.value : settings.province;
         settings.achievementsPublic = pubToggle ? pubToggle.checked : false;
+        settings.coiDeclared = coiToggle ? coiToggle.checked : false;
         settings.notify4Eyes = n4Toggle ? n4Toggle.checked : true;
         settings.notifySeason = nSeasonToggle ? nSeasonToggle.checked : true;
-        writeStorage(STORAGE_ACCOUNT, settings);
-        if (window.WIKI_STORE && typeof window.WIKI_STORE.setAchievementsPublic === 'function') {
-          window.WIKI_STORE.setAchievementsPublic(settings.achievementsPublic);
-          window.WIKI_STORE.addAudit({ action: 'UPDATE_ACCOUNT_PRIVACY', target: 'AchievementsPublic=' + settings.achievementsPublic });
+
+        if (window.WIKI_STORE && typeof window.WIKI_STORE.updateAccountSelfPrefs === 'function') {
+          var res = window.WIKI_STORE.updateAccountSelfPrefs({
+            fullName: settings.displayName,
+            email: settings.email,
+            station: settings.station,
+            regionScope: settings.province,
+            coiDeclared: settings.coiDeclared,
+            publicProfile: settings.achievementsPublic
+          });
+          if (!res.ok) {
+            notify('Không thể lưu hồ sơ', res.error || 'Chuyển sang tài khoản đã đăng nhập hợp lệ.', true);
+            syncForm();
+            return;
+          }
         }
+        writeStorage(STORAGE_ACCOUNT, settings);
         syncForm();
-        notify('Đã lưu cài đặt hồ sơ', 'Tùy chọn quyền riêng tư đã đồng bộ với WIKI_STORE.');
+        notify('Đã lưu cài đặt hồ sơ', 'Thông tin tài khoản & quyền riêng tư đã đồng bộ 2 chiều với WIKI_STORE.');
       });
     }
 
@@ -1632,10 +2067,69 @@
       pubToggle.addEventListener('change', function () {
         settings.achievementsPublic = pubToggle.checked;
         writeStorage(STORAGE_ACCOUNT, settings);
-        if (window.WIKI_STORE && typeof window.WIKI_STORE.setAchievementsPublic === 'function') {
-          window.WIKI_STORE.setAchievementsPublic(settings.achievementsPublic);
+        if (window.WIKI_STORE && typeof window.WIKI_STORE.updateAccountSelfPrefs === 'function') {
+          var res = window.WIKI_STORE.updateAccountSelfPrefs({ publicProfile: settings.achievementsPublic });
+          if (!res.ok && res.code === 'ACCOUNT_LOCKED') {
+            pubToggle.checked = !settings.achievementsPublic;
+            notify('Tài khoản đang bị khóa', res.error, true);
+          }
         }
         syncForm();
+      });
+    }
+
+    if (exportJsonBtn) {
+      exportJsonBtn.addEventListener('click', function () {
+        if (!window.WIKI_STORE || typeof window.WIKI_STORE.exportPersonalData !== 'function') return;
+        var res = window.WIKI_STORE.exportPersonalData();
+        if (!res.ok) return;
+        var jsonText = JSON.stringify(res.data, null, 2);
+        try {
+          var blob = new Blob([jsonText], { type: 'application/json;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'biosphere-personal-data-' + (res.data.profile.userId || 'user') + '.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        } catch (_) {}
+        if (exportStatusEl) {
+          exportStatusEl.textContent = 'Đã xuất dữ liệu cá nhân (' + (res.data.observations ? res.data.observations.length : 0) + ' quan sát, ' + (res.data.fieldNotes ? res.data.fieldNotes.length : 0) + ' ghi chú) theo NĐ 13/2023/NĐ-CP.';
+        }
+        notify('Đã xuất dữ liệu cá nhân (JSON)', 'Tệp JSON đã được tạo an toàn qua Blob URL và ghi AuditLog.');
+      });
+    }
+
+    function closeDeactivateModal() {
+      if (deactivateModal) deactivateModal.hidden = true;
+    }
+
+    if (deactivateBtn && deactivateModal) {
+      deactivateBtn.addEventListener('click', function () {
+        deactivateModal.hidden = false;
+        if (deactivateReason) setTimeout(function () { try { deactivateReason.focus(); } catch (_) {} }, 10);
+      });
+    }
+    if (deactivateClose) deactivateClose.addEventListener('click', closeDeactivateModal);
+    if (deactivateCancel) deactivateCancel.addEventListener('click', closeDeactivateModal);
+    if (deactivateModal) {
+      deactivateModal.addEventListener('click', function (e) { if (e.target === deactivateModal) closeDeactivateModal(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !deactivateModal.hidden) closeDeactivateModal(); });
+    }
+    if (deactivateConfirm) {
+      deactivateConfirm.addEventListener('click', function () {
+        if (!window.WIKI_STORE || typeof window.WIKI_STORE.requestAccountDeactivation !== 'function') return;
+        var reason = (deactivateReason ? deactivateReason.value : '').trim() || 'Người dùng tự yêu cầu tạm khóa tài khoản';
+        var res = window.WIKI_STORE.requestAccountDeactivation(reason);
+        closeDeactivateModal();
+        syncForm();
+        if (!res.ok) {
+          notify('Không thể tạm khóa', res.error || 'Tài khoản được bảo vệ hoặc chưa đăng nhập.', true);
+          return;
+        }
+        notify('Đã tạm khóa tài khoản', 'Tài khoản đã chuyển trạng thái locked và bị chặn thao tác ghi tức thì.', true);
       });
     }
 
@@ -1655,6 +2149,10 @@
     if (pwdForm) {
       pwdForm.addEventListener('submit', function (e) {
         e.preventDefault();
+        if (getLockedAccountUser()) {
+          notify('Tài khoản đang bị khóa', 'Không thể đổi mật khẩu khi tài khoản đang bị khóa.', true);
+          return;
+        }
         var v = newPwdInp ? newPwdInp.value : '';
         if (v.length < 12) {
           notify('Mật khẩu chưa đạt chuẩn', 'Yêu cầu tối thiểu 12 ký tự để băm Argon2id (m=65536, t=4, p=2).', true);
@@ -1662,10 +2160,17 @@
         }
         newPwdInp.value = '';
         if (pwdMeterEl) pwdMeterEl.textContent = 'Độ mạnh: Đã cập nhật';
+        if (window.WIKI_STORE && typeof window.WIKI_STORE.addAudit === 'function') {
+          window.WIKI_STORE.addAudit({ action: 'ROTATE_PASSWORD_ARGON2ID', target: 'Đổi mật khẩu & xoay SecurityStamp' });
+        }
         notify('Đổi mật khẩu thành công (Demo)', 'Băm Argon2id ~670ms; toàn bộ phiên SSO cũ đã bị thu hồi theo SecurityStamp.');
       });
     }
 
+    if (window.WIKI_STORE && typeof window.WIKI_STORE.subscribe === 'function') {
+      window.WIKI_STORE.subscribe(syncForm);
+    }
+    window.addEventListener('wiki:role-change', syncForm);
     syncForm();
   }
 

@@ -146,7 +146,9 @@
   }
 
   const form = $('search-controls');
-  const data = WIKI_SPECIES;
+  const data = (window.WIKI_STORE && typeof window.WIKI_STORE.getVisibleSpecies === 'function')
+    ? window.WIKI_STORE.getVisibleSpecies()
+    : WIKI_SPECIES;
   const params = new URLSearchParams(location.search);
   const fields = {
     group: s=>s.group, order: s=>s.order.split(' · ')[0], province: s=>s.provinces,
@@ -224,10 +226,22 @@
       const items = JSON.parse(localStorage.getItem(key)) || WIKI_COLLECTIONS_DEFAULTS.defaultSavedSearches.slice();
       if (items.length >= 20) { warning.textContent = 'Đã đủ 20 bộ lọc. Hãy xóa một mục trong Đã lưu.'; return; }
       const filters = readFilters();
-      items.unshift({id:'SS-'+Date.now(), name:title, query:filters.get('q')||'', order:filters.get('order')||'',
-        group:filters.get('group')||'', habitat:filters.get('habitat')||'', params:filters.toString(),
-        status:'DaDuyet', createdAt:new Date().toISOString().slice(0,10)});
-      localStorage.setItem(key,JSON.stringify(items));
+      const newEntry = {
+        id: 'SS-' + Date.now(),
+        name: title,
+        query: filters.get('q') || '',
+        order: filters.get('order') || '',
+        group: filters.get('group') || '',
+        habitat: filters.get('habitat') || '',
+        params: filters.toString(),
+        status: 'DaDuyet',
+        createdAt: new Date().toISOString().slice(0, 10)
+      };
+      items.unshift(newEntry);
+      localStorage.setItem(key, JSON.stringify(items));
+      if (window.WIKI_STORE && typeof window.WIKI_STORE.addToCollection === 'function') {
+        window.WIKI_STORE.addToCollection(Object.assign({ type: 'search' }, newEntry));
+      }
       dialog.close();
       WIKI_SHELL.showToast('Đã lưu bộ lọc','Mở lại trong Tìm kiếm đã lưu.');
     } catch (_) { warning.textContent = 'Thiết bị không lưu được. Bạn vẫn có thể dùng bộ lọc trong trang này.'; }

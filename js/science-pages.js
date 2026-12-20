@@ -1860,9 +1860,37 @@
   }
 
   // =========================================================================
-  // P53 — taxonomic-backbone.html (C17 GBIF/COL/WFO & MoveToGenus)
+  // P53 — backbone.html (C17 GBIF/COL/WFO, TaxonSynonym & MoveToGenus)
   // =========================================================================
+  function getActorContext() {
+    if (window.WIKI_STORE && typeof window.WIKI_STORE.getCurrentUser === 'function') {
+      return window.WIKI_STORE.getCurrentUser();
+    }
+    var r = getRole();
+    var p = window.WIKI_MANIFEST ? window.WIKI_MANIFEST.getUserProfile(r) : { userId: r, fullName: r, roleId: r };
+    return Object.assign({ actorType: 'USER' }, p);
+  }
+
   function initTaxonomicBackbone() {
+    // Nút đối chiếu khẩn cấp (#bb-run) chuyển từ inline script sang module
+    var bbRunBtn = document.getElementById('bb-run');
+    var bbStatusEl = document.getElementById('bb-status');
+    if (bbRunBtn && !bbRunBtn.dataset.bbBound) {
+      bbRunBtn.dataset.bbBound = '1';
+      bbRunBtn.addEventListener('click', function () {
+        var cnt = (window.WIKI_STORE && typeof window.WIKI_STORE.getVisibleSpecies === 'function')
+          ? window.WIKI_STORE.getVisibleSpecies().length
+          : getSpeciesList().length;
+        if (window.WIKI_STORE && typeof window.WIKI_STORE.addAudit === 'function') {
+          window.WIKI_STORE.addAudit({ action: 'RUN_BACKBONE_SYNC', target: 'Đối chiếu ' + cnt + ' hồ sơ với GBIF/COL/WFO' });
+        }
+        if (bbStatusEl) {
+          bbStatusEl.textContent = 'Đã xếp hàng đối chiếu ' + cnt + ' hồ sơ đã duyệt với GBIF/COL/WFO. Kết quả lệch chuẩn được ghi vào hàng đợi kiểm duyệt 4 mắt.';
+        }
+        toast('Đã kích hoạt đối chiếu Backbone', cnt + ' hồ sơ đã được đưa vào hàng đợi kiểm tra.');
+      });
+    }
+
     var root = document.getElementById('backbone-app');
     if (!root) return;
 
@@ -1872,20 +1900,59 @@
     var checkForm = document.getElementById('bb-internal-form');
     var checkOut = document.getElementById('bb-internal-result');
     var moveForm = document.getElementById('bb-move-form');
+    var moveSpeciesSel = document.getElementById('bb-move-species');
+    var synForm = document.getElementById('bb-synonym-form');
+    var synSpeciesSel = document.getElementById('bb-syn-species');
+    var synEditIdIn = document.getElementById('bb-syn-edit-id');
+    var synNameIn = document.getElementById('bb-syn-name');
+    var synSourceSel = document.getElementById('bb-syn-source');
+    var synStatusSel = document.getElementById('bb-syn-status');
+    var synCancelBtn = document.getElementById('bb-syn-cancel');
+    var synListBox = document.getElementById('bb-store-synonyms');
     var auditLogBox = document.getElementById('bb-audit-log');
 
     var AUDIT_KEY = 'wiki_backbone_audit_v1';
-    var state = { status: 'all', source: 'all', rows: BACKBONE_ROWS.slice() };
+    var state = { status: 'all', source: 'all', rows: BACKBONE_ROWS.map(function (r) { return Object.assign({}, r, { synonyms: (r.synonyms || []).slice() }); }) };
+
+    function populateSpeciesSelects() {
+      var spList = (window.WIKI_STORE && typeof window.WIKI_STORE.getVisibleSpecies === 'function')
+        ? window.WIKI_STORE.getVisibleSpecies()
+        : getSpeciesList();
+      [synSpeciesSel, moveSpeciesSel].forEach(function (sel) {
+        if (!sel) return;
+        var prev = sel.value;
+        clearNode(sel);
+        spList.forEach(function (sp) {
+          sel.appendChild(el('option', { value: sp.id, text: sp.name + ' (' + sp.latin + ')' }));
+        });
+        if (prev && spList.some(function (s) { return s.id === prev; })) sel.value = prev;
+      });
+    }
+    populateSpeciesSelects();
 
     function getAudits() {
+      if (window.WIKI_STORE && typeof window.WIKI_STORE.getState === 'function') {
+        var stLogs = window.WIKI_STORE.getState().auditLog || [];
+        var bbLogs = stLogs.filter(function (l) {
+          return /BACKBONE|SYNONYM|GENUS|TAXON/i.test(String(l.action || ''));
+        }).slice(0, 12).map(function (l) {
+          return { time: l.time, actor: l.actorId || l.actor, action: l.action, detail: l.target };
+        });
+        if (bbLogs.length) return bbLogs;
+      }
       try { return JSON.parse(localStorage.getItem(AUDIT_KEY) || '[]'); } catch (_) { return []; }
     }
 
     function pushAudit(action, detail) {
-      var list = getAudits();
+      var actor = getActorContext();
+      if (window.WIKI_STORE && typeof window.WIKI_STORE.addAudit === 'function') {
+        window.WIKI_STORE.addAudit({ action: action, target: detail });
+      }
+      var list = [];
+      try { list = JSON.parse(localStorage.getItem(AUDIT_KEY) || '[]'); } catch (_) {}
       list.unshift({
         time: new Date().toLocaleString('vi-VN'),
-        actor: (window.WIKI_MANIFEST ? window.WIKI_MANIFEST.getUserProfile(getRole()).userId : getRole()),
+        actor: actor.userId || getRole(),
         action: action,
         detail: detail
       });
@@ -1916,38 +1983,194 @@
       return 'ds-badge ds-badge--neutral';
     }
 
+    function getStoreSynonyms() {
+      if (!window.WIKI_STORE || typeof window.WIKI_STORE.getState !== 'function') return [];
+      var st = window.WIKI_STORE.getState();
+      return Array.isArray(st.taxonSynonyms) ? st.taxonSynonyms : [];
+    }
+
+    function renderStoreSynonyms() {
+      if (!synListBox) return;
+      clearNode(synListBox);
+      var list = getStoreSynonyms();
+      if (!list.length) {
+        synListBox.appendChild(el('p', { className: 'font-body text-body-md text-on-surface-muted', text: 'Chưa có bản ghi TaxonSynonym nào trong WIKI_STORE.' }));
+        return;
+      }
+      var actor = getActorContext();
+      var canManage = actor.actorType !== 'SYSTEM' && actor.roleId !== 'guest';
+      var canDelete = actor.actorType !== 'SYSTEM' && (actor.roleId === 'expert' || actor.roleId === 'admin' || actor.roleId === 'director');
+
+      list.slice(0, 12).forEach(function (syn) {
+        var btns = el('div', { className: 'flex flex-wrap gap-1' });
+        if (canManage) {
+          btns.appendChild(el('button', {
+            type: 'button',
+            className: 'ds-btn ds-btn-secondary ds-btn-sm',
+            text: 'Sửa',
+            onClick: function () {
+              if (synEditIdIn) synEditIdIn.value = syn.id;
+              if (synSpeciesSel && syn.speciesId) synSpeciesSel.value = syn.speciesId;
+              if (synNameIn) synNameIn.value = syn.synonymName || '';
+              if (synSourceSel && syn.source) synSourceSel.value = syn.source;
+              if (synStatusSel && syn.matchStatus) synStatusSel.value = syn.matchStatus;
+              if (synCancelBtn) synCancelBtn.hidden = false;
+              if (synNameIn) synNameIn.focus();
+            }
+          }));
+        }
+        if (canDelete) {
+          btns.appendChild(el('button', {
+            type: 'button',
+            className: 'ds-btn ds-btn-secondary ds-btn-sm text-error',
+            text: 'Xóa',
+            onClick: function () {
+              if (!window.WIKI_STORE || typeof window.WIKI_STORE.deleteTaxonSynonym !== 'function') return;
+              var res = window.WIKI_STORE.deleteTaxonSynonym(syn.id);
+              if (res && res.ok) {
+                toast('Đã xóa đồng danh', syn.synonymName);
+                renderStoreSynonyms();
+                renderTable();
+                renderAudit();
+              } else {
+                toast('Không thể xóa đồng danh', (res && res.error) || 'Lỗi phân quyền.', true);
+              }
+            }
+          }));
+        }
+
+        synListBox.appendChild(el('div', { className: 'p-2.5 rounded-lg border border-outline bg-surface flex flex-col gap-1' }, [
+          el('div', { className: 'flex flex-wrap items-center justify-between gap-2' }, [
+            el('span', { className: 'font-headline italic text-body-md text-on-surface', text: '= ' + syn.synonymName }),
+            el('span', { className: badgeClassFor(syn.matchStatus || 'Khớp'), text: syn.matchStatus || 'Khớp' })
+          ]),
+          el('div', { className: 'flex flex-wrap items-center justify-between gap-2 text-label-sm text-on-surface-muted' }, [
+            el('span', { text: (syn.speciesName || syn.speciesId) + ' · ' + (syn.source || 'GBIF') }),
+            btns
+          ])
+        ]));
+      });
+    }
+
+    function buildMergedBackboneRows() {
+      var storeSyns = getStoreSynonyms();
+      var storeNodes = (window.WIKI_STORE && typeof window.WIKI_STORE.getState === 'function')
+        ? (window.WIKI_STORE.getState().taxonNodes || [])
+        : [];
+      var byTaxon = Object.create(null);
+
+      var rows = state.rows.map(function (r) {
+        var copy = Object.assign({}, r, { synonyms: (r.synonyms || []).slice() });
+        byTaxon[copy.taxonId] = copy;
+        return copy;
+      });
+
+      // Áp dụng các đồng danh & cập nhật trạng thái từ WIKI_STORE
+      storeSyns.forEach(function (syn) {
+        var row = byTaxon[syn.speciesId];
+        if (row) {
+          if (row.synonyms.indexOf(syn.synonymName) === -1) row.synonyms.unshift(syn.synonymName);
+          if (syn.matchStatus) row.matchStatus = syn.matchStatus;
+        }
+      });
+
+      // Áp dụng các bản ghi MoveToGenus / Backbone override từ WIKI_STORE.taxonNodes
+      storeNodes.forEach(function (nd) {
+        if (!nd || !nd.speciesId) return;
+        var row = byTaxon[nd.speciesId];
+        if (row && nd.kind === 'move_genus' && nd.newGenus) {
+          row.genus = nd.newGenus;
+          if (nd.status !== 'DaDuyet') row.matchStatus = 'CầnXemLại';
+          row.lastEditor = nd.submittedBy || row.lastEditor;
+        } else if (row && nd.kind === 'backbone_match') {
+          row.matchStatus = nd.matchStatus || 'Khớp';
+          row.confidence = nd.matchStatus === 'Khớp' ? 100 : row.confidence;
+          row.lastEditor = nd.submittedBy || row.lastEditor;
+        }
+      });
+
+      return rows;
+    }
+
     function renderTable() {
       if (!tbody) return;
       clearNode(tbody);
-      var currentActor = window.WIKI_MANIFEST ? window.WIKI_MANIFEST.getUserProfile(getRole()).userId : getRole();
-      var rows = state.rows.filter(function (r) {
+      var actor = getActorContext();
+      var currentActor = actor.userId || getRole();
+      var isSystem = actor.actorType === 'SYSTEM';
+      var merged = buildMergedBackboneRows();
+      var rows = merged.filter(function (r) {
         if (state.status !== 'all' && r.matchStatus !== state.status) return false;
         if (state.source !== 'all' && r.source !== state.source) return false;
         return true;
       });
+
       rows.forEach(function (r) {
         var isSameEditor = r.lastEditor === currentActor;
-        var canApprove = getRoleLevel() >= 2 && !isSameEditor && r.matchStatus !== 'Khớp';
+        var canApprove = !isSystem && getRoleLevel() >= 2 && !isSameEditor && r.matchStatus !== 'Khớp';
         var synBox = el('div', { className: 'flex flex-col gap-1' });
         if (r.synonyms.length) {
           r.synonyms.forEach(function (s) { synBox.appendChild(el('span', { className: 'font-headline italic text-label-sm text-on-surface-muted', text: '= ' + s })); });
         } else {
           synBox.appendChild(el('span', { className: 'font-body text-label-sm text-on-surface-muted', text: 'Chưa có đồng nghĩa' }));
         }
-        var btn = el('button', {
+
+        var actionWrap = el('div', { className: 'flex flex-wrap gap-1' });
+        actionWrap.appendChild(el('button', {
           type: 'button',
           className: 'ds-btn ds-btn-secondary ds-btn-sm',
           disabled: !canApprove,
-          text: isSameEditor ? 'Khóa tự duyệt (BR-06)' : (r.matchStatus === 'Khớp' ? 'Đã khóa khớp' : 'Xác nhận 4 mắt'),
+          text: isSystem ? 'SYSTEM bị chặn (BR-06)' : (isSameEditor ? 'Khóa tự duyệt (BR-06)' : (r.matchStatus === 'Khớp' ? 'Đã khóa khớp' : 'Xác nhận 4 mắt')),
           onClick: function () {
-            r.matchStatus = 'Khớp';
-            r.confidence = 100;
-            r.lastEditor = currentActor;
+            if (isSystem || isSameEditor) return;
+            var targetBase = state.rows.find(function (x) { return x.taxonId === r.taxonId; });
+            if (targetBase) {
+              targetBase.matchStatus = 'Khớp';
+              targetBase.confidence = 100;
+              targetBase.lastEditor = currentActor;
+            }
+            if (window.WIKI_STORE && typeof window.WIKI_STORE.upsertTaxonChange === 'function') {
+              window.WIKI_STORE.upsertTaxonChange({
+                kind: 'backbone_match',
+                speciesId: r.taxonId,
+                name: r.viName,
+                latin: r.scientificName,
+                matchStatus: 'Khớp',
+                reason: 'Xác nhận đối chiếu 4 mắt ' + r.source + ':' + r.externalKey
+              });
+            }
             pushAudit('RecordBackboneMatch', 'Chuyên gia xác nhận 4 mắt khớp ' + r.scientificName + ' (' + r.source + ':' + r.externalKey + ').');
             toast('Đã xác nhận đối chiếu 4 mắt', r.scientificName + ' đã chuyển trạng thái Khớp.');
             renderTable();
           }
-        });
+        }));
+
+        if (!isSystem && getRoleLevel() >= 2 && r.matchStatus === 'Khớp') {
+          actionWrap.appendChild(el('button', {
+            type: 'button',
+            className: 'ds-btn ds-btn-ghost ds-btn-sm',
+            text: 'Đánh dấu CầnXemLại',
+            onClick: function () {
+              var targetBase = state.rows.find(function (x) { return x.taxonId === r.taxonId; });
+              if (targetBase) {
+                targetBase.matchStatus = 'CầnXemLại';
+                targetBase.lastEditor = currentActor;
+              }
+              if (window.WIKI_STORE && typeof window.WIKI_STORE.upsertTaxonChange === 'function') {
+                window.WIKI_STORE.upsertTaxonChange({
+                  kind: 'backbone_match',
+                  speciesId: r.taxonId,
+                  name: r.viName,
+                  latin: r.scientificName,
+                  matchStatus: 'CầnXemLại',
+                  reason: 'Đề nghị soát lại danh pháp C17'
+                });
+              }
+              pushAudit('FLAG_BACKBONE_REVIEW', r.scientificName + ' → CầnXemLại');
+              renderTable();
+            }
+          }));
+        }
 
         tbody.appendChild(el('tr', null, [
           el('td', null, [
@@ -1964,7 +2187,7 @@
           ]),
           el('td', null, [synBox]),
           el('td', { className: 'font-body text-label-sm text-on-surface-muted max-w-[260px]', text: r.reason }),
-          el('td', null, [btn])
+          el('td', null, [actionWrap])
         ]));
       });
     }
@@ -1977,6 +2200,44 @@
       });
     });
     if (sourceSel) sourceSel.addEventListener('change', function () { state.source = sourceSel.value; renderTable(); });
+
+    if (synCancelBtn) {
+      synCancelBtn.addEventListener('click', function () {
+        if (synEditIdIn) synEditIdIn.value = '';
+        if (synNameIn) synNameIn.value = '';
+        synCancelBtn.hidden = true;
+      });
+    }
+
+    if (synForm) {
+      synForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!window.WIKI_STORE || typeof window.WIKI_STORE.upsertTaxonChange !== 'function') return;
+        var spId = synSpeciesSel ? synSpeciesSel.value : 'ray-nau';
+        var spObj = getSpeciesList().find(function (s) { return s.id === spId; }) || { name: spId, latin: '' };
+        var res = window.WIKI_STORE.upsertTaxonChange({
+          id: synEditIdIn ? synEditIdIn.value.trim() : '',
+          kind: 'synonym',
+          speciesId: spId,
+          speciesName: spObj.name,
+          acceptedName: spObj.latin,
+          synonymName: synNameIn ? synNameIn.value.trim() : '',
+          source: synSourceSel ? synSourceSel.value : 'GBIF Backbone',
+          matchStatus: synStatusSel ? synStatusSel.value : 'Khớp'
+        });
+        if (res && res.ok) {
+          if (synEditIdIn) synEditIdIn.value = '';
+          if (synNameIn) synNameIn.value = '';
+          if (synCancelBtn) synCancelBtn.hidden = true;
+          toast('Đã lưu đồng danh TaxonSynonym', res.synonym.synonymName);
+          renderStoreSynonyms();
+          renderTable();
+          renderAudit();
+        } else {
+          toast('Không thể lưu đồng danh', (res && res.error) || 'Vui lòng chuyển sang Thành viên trở lên.', true);
+        }
+      });
+    }
 
     if (checkForm && checkOut) checkForm.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -2005,22 +2266,223 @@
 
     if (moveForm) moveForm.addEventListener('submit', function (e) {
       e.preventDefault();
-      var spId = document.getElementById('bb-move-species').value;
-      var targetGenus = document.getElementById('bb-move-genus').value;
+      var spId = moveSpeciesSel ? moveSpeciesSel.value : '';
+      var targetGenus = (document.getElementById('bb-move-genus').value || '').trim();
+      if (!spId || !targetGenus) return;
+      var actor = getActorContext();
       var row = state.rows.find(function (r) { return r.taxonId === spId; });
-      if (!row) return;
-      var oldGenus = row.genus;
-      row.genus = targetGenus;
-      row.matchStatus = 'CầnXemLại';
-      row.lastEditor = window.WIKI_MANIFEST ? window.WIKI_MANIFEST.getUserProfile(getRole()).userId : getRole();
-      pushAudit('MoveToGenus (FR-75)', 'Chuyển ' + row.scientificName + ' từ Chi ' + oldGenus + ' sang Chi ' + targetGenus + '; giữ nguyên SpeciesId, chuyển trạng thái CầnXemLại (BR-07).');
-      toast('Đã chuyển Chi (FR-75)', 'Hồ sơ giữ nguyên mã Taxon và chờ người thứ 2 duyệt lại (BR-06/BR-07).');
+      var spObj = getSpeciesList().find(function (s) { return s.id === spId; }) || row;
+      var oldGenus = (row && row.genus) || (spObj && spObj.genus) || 'Unknown';
+      if (row) {
+        row.genus = targetGenus;
+        row.matchStatus = 'CầnXemLại';
+        row.lastEditor = actor.userId || getRole();
+      }
+      if (window.WIKI_STORE && typeof window.WIKI_STORE.upsertTaxonChange === 'function') {
+        var mRes = window.WIKI_STORE.upsertTaxonChange({
+          kind: 'move_genus',
+          speciesId: spId,
+          name: (spObj && (spObj.name || spObj.viName)) || spId,
+          newGenus: targetGenus,
+          reason: 'MoveToGenus (BR-07): ' + oldGenus + ' → ' + targetGenus
+        });
+        if (mRes && mRes.ok === false) {
+          toast('Không thể chuyển Chi', mRes.error || 'Lỗi phân quyền.', true);
+          return;
+        }
+      }
+      if (window.WIKI_SCALE && window.WIKI_SCALE.TaxonGraph && typeof window.WIKI_SCALE.TaxonGraph.invalidate === 'function') {
+        window.WIKI_SCALE.TaxonGraph.invalidate();
+      }
+      pushAudit('MoveToGenus (FR-75)', 'Chuyển ' + ((spObj && (spObj.latin || spObj.scientificName)) || spId) + ' từ Chi ' + oldGenus + ' sang Chi ' + targetGenus + '; giữ nguyên SpeciesId, chuyển trạng thái CầnXemLại (BR-07).');
+      toast('Đã chuyển Chi (FR-75 / BR-07)', 'Giữ nguyên SpeciesId (' + spId + ') và đã cập nhật TaxonGraph.');
       renderTable();
     });
 
-    window.addEventListener('wiki:role-change', renderTable);
+    window.addEventListener('wiki:role-change', function () { renderTable(); renderStoreSynonyms(); });
+    window.addEventListener('wiki:rolechange', function () { renderTable(); renderStoreSynonyms(); });
+    window.addEventListener('wiki:storechange', function () {
+      populateSpeciesSelects();
+      renderStoreSynonyms();
+      renderTable();
+      renderAudit();
+    });
+    renderStoreSynonyms();
     renderTable();
     renderAudit();
+  }
+
+  // =========================================================================
+  // P54 / P55 — Modal Sửa Quan sát dùng chung & Kiểm tra quyền CRUD
+  // =========================================================================
+  function canManageObservation(obs) {
+    var actor = getActorContext();
+    if (!actor || actor.actorType === 'SYSTEM' || actor.roleId === 'guest') return false;
+    if (actor.roleId === 'expert' || actor.roleId === 'admin' || actor.roleId === 'director') return true;
+    var st = String((obs && obs.status) || '').trim();
+    var isEditableStatus = st === 'Nhap' || st === 'Nháp' || st === 'Bản nháp' || st === 'ChoDuyet1' || st === 'Chờ duyệt vòng 1' || st === 'ChờDuyệt' || st === 'ChoDuyetLai' || st === 'TuChoi';
+    return Boolean(obs && (obs.submittedBy === actor.userId || obs.recordedBy === actor.fullName) && isEditableStatus);
+  }
+
+  function ensureObsEditModal(onSaved) {
+    var modal = document.getElementById('obs-edit-modal');
+    if (modal) {
+      modal._onSaved = onSaved;
+      return modal;
+    }
+
+    var spOptions = (window.WIKI_STORE && typeof window.WIKI_STORE.getVisibleSpecies === 'function')
+      ? window.WIKI_STORE.getVisibleSpecies()
+      : getSpeciesList();
+    var provinces = ['An Giang', 'Bạc Liêu', 'Bến Tre', 'Cà Mau', 'Cần Thơ', 'Đồng Tháp', 'Hậu Giang', 'Kiên Giang', 'Long An', 'Sóc Trăng', 'Tiền Giang', 'Trà Vinh', 'Vĩnh Long'];
+
+    var lastTrigger = null;
+    function close() {
+      modal.hidden = true;
+      if (lastTrigger && typeof lastTrigger.focus === 'function') {
+        lastTrigger.focus();
+        lastTrigger = null;
+      }
+    }
+
+    var spSelect = el('select', { id: 'obs-edit-species-id', className: 'ds-select' }, spOptions.map(function (sp) {
+      return el('option', { value: sp.id, text: sp.name + ' (' + sp.latin + ')' });
+    }));
+    var provSelect = el('select', { id: 'obs-edit-province', className: 'ds-select' }, provinces.map(function (p) {
+      return el('option', { value: p, text: p });
+    }));
+
+    var form = el('form', { id: 'obs-edit-form', className: 'grid grid-cols-1 sm:grid-cols-2 gap-md' }, [
+      el('input', { type: 'hidden', id: 'obs-edit-id', value: '' }),
+      el('label', { className: 'flex flex-col gap-1' }, [
+        el('span', { className: 'font-body text-label-sm', text: 'Loài ghi nhận' }),
+        spSelect
+      ]),
+      el('label', { className: 'flex flex-col gap-1' }, [
+        el('span', { className: 'font-body text-label-sm', text: 'Tỉnh ĐBSCL' }),
+        provSelect
+      ]),
+      el('label', { className: 'flex flex-col gap-1' }, [
+        el('span', { className: 'font-body text-label-sm', text: 'Vĩ độ (WGS84)' }),
+        el('input', { type: 'number', step: '0.0001', id: 'obs-edit-lat', className: 'ds-input tabular-nums', required: true })
+      ]),
+      el('label', { className: 'flex flex-col gap-1' }, [
+        el('span', { className: 'font-body text-label-sm', text: 'Kinh độ (WGS84)' }),
+        el('input', { type: 'number', step: '0.0001', id: 'obs-edit-lng', className: 'ds-input tabular-nums', required: true })
+      ]),
+      el('label', { className: 'flex flex-col gap-1' }, [
+        el('span', { className: 'font-body text-label-sm', text: 'Ngày ghi nhận' }),
+        el('input', { type: 'date', id: 'obs-edit-date', className: 'ds-input', required: true })
+      ]),
+      el('label', { className: 'flex flex-col gap-1' }, [
+        el('span', { className: 'font-body text-label-sm', text: 'Mùa vụ' }),
+        el('select', { id: 'obs-edit-season', className: 'ds-select' }, [
+          el('option', { value: 'Mùa khô', text: 'Mùa khô' }),
+          el('option', { value: 'Mùa mưa', text: 'Mùa mưa' }),
+          el('option', { value: 'Chuyển mùa', text: 'Chuyển mùa' })
+        ])
+      ]),
+      el('label', { className: 'flex flex-col gap-1 sm:col-span-2' }, [
+        el('span', { className: 'font-body text-label-sm', text: 'Ghi chú thực địa' }),
+        el('textarea', { id: 'obs-edit-notes', rows: '2', className: 'ds-input' })
+      ]),
+      el('label', { className: 'inline-flex items-center gap-2 text-label-sm sm:col-span-2 cursor-pointer' }, [
+        el('input', { type: 'checkbox', id: 'obs-edit-sensitive', className: 'rounded text-primary' }),
+        el('span', { text: 'Đánh dấu nhạy cảm (tự động làm mờ ô lưới 5×5 km cho công chúng)' })
+      ]),
+      el('label', { className: 'inline-flex items-center gap-2 text-label-sm sm:col-span-2 cursor-pointer' }, [
+        el('input', { type: 'checkbox', id: 'obs-edit-submit-review', className: 'rounded text-primary' }),
+        el('span', { text: 'Gửi vào hàng đợi kiểm duyệt 4 mắt (BR-06)' })
+      ]),
+      el('div', { className: 'sm:col-span-2 flex flex-wrap justify-end gap-sm pt-sm border-t border-outline' }, [
+        el('button', { type: 'button', className: 'ds-btn ds-btn-secondary', text: 'Hủy', onClick: close }),
+        el('button', { type: 'submit', className: 'ds-btn', text: 'Lưu cập nhật' })
+      ])
+    ]);
+
+    modal = el('div', {
+      id: 'obs-edit-modal',
+      role: 'dialog',
+      'aria-modal': 'true',
+      'aria-labelledby': 'obs-edit-modal-title',
+      hidden: true,
+      className: 'fixed inset-0 z-50 bg-on-surface/50 flex items-center justify-center p-4'
+    }, [
+      el('div', { className: 'bg-surface-card border border-outline rounded-xl p-lg w-full max-w-[min(640px,94vw)] max-h-[90vh] overflow-y-auto flex flex-col gap-md soft-card' }, [
+        el('div', { className: 'flex items-center justify-between gap-sm pb-sm border-b border-outline' }, [
+          el('h2', { id: 'obs-edit-modal-title', className: 'font-headline text-headline-md text-on-surface', textContent: 'Cập nhật quan sát thực địa', text: 'Cập nhật quan sát thực địa' }),
+          el('button', { type: 'button', id: 'obs-edit-close', className: 'ds-btn ds-btn-secondary ds-btn-sm', text: 'Đóng', onClick: close })
+        ]),
+        form
+      ])
+    ]);
+    modal._onSaved = onSaved;
+    modal._open = function (obs, triggerEl) {
+      lastTrigger = triggerEl || document.activeElement;
+      document.getElementById('obs-edit-id').value = obs.id;
+      if (spSelect && obs.speciesId) {
+        if (!Array.from(spSelect.options).some(function (op) { return op.value === obs.speciesId; })) {
+          spSelect.appendChild(el('option', { value: obs.speciesId, text: obs.speciesName + ' (' + obs.latin + ')' }));
+        }
+        spSelect.value = obs.speciesId;
+      }
+      if (provSelect && obs.province) provSelect.value = obs.province;
+      document.getElementById('obs-edit-lat').value = Number.isFinite(Number(obs.lat)) ? Number(obs.lat) : 10.0452;
+      document.getElementById('obs-edit-lng').value = Number.isFinite(Number(obs.lon !== undefined ? obs.lon : obs.lng)) ? Number(obs.lon !== undefined ? obs.lon : obs.lng) : 105.7469;
+      document.getElementById('obs-edit-date').value = String(obs.observedAt || '2026-12-18').slice(0, 10);
+      document.getElementById('obs-edit-season').value = obs.seasonVn && obs.seasonVn.indexOf('khô') !== -1 ? 'Mùa khô' : (obs.seasonVn && obs.seasonVn.indexOf('Chuyển') !== -1 ? 'Chuyển mùa' : 'Mùa mưa');
+      document.getElementById('obs-edit-notes').value = obs.note || obs.notes || '';
+      document.getElementById('obs-edit-sensitive').checked = Boolean(obs.sensitive || obs.sensitiveBlurred || isSensitiveIucn(obs.iucn));
+      document.getElementById('obs-edit-submit-review').checked = false;
+      modal.hidden = false;
+      document.getElementById('obs-edit-lat').focus();
+    };
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !modal.hidden) close();
+    });
+    modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var obsId = document.getElementById('obs-edit-id').value;
+      var latVal = parseFloat(document.getElementById('obs-edit-lat').value);
+      var lngVal = parseFloat(document.getElementById('obs-edit-lng').value);
+      var dateVal = document.getElementById('obs-edit-date').value;
+      var sensVal = document.getElementById('obs-edit-sensitive').checked;
+
+      if (window.WIKI_SCALE && window.WIKI_SCALE.DarwinCore && typeof window.WIKI_SCALE.DarwinCore.validateObservationInput === 'function') {
+        var vRes = window.WIKI_SCALE.DarwinCore.validateObservationInput({ lat: latVal, lng: lngVal, observedAt: dateVal });
+        if (!vRes.ok) {
+          toast('Dữ liệu Darwin Core chưa hợp lệ', vRes.errors.join(' '), true);
+          return;
+        }
+      }
+
+      if (!window.WIKI_STORE || typeof window.WIKI_STORE.updateObservation !== 'function') return;
+      var res = window.WIKI_STORE.updateObservation(obsId, {
+        speciesId: spSelect.value,
+        province: provSelect.value,
+        lat: latVal,
+        lng: lngVal,
+        observedAt: dateVal,
+        season: document.getElementById('obs-edit-season').value,
+        notes: document.getElementById('obs-edit-notes').value.trim(),
+        sensitive: sensVal,
+        sensitiveBlurred: sensVal,
+        submitForReview: document.getElementById('obs-edit-submit-review').checked
+      });
+      if (res && res.ok) {
+        close();
+        toast('Đã cập nhật quan sát', res.observation.code + ' · ' + res.observation.speciesName);
+        if (typeof modal._onSaved === 'function') modal._onSaved(res.observation);
+      } else {
+        toast('Không thể cập nhật quan sát', (res && res.error) || 'Vui lòng kiểm tra quyền hạn.', true);
+      }
+    });
+
+    document.body.appendChild(modal);
+    return modal;
   }
 
   // =========================================================================
@@ -2058,6 +2520,8 @@
       var provs = Array.from(new Set(OBSERVATIONS_DATA.map(function (o) { return o.province; }))).sort();
       provs.forEach(function (p) { provSel.appendChild(el('option', { value: p, text: p })); });
     }
+
+    var editModal = ensureObsEditModal(function () { render(); });
 
     function render() {
       var role = getRole();
@@ -2113,9 +2577,39 @@
           el('p', { className: 'font-body text-label-sm text-on-surface-muted', text: o.commune + ', ' + o.district + ', ' + o.province }),
           el('p', { className: 'font-mono text-mono-sm tabular-nums ' + (coord.masked ? 'text-error' : 'text-on-surface-muted'), text: coord.text })
         ]);
-        var foot = el('div', { className: 'pt-3 border-t border-outline flex items-center justify-between gap-2' }, [
-          el('span', { className: 'font-mono text-mono-sm text-on-surface-muted', text: o.basisOfRecord + ' · n=' + o.individualCount }),
+
+        var footBtns = el('div', { className: 'flex flex-wrap items-center gap-xs' }, [
           el('a', { href: 'observation-detail.html?id=' + encodeURIComponent(o.id), className: 'ds-btn ds-btn-secondary ds-btn-sm', text: 'Chi tiết →' })
+        ]);
+        if (canManageObservation(o)) {
+          footBtns.appendChild(el('button', {
+            type: 'button',
+            dataset: { obsEdit: o.id },
+            className: 'ds-btn ds-btn-secondary ds-btn-sm',
+            text: 'Sửa',
+            onClick: function (ev) { editModal._open(o, ev.currentTarget); }
+          }));
+          footBtns.appendChild(el('button', {
+            type: 'button',
+            dataset: { obsDelete: o.id },
+            className: 'ds-btn ds-btn-secondary ds-btn-sm text-error',
+            text: (o.status === 'Bản nháp' || o.status === 'Nháp') ? 'Xóa nháp' : 'Lưu trữ / Xóa',
+            onClick: function () {
+              if (!window.WIKI_STORE || typeof window.WIKI_STORE.deleteObservation !== 'function') return;
+              var res = window.WIKI_STORE.deleteObservation(o.id);
+              if (res && res.ok) {
+                toast(res.deleted ? 'Đã xóa bản nháp quan sát' : 'Đã lưu trữ quan sát', o.id);
+                render();
+              } else {
+                toast('Không thể xóa quan sát', (res && res.error) || 'Không đủ quyền.', true);
+              }
+            }
+          }));
+        }
+
+        var foot = el('div', { className: 'pt-3 border-t border-outline flex flex-wrap items-center justify-between gap-2' }, [
+          el('span', { className: 'font-mono text-mono-sm text-on-surface-muted', text: o.basisOfRecord + ' · n=' + o.individualCount }),
+          footBtns
         ]);
         card.appendChild(imgWrap);
         card.appendChild(body);
@@ -2140,29 +2634,38 @@
       var sensitive = document.getElementById('obs-in-sensitive').checked;
       var note = (document.getElementById('obs-in-note').value || '').trim();
 
-      if (!spName || !isFinite(lat) || !isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180 || (lat === 0 && lon === 0)) {
+      if (window.WIKI_SCALE && window.WIKI_SCALE.DarwinCore && typeof window.WIKI_SCALE.DarwinCore.validateObservationInput === 'function') {
+        var vObs = window.WIKI_SCALE.DarwinCore.validateObservationInput({ lat: lat, lng: lon, observedAt: dateVal });
+        if (!vObs.ok) {
+          toast('Kiểm định Darwin Core thất bại', vObs.errors.join(' '), true);
+          return;
+        }
+      } else if (!spName || !isFinite(lat) || !isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180 || (lat === 0 && lon === 0)) {
         toast('Tọa độ WGS84 không hợp lệ', 'Vĩ độ [-90..90], kinh độ [-180..180] và khác (0,0) theo SD-2.', true);
         return;
       }
-      if (dateVal && new Date(dateVal) > new Date()) {
-        toast('Ngày ghi nhận không hợp lệ', 'Không cho phép ngày ở tương lai (SD-2).', true);
+      if (!spName) {
+        toast('Thiếu tên loài', 'Vui lòng nhập tên loài ghi nhận.', true);
         return;
       }
+
       if (window.WIKI_STORE && typeof window.WIKI_STORE.submitObservation === 'function') {
+        var spList = (window.WIKI_STORE.getVisibleSpecies ? window.WIKI_STORE.getVisibleSpecies() : getSpeciesList()) || [];
+        var matchedSp = spList.find(function (s) { return foldText(s.name) === foldText(spName) || foldText(s.latin) === foldText(spName); });
         var created = window.WIKI_STORE.submitObservation({
-          speciesId: 'ray-nau',
+          asDraft: true,
+          speciesId: matchedSp ? matchedSp.id : 'ray-nau',
           speciesName: spName,
-          latin: 'Bản ghi thực địa mới',
-          iucn: sensitive ? 'VU' : 'LC',
-          sensitive: sensitive,
+          latin: matchedSp ? matchedSp.latin : 'Bản ghi thực địa mới',
+          iucn: (matchedSp && matchedSp.iucn) || (sensitive ? 'VU' : 'LC'),
+          sensitive: sensitive || (matchedSp && isSensitiveIucn(matchedSp.iucn)),
           province: prov,
           district: 'Thực địa ĐBSCL',
           commune: 'Điểm khảo sát mới',
           lat: lat,
           lng: lon,
           observedAt: dateVal || '2026-12-18',
-          seasonVn: seasonCode === 'mua_kho' ? 'Mùa khô' : (seasonCode === 'mua_mua' ? 'Mùa mưa' : 'Chuyển mùa'),
-          seasonCode: seasonCode,
+          season: seasonCode === 'mua_kho' ? 'Mùa khô' : (seasonCode === 'mua_mua' ? 'Mùa mưa' : 'Chuyển mùa'),
           basisOfRecord: 'HumanObservation',
           individualCount: 1,
           notes: note || 'Quan sát thực địa lưu trong WIKI_STORE.'
@@ -2173,7 +2676,7 @@
         }
         var createdCode = (created && created.observation && (created.observation.code || created.observation.id)) || '';
         form.reset();
-        toast('Đã gửi quan sát ' + createdCode + ' vào WIKI_STORE', 'Chuyển vai trò Thành viên/Chuyên gia ở dock để duyệt hoặc kiểm tra BR-02.');
+        toast('Đã lưu nháp quan sát ' + createdCode + ' vào WIKI_STORE', 'Bạn có thể Sửa, Gửi duyệt 4 mắt hoặc Xóa bản nháp ngay trên danh sách.');
         render();
         return;
       }
@@ -2224,7 +2727,7 @@
   }
 
   // =========================================================================
-  // P55 — observation-detail.html (Chi tiết quan sát & Làm mờ 5x5 km)
+  // P55 — observation-detail.html (Chi tiết quan sát & Làm mờ 5x5 km + CRUD)
   // =========================================================================
   function initObservationDetail() {
     var root = document.getElementById('obs-detail-app');
@@ -2256,19 +2759,28 @@
     var allObs = getDetailPool();
     var activeId = new URLSearchParams(location.search).get('id') || 'OBS-2026-002';
 
-    if (switcher) {
+    function refreshSwitcher() {
+      allObs = getDetailPool();
+      if (!switcher) return;
       clearNode(switcher);
       allObs.forEach(function (o) {
         switcher.appendChild(el('option', { value: o.id, text: o.id + ' · ' + o.speciesName + ' (IUCN ' + o.iucn + ')' }));
       });
-      if (!allObs.some(function (o) { return o.id === activeId; })) activeId = allObs[0].id;
+      if (!allObs.some(function (o) { return o.id === activeId; }) && allObs.length) activeId = allObs[0].id;
       switcher.value = activeId;
     }
 
+    var editModal = ensureObsEditModal(function (updatedObs) {
+      if (updatedObs && updatedObs.id) activeId = updatedObs.id;
+      refreshSwitcher();
+      render();
+    });
+
     function render() {
-      allObs = getDetailPool();
+      refreshSwitcher();
       var role = getRole();
       var obs = allObs.find(function (o) { return o.id === activeId; }) || allObs[0];
+      if (!obs) return;
       var coord = formatCoordForRole(obs.lat, obs.lon, obs.sensitive || obs.sensitiveBlurred, role);
 
       if (titleEl) titleEl.textContent = obs.speciesName + ' · ' + obs.id;
@@ -2286,7 +2798,7 @@
 
       if (coordAlert) {
         clearNode(coordAlert);
-        if (obs.sensitive && coord.masked) {
+        if ((obs.sensitive || obs.sensitiveBlurred) && coord.masked) {
           coordAlert.className = 'p-4 rounded-xl border border-error/40 bg-error/10 text-on-surface flex flex-col gap-1';
           coordAlert.appendChild(el('strong', { className: 'text-error font-body text-title-md', text: 'Bảo mật tọa độ 5×5 km đang kích hoạt (IUCN ' + obs.iucn + ')' }));
           coordAlert.appendChild(el('p', { className: 'font-body text-body-md text-on-surface-muted', text: 'Vai trò hiện tại (' + role + ') chỉ xem được tâm ô lưới 5×5 km và tên tỉnh/huyện để ngăn săn bắt trái phép. Chuyển sang Chuyên gia ở dock góc phải để mở WGS84 chính xác.' }));
@@ -2294,6 +2806,58 @@
           coordAlert.className = 'p-4 rounded-xl border border-primary/30 bg-primary/10 text-on-surface flex flex-col gap-1';
           coordAlert.appendChild(el('strong', { className: 'text-primary-strong font-body text-title-md', text: obs.sensitive ? 'Đã mở khóa tọa độ WGS84 gốc (Quyền ' + role + ')' : 'Tọa độ công khai chuẩn WGS84' }));
           coordAlert.appendChild(el('p', { className: 'font-body text-body-md text-on-surface-muted', text: 'Đáp ứng tiêu chuẩn Occurrence SD-2 với sai số GPS ±' + obs.uncertaintyM + ' m.' }));
+        }
+      }
+
+      if (coordBox) coordBox.textContent = coord.text;
+
+      // Thanh thao tác CRUD trên observation-detail.html
+      var backLink = root.querySelector('a[href="observations.html"]');
+      var actionHost = backLink && backLink.parentElement;
+      if (actionHost) {
+        var oldCrud = document.getElementById('obs-d-crud-group');
+        if (oldCrud) oldCrud.remove();
+        if (canManageObservation(obs)) {
+          var grp = el('span', { id: 'obs-d-crud-group', className: 'flex flex-wrap gap-2' }, [
+            el('button', {
+              type: 'button',
+              id: 'obs-d-edit-btn',
+              className: 'ds-btn ds-btn-secondary',
+              text: 'Sửa thông tin',
+              onClick: function (ev) { editModal._open(obs, ev.currentTarget); }
+            })
+          ]);
+          if (obs.status === 'Bản nháp' || obs.status === 'Nháp' || obs.status === 'Nhap') {
+            grp.appendChild(el('button', {
+              type: 'button',
+              id: 'obs-d-submit-review-btn',
+              className: 'ds-btn',
+              text: 'Gửi duyệt 4 mắt',
+              onClick: function () {
+                if (!window.WIKI_STORE || typeof window.WIKI_STORE.updateObservation !== 'function') return;
+                var r = window.WIKI_STORE.updateObservation(obs.id, { submitForReview: true });
+                if (r && r.ok) {
+                  toast('Đã gửi duyệt 4 mắt', obs.id + ' đã chuyển vào hàng đợi ChoDuyet1.');
+                  render();
+                } else if (r && r.error) toast('Không thể gửi duyệt', r.error, true);
+              }
+            }));
+          }
+          grp.appendChild(el('button', {
+            type: 'button',
+            id: 'obs-d-delete-btn',
+            className: 'ds-btn ds-btn-secondary text-error',
+            text: (obs.status === 'Bản nháp' || obs.status === 'Nháp') ? 'Xóa bản nháp' : 'Lưu trữ / Xóa',
+            onClick: function () {
+              if (!window.WIKI_STORE || typeof window.WIKI_STORE.deleteObservation !== 'function') return;
+              var res = window.WIKI_STORE.deleteObservation(obs.id);
+              if (res && res.ok) {
+                toast(res.deleted ? 'Đã xóa bản nháp' : 'Đã lưu trữ quan sát', obs.id);
+                window.location.href = 'observations.html';
+              } else if (res && res.error) toast('Không thể xóa', res.error, true);
+            }
+          }));
+          actionHost.appendChild(grp);
         }
       }
 
@@ -2693,15 +3257,236 @@
     var zoomResetBtn = document.getElementById('hb-zoom-reset');
     var printBtn = document.getElementById('hb-print-label');
 
-    var activeId = new URLSearchParams(location.search).get('id') || HERBARIUM_SPECIMENS[0].id;
-    if (!HERBARIUM_SPECIMENS.some(function (h) { return h.id === activeId; })) activeId = HERBARIUM_SPECIMENS[0].id;
+    var activeId = new URLSearchParams(location.search).get('id') || '';
     var zoomLevel = 1;
 
-    if (switcher) {
+    function canEditHerbarium() {
+      if (window.WIKI_STORE && typeof window.WIKI_STORE.getCurrentUser === 'function') {
+        var u = window.WIKI_STORE.getCurrentUser();
+        if (!u || u.actorType === 'SYSTEM') return false;
+        return ['expert', 'admin', 'director'].indexOf(u.roleId) !== -1;
+      }
+      return ['expert', 'admin', 'director'].indexOf(getRole()) !== -1;
+    }
+
+    function canLoanHerbarium() {
+      if (window.WIKI_STORE && typeof window.WIKI_STORE.getCurrentUser === 'function') {
+        var u = window.WIKI_STORE.getCurrentUser();
+        return Boolean(u && u.actorType !== 'SYSTEM' && u.roleId !== 'guest');
+      }
+      return getRole() !== 'guest';
+    }
+
+    function getHerbariumPool() {
+      var map = {};
+      var merged = [];
+      function pushItem(raw) {
+        var item = normalizeHerbarium(raw);
+        if (!item || !item.id) return;
+        var key = String(item.catalogNumber || item.id);
+        if (!map[key] && !map[item.id]) {
+          map[key] = true;
+          map[item.id] = true;
+          merged.push(item);
+        }
+      }
+      if (window.WIKI_STORE && typeof window.WIKI_STORE.listHerbarium === 'function') {
+        var storeList = window.WIKI_STORE.listHerbarium() || [];
+        storeList.forEach(function (h) {
+          if (h && h.status !== 'Archived') {
+            var norm = normalizeHerbarium(h);
+            norm.catalogNumber = h.catalogNumber || norm.id;
+            norm.notes = h.notes || '';
+            norm.status = h.status || 'DaDuyet';
+            norm.provenance = h.provenance !== undefined ? h.provenance : (h.notes || h.storageCondition);
+            norm.specimenLicense = h.specimenLicense !== undefined ? h.specimenLicense : h.license;
+            if ((!norm.images || !norm.images.length) && h.image) {
+              norm.images = [{ label: norm.notes || 'Tiêu bản số hóa', src: resolveAssetUrl(h.image, '../assets/stitch/p_herbarium_th_vi_n_ti_u_b_n_herbarium_herbarium_biosphere_wiki_bscl/image_2.png') }];
+            } else if (norm.images && norm.images.length) {
+              norm.images = norm.images.map(function (im) {
+                return { label: im.label, src: resolveAssetUrl(im.src, '../assets/stitch/p_herbarium_th_vi_n_ti_u_b_n_herbarium_herbarium_biosphere_wiki_bscl/image_2.png') };
+              });
+            }
+            if (h.catalogNumber) map[h.catalogNumber] = true;
+            map[norm.id] = true;
+            merged.push(norm);
+          }
+        });
+      }
+      HERBARIUM_SPECIMENS.forEach(pushItem);
+      return merged.length ? merged : HERBARIUM_SPECIMENS;
+    }
+
+    function ensureHerbariumDetailModals() {
+      var loanModal = document.getElementById('hb-d-loan-modal');
+      var editModal = document.getElementById('hb-d-edit-modal');
+      if (!loanModal) {
+        var lCode = el('input', { id: 'hb-d-loan-code', type: 'text', readonly: 'readonly', className: 'w-full px-3 py-2 rounded-lg border border-outline bg-surface-muted font-mono text-mono-sm text-on-surface' });
+        var lInst = el('input', { id: 'hb-d-loan-inst', type: 'text', required: 'required', placeholder: 'VD: Viện Lúa ĐBSCL / Khoa Nông nghiệp CTU', className: 'w-full px-3 py-2 rounded-lg border border-outline bg-surface text-body-md text-on-surface' });
+        var lPurpose = el('textarea', { id: 'hb-d-loan-purpose', rows: '3', required: 'required', placeholder: 'Mục đích nghiên cứu, đối chiếu hình thái hoặc trích mẫu DNA...', className: 'w-full px-3 py-2 rounded-lg border border-outline bg-surface text-body-md text-on-surface' });
+        var lFeedback = el('p', { id: 'hb-d-loan-feedback', className: 'hidden text-label-sm px-3 py-2 rounded-lg border border-outline' });
+        var lSubmit = el('button', { type: 'submit', className: 'ds-btn ds-btn-sm', text: 'Gửi phiếu mượn mẫu' });
+        var lClose = el('button', { type: 'button', className: 'ds-btn ds-btn-secondary ds-btn-sm', text: 'Đóng' });
+        var lForm = el('form', { id: 'hb-d-loan-form', className: 'flex flex-col gap-3 mt-3' }, [
+          el('label', { className: 'flex flex-col gap-1 text-label-sm text-on-surface-muted' }, ['Mã tiêu bản', lCode]),
+          el('label', { className: 'flex flex-col gap-1 text-label-sm text-on-surface-muted' }, ['Đơn vị tiếp nhận mượn *', lInst]),
+          el('label', { className: 'flex flex-col gap-1 text-label-sm text-on-surface-muted' }, ['Mục đích mượn tiêu bản *', lPurpose]),
+          lFeedback,
+          el('div', { className: 'flex flex-wrap justify-end gap-2 pt-2' }, [lClose, lSubmit])
+        ]);
+        var lCard = el('div', { className: 'w-full max-w-lg rounded-xl border border-outline bg-surface p-5 shadow-xl' }, [
+          el('h2', { id: 'hb-d-loan-title', className: 'font-display text-title-lg text-on-surface m-0', text: 'Đăng ký mượn tiêu bản Herbarium' }),
+          lForm
+        ]);
+        loanModal = el('div', {
+          id: 'hb-d-loan-modal',
+          role: 'dialog',
+          'aria-modal': 'true',
+          'aria-labelledby': 'hb-d-loan-title',
+          className: 'hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim/60'
+        }, [lCard]);
+        document.body.appendChild(loanModal);
+
+        var activeSpec = null;
+        var returnFocus = null;
+        function closeLoan() {
+          loanModal.classList.add('hidden');
+          if (returnFocus && typeof returnFocus.focus === 'function') returnFocus.focus();
+        }
+        lClose.addEventListener('click', closeLoan);
+        loanModal.addEventListener('click', function (ev) { if (ev.target === loanModal) closeLoan(); });
+        loanModal.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeLoan(); });
+        lForm.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          if (!activeSpec || !window.WIKI_STORE || typeof window.WIKI_STORE.createExchangeRequest !== 'function') return;
+          var res = window.WIKI_STORE.createExchangeRequest({
+            catalog: activeSpec.catalogNumber || activeSpec.id,
+            species: activeSpec.name + (activeSpec.latin ? (' (' + activeSpec.latin + ')') : ''),
+            fromInst: activeSpec.storageLocation || 'Phòng Tiêu bản ĐBSCL',
+            toInst: lInst.value.trim(),
+            purpose: lPurpose.value.trim()
+          });
+          if (!res || !res.ok) {
+            lFeedback.textContent = (res && res.error) ? res.error : 'Không thể tạo phiếu mượn mẫu.';
+            lFeedback.className = 'text-label-sm px-3 py-2 rounded-lg border border-outline bg-danger-soft text-danger';
+            return;
+          }
+          toast('Đã tạo phiếu mượn ' + res.exchange.id, 'Yêu cầu mượn ' + (activeSpec.catalogNumber || activeSpec.id) + ' đã lưu vào sổ theo dõi.');
+          closeLoan();
+        });
+        loanModal._open = function (spc, opener) {
+          activeSpec = spc;
+          returnFocus = opener || document.activeElement;
+          lCode.value = (spc.catalogNumber || spc.id) + ' · ' + spc.name;
+          lInst.value = '';
+          lPurpose.value = '';
+          lFeedback.className = 'hidden';
+          loanModal.classList.remove('hidden');
+          lInst.focus();
+        };
+      }
+
+      if (!editModal) {
+        var eName = el('input', { id: 'hb-d-edit-name', type: 'text', required: 'required', className: 'w-full px-3 py-2 rounded-lg border border-outline bg-surface text-body-md text-on-surface' });
+        var eLatin = el('input', { id: 'hb-d-edit-latin', type: 'text', required: 'required', className: 'w-full px-3 py-2 rounded-lg border border-outline bg-surface text-body-md font-mono text-on-surface' });
+        var eLoc = el('input', { id: 'hb-d-edit-storage', type: 'text', className: 'w-full px-3 py-2 rounded-lg border border-outline bg-surface text-body-md text-on-surface' });
+        var eLocality = el('input', { id: 'hb-d-edit-locality', type: 'text', className: 'w-full px-3 py-2 rounded-lg border border-outline bg-surface text-body-md text-on-surface' });
+        var eCollector = el('input', { id: 'hb-d-edit-collector', type: 'text', className: 'w-full px-3 py-2 rounded-lg border border-outline bg-surface text-body-md text-on-surface' });
+        var eDate = el('input', { id: 'hb-d-edit-date', type: 'date', className: 'w-full px-3 py-2 rounded-lg border border-outline bg-surface text-body-md text-on-surface' });
+        var eNotes = el('textarea', { id: 'hb-d-edit-notes', rows: '2', className: 'w-full px-3 py-2 rounded-lg border border-outline bg-surface text-body-md text-on-surface' });
+        var eFeedback = el('p', { id: 'hb-d-edit-feedback', className: 'hidden text-label-sm px-3 py-2 rounded-lg border border-outline' });
+        var eSave = el('button', { type: 'submit', className: 'ds-btn ds-btn-sm', text: 'Lưu thay đổi tiêu bản' });
+        var eCancel = el('button', { type: 'button', className: 'ds-btn ds-btn-secondary ds-btn-sm', text: 'Hủy' });
+        var eForm = el('form', { id: 'hb-d-edit-form', className: 'flex flex-col gap-3 mt-3' }, [
+          el('label', { className: 'flex flex-col gap-1 text-label-sm text-on-surface-muted' }, ['Tên loài (Tiếng Việt) *', eName]),
+          el('label', { className: 'flex flex-col gap-1 text-label-sm text-on-surface-muted' }, ['Danh pháp khoa học (Latin) *', eLatin]),
+          el('label', { className: 'flex flex-col gap-1 text-label-sm text-on-surface-muted' }, ['Nơi lưu giữ vật lý', eLoc]),
+          el('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3' }, [
+            el('label', { className: 'flex flex-col gap-1 text-label-sm text-on-surface-muted' }, ['Địa điểm thu mẫu', eLocality]),
+            el('label', { className: 'flex flex-col gap-1 text-label-sm text-on-surface-muted' }, ['Ngày thu mẫu', eDate])
+          ]),
+          el('label', { className: 'flex flex-col gap-1 text-label-sm text-on-surface-muted' }, ['Người thu mẫu (RecordedBy)', eCollector]),
+          el('label', { className: 'flex flex-col gap-1 text-label-sm text-on-surface-muted' }, ['Ghi chú bảo quản', eNotes]),
+          eFeedback,
+          el('div', { className: 'flex flex-wrap justify-end gap-2 pt-2' }, [eCancel, eSave])
+        ]);
+        var eCard = el('div', { className: 'w-full max-w-lg rounded-xl border border-outline bg-surface p-5 shadow-xl max-h-[90vh] overflow-y-auto' }, [
+          el('h2', { id: 'hb-d-edit-title', className: 'font-display text-title-lg text-on-surface m-0', text: 'Cập nhật hồ sơ tiêu bản' }),
+          eForm
+        ]);
+        editModal = el('div', {
+          id: 'hb-d-edit-modal',
+          role: 'dialog',
+          'aria-modal': 'true',
+          'aria-labelledby': 'hb-d-edit-title',
+          className: 'hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim/60'
+        }, [eCard]);
+        document.body.appendChild(editModal);
+
+        var currentEdit = null;
+        var editOpener = null;
+        function closeEdit() {
+          editModal.classList.add('hidden');
+          if (editOpener && typeof editOpener.focus === 'function') editOpener.focus();
+        }
+        eCancel.addEventListener('click', closeEdit);
+        editModal.addEventListener('click', function (ev) { if (ev.target === editModal) closeEdit(); });
+        editModal.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeEdit(); });
+        eForm.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          if (!currentEdit || !window.WIKI_STORE || typeof window.WIKI_STORE.updateHerbarium !== 'function') return;
+          var res = window.WIKI_STORE.updateHerbarium(currentEdit.id, {
+            name: eName.value.trim(),
+            latin: eLatin.value.trim(),
+            storageLocation: eLoc.value.trim(),
+            locality: eLocality.value.trim(),
+            collector: eCollector.value.trim(),
+            collectedDate: eDate.value.trim(),
+            notes: eNotes.value.trim()
+          });
+          if (!res || !res.ok) {
+            eFeedback.textContent = (res && res.error) ? res.error : 'Không thể cập nhật tiêu bản.';
+            eFeedback.className = 'text-label-sm px-3 py-2 rounded-lg border border-outline bg-danger-soft text-danger';
+            return;
+          }
+          toast('Đã cập nhật tiêu bản', (currentEdit.catalogNumber || currentEdit.id) + ' đã được lưu.');
+          closeEdit();
+          render();
+        });
+        editModal._open = function (spc, opener) {
+          currentEdit = spc;
+          editOpener = opener || document.activeElement;
+          eName.value = spc.name || '';
+          eLatin.value = spc.latin || '';
+          eLoc.value = spc.storageLocation || '';
+          eLocality.value = spc.locality || '';
+          eCollector.value = spc.collector || '';
+          eDate.value = spc.collectedDate || '';
+          eNotes.value = spc.notes || '';
+          eFeedback.className = 'hidden';
+          editModal.classList.remove('hidden');
+          eName.focus();
+        };
+      }
+
+      return { loanModal: loanModal, editModal: editModal };
+    }
+
+    var modals = ensureHerbariumDetailModals();
+
+    function syncSwitcher(pool) {
+      if (!switcher) return;
       clearNode(switcher);
-      HERBARIUM_SPECIMENS.forEach(function (h) {
-        switcher.appendChild(el('option', { value: h.id, text: h.id + ' · ' + h.name }));
+      pool.forEach(function (h) {
+        var code = h.catalogNumber || h.id;
+        switcher.appendChild(el('option', { value: h.id, text: code + ' · ' + h.name }));
       });
+      if (!pool.some(function (h) { return h.id === activeId || h.catalogNumber === activeId; })) {
+        activeId = pool[0].id;
+      } else {
+        var match = pool.find(function (h) { return h.id === activeId || h.catalogNumber === activeId; });
+        if (match) activeId = match.id;
+      }
       switcher.value = activeId;
     }
 
@@ -2720,30 +3505,80 @@
     }
 
     function render() {
-      var spc = HERBARIUM_SPECIMENS.find(function (h) { return h.id === activeId; }) || HERBARIUM_SPECIMENS[0];
+      var pool = getHerbariumPool();
+      syncSwitcher(pool);
+      var spc = pool.find(function (h) { return h.id === activeId || h.catalogNumber === activeId; }) || pool[0];
       zoomLevel = 1;
       applyZoom();
 
-      if (codeEl) codeEl.textContent = spc.id;
+      if (codeEl) codeEl.textContent = spc.catalogNumber || spc.id;
       if (nameEl) nameEl.textContent = spc.name;
-      if (latinEl) latinEl.textContent = spc.latin + ' ' + spc.authorship;
+      if (latinEl) latinEl.textContent = spc.latin + (spc.authorship ? (' ' + spc.authorship) : '');
       if (speciesLink) speciesLink.href = 'species.html?id=' + encodeURIComponent(spc.speciesId);
+
+      var actionHost = speciesLink && speciesLink.parentElement;
+      if (actionHost) {
+        var oldCrud = document.getElementById('hb-d-crud-group');
+        if (oldCrud) oldCrud.remove();
+        var crudGroup = el('span', { id: 'hb-d-crud-group', className: 'flex flex-wrap gap-2' });
+        var loanBtn = el('button', {
+          type: 'button',
+          id: 'hb-d-loan-btn',
+          className: 'ds-btn ds-btn-secondary ds-btn-sm',
+          text: 'Đăng ký mượn mẫu',
+          onClick: function (ev) {
+            if (!canLoanHerbarium()) {
+              toast('Yêu cầu đăng nhập', 'Khách vãng lai (guest) không thể tạo phiếu mượn mẫu. Vui lòng chuyển vai trò trong hồ sơ.', true);
+              return;
+            }
+            modals.loanModal._open(spc, ev.currentTarget);
+          }
+        });
+        crudGroup.appendChild(loanBtn);
+
+        if (canEditHerbarium()) {
+          crudGroup.appendChild(el('button', {
+            type: 'button',
+            id: 'hb-d-edit-btn',
+            className: 'ds-btn ds-btn-secondary ds-btn-sm',
+            text: 'Sửa tiêu bản',
+            onClick: function (ev) { modals.editModal._open(spc, ev.currentTarget); }
+          }));
+          crudGroup.appendChild(el('button', {
+            type: 'button',
+            id: 'hb-d-delete-btn',
+            className: 'ds-btn ds-btn-secondary ds-btn-sm text-error',
+            text: 'Xóa / Lưu trữ',
+            onClick: function () {
+              if (!window.WIKI_STORE || typeof window.WIKI_STORE.deleteHerbarium !== 'function') return;
+              var r = window.WIKI_STORE.deleteHerbarium(spc.id);
+              if (r && r.ok) {
+                toast('Đã lưu trữ tiêu bản', (spc.catalogNumber || spc.id) + ' đã được chuyển vào kho lưu trữ.');
+                window.location.href = 'herbarium.html';
+              } else if (r && r.error) {
+                toast('Không thể lưu trữ', r.error, true);
+              }
+            }
+          }));
+        }
+        actionHost.appendChild(crudGroup);
+      }
 
       if (taxTrail) {
         clearNode(taxTrail);
-        spc.taxonomyPath.forEach(function (t, i) {
+        (spc.taxonomyPath || []).forEach(function (t, i) {
           if (i > 0) taxTrail.appendChild(el('span', { className: 'text-on-surface-muted', text: '›' }));
           taxTrail.appendChild(el('span', { className: 'ds-badge ds-badge--neutral', text: t }));
         });
       }
 
-      if (mainImg && spc.images.length) {
+      if (mainImg && spc.images && spc.images.length) {
         mainImg.src = spc.images[0].src;
         mainImg.alt = spc.images[0].label;
       }
       if (thumbsWrap) {
         clearNode(thumbsWrap);
-        spc.images.forEach(function (imgObj, idx) {
+        (spc.images || []).forEach(function (imgObj, idx) {
           var b = el('button', {
             type: 'button',
             className: 'px-3 py-2 rounded-lg border border-outline bg-surface text-label-sm hover:border-primary transition-colors',
@@ -2759,7 +3594,7 @@
       if (metaBody) {
         clearNode(metaBody);
         var rows = [
-          ['Mã tiêu bản (CatalogNumber)', missingOrValue(spc.id)],
+          ['Mã tiêu bản (CatalogNumber)', missingOrValue(spc.catalogNumber || spc.id)],
           ['Nhóm mẫu vật', missingOrValue(spc.group)],
           ['Nơi lưu giữ vật lý', missingOrValue(spc.storageLocation)],
           ['Người thu mẫu (RecordedBy)', missingOrValue(spc.collector)],
@@ -2778,7 +3613,7 @@
 
       if (refsList) {
         clearNode(refsList);
-        spc.references.forEach(function (rf) {
+        (spc.references || []).forEach(function (rf) {
           var url = safeHttpsUrl(rf.doi);
           refsList.appendChild(el('li', { className: 'p-3 rounded-lg border border-outline bg-surface flex flex-col gap-1' }, [
             el('strong', { className: 'font-body text-title-md text-on-surface', text: rf.title }),
@@ -2794,6 +3629,9 @@
     if (zoomOutBtn) zoomOutBtn.addEventListener('click', function () { zoomLevel = Math.max(1, zoomLevel - 0.25); applyZoom(); });
     if (zoomResetBtn) zoomResetBtn.addEventListener('click', function () { zoomLevel = 1; applyZoom(); });
     if (printBtn) printBtn.addEventListener('click', function () { window.print(); });
+    window.addEventListener('wiki:storechange', render);
+    window.addEventListener('wiki:rolechange', render);
+    window.addEventListener('wiki:role-change', render);
 
     render();
   }

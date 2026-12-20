@@ -329,7 +329,7 @@
     if (pageObj && !pageObj.isSystemBypass && !window.WIKI_MANIFEST.isPageAllowed(role, pageObj.code)) {
       document.documentElement.style.visibility = 'hidden';
       var mainEl = document.querySelector('main');
-      if (mainEl) mainEl.innerHTML = '';
+      if (mainEl) mainEl.replaceChildren();
       var target = href('pages/403.html') + '?page=' + encodeURIComponent(pageObj.code) + '&role=' + encodeURIComponent(role);
       window.location.replace(target);
       return true;
@@ -379,6 +379,51 @@
     return 'index.html';
   }
 
+  function domEl(tag, props, children) {
+    if (window.WIKI_DOM && typeof window.WIKI_DOM.el === 'function') {
+      return window.WIKI_DOM.el(tag, props, children);
+    }
+    var node = document.createElement(tag);
+    if (props && typeof props === 'object') {
+      Object.keys(props).forEach(function (k) {
+        var v = props[k];
+        if (v === undefined || v === null || v === false || k.toLowerCase().indexOf('html') !== -1) return;
+        if (k === 'className') node.className = String(v);
+        else if (k === 'textContent') node.textContent = String(v);
+        else if (k === 'value' || k === 'checked' || k === 'selected' || k === 'disabled' || k === 'hidden' || k === 'readOnly') {
+          node[k] = v;
+          if ((k === 'disabled' || k === 'hidden' || k === 'readOnly') && v === true) node.setAttribute(k.toLowerCase(), '');
+        } else if (k === 'dataset' && typeof v === 'object') {
+          Object.keys(v).forEach(function (dk) {
+            if (v[dk] !== undefined && v[dk] !== null) node.dataset[dk] = String(v[dk]);
+          });
+        } else if (k === 'style') {
+          if (typeof v === 'object') {
+            Object.keys(v).forEach(function (sk) { node.style[sk] = v[sk]; });
+          } else {
+            node.setAttribute('style', String(v));
+          }
+        } else if (k.indexOf('on') === 0 && typeof v === 'function') {
+          node.addEventListener(k.slice(2).toLowerCase(), v);
+        } else if (k === 'href' || k === 'src') {
+          node.setAttribute(k, sanitizeHref(v));
+        } else if (v === true) {
+          node.setAttribute(k, '');
+        } else {
+          node.setAttribute(k, String(v));
+        }
+      });
+    }
+    function append(ch) {
+      if (ch === undefined || ch === null || ch === false) return;
+      if (Array.isArray(ch)) ch.forEach(append);
+      else if (typeof ch === 'string' || typeof ch === 'number') node.appendChild(document.createTextNode(String(ch)));
+      else if (typeof ch === 'object' && typeof ch.nodeType === 'number') node.appendChild(ch);
+    }
+    append(children);
+    return node;
+  }
+
   function ensureSkipLinkAndMainLandmark() {
     var main = document.querySelector('main');
     if (!main) return;
@@ -413,14 +458,21 @@
     }
     var toast = document.createElement('div');
     toast.className = 'wiki-toast' + (isError ? ' is-error' : '');
-    toast.innerHTML =
-      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">' +
-      '<div><strong style="display:block;margin-bottom:2px">' + escapeHtml(title) + '</strong>' +
-      (msg ? '<span style="opacity:.85">' + escapeHtml(msg) + '</span>' : '') +
-      '</div>' +
-      '<button type="button" aria-label="Đóng" style="border:none;background:transparent;color:inherit;font-size:16px;cursor:pointer;line-height:1">×</button>' +
-      '</div>';
-    toast.querySelector('button').addEventListener('click', function () { toast.remove(); });
+    var closeBtn = domEl('button', {
+      type: 'button',
+      'aria-label': 'Đóng',
+      style: { border: 'none', background: 'transparent', color: 'inherit', fontSize: '16px', cursor: 'pointer', lineHeight: '1' }
+    }, '×');
+    closeBtn.addEventListener('click', function () { toast.remove(); });
+    toast.appendChild(
+      domEl('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px' } }, [
+        domEl('div', null, [
+          domEl('strong', { style: { display: 'block', marginBottom: '2px' } }, String(title || '')),
+          msg ? domEl('span', { style: { opacity: '.85' } }, String(msg)) : null
+        ]),
+        closeBtn
+      ])
+    );
     stack.appendChild(toast);
     setTimeout(function () { if (toast.parentNode) toast.remove(); }, 4200);
   }
@@ -520,14 +572,19 @@
     var nav = header.querySelector('nav[aria-label="Điều hướng chính"], nav[data-nav-dynamic], nav');
     if (nav && !nav.closest('[aria-label="Breadcrumb"]')) {
       nav.className = 'hidden lg:flex wiki-nav-dynamic';
-      var linksHtml = '';
+      var navLinkNodes = [];
       getTopNavItems(role).forEach(function (item) {
         var p = window.WIKI_MANIFEST.getPage(item.code);
         if (!p) return;
         var isCur = currentPage && currentPage.code === p.code;
-        linksHtml +=
-          '<a href="' + href(p.route) + '" class="wiki-nav-link" data-page-code="' + p.code + '"' +
-          (isCur ? ' aria-current="page"' : '') + '>' + escapeHtml(item.label) + '</a>';
+        navLinkNodes.push(
+          domEl('a', {
+            href: href(p.route),
+            className: 'wiki-nav-link',
+            dataset: { pageCode: p.code },
+            'aria-current': isCur ? 'page' : null
+          }, item.label)
+        );
       });
 
       // Dựng Mega Menu 5 Plane & 10 nhóm con; mặc định hiện mục cốt lõi (showInNav), tự mở rộng khi tìm kiếm
@@ -535,7 +592,7 @@
         ? window.WIKI_MANIFEST.MENU_DOMAINS
         : [{ id: 'user', label: '1. Người dùng', shortLabel: 'Người dùng', icon: 'person', groups: window.WIKI_MANIFEST.MENU_GROUPS }];
 
-      var domainsHtml = '';
+      var domainSectionNodes = [];
       var primaryNavCount = 0;
       var searchableCount = 0;
       var domainMetaList = [];
@@ -565,7 +622,7 @@
       });
 
       domains.forEach(function (dom) {
-        var domGroupsHtml = '';
+        var domGroupNodes = [];
         var domPrimaryCount = 0;
         var domSearchableCount = 0;
 
@@ -579,30 +636,62 @@
           primaryNavCount += primaryInGroup.length;
           searchableCount += allInGroup.length;
 
-          var itemsHtml = primaryInGroup.concat(extraInGroup).map(function (p) {
+          var itemNodes = primaryInGroup.concat(extraInGroup).map(function (p) {
             var isCur = currentPage && currentPage.code === p.code;
             var isExtra = !p.showInNav;
             var aliasInfo = redirectAliasMap[p.code] || { codes: [], routes: [], tokens: [] };
             var aliasCodesStr = aliasInfo.codes.join(' ');
             var searchMeta = dom.label + ' ' + groupName + ' ' + (p.description || '') + ' ' + (p.route || '') +
               (aliasInfo.tokens.length ? ' ' + aliasInfo.tokens.join(' ') : '');
-            return '<a href="' + href(p.route) + '" class="wiki-mega-item" data-page-code="' + p.code + '"' +
-              (aliasCodesStr ? ' data-alias-codes="' + escapeHtml(aliasCodesStr) + '"' : '') +
-              ' data-search-meta="' + escapeHtml(searchMeta) + '"' +
-              (isExtra ? ' data-extra="1" hidden' : '') +
-              (isCur ? ' aria-current="page"' : '') + '>' +
-              '<span>' + escapeHtml(p.title) + (isExtra ? ' <small style="opacity:.65">· Chuyên sâu</small>' : '') +
-              (aliasCodesStr ? '<small class="wiki-mega-alias-hint" hidden style="display:inline-block;margin-left:6px;opacity:.8;font-family:\'JetBrains Mono\',monospace;font-size:11px;color:var(--primary-strong)"></small>' : '') +
-              '</span>' +
-              '<span class="wiki-mega-code">' + p.code + '</span>' +
-              '</a>';
-          }).join('');
+            var labelSpanChildren = [p.title];
+            if (isExtra) {
+              labelSpanChildren.push(' ');
+              labelSpanChildren.push(domEl('small', { style: { opacity: '.65' } }, '· Chuyên sâu'));
+            }
+            if (aliasCodesStr) {
+              labelSpanChildren.push(domEl('small', {
+                className: 'wiki-mega-alias-hint',
+                hidden: true,
+                style: {
+                  display: 'inline-block',
+                  marginLeft: '6px',
+                  opacity: '.8',
+                  fontFamily: "'JetBrains Mono',monospace",
+                  fontSize: '11px',
+                  color: 'var(--primary-strong)'
+                }
+              }));
+            }
+            return domEl('a', {
+              href: href(p.route),
+              className: 'wiki-mega-item',
+              'data-page-code': p.code,
+              'data-alias-codes': aliasCodesStr || null,
+              'data-search-meta': searchMeta,
+              'data-extra': isExtra ? '1' : null,
+              hidden: isExtra ? true : false,
+              'aria-current': isCur ? 'page' : null
+            }, [
+              domEl('span', null, labelSpanChildren),
+              domEl('span', { className: 'wiki-mega-code' }, p.code)
+            ]);
+          });
 
-          domGroupsHtml +=
-            '<div class="wiki-mega-group" data-mega-domain="' + escapeHtml(dom.id) + '" data-primary-count="' + primaryInGroup.length + '"' + (primaryInGroup.length === 0 ? ' hidden' : '') + '>' +
-            '<div class="wiki-mega-group-title">' + escapeHtml(groupName) + ' (<span class="wiki-mega-grp-count">' + primaryInGroup.length + '</span>)</div>' +
-            itemsHtml +
-            '</div>';
+          domGroupNodes.push(
+            domEl('div', {
+              className: 'wiki-mega-group',
+              'data-mega-domain': dom.id,
+              'data-primary-count': String(primaryInGroup.length),
+              hidden: primaryInGroup.length === 0 ? true : false
+            }, [
+              domEl('div', { className: 'wiki-mega-group-title' }, [
+                groupName + ' (',
+                domEl('span', { className: 'wiki-mega-grp-count' }, String(primaryInGroup.length)),
+                ')'
+              ]),
+              itemNodes
+            ])
+          );
         });
 
         domainMetaList.push({
@@ -614,56 +703,95 @@
         });
 
         if (domSearchableCount > 0) {
-          domainsHtml +=
-            '<section class="wiki-mega-domain-section" data-mega-domain-section="' + escapeHtml(dom.id) + '" data-domain-primary="' + domPrimaryCount + '"' + (domPrimaryCount === 0 ? ' hidden' : '') + '>' +
-            '<div class="wiki-mega-domain-heading">' +
-            '<span class="material-symbols-outlined" style="font-size:16px" aria-hidden="true">' + escapeHtml(dom.icon || 'folder') + '</span>' +
-            '<span>' + escapeHtml(dom.label.toUpperCase()) + '</span>' +
-            '<span class="wiki-mega-code"><span class="wiki-mega-domain-count">' + domPrimaryCount + '</span> mục</span>' +
-            '</div>' +
-            '<div class="wiki-mega-grid">' + domGroupsHtml + '</div>' +
-            '</section>';
+          domainSectionNodes.push(
+            domEl('section', {
+              className: 'wiki-mega-domain-section',
+              'data-mega-domain-section': dom.id,
+              'data-domain-primary': String(domPrimaryCount),
+              hidden: domPrimaryCount === 0 ? true : false
+            }, [
+              domEl('div', { className: 'wiki-mega-domain-heading' }, [
+                domEl('span', { className: 'material-symbols-outlined', style: { fontSize: '16px' }, 'aria-hidden': 'true' }, dom.icon || 'folder'),
+                domEl('span', null, dom.label.toUpperCase()),
+                domEl('span', { className: 'wiki-mega-code' }, [
+                  domEl('span', { className: 'wiki-mega-domain-count' }, String(domPrimaryCount)),
+                  ' mục'
+                ])
+              ]),
+              domEl('div', { className: 'wiki-mega-grid' }, domGroupNodes)
+            ])
+          );
         }
       });
 
-      var domainTabsHtml =
-        '<div class="wiki-mega-domains" role="group" aria-label="Lọc theo phân hệ">' +
-        '<button type="button" class="wiki-role-btn is-primary" data-mega-domain-btn="all" aria-pressed="true">Tất cả (' + primaryNavCount + ')</button>' +
+      var domainTabsNode = domEl('div', {
+        className: 'wiki-mega-domains',
+        role: 'group',
+        'aria-label': 'Lọc theo phân hệ'
+      }, [
+        domEl('button', {
+          type: 'button',
+          className: 'wiki-role-btn is-primary',
+          'data-mega-domain-btn': 'all',
+          'aria-pressed': 'true'
+        }, 'Tất cả (' + primaryNavCount + ')'),
         domainMetaList.map(function (dm) {
-          if (!dm.searchableCount) return '';
-          return '<button type="button" class="wiki-role-btn" data-mega-domain-btn="' + escapeHtml(dm.id) + '" aria-pressed="false">' + escapeHtml(dm.label) + ' (' + dm.primaryCount + ')</button>';
-        }).join('') +
-        '</div>';
+          if (!dm.searchableCount) return null;
+          return domEl('button', {
+            type: 'button',
+            className: 'wiki-role-btn',
+            'data-mega-domain-btn': dm.id,
+            'aria-pressed': 'false'
+          }, dm.label + ' (' + dm.primaryCount + ')');
+        })
+      ]);
 
-      var megaHtml =
-        '<div class="wiki-mega-wrap">' +
-        '<button type="button" id="wiki-mega-trigger" class="wiki-mega-trigger" aria-expanded="false" aria-controls="wiki-mega-panel">' +
-        '<span>Danh mục</span>' +
-        '<span class="wiki-mega-code">' + primaryNavCount + ' mục</span>' +
-        '<span class="material-symbols-outlined" style="font-size:16px" aria-hidden="true">expand_more</span>' +
-        '</button>' +
-        '<div id="wiki-mega-panel" class="wiki-mega-panel" hidden role="region" aria-label="Menu điều hướng theo phân quyền">' +
-        '<div class="wiki-mega-head">' +
-        '<div>' +
-        '<strong style="font-size:15px">Danh mục 5 Plane · ' + escapeHtml(manifest.role.name) + '</strong>' +
-        '<div style="font-size:12px;opacity:.78">Đang hiện ' + primaryNavCount + ' mục cốt lõi · Gõ để tìm trong toàn bộ ' + searchableCount + ' trang</div>' +
-        '</div>' +
-        domainTabsHtml +
-        '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
-        '<input type="search" id="wiki-mega-filter" class="wiki-mega-filter" placeholder="Tìm trong ' + searchableCount + ' trang hoặc mã Pxx…" aria-label="Lọc nhanh danh mục trang">' +
-        '<a href="' + href('pages/discover.html') + '" class="wiki-role-btn">Khám phá</a>' +
-        '<a href="' + href('pages/atlas.html') + '" class="wiki-role-btn">Tất cả trang</a>' +
-        (window.WIKI_MANIFEST.isPageAllowed(role, 'P36')
-          ? '<a href="' + href('pages/rbac-matrix.html') + '" class="wiki-role-btn is-primary">Ma trận RBAC</a>'
-          : '') +
-        '</div>' +
-        '</div>' +
-        '<div id="wiki-mega-empty" role="status" hidden>Không tìm thấy trang phù hợp.</div>' +
-        '<div id="wiki-mega-grid" class="wiki-mega-domains-body">' + domainsHtml + '</div>' +
-        '</div>' +
-        '</div>';
+      var megaWrapNode = domEl('div', { className: 'wiki-mega-wrap' }, [
+        domEl('button', {
+          type: 'button',
+          id: 'wiki-mega-trigger',
+          className: 'wiki-mega-trigger',
+          'aria-expanded': 'false',
+          'aria-controls': 'wiki-mega-panel'
+        }, [
+          domEl('span', null, 'Danh mục'),
+          domEl('span', { className: 'wiki-mega-code' }, primaryNavCount + ' mục'),
+          domEl('span', { className: 'material-symbols-outlined', style: { fontSize: '16px' }, 'aria-hidden': 'true' }, 'expand_more')
+        ]),
+        domEl('div', {
+          id: 'wiki-mega-panel',
+          className: 'wiki-mega-panel',
+          hidden: true,
+          role: 'region',
+          'aria-label': 'Menu điều hướng theo phân quyền'
+        }, [
+          domEl('div', { className: 'wiki-mega-head' }, [
+            domEl('div', null, [
+              domEl('strong', { style: { fontSize: '15px' } }, 'Danh mục 5 Plane · ' + manifest.role.name),
+              domEl('div', { style: { fontSize: '12px', opacity: '.78' } }, 'Đang hiện ' + primaryNavCount + ' mục cốt lõi · Gõ để tìm trong toàn bộ ' + searchableCount + ' trang')
+            ]),
+            domainTabsNode,
+            domEl('div', { style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' } }, [
+              domEl('input', {
+                type: 'search',
+                id: 'wiki-mega-filter',
+                className: 'wiki-mega-filter',
+                placeholder: 'Tìm trong ' + searchableCount + ' trang hoặc mã Pxx…',
+                'aria-label': 'Lọc nhanh danh mục trang'
+              }),
+              domEl('a', { href: href('pages/discover.html'), className: 'wiki-role-btn' }, 'Khám phá'),
+              domEl('a', { href: href('pages/atlas.html'), className: 'wiki-role-btn' }, 'Tất cả trang'),
+              window.WIKI_MANIFEST.isPageAllowed(role, 'P36')
+                ? domEl('a', { href: href('pages/rbac-matrix.html'), className: 'wiki-role-btn is-primary' }, 'Ma trận RBAC')
+                : null
+            ])
+          ]),
+          domEl('div', { id: 'wiki-mega-empty', role: 'status', hidden: true }, 'Không tìm thấy trang phù hợp.'),
+          domEl('div', { id: 'wiki-mega-grid', className: 'wiki-mega-domains-body' }, domainSectionNodes)
+        ])
+      ]);
 
-      nav.innerHTML = linksHtml + megaHtml;
+      nav.replaceChildren.apply(nav, navLinkNodes.concat([megaWrapNode]));
 
       var trigger = document.getElementById('wiki-mega-trigger');
       var panel = document.getElementById('wiki-mega-panel');
@@ -796,9 +924,10 @@
         themeBtn.type = 'button';
         themeBtn.id = 'wiki-theme-btn';
         themeBtn.className = 'wiki-theme-btn';
-        themeBtn.innerHTML =
-          '<span class="material-symbols-outlined" style="font-size:18px" aria-hidden="true">dark_mode</span>' +
-          '<span class="wiki-theme-label hidden xl:inline">Tối</span>';
+        themeBtn.replaceChildren(
+          domEl('span', { className: 'material-symbols-outlined', style: { fontSize: '18px' }, 'aria-hidden': 'true' }, 'dark_mode'),
+          domEl('span', { className: 'wiki-theme-label hidden xl:inline' }, 'Tối')
+        );
         themeBtn.addEventListener('click', toggleTheme);
         rightWrap.insertBefore(themeBtn, rightWrap.firstChild);
         syncThemeButtons(document.documentElement.classList.contains('dark'));
@@ -975,22 +1104,37 @@
       ['observability', 'P4 AIOps'],
       ['control', 'P5 Điều khiển']
     ].map(function (c) {
-      return '<button type="button" class="omni-chip-btn' + (c[0] === 'all' ? ' is-active' : '') + '" data-cmd-plane="' + escapeHtml(c[0]) + '" aria-pressed="' + (c[0] === 'all') + '">' + escapeHtml(c[1]) + '</button>';
-    }).join('');
-    el.innerHTML =
-      '<div class="wiki-cmd-dialog" role="dialog" aria-modal="true" aria-label="Tìm kiếm nhanh trang và loài">' +
-      '<div class="wiki-cmd-head">' +
-      '<span class="material-symbols-outlined" style="font-size:20px;color:var(--primary-strong)" aria-hidden="true">search</span>' +
-      '<input id="wiki-cmd-input" aria-label="Tìm nhanh trang và loài" class="wiki-cmd-input" type="search" placeholder="Tìm trang hoặc tên loài (tiếng Việt / Latin)..." autocomplete="off">' +
-      '<kbd style="font-family:JetBrains Mono,monospace;font-size:11px;padding:2px 6px;border:1px solid var(--border);border-radius:6px">ESC</kbd>' +
-      '</div>' +
-      '<div class="omni-cmd-planes" role="group" aria-label="Lọc kết quả theo 5 Plane">' + planeChips + '</div>' +
-      '<div id="wiki-cmd-list" class="wiki-cmd-list"></div>' +
-      '<div class="wiki-cmd-foot">' +
-      '<span id="wiki-cmd-role-hint">Chỉ hiển thị trang hợp lệ theo vai trò hiện tại</span>' +
-      '<span>↑↓ Chọn · Enter Mở · Ctrl+K Đóng/Mở</span>' +
-      '</div>' +
-      '</div>';
+      return domEl('button', {
+        type: 'button',
+        className: 'omni-chip-btn' + (c[0] === 'all' ? ' is-active' : ''),
+        'data-cmd-plane': c[0],
+        'aria-pressed': String(c[0] === 'all')
+      }, c[1]);
+    });
+    el.appendChild(
+      domEl('div', { className: 'wiki-cmd-dialog', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Tìm kiếm nhanh trang và loài' }, [
+        domEl('div', { className: 'wiki-cmd-head' }, [
+          domEl('span', { className: 'material-symbols-outlined', style: { fontSize: '20px', color: 'var(--primary-strong)' }, 'aria-hidden': 'true' }, 'search'),
+          domEl('input', {
+            id: 'wiki-cmd-input',
+            'aria-label': 'Tìm nhanh trang và loài',
+            className: 'wiki-cmd-input',
+            type: 'search',
+            placeholder: 'Tìm trang hoặc tên loài (tiếng Việt / Latin)...',
+            autocomplete: 'off'
+          }),
+          domEl('kbd', {
+            style: { fontFamily: 'JetBrains Mono,monospace', fontSize: '11px', padding: '2px 6px', border: '1px solid var(--border)', borderRadius: '6px' }
+          }, 'ESC')
+        ]),
+        domEl('div', { className: 'omni-cmd-planes', role: 'group', 'aria-label': 'Lọc kết quả theo 5 Plane' }, planeChips),
+        domEl('div', { id: 'wiki-cmd-list', className: 'wiki-cmd-list' }),
+        domEl('div', { className: 'wiki-cmd-foot' }, [
+          domEl('span', { id: 'wiki-cmd-role-hint' }, 'Chỉ hiển thị trang hợp lệ theo vai trò hiện tại'),
+          domEl('span', null, '↑↓ Chọn · Enter Mở · Ctrl+K Đóng/Mở')
+        ])
+      ])
+    );
 
     document.body.appendChild(el);
 
@@ -1144,7 +1288,25 @@
     }).slice(0, 4) : [];
 
     cmdState.items = [];
-    var html = '';
+    var cmdNodes = [];
+
+    function pushCmdItem(url, titleChildren, subText, badgeText) {
+      var idx = cmdState.items.length;
+      cmdState.items.push({ url: url });
+      cmdNodes.push(
+        domEl('a', {
+          href: url,
+          className: 'wiki-cmd-item' + (idx === cmdState.activeIndex ? ' is-active' : ''),
+          'data-cmd-idx': String(idx)
+        }, [
+          domEl('div', null, [
+            domEl('div', { className: 'wiki-cmd-item-title' }, titleChildren),
+            domEl('div', { className: 'wiki-cmd-item-sub' }, subText)
+          ]),
+          domEl('span', { className: 'wiki-mega-code' }, badgeText)
+        ])
+      );
+    }
 
     if (matchedPages.length) {
       // Gom trang theo 5 Plane & 10 nhóm con để hiển thị tiền tố phân hệ rõ ràng trong Command Palette
@@ -1173,101 +1335,81 @@
         return oa - ob;
       });
       pageBuckets.forEach(function (bucket) {
-        html += '<div class="wiki-cmd-section">' + escapeHtml(bucket.title) + '</div>';
+        cmdNodes.push(domEl('div', { className: 'wiki-cmd-section' }, bucket.title));
         bucket.items.forEach(function (p) {
-          var idx = cmdState.items.length;
-          var url = sanitizeHref(href(p.route));
-          cmdState.items.push({ url: url });
-          html +=
-            '<a href="' + escapeHtml(url) + '" class="wiki-cmd-item' + (idx === cmdState.activeIndex ? ' is-active' : '') + '" data-cmd-idx="' + idx + '">' +
-            '<div><div class="wiki-cmd-item-title">' + escapeHtml(p.title) + '</div>' +
-            '<div class="wiki-cmd-item-sub">' + escapeHtml(p.description) + '</div></div>' +
-            '<span class="wiki-mega-code">' + escapeHtml(p.code) + '</span>' +
-            '</a>';
+          pushCmdItem(sanitizeHref(href(p.route)), p.title, p.description, p.code);
         });
       });
     }
 
     if (matchedSpecies.length) {
-      html += '<div class="wiki-cmd-section">Hồ sơ loài ĐBSCL</div>';
+      cmdNodes.push(domEl('div', { className: 'wiki-cmd-section' }, 'Hồ sơ loài ĐBSCL'));
       matchedSpecies.forEach(function (sp) {
-        var idx = cmdState.items.length;
-        var url = sanitizeHref(href('pages/species.html') + '?id=' + encodeURIComponent(sp.id));
-        cmdState.items.push({ url: url });
-        html +=
-          '<a href="' + escapeHtml(url) + '" class="wiki-cmd-item' + (idx === cmdState.activeIndex ? ' is-active' : '') + '" data-cmd-idx="' + idx + '">' +
-          '<div><div class="wiki-cmd-item-title">' + escapeHtml(sp.name) + ' <em style="font-weight:400;opacity:.75">(' + escapeHtml(sp.latin) + ')</em></div>' +
-          '<div class="wiki-cmd-item-sub">' + escapeHtml(sp.tag) + ' · ' + escapeHtml(sp.habitat) + '</div></div>' +
-          '<span class="wiki-mega-code">IUCN ' + escapeHtml(sp.iucn) + '</span>' +
-          '</a>';
+        pushCmdItem(
+          sanitizeHref(href('pages/species.html') + '?id=' + encodeURIComponent(sp.id)),
+          [sp.name + ' ', domEl('em', { style: { fontWeight: '400', opacity: '.75' } }, '(' + sp.latin + ')')],
+          sp.tag + ' · ' + sp.habitat,
+          'IUCN ' + sp.iucn
+        );
       });
     }
 
     if (matchedProvinces.length) {
-      html += '<div class="wiki-cmd-section">Địa phương ĐBSCL (Bản đồ phân bố)</div>';
+      cmdNodes.push(domEl('div', { className: 'wiki-cmd-section' }, 'Địa phương ĐBSCL (Bản đồ phân bố)'));
       matchedProvinces.forEach(function (pv) {
-        var idx = cmdState.items.length;
-        var url = sanitizeHref(href('pages/map.html') + '?province=' + encodeURIComponent(pv.name));
-        cmdState.items.push({ url: url });
-        html +=
-          '<a href="' + escapeHtml(url) + '" class="wiki-cmd-item' + (idx === cmdState.activeIndex ? ' is-active' : '') + '" data-cmd-idx="' + idx + '">' +
-          '<div><div class="wiki-cmd-item-title">' + escapeHtml(pv.name) + '</div>' +
-          '<div class="wiki-cmd-item-sub">' + escapeHtml(pv.ecosystem || 'Sinh thái ĐBSCL') + '</div></div>' +
-          '<span class="wiki-mega-code">' + escapeHtml(pv.stations || 0) + ' trạm</span>' +
-          '</a>';
+        pushCmdItem(
+          sanitizeHref(href('pages/map.html') + '?province=' + encodeURIComponent(pv.name)),
+          pv.name,
+          pv.ecosystem || 'Sinh thái ĐBSCL',
+          String(pv.stations || 0) + ' trạm'
+        );
       });
     }
 
     if (matchedEditorial.length) {
-      html += '<div class="wiki-cmd-section">Tạp chí Mekong & Tài liệu DOI</div>';
+      cmdNodes.push(domEl('div', { className: 'wiki-cmd-section' }, 'Tạp chí Mekong & Tài liệu DOI'));
       matchedEditorial.forEach(function (ed) {
-        var idx = cmdState.items.length;
-        var url = sanitizeHref(href('pages/article-detail.html') + '?id=' + encodeURIComponent(ed.id));
-        cmdState.items.push({ url: url });
-        html +=
-          '<a href="' + escapeHtml(url) + '" class="wiki-cmd-item' + (idx === cmdState.activeIndex ? ' is-active' : '') + '" data-cmd-idx="' + idx + '">' +
-          '<div><div class="wiki-cmd-item-title">' + escapeHtml(ed.title) + '</div>' +
-          '<div class="wiki-cmd-item-sub">' + escapeHtml(ed.authors) + (ed.doi ? ' · DOI ' + escapeHtml(ed.doi) : '') + '</div></div>' +
-          '<span class="wiki-mega-code">' + escapeHtml(ed.language) + '</span>' +
-          '</a>';
+        pushCmdItem(
+          sanitizeHref(href('pages/article-detail.html') + '?id=' + encodeURIComponent(ed.id)),
+          ed.title,
+          ed.authors + (ed.doi ? ' · DOI ' + ed.doi : ''),
+          ed.language
+        );
       });
     }
 
     if (matchedTables.length) {
-      html += '<div class="wiki-cmd-section">48 Bảng PostgreSQL 16 (Schema Explorer)</div>';
+      cmdNodes.push(domEl('div', { className: 'wiki-cmd-section' }, '48 Bảng PostgreSQL 16 (Schema Explorer)'));
       matchedTables.forEach(function (tb) {
-        var idx = cmdState.items.length;
-        var url = sanitizeHref(href('pages/schema-explorer.html') + '?table=' + encodeURIComponent(tb.name));
-        cmdState.items.push({ url: url });
-        html +=
-          '<a href="' + escapeHtml(url) + '" class="wiki-cmd-item' + (idx === cmdState.activeIndex ? ' is-active' : '') + '" data-cmd-idx="' + idx + '">' +
-          '<div><div class="wiki-cmd-item-title">' + escapeHtml(tb.name) + '</div>' +
-          '<div class="wiki-cmd-item-sub">' + escapeHtml(tb.group) + ' · ' + escapeHtml(tb.desc) + '</div></div>' +
-          '<span class="wiki-mega-code">' + tb.cols + ' cột</span>' +
-          '</a>';
+        pushCmdItem(
+          sanitizeHref(href('pages/schema-explorer.html') + '?table=' + encodeURIComponent(tb.name)),
+          tb.name,
+          tb.group + ' · ' + tb.desc,
+          tb.cols + ' cột'
+        );
       });
     }
 
     if (matchedBr.length) {
-      html += '<div class="wiki-cmd-section">30 Luật nghiệp vụ BR-01..BR-30</div>';
+      cmdNodes.push(domEl('div', { className: 'wiki-cmd-section' }, '30 Luật nghiệp vụ BR-01..BR-30'));
       matchedBr.forEach(function (br) {
-        var idx = cmdState.items.length;
-        var url = sanitizeHref(href('pages/br-compliance-lab.html') + '?br=' + encodeURIComponent(br.code));
-        cmdState.items.push({ url: url });
-        html +=
-          '<a href="' + escapeHtml(url) + '" class="wiki-cmd-item' + (idx === cmdState.activeIndex ? ' is-active' : '') + '" data-cmd-idx="' + idx + '">' +
-          '<div><div class="wiki-cmd-item-title">' + escapeHtml(br.code) + ' · ' + escapeHtml(br.title) + '</div>' +
-          '<div class="wiki-cmd-item-sub">' + escapeHtml(br.cat) + ' · ' + escapeHtml(br.summary) + '</div></div>' +
-          '<span class="wiki-mega-code">' + escapeHtml(br.testCase) + '</span>' +
-          '</a>';
+        pushCmdItem(
+          sanitizeHref(href('pages/br-compliance-lab.html') + '?br=' + encodeURIComponent(br.code)),
+          br.code + ' · ' + br.title,
+          br.cat + ' · ' + br.summary,
+          br.testCase
+        );
       });
     }
 
-    if (!html) {
-      html = '<div style="padding:24px;text-align:center;color:var(--muted)">Không tìm thấy trang được phép hoặc loài khớp với “' + escapeHtml(rawQuery) + '”.</div>';
+    if (!cmdNodes.length) {
+      cmdNodes.push(
+        domEl('div', { style: { padding: '24px', textAlign: 'center', color: 'var(--muted)' } },
+          'Không tìm thấy trang được phép hoặc loài khớp với “' + rawQuery + '”.')
+      );
     }
 
-    listEl.innerHTML = html;
+    listEl.replaceChildren.apply(listEl, cmdNodes);
   }
 
   function highlightCommandItem() {
@@ -1483,16 +1625,19 @@
     }
     var canOpenRbac = window.WIKI_MANIFEST.isPageAllowed(role, 'P36');
 
-    var storeSummary = '';
+    var storeSummaryNode = null;
     if (window.WIKI_STORE && typeof window.WIKI_STORE.getState === 'function') {
       var st = window.WIKI_STORE.getState();
       var pendingCount = (st.observations || []).filter(function (o) { return o.status === 'ChoDuyet1' || o.status === 'ChoDuyet2'; }).length;
-      storeSummary = '<div><strong>Kho dữ liệu:</strong> ' + (st.watchlist ? st.watchlist.length : 0) + ' theo dõi · ' + pendingCount + ' chờ duyệt 4 mắt · ' + (st.achievements ? st.achievements.points : 0) + 'đ</div>';
+      storeSummaryNode = domEl('div', null, [
+        domEl('strong', null, 'Kho dữ liệu:'),
+        ' ' + (st.watchlist ? st.watchlist.length : 0) + ' theo dõi · ' + pendingCount + ' chờ duyệt 4 mắt · ' + (st.achievements ? st.achievements.points : 0) + 'đ'
+      ]);
     }
 
     // Dựng dropdown vai trò: ưu tiên gom <optgroup> USER / SYSTEM từ ROLE_CATALOG, fallback mượt về 5 bậc chuẩn
-    var selectOptionsHtml = '';
-    var quickTiersHtml = '';
+    var selectChildren = [];
+    var quickTiersNode = null;
     if (hasCatalog) {
       var userRolesList = [];
       var systemRolesList = [];
@@ -1501,77 +1646,99 @@
         if (resolveRoleActorType(item) === 'SYSTEM') systemRolesList.push(item);
         else userRolesList.push(item);
       });
-      var renderCatalogOpt = function (item) {
+      var renderCatalogOptNode = function (item) {
         var labelText = (item.name || item.label || item.id) + (item.group ? ' · ' + item.group : '');
-        return '<option value="' + escapeHtml(item.id) + '"' + (item.id === selectedPersonaId ? ' selected' : '') + '>' + escapeHtml(labelText) + '</option>';
+        return domEl('option', {
+          value: item.id,
+          selected: item.id === selectedPersonaId
+        }, labelText);
       };
-      selectOptionsHtml =
-        '<optgroup label="USER · Con người (' + userRolesList.length + ')">' +
-        userRolesList.map(renderCatalogOpt).join('') +
-        '</optgroup>' +
-        '<optgroup label="SYSTEM · Máy / Hệ thống (' + systemRolesList.length + ')">' +
-        systemRolesList.map(renderCatalogOpt).join('') +
-        '</optgroup>';
+      selectChildren = [
+        domEl('optgroup', { label: 'USER · Con người (' + userRolesList.length + ')' }, userRolesList.map(renderCatalogOptNode)),
+        domEl('optgroup', { label: 'SYSTEM · Máy / Hệ thống (' + systemRolesList.length + ')' }, systemRolesList.map(renderCatalogOptNode))
+      ];
 
-      quickTiersHtml =
-        '<div class="wiki-role-actions" role="group" aria-label="Chọn nhanh 5 bậc quyền chuẩn">' +
-        window.WIKI_ROLES.ROLES.map(function (r) {
-          var isCurTier = r.id === role;
-          return '<button type="button" data-quick-tier="' + escapeHtml(r.id) + '" class="wiki-role-btn' + (isCurTier ? ' is-primary' : '') + '" aria-pressed="' + String(isCurTier) + '">' + escapeHtml(r.shortLabel || r.label) + '</button>';
-        }).join('') +
-        '</div>';
+      quickTiersNode = domEl('div', {
+        className: 'wiki-role-actions',
+        role: 'group',
+        'aria-label': 'Chọn nhanh 5 bậc quyền chuẩn'
+      }, window.WIKI_ROLES.ROLES.map(function (r) {
+        var isCurTier = r.id === role;
+        return domEl('button', {
+          type: 'button',
+          'data-quick-tier': r.id,
+          className: 'wiki-role-btn' + (isCurTier ? ' is-primary' : ''),
+          'aria-pressed': String(isCurTier)
+        }, r.shortLabel || r.label);
+      }));
     } else {
-      selectOptionsHtml = window.WIKI_ROLES.ROLES.map(function (r) {
-        return '<option value="' + escapeHtml(r.id) + '"' + (r.id === role ? ' selected' : '') + '>' + escapeHtml(r.label) + '</option>';
-      }).join('');
+      selectChildren = window.WIKI_ROLES.ROLES.map(function (r) {
+        return domEl('option', { value: r.id, selected: r.id === role }, r.label);
+      });
     }
 
-    var summaryPrefix = hasCatalog
-      ? '<span class="wiki-mega-code" style="color:var(--primary-strong)">[' + escapeHtml(actorTag) + ']</span> '
-      : 'Vai trò: ';
+    var summaryLabelChildren = hasCatalog
+      ? [
+          domEl('span', { className: 'wiki-mega-code', style: { color: 'var(--primary-strong)' } }, '[' + actorTag + ']'),
+          ' ',
+          domEl('strong', { style: { color: 'var(--primary-strong)' } }, summaryName)
+        ]
+      : [
+          'Vai trò: ',
+          domEl('strong', { style: { color: 'var(--primary-strong)' } }, summaryName)
+        ];
+
     var roleNoteText = hasCatalog
       ? 'Đang xem: [' + actorTag + '] ' + summaryName + ' · Bậc ' + manifest.role.name
       : 'Đang xem: ' + manifest.role.name;
 
-    dock.innerHTML =
-      '<details' + (wasOpen ? ' open' : '') + '>' +
-      '<summary aria-label="Chuyển vai trò và tùy chỉnh hiển thị">' +
-      '<span style="display:flex;align-items:center;gap:6px;min-width:0">' +
-      '<span class="ds-workflow-dot" aria-hidden="true"></span>' +
-      '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + summaryPrefix + '<strong style="color:var(--primary-strong)">' + escapeHtml(summaryName) + '</strong></span>' +
-      '</span>' +
-      '<span class="wiki-mega-code">' + manifest.stats.allowedCount + '/' + manifest.stats.totalCount + '</span>' +
-      '</summary>' +
-      '<div class="wiki-role-dock-body">' +
-      quickTiersHtml +
-      '<label for="role-switcher" style="font-size:12px;color:var(--muted)">' + (hasCatalog ? 'Chuyển vai trò chi tiết (USER / SYSTEM)' : 'Chuyển vai trò kiểm thử RBAC + ABAC') + '</label>' +
-      '<select id="role-switcher" class="wiki-role-select">' +
-      selectOptionsHtml +
-      '</select>' +
-      '<div class="wiki-role-meta">' +
-      '<div><strong>Hồ sơ:</strong> ' + escapeHtml(manifest.userProfile.fullName) + '</div>' +
-      '<div><strong>Phạm vi vùng:</strong> ' + escapeHtml(manifest.userProfile.regionScope) + '</div>' +
-      '<div><strong>Tọa độ:</strong> ' + escapeHtml(manifest.userProfile.coordPolicy) + '</div>' +
-      storeSummary +
-      '</div>' +
-      '<p id="role-note" style="margin:0;font-size:11.5px;color:var(--muted)">' + escapeHtml(roleNoteText) + '</p>' +
-      '<div class="wiki-dock-tpl-wrap">' +
-      '<span style="font-size:11.5px;color:var(--muted);font-weight:600">Đổi nhanh 6 giao diện UI-UX</span>' +
-      '<select id="wiki-dock-tpl-select" class="wiki-role-select" aria-label="Chọn giao diện UI-UX">' +
-      buildTemplateSelectOptions() +
-      '</select>' +
-      '</div>' +
-      '<div class="wiki-role-actions">' +
-      '<button type="button" id="wiki-dock-theme-btn" class="wiki-role-btn">' + (isDark ? 'Giao diện Sáng' : 'Giao diện Tối') + '</button>' +
-      '<button type="button" id="wiki-dock-density-btn" class="wiki-role-btn">' + (document.documentElement.dataset.uiDensity === 'compact' ? 'Mật độ: Gọn' : 'Mật độ: Thoáng') + '</button>' +
-      '<button type="button" id="wiki-dock-cmd-btn" class="wiki-role-btn">Tìm Ctrl+K</button>' +
-      '<a href="' + href('template-gallery.html') + '" class="wiki-role-btn">So sánh 6 mẫu</a>' +
-      '<a href="' + href('pages/atlas.html') + '" class="wiki-role-btn">Sơ đồ Atlas</a>' +
-      (canOpenRbac ? '<a href="' + href('pages/rbac-matrix.html') + '" class="wiki-role-btn is-primary">Ma trận RBAC</a>' : '') +
-      '<button type="button" id="wiki-dock-reset-btn" class="wiki-role-btn" title="Khôi phục bảng phân quyền và dữ liệu mẫu">Đặt lại dữ liệu mẫu</button>' +
-      '</div>' +
-      '</div>' +
-      '</details>';
+    var dockDetailsEl = domEl('details', { open: wasOpen }, [
+      domEl('summary', { 'aria-label': 'Chuyển vai trò và tùy chỉnh hiển thị' }, [
+        domEl('span', { style: { display: 'flex', alignItems: 'center', gap: '6px', minWidth: '0' } }, [
+          domEl('span', { className: 'ds-workflow-dot', 'aria-hidden': 'true' }),
+          domEl('span', { style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, summaryLabelChildren)
+        ]),
+        domEl('span', { className: 'wiki-mega-code' }, manifest.stats.allowedCount + '/' + manifest.stats.totalCount)
+      ]),
+      domEl('div', { className: 'wiki-role-dock-body' }, [
+        quickTiersNode,
+        domEl('label', { for: 'role-switcher', style: { fontSize: '12px', color: 'var(--muted)' } },
+          hasCatalog ? 'Chuyển vai trò chi tiết (USER / SYSTEM)' : 'Chuyển vai trò kiểm thử RBAC + ABAC'),
+        domEl('select', { id: 'role-switcher', className: 'wiki-role-select' }, selectChildren),
+        domEl('div', { className: 'wiki-role-meta' }, [
+          domEl('div', null, [domEl('strong', null, 'Hồ sơ:'), ' ' + manifest.userProfile.fullName]),
+          domEl('div', null, [domEl('strong', null, 'Phạm vi vùng:'), ' ' + manifest.userProfile.regionScope]),
+          domEl('div', null, [domEl('strong', null, 'Tọa độ:'), ' ' + manifest.userProfile.coordPolicy]),
+          storeSummaryNode
+        ]),
+        domEl('p', { id: 'role-note', style: { margin: '0', fontSize: '11.5px', color: 'var(--muted)' } }, roleNoteText),
+        domEl('div', { className: 'wiki-dock-tpl-wrap' }, [
+          domEl('span', { style: { fontSize: '11.5px', color: 'var(--muted)', fontWeight: '600' } }, 'Đổi nhanh 6 giao diện UI-UX'),
+          domEl('select', {
+            id: 'wiki-dock-tpl-select',
+            className: 'wiki-role-select',
+            'aria-label': 'Chọn giao diện UI-UX'
+          }, buildTemplateOptionNodes())
+        ]),
+        domEl('div', { className: 'wiki-role-actions' }, [
+          domEl('button', { type: 'button', id: 'wiki-dock-theme-btn', className: 'wiki-role-btn' }, isDark ? 'Giao diện Sáng' : 'Giao diện Tối'),
+          domEl('button', { type: 'button', id: 'wiki-dock-density-btn', className: 'wiki-role-btn' },
+            document.documentElement.dataset.uiDensity === 'compact' ? 'Mật độ: Gọn' : 'Mật độ: Thoáng'),
+          domEl('button', { type: 'button', id: 'wiki-dock-cmd-btn', className: 'wiki-role-btn' }, 'Tìm Ctrl+K'),
+          domEl('a', { href: href('template-gallery.html'), className: 'wiki-role-btn' }, 'So sánh 6 mẫu'),
+          domEl('a', { href: href('pages/atlas.html'), className: 'wiki-role-btn' }, 'Sơ đồ Atlas'),
+          canOpenRbac ? domEl('a', { href: href('pages/rbac-matrix.html'), className: 'wiki-role-btn is-primary' }, 'Ma trận RBAC') : null,
+          domEl('button', {
+            type: 'button',
+            id: 'wiki-dock-reset-btn',
+            className: 'wiki-role-btn',
+            title: 'Khôi phục bảng phân quyền và dữ liệu mẫu'
+          }, 'Đặt lại dữ liệu mẫu')
+        ])
+      ])
+    ]);
+
+    dock.replaceChildren(dockDetailsEl);
 
     var sel = document.getElementById('role-switcher');
     if (sel) {
@@ -1902,8 +2069,8 @@
       img.alt = sp.name;
       img.loading = 'eager';
       media.appendChild(img);
-    } else if (window.WIKI_ART && typeof window.WIKI_ART.speciesSVG === 'function') {
-      media.innerHTML = window.WIKI_ART.speciesSVG(sp);
+    } else if (window.WIKI_ART && typeof window.WIKI_ART.speciesSVGNode === 'function') {
+      media.replaceChildren(window.WIKI_ART.speciesSVGNode(sp));
     } else {
       media.textContent = sp.name;
     }
@@ -2034,11 +2201,11 @@
     return DEFAULT_TEMPLATE_SLUG;
   }
 
-  function buildTemplateSelectOptions() {
+  function buildTemplateOptionNodes() {
     var cur = getCurrentTemplate();
     return WIKI_TEMPLATES.map(function (t) {
-      return '<option value="' + escapeHtml(t.slug) + '"' + (t.slug === cur ? ' selected' : '') + '>' + escapeHtml(t.name) + '</option>';
-    }).join('');
+      return domEl('option', { value: t.slug, selected: t.slug === cur }, t.name);
+    });
   }
 
   // Dựng cấu trúc Shell & điều hướng khác biệt hoàn toàn cho từng Template (DOM API an toàn XSS, idempotent)

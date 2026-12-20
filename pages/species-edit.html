@@ -174,46 +174,236 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     <div class="max-w-[1360px] mx-auto px-4 sm:px-xl py-lg grid grid-cols-1 lg:grid-cols-12 gap-lg items-start">
 
-      <!-- Left 8 cols: Structured Editor -->
-      <div class="lg:col-span-8 min-w-0 bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-md soft-card">
-        <div class="flex flex-wrap items-center justify-between gap-sm border-b border-outline pb-sm">
-          <h2 class="font-headline text-headline-md text-on-surface">Trường dữ liệu Hồ sơ</h2>
-          <div class="flex items-center gap-sm">
-            <select id="ed-species-select" aria-label="Chọn loài cần chỉnh sửa" class="px-sm py-xs min-h-9 rounded border border-outline bg-surface text-on-surface font-body text-label-sm focus:border-primary focus:outline-none">
-              <option value="ray-nau">Rầy nâu (Nilaparvata lugens)</option>
+      <!-- Left 8 cols: 4-Tab Workbench Editor -->
+      <div class="lg:col-span-8 min-w-0 flex flex-col gap-md">
+        <nav aria-label="Phân hệ biên tập khoa học" class="bg-surface-card border border-outline rounded-lg p-sm flex flex-wrap gap-xs soft-card" role="tablist">
+          <button type="button" role="tab" aria-selected="true" data-edit-tab="species" class="ed-tab-btn px-md py-xs min-h-10 rounded bg-primary text-on-primary font-body text-label-lg transition-colors">1. Loài (Côn trùng / ĐV)</button>
+          <button type="button" role="tab" aria-selected="false" data-edit-tab="plant" class="ed-tab-btn px-md py-xs min-h-10 rounded bg-surface border border-outline text-on-surface-muted hover:border-primary font-body text-label-lg transition-colors">2. Cây trồng &amp; Thực vật</button>
+          <button type="button" role="tab" aria-selected="false" data-edit-tab="disease" class="ed-tab-btn px-md py-xs min-h-10 rounded bg-surface border border-outline text-on-surface-muted hover:border-primary font-body text-label-lg transition-colors">3. Bệnh lý &amp; IPM</button>
+          <button type="button" role="tab" aria-selected="false" data-edit-tab="taxon" class="ed-tab-btn px-md py-xs min-h-10 rounded bg-surface border border-outline text-on-surface-muted hover:border-primary font-body text-label-lg transition-colors">4. Cây Taxon &amp; Đồng danh</button>
+        </nav>
+
+        <!-- Tab 1: Loài (species) -->
+        <section id="tab-species" class="ed-tab-panel bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-md soft-card">
+          <div class="flex flex-wrap items-center justify-between gap-sm border-b border-outline pb-sm">
+            <h2 class="font-headline text-headline-md text-on-surface">Trường dữ liệu Hồ sơ Loài</h2>
+            <div class="flex flex-wrap items-center gap-sm">
+              <select id="ed-species-select" aria-label="Chọn loài cần chỉnh sửa" class="px-sm py-xs min-h-9 rounded border border-outline bg-surface text-on-surface font-body text-label-sm focus:border-primary focus:outline-none">
+                <option value="new">+ Tạo hồ sơ loài mới</option>
+                <option value="ray-nau">Rầy nâu (Nilaparvata lugens)</option>
+              </select>
+              <span id="ed-version-badge" class="font-mono text-mono-sm text-primary-strong bg-primary/10 px-sm py-xs rounded">v3.4 → v3.5</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+            <div class="flex flex-col gap-xs">
+              <label for="ed-vn" class="font-body text-label-sm font-medium text-on-surface">Tên tiếng Việt chuẩn</label>
+              <input id="ed-vn" type="text" value="Rầy nâu" class="px-md py-xs min-h-10 rounded border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            </div>
+            <div class="flex flex-col gap-xs">
+              <label for="ed-sci" class="font-body text-label-sm font-medium text-on-surface">Tên khoa học &amp; Tác giả</label>
+              <input id="ed-sci" type="text" value="Nilaparvata lugens (Stål, 1854)" class="px-md py-xs min-h-10 rounded border border-outline bg-surface text-on-surface font-headline italic text-body-md focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-md">
+            <div class="flex flex-col gap-xs">
+              <label for="ed-group" class="font-body text-label-sm font-medium text-on-surface">Nhóm sinh vật</label>
+              <select id="ed-group" class="px-md py-xs min-h-10 rounded border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none">
+                <option value="insect">Côn trùng</option>
+                <option value="animal">Động vật / Thiên địch</option>
+                <option value="plant">Thực vật</option>
+                <option value="disease">Bệnh lý</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-xs">
+              <label for="ed-iucn" class="font-body text-label-sm font-medium text-on-surface">Phân hạng IUCN</label>
+              <select id="ed-iucn" class="px-md py-xs min-h-10 rounded border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none">
+                <option value="LC">LC (Ít quan tâm)</option>
+                <option value="NT">NT (Sắp bị đe dọa)</option>
+                <option value="VU">VU (Sẽ nguy cấp — 5×5 km)</option>
+                <option value="EN">EN (Nguy cấp — 5×5 km)</option>
+                <option value="CR">CR (Rất nguy cấp — 5×5 km)</option>
+                <option value="NE">NE (Chưa đánh giá)</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-xs">
+              <label for="ed-order" class="font-body text-label-sm font-medium text-on-surface">Bộ › Họ (Taxon)</label>
+              <input id="ed-order" type="text" value="Hemiptera › Delphacidae" class="px-md py-xs min-h-10 rounded border border-outline bg-surface text-on-surface font-mono text-mono-sm focus:border-primary focus:outline-none">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+            <div class="flex flex-col gap-xs">
+              <label for="ed-provinces" class="font-body text-label-sm font-medium text-on-surface">Tỉnh phân bố (ngăn cách dấu phẩy)</label>
+              <input id="ed-provinces" type="text" value="An Giang, Đồng Tháp, Cần Thơ" class="px-md py-xs min-h-10 rounded border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none">
+            </div>
+            <div class="flex flex-col gap-xs">
+              <label for="ed-seasons" class="font-body text-label-sm font-medium text-on-surface">Mùa vụ xuất hiện</label>
+              <input id="ed-seasons" type="text" value="Đông Xuân, Hè Thu" class="px-md py-xs min-h-10 rounded border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none">
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <label for="ed-morph" class="font-body text-label-sm font-medium text-on-surface">Mô tả hình thái học &amp; Khóa phân biệt</label>
+            <textarea id="ed-morph" rows="4" class="p-md rounded border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">Trưởng thành có hai dạng cánh dài (di cư) và cánh ngắn (sinh sản tại chỗ). Thân màu nâu sẫm đồng nhất, đốt bàn chân sau có 1–3 gai nhỏ đặc trưng.</textarea>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <label for="ed-eco" class="font-body text-label-sm font-medium text-on-surface">Sinh thái học &amp; Ngưỡng quản lý IPM</label>
+            <textarea id="ed-eco" rows="3" class="p-md rounded border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">Bùng phát khi gieo sạ dày, bón thừa đạm, phun thuốc sớm diệt thiên địch.</textarea>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <label for="ed-reason" class="font-body text-label-sm font-medium text-on-surface">Lý do cập nhật &amp; Nguồn trích dẫn DOI</label>
+            <input id="ed-reason" type="text" value="Bổ sung ngưỡng mật độ thiên địch nhện sói theo Quy trình IPM 2025 (DOI: 10.5281/dbscl.2025.ipm01)" class="px-md py-xs min-h-10 rounded border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          </div>
+        </section>
+
+        <!-- Tab 2: Cây trồng & Thực vật (plant) -->
+        <section id="tab-plant" hidden class="ed-tab-panel bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-md soft-card">
+          <div class="flex flex-wrap items-center justify-between gap-sm border-b border-outline pb-sm">
+            <h2 class="font-headline text-headline-md text-on-surface">Biên tập Cây trồng &amp; Thực vật ĐBSCL</h2>
+            <select id="pl-select" aria-label="Chọn cây trồng cần sửa" class="px-sm py-xs min-h-9 rounded border border-outline bg-surface text-on-surface font-body text-label-sm focus:border-primary focus:outline-none">
+              <option value="new">+ Tạo hồ sơ cây trồng mới</option>
             </select>
-            <span class="font-mono text-mono-sm text-primary-strong bg-primary/10 px-sm py-xs rounded">v3.4 → v3.5</span>
           </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+            <div class="flex flex-col gap-xs">
+              <label for="pl-vn" class="font-body text-label-sm font-medium text-on-surface">Tên cây trồng / Thực vật</label>
+              <input id="pl-vn" type="text" placeholder="VD: Lúa OM5451, Đước đôi..." class="px-md py-xs min-h-10 rounded border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none">
+            </div>
+            <div class="flex flex-col gap-xs">
+              <label for="pl-sci" class="font-body text-label-sm font-medium text-on-surface">Tên khoa học</label>
+              <input id="pl-sci" type="text" placeholder="VD: Oryza sativa L." class="px-md py-xs min-h-10 rounded border border-outline bg-surface text-on-surface font-headline italic text-body-md focus:border-primary focus:outline-none">
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+            <div class="flex flex-col gap-xs">
+              <label for="pl-provinces" class="font-body text-label-sm font-medium text-on-surface">Vùng trồng / Sinh cảnh (tỉnh ĐBSCL)</label>
+              <input id="pl-provinces" type="text" value="Cần Thơ, An Giang, Đồng Tháp" class="px-md py-xs min-h-10 rounded border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none">
+            </div>
+            <div class="flex flex-col gap-xs">
+              <label for="pl-seasons" class="font-body text-label-sm font-medium text-on-surface">Mùa vụ / Sinh trưởng</label>
+              <input id="pl-seasons" type="text" value="Đông Xuân, Hè Thu" class="px-md py-xs min-h-10 rounded border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none">
+            </div>
+          </div>
           <div class="flex flex-col gap-xs">
-            <label for="ed-vn" class="font-body text-label-sm font-medium text-on-surface">Tên tiếng Việt chuẩn</label>
-            <input id="ed-vn" type="text" value="Rầy nâu" class="px-md py-xs min-h-10 rounded border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <label for="pl-morph" class="font-body text-label-sm font-medium text-on-surface">Đặc điểm thực vật học &amp; Chỉ tiêu nông học</label>
+            <textarea id="pl-morph" rows="3" placeholder="Thời gian sinh trưởng, chiều cao cây, khả năng chịu phèn mặn..." class="p-md rounded border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none"></textarea>
           </div>
           <div class="flex flex-col gap-xs">
-            <label for="ed-sci" class="font-body text-label-sm font-medium text-on-surface">Tên khoa học &amp; Tác giả</label>
-            <input id="ed-sci" type="text" value="Nilaparvata lugens (Stål, 1854)" class="px-md py-xs min-h-10 rounded border border-outline bg-surface text-on-surface font-headline italic text-body-md focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <label for="pl-eco" class="font-body text-label-sm font-medium text-on-surface">Sâu bệnh ký sinh &amp; Thiên địch liên kết</label>
+            <textarea id="pl-eco" rows="2" placeholder="Các loài sâu hại chính và biện pháp canh tác bền vững..." class="p-md rounded border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none"></textarea>
           </div>
-        </div>
+          <div class="flex flex-col gap-xs">
+            <label for="pl-reason" class="font-body text-label-sm font-medium text-on-surface">Tài liệu tham chiếu / DOI</label>
+            <input id="pl-reason" type="text" placeholder="DOI hoặc tên đề tài viện nghiên cứu..." class="px-md py-xs min-h-10 rounded border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none">
+          </div>
+          <div class="flex flex-wrap gap-sm pt-xs">
+            <button id="pl-draft-btn" type="button" class="px-md py-xs min-h-10 rounded bg-surface border border-outline hover:border-primary font-body text-label-lg text-on-surface">Lưu nháp Cây trồng</button>
+            <button id="pl-save-btn" type="button" data-rbac-func="F_EDIT_SPECIES" class="px-lg py-xs min-h-10 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg">Gửi duyệt Cây trồng (4 mắt)</button>
+          </div>
+        </section>
 
-        <div class="flex flex-col gap-xs">
-          <label for="ed-morph" class="font-body text-label-sm font-medium text-on-surface">Mô tả hình thái học &amp; Khóa phân biệt</label>
-          <textarea id="ed-morph" rows="4" class="p-md rounded border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">Trưởng thành có hai dạng cánh dài (di cư) và cánh ngắn (sinh sản tại chỗ). Thân màu nâu sẫm đồng nhất, đốt bàn chân sau có 1–3 gai nhỏ đặc trưng.</textarea>
-        </div>
+        <!-- Tab 3: Bệnh lý & Khuyến cáo IPM (disease) -->
+        <section id="tab-disease" hidden class="ed-tab-panel bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-md soft-card">
+          <div class="flex flex-wrap items-center justify-between gap-sm border-b border-outline pb-sm">
+            <h2 class="font-headline text-headline-md text-on-surface">Biên tập Bệnh lý &amp; Phác đồ IPM</h2>
+            <select id="ds-select" aria-label="Chọn bệnh lý cần sửa" class="px-sm py-xs min-h-9 rounded border border-outline bg-surface text-on-surface font-body text-label-sm focus:border-primary focus:outline-none">
+              <option value="new">+ Tạo hồ sơ bệnh lý mới</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+            <div class="flex flex-col gap-xs">
+              <label for="ds-vn" class="font-body text-label-sm font-medium text-on-surface">Tên bệnh hại</label>
+              <input id="ds-vn" type="text" placeholder="VD: Đạo ôn lá lúa, Vàng lá Greening..." class="px-md py-xs min-h-10 rounded border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none">
+            </div>
+            <div class="flex flex-col gap-xs">
+              <label for="ds-sci" class="font-body text-label-sm font-medium text-on-surface">Tác nhân gây bệnh (Khoa học)</label>
+              <input id="ds-sci" type="text" placeholder="VD: Pyricularia oryzae" class="px-md py-xs min-h-10 rounded border border-outline bg-surface text-on-surface font-headline italic text-body-md focus:border-primary focus:outline-none">
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+            <div class="flex flex-col gap-xs">
+              <label for="ds-host" class="font-body text-label-sm font-medium text-on-surface">Cây ký chủ &amp; Véc-tơ truyền bệnh</label>
+              <input id="ds-host" type="text" placeholder="VD: Lúa / Rầy chổng cánh" class="px-md py-xs min-h-10 rounded border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none">
+            </div>
+            <div class="flex flex-col gap-xs">
+              <label for="ds-threshold" class="font-body text-label-sm font-medium text-on-surface">Ngưỡng cảnh báo dịch hại (EIL)</label>
+              <input id="ds-threshold" type="text" placeholder="VD: 5% lá bị bệnh hoặc >20 con/m²" class="px-md py-xs min-h-10 rounded border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none">
+            </div>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <label for="ds-morph" class="font-body text-label-sm font-medium text-on-surface">Triệu chứng chẩn đoán thực địa</label>
+            <textarea id="ds-morph" rows="3" placeholder="Vết bệnh hình thoi, cháy bìa lá, vàng gân..." class="p-md rounded border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none"></textarea>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <label for="ds-eco" class="font-body text-label-sm font-medium text-on-surface">Khuyến cáo phòng trừ IPM 4 bước</label>
+            <textarea id="ds-eco" rows="3" placeholder="Giống kháng, quản lý nước phân đạm, chế phẩm sinh học..." class="p-md rounded border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none"></textarea>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <label for="ds-reason" class="font-body text-label-sm font-medium text-on-surface">Nguồn quy trình / DOI</label>
+            <input id="ds-reason" type="text" placeholder="Quy trình Cục BVTV hoặc DOI..." class="px-md py-xs min-h-10 rounded border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none">
+          </div>
+          <div class="flex flex-wrap gap-sm pt-xs">
+            <button id="ds-draft-btn" type="button" class="px-md py-xs min-h-10 rounded bg-surface border border-outline hover:border-primary font-body text-label-lg text-on-surface">Lưu nháp Bệnh lý</button>
+            <button id="ds-save-btn" type="button" data-rbac-func="F_EDIT_SPECIES" class="px-lg py-xs min-h-10 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg">Gửi duyệt Bệnh lý (4 mắt)</button>
+          </div>
+        </section>
 
-        <div class="flex flex-col gap-xs">
-          <label for="ed-eco" class="font-body text-label-sm font-medium text-on-surface">Sinh thái học &amp; Ngưỡng quản lý IPM</label>
-          <textarea id="ed-eco" rows="3" class="p-md rounded border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">Bùng phát khi gieo sạ dày, bón thừa đạm, phun thuốc sớm diệt thiên địch.</textarea>
-        </div>
-
-        <div class="flex flex-col gap-xs">
-          <label for="ed-reason" class="font-body text-label-sm font-medium text-on-surface">Lý do cập nhật &amp; Nguồn trích dẫn DOI</label>
-          <input id="ed-reason" type="text" value="Bổ sung ngưỡng mật độ thiên địch nhện sói theo Quy trình IPM 2025 (DOI: 10.5281/dbscl.2025.ipm01)" class="px-md py-xs min-h-10 rounded border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-        </div>
+        <!-- Tab 4: Cây Taxon & Tên đồng nghĩa (taxon) -->
+        <section id="tab-taxon" hidden class="ed-tab-panel bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-md soft-card">
+          <div class="flex flex-wrap items-center justify-between gap-sm border-b border-outline pb-sm">
+            <h2 class="font-headline text-headline-md text-on-surface">Đề xuất Cây Phân loại &amp; Tên Đồng nghĩa (Taxon)</h2>
+            <span class="font-mono text-mono-sm text-primary-strong bg-primary/10 px-sm py-xs rounded">GBIF / CoL Backbone</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+            <div class="flex flex-col gap-xs">
+              <label for="tx-change-kind" class="font-body text-label-sm font-medium text-on-surface">Loại đề xuất phân loại</label>
+              <select id="tx-change-kind" class="px-md py-xs min-h-10 rounded border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none">
+                <option value="synonym">Gắn tên đồng nghĩa (Synonym)</option>
+                <option value="move_genus">Chuyển chi / Họ (Move Genus)</option>
+                <option value="node">Tạo nút bậc phân loại mới (Taxon Node)</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-xs">
+              <label for="tx-target-id" class="font-body text-label-sm font-medium text-on-surface">Loài / Nút áp dụng</label>
+              <select id="tx-target-id" class="px-md py-xs min-h-10 rounded border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none"></select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+            <div class="flex flex-col gap-xs">
+              <label for="tx-syn-name" class="font-body text-label-sm font-medium text-on-surface">Tên đồng nghĩa / Tên đề xuất mới</label>
+              <input id="tx-syn-name" type="text" placeholder="VD: Delphax lugens Stål, 1854" class="px-md py-xs min-h-10 rounded border border-outline bg-surface text-on-surface font-headline italic text-body-md focus:border-primary focus:outline-none">
+            </div>
+            <div class="flex flex-col gap-xs">
+              <label for="tx-new-genus" class="font-body text-label-sm font-medium text-on-surface">Chi / Bậc cha (Parent Taxon)</label>
+              <input id="tx-new-genus" type="text" placeholder="VD: Nilaparvata hoặc Delphacidae" class="px-md py-xs min-h-10 rounded border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none">
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+            <div class="flex flex-col gap-xs">
+              <label for="tx-doi" class="font-body text-label-sm font-medium text-on-surface">Tài liệu dẫn chứng / DOI</label>
+              <input id="tx-doi" type="text" placeholder="DOI: 10.11646/zootaxa..." class="px-md py-xs min-h-10 rounded border border-outline bg-surface text-on-surface font-mono text-mono-sm focus:border-primary focus:outline-none">
+            </div>
+            <div class="flex flex-col gap-xs">
+              <label for="tx-reason" class="font-body text-label-sm font-medium text-on-surface">Ghi chú danh pháp</label>
+              <input id="tx-reason" type="text" placeholder="Theo cập nhật danh lục GBIF 2026..." class="px-md py-xs min-h-10 rounded border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none">
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-sm">
+            <button id="tx-submit-btn" type="button" data-rbac-func="F_EDIT_SPECIES" class="px-lg py-xs min-h-10 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg">Gửi đề xuất Taxon (4 mắt)</button>
+          </div>
+          <div class="pt-sm border-t border-outline flex flex-col gap-xs">
+            <h3 class="font-body text-label-lg font-medium text-on-surface">Danh sách đề xuất &amp; Tên đồng nghĩa hiện có</h3>
+            <div id="tx-list" class="flex flex-col gap-xs"></div>
+          </div>
+        </section>
       </div>
 
-      <!-- Right 4 cols: Live Diff Preview & Version History -->
+      <!-- Right 4 cols: Live Diff Preview, Saved Drafts & Version History -->
       <aside class="lg:col-span-4 min-w-0 flex flex-col gap-md">
         <div class="bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-sm soft-card">
           <div class="flex items-center justify-between gap-sm">
@@ -221,6 +411,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span class="font-mono text-mono-sm text-primary-strong">v3.4 ↔ v3.5</span>
           </div>
           <div id="ed-diff-preview" class="flex flex-col gap-sm"></div>
+        </div>
+
+        <div class="bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-sm soft-card">
+          <div class="flex items-center justify-between gap-sm">
+            <h2 class="font-headline text-headline-md text-on-surface">Bản nháp &amp; Đề xuất của bạn</h2>
+            <span class="font-mono text-mono-sm text-on-surface-muted">WIKI_STORE</span>
+          </div>
+          <div id="ed-saved-drafts" class="flex flex-col gap-xs"></div>
         </div>
 
         <div class="bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-md soft-card">
@@ -359,6 +557,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <script src="../js/data.js"></script>
   <script src="../js/scale-engine.js"></script>
   <script src="../js/roles.js"></script>
+  <script src="../js/wiki-store.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>
   <script src="../js/app.js"></script>

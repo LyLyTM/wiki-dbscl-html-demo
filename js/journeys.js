@@ -8,10 +8,60 @@
   const query = new URLSearchParams(location.search);
   const id = query.get('id');
   const species = window.WIKI_SPECIES;
-  const esc = value => String(value ?? '').replace(/[&<>"']/g, c =>
-    ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[c]);
-  const link = (url, title, secondary = false) =>
-    `<a class="ds-btn${secondary ? ' ds-btn-secondary' : ''}" href="${esc(url)}">${esc(title)}</a>`;
+
+  const safeUrl = url => {
+    if (window.WIKI_DOM && typeof window.WIKI_DOM.safeUrl === 'function') {
+      return window.WIKI_DOM.safeUrl(url);
+    }
+    const raw = String(url ?? '').trim().replace(/[\u0000-\u001f\u007f]/g, '');
+    if (!raw || /^(javascript|data|vbscript):/i.test(raw)) return '';
+    return raw;
+  };
+
+  const el = (tag, props, children) => {
+    if (window.WIKI_DOM && typeof window.WIKI_DOM.el === 'function') {
+      return window.WIKI_DOM.el(tag, props, children);
+    }
+    const node = document.createElement(tag);
+    if (props && typeof props === 'object') {
+      for (const [k, v] of Object.entries(props)) {
+        if (v === undefined || v === null || v === false || k.toLowerCase().includes('html')) continue;
+        if (k === 'className') node.className = String(v);
+        else if (k === 'textContent') node.textContent = String(v);
+        else if (k === 'value' || k === 'checked' || k === 'selected' || k === 'disabled' || k === 'hidden' || k === 'readOnly') {
+          node[k] = v;
+          if ((k === 'disabled' || k === 'hidden' || k === 'readOnly') && v === true) node.setAttribute(k.toLowerCase(), '');
+        } else if (k === 'dataset' && typeof v === 'object') {
+          for (const [dk, dv] of Object.entries(v)) {
+            if (dv !== undefined && dv !== null) node.dataset[dk] = String(dv);
+          }
+        } else if (k === 'style' && typeof v === 'object') {
+          Object.assign(node.style, v);
+        } else if (k.startsWith('on') && typeof v === 'function') {
+          node.addEventListener(k.slice(2).toLowerCase(), v);
+        } else if (k === 'href' || k === 'src') {
+          const ok = safeUrl(v);
+          if (ok) node.setAttribute(k, ok);
+        } else if (v === true) {
+          node.setAttribute(k, '');
+        } else {
+          node.setAttribute(k, String(v));
+        }
+      }
+    }
+    const append = ch => {
+      if (ch === undefined || ch === null || ch === false) return;
+      if (Array.isArray(ch)) ch.forEach(append);
+      else if (typeof ch === 'string' || typeof ch === 'number') node.appendChild(document.createTextNode(String(ch)));
+      else if (typeof ch === 'object' && typeof ch.nodeType === 'number') node.appendChild(ch);
+    };
+    append(children);
+    return node;
+  };
+
+  const link = (url, labelText, secondary = false) =>
+    el('a', { className: 'ds-btn' + (secondary ? ' ds-btn-secondary' : ''), href: url }, labelText);
+
   const msg = text => { $('j-alert').textContent = text; };
   const title = (name, info) => {
     $('j-title').textContent = name;
@@ -39,7 +89,11 @@
       name:'Rừng ngập mặn Đất Mũi', steps:['Gặp hướng dẫn viên tại Vườn quốc gia Mũi Cà Mau', 'Quan sát rễ cây ven cửa sông', 'Đọc ảnh và phân loại sinh cảnh']}
   ];
   function photo(i) {
-    return `<img class="j-cover" alt="" src="../assets/stitch/p_events_s_ki_n_bioblitz_th_c_a_su_kien_biosphere_wiki_bscl/image_${2+i}.png">`;
+    return el('img', {
+      className: 'j-cover',
+      alt: '',
+      src: '../assets/stitch/p_events_s_ki_n_bioblitz_th_c_a_su_kien_biosphere_wiki_bscl/image_' + (2 + i) + '.png'
+    });
   }
   const dateText = date => String(date).split('-').reverse().join('/');
   const tasks = [
@@ -58,18 +112,29 @@
     const eventIndex = events.findIndex(e => e.place === place);
     const related = species.find(s => s.group === 'plant' && s.provinces.includes(place));
     return eventIndex < 0 && related
-      ? `<img class="j-cover" alt="${esc(related.name)}" src="../${esc(related.image)}">`
+      ? el('img', { className: 'j-cover', alt: related.name, src: '../' + related.image })
       : photo(Math.max(0, eventIndex));
   };
-  const meter = (n, max, label) =>
-    `<span>${n}/${max} ${esc(label)}</span><progress aria-label="${esc(label)}" value="${n}" max="${max}"></progress>`;
+  const meterNodes = (n, max, label) => [
+    el('span', null, `${n}/${max} ${label}`),
+    el('progress', { 'aria-label': label, value: String(n), max: String(max) })
+  ];
   function tripList() {
-    root.innerHTML = trips.slice().sort((a,b) => a.date.localeCompare(b.date)).map(t =>
-      `<article class="j-flow">${cover(t.place)}
-        <div class="j-stack"><p class="next-kicker">${esc(dateText(t.date))} · ${esc(t.place)}</p>
-        <h2>${esc(t.name)}</h2>${meter(t.checked.length, tasks.length, 'việc đã xong')}
-        <div class="next-row">${link('field-checklist.html?id='+encodeURIComponent(t.id),'Mở danh sách')}
-          ${link('trip-planner.html?id='+encodeURIComponent(t.id),'Sửa lịch',true)}</div></div></article>`).join('');
+    const nodes = trips.slice().sort((a,b) => a.date.localeCompare(b.date)).map(t =>
+      el('article', { className: 'j-flow' }, [
+        cover(t.place),
+        el('div', { className: 'j-stack' }, [
+          el('p', { className: 'next-kicker' }, dateText(t.date) + ' · ' + t.place),
+          el('h2', null, t.name),
+          ...meterNodes(t.checked.length, tasks.length, 'việc đã xong'),
+          el('div', { className: 'next-row' }, [
+            link('field-checklist.html?id=' + encodeURIComponent(t.id), 'Mở danh sách'),
+            link('trip-planner.html?id=' + encodeURIComponent(t.id), 'Sửa lịch', true)
+          ])
+        ])
+      ])
+    );
+    root.replaceChildren(...nodes);
   }
   function planner() {
     const form = $('trip-form');
@@ -87,8 +152,12 @@
     inputs.place.onchange = () => {
       const p = WIKI_PROVINCES.find(x => x.name === inputs.place.value);
       const related = species.filter(s => s.provinces.includes(p.name)).slice(0,3);
-      $('j-destination').innerHTML = `${cover(p.name)}<p class="next-kicker">Gợi ý sinh cảnh · ${esc(p.name)}</p>
-        <h2>${esc(p.ecosystem)}</h2><div class="next-row">${related.map(s => link('species.html?id='+encodeURIComponent(s.id),s.name,true)).join('')}</div>`;
+      $('j-destination').replaceChildren(
+        cover(p.name),
+        el('p', { className: 'next-kicker' }, 'Gợi ý sinh cảnh · ' + p.name),
+        el('h2', null, p.ecosystem),
+        el('div', { className: 'next-row' }, related.map(s => link('species.html?id=' + encodeURIComponent(s.id), s.name, true)))
+      );
     };
     inputs.place.onchange();
     form.onsubmit = event => {
@@ -103,15 +172,31 @@
   function checklist(t) {
     if (!t) { msg('Không tìm thấy chuyến đi trên thiết bị.'); return; }
     title(t.name, dateText(t.date)+' · '+t.place);
-    root.innerHTML = `<div class="j-pair"><section class="ds-card"><div class="j-stack" aria-live="polite" id="j-progress"></div>
-      ${tasks.map((task,i) => `<label class="j-check"><input type="checkbox" value="${i}" ${t.checked.includes(i) ? 'checked' : ''}>${esc(task)}</label>`).join('')}
-      </section><aside class="j-stack">${cover(t.place)}<h2>Ghi chú</h2><p>${esc(t.note || 'Chưa có ghi chú.')}</p>
-      <div class="next-row">${link('trip-planner.html?id='+encodeURIComponent(t.id),'Sửa lịch',true)}
-        ${link('observations.html','Nhật ký quan sát')}</div></aside></div>`;
-    const render = () => { $('j-progress').innerHTML = meter(t.checked.length,tasks.length,'việc đã xong'); };
+    const progressEl = el('div', { className: 'j-stack', 'aria-live': 'polite', id: 'j-progress' });
+    const checks = tasks.map((task, i) =>
+      el('label', { className: 'j-check' }, [
+        el('input', { type: 'checkbox', value: String(i), checked: t.checked.includes(i) }),
+        task
+      ])
+    );
+    root.replaceChildren(
+      el('div', { className: 'j-pair' }, [
+        el('section', { className: 'ds-card' }, [progressEl, ...checks]),
+        el('aside', { className: 'j-stack' }, [
+          cover(t.place),
+          el('h2', null, 'Ghi chú'),
+          el('p', null, t.note || 'Chưa có ghi chú.'),
+          el('div', { className: 'next-row' }, [
+            link('trip-planner.html?id=' + encodeURIComponent(t.id), 'Sửa lịch', true),
+            link('observations.html', 'Nhật ký quan sát')
+          ])
+        ])
+      ])
+    );
+    const render = () => { $('j-progress').replaceChildren(...meterNodes(t.checked.length, tasks.length, 'việc đã xong')); };
     render();
     root.onchange = () => {
-      t.checked = Array.from(root.querySelectorAll('input:checked'), el => Number(el.value));
+      t.checked = Array.from(root.querySelectorAll('input:checked'), node => Number(node.value));
       render();
       save(tripsKey,trips);
     };
@@ -128,11 +213,18 @@
   const retry = bank.filter(q => memory[q.id] === false);
   const known = bank.filter(q => memory[q.id] === true).length;
   function paths() {
-    root.innerHTML = decks.map((deck, i) =>
-      `<article class="j-flow">${photo([1,2,0][i])}
-        <div class="j-stack"><p class="next-kicker">Chủ đề 0${i+1}</p>
-        <h2>${esc(deck.name)}</h2>${meter(deck.cards.filter(k => memory[k]).length, deck.cards.length,'thẻ đã nhớ')}
-        ${link('flashcards.html?id='+encodeURIComponent(deck.id),deck.cards.some(k => k in memory) ? 'Luyện tiếp' : 'Bắt đầu')}</div></article>`).join('');
+    const nodes = decks.map((deck, i) =>
+      el('article', { className: 'j-flow' }, [
+        photo([1,2,0][i]),
+        el('div', { className: 'j-stack' }, [
+          el('p', { className: 'next-kicker' }, 'Chủ đề 0' + (i + 1)),
+          el('h2', null, deck.name),
+          ...meterNodes(deck.cards.filter(k => memory[k]).length, deck.cards.length, 'thẻ đã nhớ'),
+          link('flashcards.html?id=' + encodeURIComponent(deck.id), deck.cards.some(k => k in memory) ? 'Luyện tiếp' : 'Bắt đầu')
+        ])
+      ])
+    );
+    root.replaceChildren(...nodes);
   }
   function flashcards() {
     const deck = decks.find(d => d.id === id) || decks[0];
@@ -145,57 +237,91 @@
     const render = () => {
       const q = cards[index];
       if (!q) {
-        root.innerHTML = `<section class="ds-card j-stack j-quiz"><h2 tabindex="-1">Đã xem hết ${cards.length} thẻ</h2>
-          <p>Bạn nhớ ${cards.filter(c => memory[c.id]).length} thẻ trong lượt này.</p>
-          <div class="next-row">${link('practice-review.html','Xem kết quả')}${link('learning-paths.html','Chọn chủ đề',true)}</div></section>`;
-        root.querySelector('h2').focus();
+        const heading = el('h2', { tabindex: '-1' }, `Đã xem hết ${cards.length} thẻ`);
+        root.replaceChildren(
+          el('section', { className: 'ds-card j-stack j-quiz' }, [
+            heading,
+            el('p', null, `Bạn nhớ ${cards.filter(c => memory[c.id]).length} thẻ trong lượt này.`),
+            el('div', { className: 'next-row' }, [
+              link('practice-review.html', 'Xem kết quả'),
+              link('learning-paths.html', 'Chọn chủ đề', true)
+            ])
+          ])
+        );
+        heading.focus();
         return;
       }
-      root.innerHTML = `<section class="ds-card j-stack j-quiz">
-        <p class="next-kicker">${reviewMode ? 'Ôn lại' : deck.name} · Thẻ ${index+1}/${cards.length}</p>
-        <h2 tabindex="-1">${esc(q.question)}</h2><p>${esc(q.difficulty)}</p>
-        <div id="j-options" class="j-stack">
-          ${q.options.map((option,i) => `<button class="ds-btn ds-btn-secondary" data-option="${i}">${esc(option)}</button>`).join('')}
-        </div>
-        <button class="ds-btn ds-btn-ghost" id="j-turn">Lật thẻ</button>
-        <div id="j-answer" hidden class="j-stack">
-          <div class="j-note" tabindex="-1"><p id="j-verdict" class="next-kicker"></p><strong>${esc(q.options[q.answerIndex])}</strong><p>${esc(q.explanation)}</p></div>
-          <div class="next-row" id="j-mark"><button class="ds-btn" id="j-known">Đã nhớ</button>
-          <button class="ds-btn ds-btn-secondary" id="j-retry">Cần ôn lại</button></div>
-        </div></section>`;
-      if (index) root.querySelector('h2').focus();
-      $('j-turn').onclick = () => {
-        $('j-options').hidden = true;
-        $('j-turn').hidden = true;
-        $('j-answer').hidden = false;
-        root.querySelector('.j-note').focus();
+      const heading = el('h2', { tabindex: '-1' }, q.question);
+      const optionsBox = el('div', { id: 'j-options', className: 'j-stack' },
+        q.options.map((option, i) => el('button', { className: 'ds-btn ds-btn-secondary', dataset: { option: String(i) } }, option))
+      );
+      const turnBtn = el('button', { className: 'ds-btn ds-btn-ghost', id: 'j-turn' }, 'Lật thẻ');
+      const verdictEl = el('p', { id: 'j-verdict', className: 'next-kicker' });
+      const noteEl = el('div', { className: 'j-note', tabindex: '-1' }, [
+        verdictEl,
+        el('strong', null, q.options[q.answerIndex]),
+        el('p', null, q.explanation)
+      ]);
+      const knownBtn = el('button', { className: 'ds-btn', id: 'j-known' }, 'Đã nhớ');
+      const retryBtn = el('button', { className: 'ds-btn ds-btn-secondary', id: 'j-retry' }, 'Cần ôn lại');
+      const markRow = el('div', { className: 'next-row', id: 'j-mark' }, [knownBtn, retryBtn]);
+      const answerBox = el('div', { id: 'j-answer', hidden: true, className: 'j-stack' }, [noteEl, markRow]);
+
+      root.replaceChildren(
+        el('section', { className: 'ds-card j-stack j-quiz' }, [
+          el('p', { className: 'next-kicker' }, `${reviewMode ? 'Ôn lại' : deck.name} · Thẻ ${index + 1}/${cards.length}`),
+          heading,
+          el('p', null, q.difficulty),
+          optionsBox,
+          turnBtn,
+          answerBox
+        ])
+      );
+      if (index) heading.focus();
+      turnBtn.onclick = () => {
+        optionsBox.hidden = true;
+        turnBtn.hidden = true;
+        answerBox.hidden = false;
+        noteEl.focus();
       };
       const record = result => { memory[q.id] = result; save(practiceKey,memory); };
       const advance = () => { index++; render(); };
       const mark = result => { record(result); advance(); };
-      $('j-options').onclick = e => {
+      optionsBox.onclick = e => {
         const option = e.target.dataset.option;
         if (option === undefined) return;
         const correct = Number(option) === q.answerIndex;
         record(correct);
-        $('j-verdict').textContent = correct ? 'Chính xác' : 'Chưa đúng · Đã thêm vào phần ôn lại';
-        $('j-mark').innerHTML = '<button class="ds-btn" id="j-advance">Tiếp tục</button>';
-        $('j-advance').onclick = advance;
-        $('j-turn').click();
+        verdictEl.textContent = correct ? 'Chính xác' : 'Chưa đúng · Đã thêm vào phần ôn lại';
+        const advBtn = el('button', { className: 'ds-btn', id: 'j-advance' }, 'Tiếp tục');
+        advBtn.onclick = advance;
+        markRow.replaceChildren(advBtn);
+        turnBtn.click();
       };
-      $('j-known').onclick = () => mark(true);
-      $('j-retry').onclick = () => mark(false);
+      knownBtn.onclick = () => mark(true);
+      retryBtn.onclick = () => mark(false);
     };
     render();
   }
   function review() {
-    root.innerHTML = `<div class="j-pair"><section class="ds-card j-stack">
-      <h2>Cần ôn lại · ${retry.length}</h2>
-      ${retry.map(q => `<details class="j-item"><summary>${esc(q.question)}</summary><p>${esc(q.explanation)}</p></details>`).join('') ||
-        '<p>Không có thẻ cần ôn. Thử thêm chủ đề mới để củng cố kiến thức.</p>'}
-      ${retry.length ? link('flashcards.html?id=review','Ôn các thẻ này') : link('learning-paths.html','Chọn chủ đề')}</section>
-      <aside class="j-stack"><p class="next-kicker">Thẻ đã nhớ</p><p class="j-metric">${known}/${bank.length}</p>
-      <p>${bank.length-known-retry.length} thẻ chưa xem</p>${link('quiz-1000.html','Làm bài trắc nghiệm',true)}</aside></div>`;
+    const retryNodes = retry.length
+      ? retry.map(q => el('details', { className: 'j-item' }, [el('summary', null, q.question), el('p', null, q.explanation)]))
+      : [el('p', null, 'Không có thẻ cần ôn. Thử thêm chủ đề mới để củng cố kiến thức.')];
+    root.replaceChildren(
+      el('div', { className: 'j-pair' }, [
+        el('section', { className: 'ds-card j-stack' }, [
+          el('h2', null, `Cần ôn lại · ${retry.length}`),
+          ...retryNodes,
+          retry.length ? link('flashcards.html?id=review', 'Ôn các thẻ này') : link('learning-paths.html', 'Chọn chủ đề')
+        ]),
+        el('aside', { className: 'j-stack' }, [
+          el('p', { className: 'next-kicker' }, 'Thẻ đã nhớ'),
+          el('p', { className: 'j-metric' }, `${known}/${bank.length}`),
+          el('p', null, `${bank.length - known - retry.length} thẻ chưa xem`),
+          link('quiz-1000.html', 'Làm bài trắc nghiệm', true)
+        ])
+      ])
+    );
   }
 
   function collection() {
@@ -210,12 +336,23 @@
       $('j-species').replaceChildren(...choices.map(s => new Option(s.name,s.id)));
       $('j-add').disabled = $('j-species').disabled = !choices.length;
       $('j-export').disabled = !items.length;
-      root.innerHTML = items.map(s => `<article class="next-row j-item">
-        <img alt="" src="../${esc(s.image)}">
-        <div style="flex:1 1 200px"><h2>${esc(s.name)}</h2><i>${esc(s.latin)}</i></div><span>${s.records.toLocaleString('vi')} ghi nhận</span>
-        ${link('species.html?id='+encodeURIComponent(s.id),'Xem hồ sơ',true)}
-        <button class="ds-btn ds-btn-ghost" data-remove="${esc(s.id)}" aria-label="Bỏ lưu ${esc(s.name)}">Bỏ lưu</button></article>`).join('') ||
-        '<p class="j-note">Chưa có loài nào. Chọn một loài ở trên để bắt đầu.</p>';
+      const nodes = items.length
+        ? items.map(s => el('article', { className: 'next-row j-item' }, [
+            el('img', { alt: '', src: '../' + s.image }),
+            el('div', { style: { flex: '1 1 200px' } }, [
+              el('h2', null, s.name),
+              el('i', null, s.latin)
+            ]),
+            el('span', null, `${s.records.toLocaleString('vi')} ghi nhận`),
+            link('species.html?id=' + encodeURIComponent(s.id), 'Xem hồ sơ', true),
+            el('button', {
+              className: 'ds-btn ds-btn-ghost',
+              dataset: { remove: s.id },
+              'aria-label': 'Bỏ lưu ' + s.name
+            }, 'Bỏ lưu')
+          ]))
+        : [el('p', { className: 'j-note' }, 'Chưa có loài nào. Chọn một loài ở trên để bắt đầu.')];
+      root.replaceChildren(...nodes);
     };
     $('j-sort').onchange = render;
     $('j-add').onclick = () => {
@@ -244,14 +381,21 @@
     const key = 'kb_saved_searches_v1';
     const list = read(key, WIKI_COLLECTIONS_DEFAULTS.defaultSavedSearches.slice());
     const render = () => {
-      root.innerHTML = list.map((s,i) => {
-        const params = new URLSearchParams(s.params || {q:s.query || '',order:s.order || '',group:s.group || '',habitat:s.habitat || ''});
-        return `<article class="next-row j-item"><div><h2>${esc(s.name)}</h2>
-          <p>${esc([...params.values()].filter(Boolean).join(' · ') || 'Tất cả loài')}</p></div>
-          ${link('advanced-search.html?'+params,'Tìm lại')}
-          <button class="ds-btn ds-btn-secondary" data-edit="${i}">Đổi tên</button>
-          <button class="ds-btn ds-btn-ghost" data-delete="${i}">Xóa</button></article>`;
-      }).join('') || '<p class="j-note">Bạn chưa lưu tìm kiếm nào. Dùng tìm kiếm nâng cao để tạo bộ lọc.</p>';
+      const nodes = list.length
+        ? list.map((s, i) => {
+            const params = new URLSearchParams(s.params || {q:s.query || '',order:s.order || '',group:s.group || '',habitat:s.habitat || ''});
+            return el('article', { className: 'next-row j-item' }, [
+              el('div', null, [
+                el('h2', null, s.name),
+                el('p', null, [...params.values()].filter(Boolean).join(' · ') || 'Tất cả loài')
+              ]),
+              link('advanced-search.html?' + params, 'Tìm lại'),
+              el('button', { className: 'ds-btn ds-btn-secondary', dataset: { edit: String(i) } }, 'Đổi tên'),
+              el('button', { className: 'ds-btn ds-btn-ghost', dataset: { delete: String(i) } }, 'Xóa')
+            ]);
+          })
+        : [el('p', { className: 'j-note' }, 'Bạn chưa lưu tìm kiếm nào. Dùng tìm kiếm nâng cao để tạo bộ lọc.')];
+      root.replaceChildren(...nodes);
     };
     root.onclick = e => {
       const {edit, delete:remove} = e.target.dataset;
@@ -272,20 +416,36 @@
     const key = 'wiki_events_reg_v1';
     const reg = read(key,{});
     title(event.name, [dateText(event.date),event.time,event.place].join(' · '));
-    root.innerHTML = `<div class="j-pair"><div class="j-stack">${photo(index)}
-      <div class="next-row">${events.map(e => link('event-detail.html?id='+encodeURIComponent(e.id),e.place,e !== event)).join('')}</div></div>
-      <section class="j-stack"><h2>Lịch trình</h2><ol>${event.steps.map((s,i) =>
-        `<li class="j-item"><span class="next-kicker">0${i+1} · </span>${esc(s)}</li>`).join('')}</ol>
-      <p>Đăng ký mô phỏng, chỉ lưu trên thiết bị.</p>
-      <div class="next-row"><button id="j-register" class="ds-btn"></button>
-        ${link('trip-planner.html?id='+encodeURIComponent(event.id),'Lên kế hoạch',true)}</div>
-      ${link('expert-profile.html?id='+encodeURIComponent(event.expert),'Chuyên gia trong vùng',true)}</section></div>`;
+    const regBtn = el('button', { id: 'j-register', className: 'ds-btn' });
+    root.replaceChildren(
+      el('div', { className: 'j-pair' }, [
+        el('div', { className: 'j-stack' }, [
+          photo(index),
+          el('div', { className: 'next-row' }, events.map(e => link('event-detail.html?id=' + encodeURIComponent(e.id), e.place, e !== event)))
+        ]),
+        el('section', { className: 'j-stack' }, [
+          el('h2', null, 'Lịch trình'),
+          el('ol', null, event.steps.map((s, i) =>
+            el('li', { className: 'j-item' }, [
+              el('span', { className: 'next-kicker' }, `0${i + 1} · `),
+              s
+            ])
+          )),
+          el('p', null, 'Đăng ký mô phỏng, chỉ lưu trên thiết bị.'),
+          el('div', { className: 'next-row' }, [
+            regBtn,
+            link('trip-planner.html?id=' + encodeURIComponent(event.id), 'Lên kế hoạch', true)
+          ]),
+          link('expert-profile.html?id=' + encodeURIComponent(event.expert), 'Chuyên gia trong vùng', true)
+        ])
+      ])
+    );
     const update = () => {
-      $('j-register').textContent = reg[event.id] ? (index === 2 ? 'Hủy nhắc lịch' : 'Hủy đăng ký') :
+      regBtn.textContent = reg[event.id] ? (index === 2 ? 'Hủy nhắc lịch' : 'Hủy đăng ký') :
         (index === 2 ? 'Nhắc lịch cho tôi' : 'Đăng ký tham gia');
     };
     update();
-    $('j-register').onclick = () => {
+    regBtn.onclick = () => {
       if (reg[event.id] && !confirm('Hủy lựa chọn cho sự kiện này?')) return;
       reg[event.id] = !reg[event.id];
       if (save(key, reg)) msg(reg[event.id] ? (index === 2 ? 'Đã lưu nhắc lịch mô phỏng.' : 'Đã đăng ký tham gia.') : 'Đã hủy.');
@@ -309,13 +469,22 @@
       [['species?id=sau-cuon-la','Sâu cuốn lá nhỏ'],['taxonomy','Cây phân loại']],
       [['species?id=duoc-doi','Đước đôi'],['habitat','Sinh cảnh rừng ngập mặn']]
     ][index] || [];
-    root.innerHTML = `<div class="j-pair"><section class="ds-card j-stack">
-      <p class="next-kicker">Chuyên môn</p><h2>${esc(person.specialty)}</h2>
-      <p>${esc(person.station)} · ${esc(person.province)}</p>
-      <p class="j-metric">${person.verifiedCount}</p><p>Ghi nhận đã xác minh · Hồ sơ minh họa</p>
-      </section><aside class="j-stack"><h2>Chủ đề liên quan</h2>
-        ${related.map(([route,name]) => link(route.replace(/^([^?]+)/,'$1.html'),name,true)).join('')}
-        ${link('stations.html','Xem mạng lưới trạm')}</aside></div>`;
+    root.replaceChildren(
+      el('div', { className: 'j-pair' }, [
+        el('section', { className: 'ds-card j-stack' }, [
+          el('p', { className: 'next-kicker' }, 'Chuyên môn'),
+          el('h2', null, person.specialty),
+          el('p', null, person.station + ' · ' + person.province),
+          el('p', { className: 'j-metric' }, String(person.verifiedCount)),
+          el('p', null, 'Ghi nhận đã xác minh · Hồ sơ minh họa')
+        ]),
+        el('aside', { className: 'j-stack' }, [
+          el('h2', null, 'Chủ đề liên quan'),
+          ...related.map(([route, name]) => link(route.replace(/^([^?]+)/, '$1.html'), name, true)),
+          link('stations.html', 'Xem mạng lưới trạm')
+        ])
+      ])
+    );
   }
   const init = {'field-trips':tripList,'trip-planner':planner,'field-checklist':() => checklist(id ? current : trips[0]),
     'learning-paths':paths, flashcards, 'practice-review':review, 'collection-detail':collection,

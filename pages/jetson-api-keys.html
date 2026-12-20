@@ -115,6 +115,7 @@ globalThis.tailwind.config = {
       </section>
 
       <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 py-6 flex flex-col gap-6">
+        <div id="apikey-locked-banner" hidden role="alert" class="rounded-xl border-2 border-error bg-surface-card p-4"></div>
         <!-- Banner khóa hiện 1 lần -->
         <section id="apikey-once-banner" hidden class="ds-card border-primary bg-primary/10 flex flex-col gap-3" role="status" aria-live="polite">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -145,6 +146,10 @@ globalThis.tailwind.config = {
                   <option value="365">365 ngày (Trạm cố định)</option>
                 </select>
               </div>
+              <div class="ds-field mb-0">
+                <label for="new-key-ratelimit">Giới hạn lưu lượng (req/phút)</label>
+                <input id="new-key-ratelimit" type="number" min="10" max="600" value="60" class="ds-input font-mono text-sm">
+              </div>
               <div class="p-3 rounded-lg bg-surface border border-outline text-xs text-on-surface-muted flex flex-col gap-1">
                 <span><strong class="text-on-surface">Scope cố định v1:</strong> <code class="font-mono">metadata:read</code></span>
                 <span><strong class="text-on-surface">Rate Limit:</strong> 60 req/phút (vượt 10 lần 429 trong 5p tự động ban theo hash key)</span>
@@ -156,8 +161,9 @@ globalThis.tailwind.config = {
           <!-- Bảng khóa hiện hành -->
           <section class="bento-span-8 ds-card flex flex-col gap-3 min-w-0">
             <h2 class="font-headline text-xl font-semibold text-on-surface">Kho Khóa Thiết bị (SHA-256 + Salt)</h2>
-            <div class="ds-table-wrap">
+            <div class="overflow-x-auto ds-table-wrap">
               <table class="ds-table">
+                <caption class="sr-only">Danh sách API Key Jetson Orin Nano</caption>
                 <thead>
                   <tr>
                     <th>Thiết bị</th>
@@ -174,6 +180,36 @@ globalThis.tailwind.config = {
             </div>
           </section>
         </div>
+      </div>
+    </div>
+
+    <!-- Modal Chỉnh sửa API Key -->
+    <div id="apikey-edit-modal" hidden class="ds-modal-backdrop">
+      <div role="dialog" aria-modal="true" aria-labelledby="apikey-edit-title" class="ds-modal w-full max-w-[min(640px,94vw)] max-h-[90vh] overflow-y-auto flex flex-col gap-4">
+        <div class="flex items-center justify-between border-b border-outline pb-3">
+          <h2 id="apikey-edit-title" class="font-headline text-xl font-semibold text-on-surface">Cập nhật cấu hình API Key</h2>
+          <button type="button" id="apikey-edit-close" class="ds-btn ds-btn-secondary ds-btn-sm">Đóng</button>
+        </div>
+        <form id="apikey-edit-form" class="flex flex-col gap-3">
+          <div class="ds-field mb-0">
+            <label for="edit-key-device">Tên thiết bị / Trạm Jetson</label>
+            <input id="edit-key-device" type="text" required class="ds-input font-mono text-sm">
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="ds-field mb-0">
+              <label for="edit-key-ratelimit">Giới hạn req/phút (10–600)</label>
+              <input id="edit-key-ratelimit" type="number" min="10" max="600" required class="ds-input font-mono text-sm">
+            </div>
+            <div class="ds-field mb-0">
+              <label for="edit-key-expires">Ngày hết hạn</label>
+              <input id="edit-key-expires" type="date" required class="ds-input font-mono text-sm">
+            </div>
+          </div>
+          <div class="flex flex-wrap justify-end gap-2 pt-2 border-t border-outline">
+            <button type="button" id="apikey-edit-cancel" class="ds-btn ds-btn-secondary ds-btn-sm">Hủy</button>
+            <button type="submit" class="ds-btn ds-btn-sm">Lưu cấu hình &amp; Ghi AuditLog</button>
+          </div>
+        </form>
       </div>
     </div>
   </main>

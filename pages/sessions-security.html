@@ -112,6 +112,10 @@ globalThis.tailwind.config = {
         </div>
       </section>
 
+      <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 pt-6">
+        <div id="sec-locked-banner" hidden role="alert" class="rounded-xl border-2 border-error bg-surface-card p-4 mb-2"></div>
+      </div>
+
       <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 py-6 bento-12 items-start">
         <!-- Cột trái 7 cột: Danh sách UserSession -->
         <section class="bento-span-7 ds-card flex flex-col gap-4 min-w-0">
@@ -138,13 +142,33 @@ globalThis.tailwind.config = {
                 <span class="text-xs text-on-surface-muted">Bắt buộc re-auth (<code class="font-mono">kb_onelogin_reauth</code> hiệu lực 5 phút) trước thao tác nhạy cảm.</span>
               </div>
             </label>
+            <div class="pt-2 border-t border-outline flex flex-col gap-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-medium text-on-surface">Mã dự phòng 2FA (8 mã dùng 1 lần)</span>
+                <button id="sec-regen-recovery-btn" type="button" class="ds-btn ds-btn-secondary ds-btn-sm">Tái sinh mã dự phòng</button>
+              </div>
+              <div id="sec-recovery-once-banner" hidden role="status" aria-live="polite" class="p-3 rounded-lg border border-primary bg-surface flex flex-col gap-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <strong class="text-xs text-primary-strong">Mã dự phòng mới (CHỈ HIỂN THỊ 1 LẦN)</strong>
+                  <div class="flex gap-1">
+                    <button id="sec-copy-recovery-btn" type="button" class="ds-btn ds-btn-secondary ds-btn-sm">Sao chép</button>
+                    <button id="sec-hide-recovery-btn" type="button" class="ds-btn ds-btn-sm">Đã lưu &amp; Ẩn</button>
+                  </div>
+                </div>
+                <div id="sec-recovery-codes-list" class="grid grid-cols-2 gap-1 font-mono text-xs text-on-surface"></div>
+              </div>
+            </div>
           </section>
 
           <section class="ds-card flex flex-col gap-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h2 class="font-headline text-lg font-semibold text-on-surface">Passkey (WebAuthn / FIDO2)</h2>
-              <button id="sec-add-passkey" type="button" class="ds-btn ds-btn-secondary ds-btn-sm">+ Thêm Passkey</button>
             </div>
+            <form id="sec-passkey-create-form" class="flex flex-wrap gap-2">
+              <label for="sec-new-passkey-name" class="sr-only">Tên thiết bị Passkey mới</label>
+              <input id="sec-new-passkey-name" type="text" placeholder="Tên thiết bị (VD: YubiKey 5C · Thực địa)" class="ds-input text-sm flex-1 min-w-[180px]">
+              <button id="sec-add-passkey" type="submit" class="ds-btn ds-btn-secondary ds-btn-sm shrink-0">+ Thêm Passkey</button>
+            </form>
             <div id="sec-passkey-list" class="flex flex-col gap-2"></div>
           </section>
         </aside>

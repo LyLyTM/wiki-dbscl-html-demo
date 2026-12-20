@@ -8,7 +8,7 @@
     5: 'Rừng tràm đất phèn',
     6: 'Vườn cây và kênh rạch'
   };
-  const plants = [
+  const basePlants = [
     ['lua-mua-noi','Lúa mùa nổi','Oryza sativa','Đồng ngập sâu','An Giang','Mùa nước nổi','Thân lúa vươn theo mực nước. Khoảng trống giữa các bụi lúa là nơi trú của cá đồng.',2],
     ['sen-hong','Sen hồng','Nelumbo nucifera','Ao đầm nước ngọt','Đồng Tháp','Mùa nước nổi','Phiến lá tròn, không xẻ thùy. Cuống đính vào gần giữa mặt dưới của lá.',4],
     ['xoai-cat','Xoài cát Hòa Lộc','Mangifera indica','Vườn cây ven sông','Đồng Tháp','Mùa khô','Giống xoài gắn với vùng Hòa Lộc thuộc Tiền Giang cũ. Quả chín có thịt vàng, ít xơ.',6],
@@ -20,9 +20,9 @@
     ['dua-nuoc','Dừa nước','Nypa fruticans','Bờ sông nước lợ','Cần Thơ','Quanh năm','Tàu lá dài mọc lên từ thân nằm sâu trong lớp bùn ven sông.',3],
     ['luc-binh','Lục bình','Eichhornia crassipes','Kênh rạch nước ngọt','Đồng Tháp','Quanh năm','Cuống lá phồng giúp cây nổi. Bè lục bình dày có thể cản dòng chảy và che ánh sáng.',6]
   ].map(([id,title,latin,context,province,season,summary,scene]) =>
-    ({id,title,latin,context,province,season,summary,scene}));
+    ({id,title,latin,context,province,season,summary,scene,status:'DaDuyet'}));
 
-  const diseases = [
+  const baseDiseases = [
     ['dao-on','Đạo ôn','Pyricularia oryzae','Nấm','Lá, cổ bông','Vết hình thoi trên lá, tâm xám và viền nâu.',0],
     ['bac-la-vi-khuan','Bạc lá vi khuẩn','Xanthomonas oryzae pv. oryzae','Vi khuẩn','Lá','Vệt vàng nhạt chạy dọc mép lá, về sau chuyển màu bạc.',0],
     ['kho-van','Khô vằn','Rhizoctonia solani','Nấm','Bẹ lá','Vết loang hình bầu dục với các mảng sáng tối xen kẽ trên bẹ lá.',0],
@@ -31,9 +31,70 @@
     ['than-thu','Thán thư xoài','Colletotrichum gloeosporioides','Nấm','Lá non, quả','Mảng sẫm màu trên lá non và các đốm lõm trên vỏ quả.',2],
     ['loet-cam','Loét cam quýt','Xanthomonas citri subsp. citri','Vi khuẩn','Lá, quả','Đốm nổi có bề mặt sần, thường có quầng vàng quanh vết trên lá.',3]
   ].map(([id,title,latin,group,part,summary,index]) => {
-    const host = plants[index];
-    return {id,title,latin,group,part,summary,host,context:host.title,scene:host.scene};
+    const host = basePlants[index];
+    return {id,title,latin,group,part,summary,host,context:host.title,scene:host.scene,status:'DaDuyet'};
   });
+
+  function getMergedCatalog() {
+    const plantsMap = new Map(basePlants.map(p => [p.id, Object.assign({}, p)]));
+    const diseasesMap = new Map(baseDiseases.map(d => [d.id, Object.assign({}, d)]));
+    const visible = (window.WIKI_STORE && typeof window.WIKI_STORE.getVisibleSpecies === 'function')
+      ? window.WIKI_STORE.getVisibleSpecies()
+      : (Array.isArray(window.WIKI_SPECIES) ? window.WIKI_SPECIES : []);
+    // Giữ ẩn các bản đã bị Lưu trữ ở WIKI_STORE đối với cả basePlants/baseDiseases
+    if (window.WIKI_STORE && typeof window.WIKI_STORE.getState === 'function') {
+      const cat = (window.WIKI_STORE.getState().speciesCatalog || []);
+      cat.forEach(item => {
+        if (item && window.WIKI_STORE.isArchivedStatus(item.status)) {
+          plantsMap.delete(item.id);
+          diseasesMap.delete(item.id);
+        }
+      });
+    }
+    visible.forEach(sp => {
+      if (!sp || !sp.id) return;
+      if (sp.group === 'plant') {
+        const old = plantsMap.get(sp.id);
+        plantsMap.set(sp.id, {
+          id: sp.id,
+          title: sp.name || (old && old.title) || sp.id,
+          latin: sp.latin || (old && old.latin) || '',
+          context: sp.habitat || (old && old.context) || 'Đồng bằng sông Cửu Long',
+          province: (Array.isArray(sp.provinces) && sp.provinces.length ? sp.provinces.join(', ') : (old && old.province)) || 'ĐBSCL',
+          season: (Array.isArray(sp.seasons) && sp.seasons.length ? sp.seasons.join(', ') : (old && old.season)) || 'Quanh năm',
+          summary: sp.desc || sp.ecology || (old && old.summary) || '',
+          scene: (old && old.scene) || 2,
+          status: sp.status || 'DaDuyet',
+          submittedBy: sp.submittedBy || ''
+        });
+      } else if (sp.group === 'disease') {
+        const old = diseasesMap.get(sp.id);
+        const hostPlant = (old && old.host) || plantsMap.get('lua-mua-noi') || Array.from(plantsMap.values())[0];
+        diseasesMap.set(sp.id, {
+          id: sp.id,
+          title: sp.name || (old && old.title) || sp.id,
+          latin: sp.latin || (old && old.latin) || '',
+          group: sp.role || (old && old.group) || 'Tác nhân bệnh hại',
+          part: sp.habitat || (old && old.part) || 'Cây trồng ĐBSCL',
+          summary: sp.desc || sp.morphology || (old && old.summary) || '',
+          host: hostPlant,
+          context: (old && old.context) || (hostPlant ? hostPlant.title : 'Cây trồng ĐBSCL'),
+          scene: (old && old.scene) || 2,
+          status: sp.status || 'DaDuyet',
+          submittedBy: sp.submittedBy || ''
+        });
+      }
+    });
+    return { plants: Array.from(plantsMap.values()), diseases: Array.from(diseasesMap.values()) };
+  }
+
+  function canManageItem(item) {
+    if (!window.WIKI_STORE || typeof window.WIKI_STORE.getCurrentUser !== 'function') return false;
+    const u = window.WIKI_STORE.getCurrentUser();
+    if (!u || u.actorType === 'SYSTEM' || u.roleId === 'guest') return false;
+    if (u.roleId === 'expert' || u.roleId === 'admin' || u.roleId === 'director') return true;
+    return Boolean(item && item.submittedBy === u.userId && item.status === 'Nhap');
+  }
   const $ = id => document.getElementById('fg-' + id);
   const params = new URLSearchParams(location.search);
   const element = (tag, text) => {
@@ -61,24 +122,52 @@
     for (const entry of entries) select.add(new Option(entry.title, entry.id));
     select.value = id;
   }
-  function showDetail(item, plant) {
+  function showDetail(item, plant, diseasesList) {
     const kind = plant ? 'plant' : 'disease';
+    const tabHash = plant ? '#tab-plant' : '#tab-disease';
     $('title').textContent = item.title;
     document.title = item.title + ' · Biosphere Wiki ĐBSCL';
     $('latin').textContent = item.latin;
     $('summary').textContent = item.summary;
-    $('edit').href = kind + '-edit.html?id=' + item.id;
-    scene(item.scene);
+    if ($('edit')) {
+      $('edit').textContent = canManageItem(item) ? 'Sửa hồ sơ' : 'Đề xuất sửa';
+      $('edit').href = 'species-edit.html?id=' + encodeURIComponent(item.id) + tabHash;
+    }
+    const existingArchiveBtn = document.getElementById('fg-archive-btn');
+    if (existingArchiveBtn) existingArchiveBtn.remove();
+    if ($('edit') && $('edit').parentElement && canManageItem(item)) {
+      const archBtn = document.createElement('button');
+      archBtn.type = 'button';
+      archBtn.id = 'fg-archive-btn';
+      archBtn.className = 'ds-btn ds-btn-secondary';
+      archBtn.textContent = item.status === 'Nhap' ? 'Xóa bản nháp' : 'Lưu trữ / Xóa';
+      archBtn.onclick = () => {
+        if (!window.WIKI_STORE || typeof window.WIKI_STORE.deleteOrArchiveSpeciesEntity !== 'function') return;
+        const res = window.WIKI_STORE.deleteOrArchiveSpeciesEntity(item.id, item.status === 'Nhap');
+        if (res && res.ok) {
+          if (window.WIKI_SHELL && typeof window.WIKI_SHELL.showToast === 'function') {
+            window.WIKI_SHELL.showToast(res.deleted ? 'Đã xóa bản nháp' : 'Đã lưu trữ hồ sơ', item.title);
+          }
+          location.href = plant ? 'plants.html' : 'diseases.html';
+        } else if (res && res.error && window.WIKI_SHELL) {
+          window.WIKI_SHELL.showToast('Không thể thao tác', res.error, true);
+        }
+      };
+      $('edit').parentElement.appendChild(archBtn);
+    }
+    scene(item.scene || 2);
+    if ($('facts')) $('facts').replaceChildren();
+    if ($('links')) $('links').replaceChildren();
     if (plant) {
       facts([['Sinh cảnh',item.context],['Địa bàn tiêu biểu',item.province],['Mùa quan sát',item.season]]);
-      diseases.filter(d => d.host === item).forEach(d =>
-        link($('links'), d.title, 'disease-detail.html?id=' + d.id));
+      (diseasesList || []).filter(d => d.host && d.host.id === item.id).forEach(d =>
+        link($('links'), d.title, 'disease-detail.html?id=' + encodeURIComponent(d.id)));
       link($('links'), 'Sinh cảnh đặc trưng', 'habitat.html');
       link($('links'), 'Lịch sinh học', 'season.html');
     } else {
       facts([['Nhóm tác nhân',item.group],['Cây chủ trong kho',item.context],['Bộ phận ghi nhận',item.part]]);
-      $('compare').href = 'disease-compare.html?left=' + item.id;
-      link($('links'), item.host.title, 'plant-detail.html?id=' + item.host.id);
+      if ($('compare')) $('compare').href = 'disease-compare.html?left=' + encodeURIComponent(item.id);
+      if (item.host) link($('links'), item.host.title, 'plant-detail.html?id=' + encodeURIComponent(item.host.id));
       link($('links'), 'Các bệnh trên cây', 'diseases.html');
     }
     link($('links'), 'Thư viện tài liệu', 'references.html');
@@ -135,6 +224,8 @@
     };
   }
   function compare() {
+    const catalog = getMergedCatalog();
+    const diseases = catalog.diseases;
     const left = $('left'), right = $('right');
     const get = id => diseases.find(d => d.id === id);
     const first = get(params.get('left')) || diseases[0];
@@ -211,15 +302,24 @@
     if ($('comparison')) return compare();
     if (!$('select')) return;
     const plant = location.pathname.endsWith('/plant-edit.html') || location.pathname.endsWith('/plant-detail.html');
-    const items = plant ? plants : diseases;
+    const catalog = getMergedCatalog();
+    const items = plant ? catalog.plants.slice() : catalog.diseases.slice();
     if ($('form')) {
       items.unshift({id:'new',title:'Tạo hồ sơ mới'});
     }
     const item = items.find(entry => entry.id === params.get('id')) || items[0];
+    if (!item) return;
+    $('select').replaceChildren();
     choices($('select'), items, item.id);
     if ($('form')) return editor(item.id === 'new' ? {id:'new'} : item, plant ? 'plant' : 'disease');
     $('select').onchange = () => { location.search = '?id=' + $('select').value; };
-    showDetail(item,plant);
+    showDetail(item, plant, catalog.diseases);
+    if (!window._fgStoreBound) {
+      window._fgStoreBound = true;
+      window.addEventListener('wiki:storechange', () => init());
+      window.addEventListener('wiki:rolechange', () => init());
+      window.addEventListener('wiki:role-change', () => init());
+    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',init);
   else init();

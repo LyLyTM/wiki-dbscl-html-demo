@@ -153,7 +153,6 @@ globalThis.tailwind.config = {
     </div>
   </div>
 </section>
-<script>(function(){var DB={"DBSCL-DNA-001":{name:"Rầy nâu",latin:"Nilaparvata lugens",hit:"99,4%",n:643,art:"g1"},"DBSCL-DNA-002":{name:"Bọ xít hôi",latin:"Leptocorisa acuta",hit:"99,1%",n:658,art:"g2"},"DBSCL-DNA-003":{name:"Sâu cuốn lá nhỏ",latin:"Cnaphalocrocis medinalis",hit:"98,7%",n:652,art:"g3"}};document.getElementById('dna-form').addEventListener('submit',function(e){e.preventDefault();var v=document.getElementById('dna-code').value.trim().toUpperCase(),r=document.getElementById('dna-result'),h=DB[v];r.innerHTML=h?'<div class="rounded border border-primary bg-surface px-md py-md"><p class="font-body text-body-md text-on-surface"><strong>Khớp cao: '+h.name+'</strong> · <em>'+h.latin+'</em></p><p class="mt-xs font-body text-body-md text-on-surface-muted">Độ khớp '+h.hit+' trên '+h.n+' bp COI. Xem hồ sơ <a class="text-primary-strong underline" href="explore.html">trong danh mục</a>.</p></div>':'<p class="rounded border border-error bg-surface px-md py-md font-body text-body-md text-on-surface"><strong>Chưa có mẫu này trong thư viện demo.</strong> Thử DBSCL-DNA-001 đến 003.</p>';});})();</script>
 
 <section class="w-full max-w-[min(1440px,96vw)] mx-auto px-xl mt-3xl">
   <h2 class="font-headline text-headline-md text-on-surface mb-lg">Trang liên quan</h2>
@@ -230,6 +229,7 @@ globalThis.tailwind.config = {
   <script src="../js/data.js"></script>
   <script src="../js/scale-engine.js"></script>
   <script src="../js/roles.js"></script>
+  <script src="../js/wiki-store.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>
   <script src="../js/admin-interactive.js"></script>

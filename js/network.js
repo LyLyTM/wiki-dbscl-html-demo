@@ -122,9 +122,34 @@
     leaf:'M-22 20Q-27-19 29-27Q28 26-22 20L-29 29M-22 20L19-17M-7 6L-7-10M1-2L16-2',
     disease:'M-23 0A23 23 0 1 0 23 0A23 23 0 1 0-23 0M0-33V-22M0 22V33M22 0H33M-22 0H-33M-12-7L3-12L14 4L-6 14Z'
   };
-  function ink(id) {
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  function svgEl(tag, attrs, children) {
+    if (window.WIKI_DOM && typeof window.WIKI_DOM.svgEl === 'function') {
+      return window.WIKI_DOM.svgEl(tag, attrs, children);
+    }
+    const node = document.createElementNS(SVG_NS, tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) {
+        if (v !== undefined && v !== null && v !== false) node.setAttribute(k, String(v));
+      }
+    }
+    if (children !== undefined && children !== null) {
+      for (const ch of (Array.isArray(children) ? children : [children])) {
+        if (ch === undefined || ch === null || ch === false) continue;
+        node.append(typeof ch === 'string' || typeof ch === 'number' ? document.createTextNode(String(ch)) : ch);
+      }
+    }
+    return node;
+  }
+
+  function inkNodes(id) {
     const alias = ['ong-mat','tamarixia'].includes(id) ? 'ong-ky-sinh' : id === 'diaphorina' ? 'ray-nau' : id;
-    return WIKI_ART.specimenInk(alias) || '<path d="'+(outline[id] || outline[nodes.get(id).group] || outline.leaf)+'"/>';
+    if (window.WIKI_ART && typeof window.WIKI_ART.specimenInkNodes === 'function') {
+      const frag = window.WIKI_ART.specimenInkNodes(alias);
+      if (frag) return frag;
+    }
+    const d = outline[id] || outline[nodes.get(id).group] || outline.leaf;
+    return svgEl('path', { d });
   }
 
   function draw(layout) {
@@ -135,8 +160,30 @@
     }
     const sy = narrow ? 1.8 : 1;
     const radius = id => !eco && seed===id ? (narrow?69:55) : (narrow?52:36);
-    const escSvg = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-    const curves = links.map((e,i) => {
+
+    const defs = svgEl('defs', null, ['harm','flower','enemy','habitat'].map(kind =>
+      svgEl('marker', {
+        id: 'tip-' + kind,
+        'data-kind': kind,
+        markerUnits: 'userSpaceOnUse',
+        viewBox: '0 0 12 12',
+        refX: 10,
+        refY: 6,
+        markerWidth: 13,
+        markerHeight: 13,
+        orient: 'auto'
+      }, svgEl('path', { d: 'M0 0L12 6L0 12 3 6Z', fill: 'currentColor' }))
+    ));
+
+    const svgChildren = [defs];
+    if (!eco) {
+      svgChildren.push(svgEl('g', { class: 'net-orbit', transform: 'scale(1,' + sy + ')' }, [
+        svgEl('circle', { cx: 410, cy: 274, r: 113 }),
+        svgEl('ellipse', { cx: 410, cy: 274, rx: 291, ry: 211 })
+      ]));
+    }
+
+    links.forEach((e, i) => {
       const [x,y] = layout[e.source], [a,b] = layout[e.target];
       const len = Math.hypot(a-x,b-y), dx=(a-x)/len, dy=(b-y)/len;
       const r = radius(e.source)+5, end = radius(e.target)+13;
@@ -154,33 +201,68 @@
       const from = Math.atan2((cy-y)*sy,cx-x);
       const to = Math.atan2((b-cy)*sy,a-cx);
       const d = 'M'+(x+r*Math.cos(from))+' '+(y*sy+r*Math.sin(from))+' Q'+cx+' '+cy*sy+' '+(a-end*Math.cos(to))+' '+(b*sy-end*Math.sin(to));
-      const kind = escSvg(categories[e.relation][1]);
-      const text = escSvg(title(e.source)+' → '+title(e.target)+' · '+e.label);
-      return `<g class="net-edge" tabindex="0" role="button" data-index="${i}" data-kind="${kind}" aria-label="${text}">
-        <title>${text}</title><path class="net-hit" d="${d}"/><path class="net-line" d="${d}" marker-end="url(#tip-${kind})"/></g>`;
+      const kind = categories[e.relation][1];
+      const text = title(e.source)+' → '+title(e.target)+' · '+e.label;
+      svgChildren.push(svgEl('g', {
+        class: 'net-edge',
+        tabindex: '0',
+        role: 'button',
+        'data-index': i,
+        'data-kind': kind,
+        'aria-label': text
+      }, [
+        svgEl('title', null, text),
+        svgEl('path', { class: 'net-hit', d }),
+        svgEl('path', { class: 'net-line', d, 'marker-end': 'url(#tip-' + kind + ')' })
+      ]));
     });
-    const marks = visible.map(id => {
+
+    visible.forEach(id => {
       const [x,y] = layout[id], r=radius(id);
       const display=title(id);
-      let caption = escSvg(display);
-      if (narrow && display.length>11) {
+      const textNode = svgEl('text', { y: r + (narrow ? 37 : 27), 'text-anchor': 'middle' });
+      if (narrow && display.length > 11) {
         const words = display.split(' ');
         const split = Math.ceil(words.length/2);
-        caption = escSvg(words.slice(0,split).join(' '))+'<tspan x="0" dy="30">'+escSvg(words.slice(split).join(' '))+'</tspan>';
+        textNode.append(
+          document.createTextNode(words.slice(0,split).join(' ')),
+          svgEl('tspan', { x: 0, dy: 30 }, words.slice(split).join(' '))
+        );
+      } else {
+        textNode.textContent = display;
       }
-      const nName = escSvg(nodes.get(id).name);
-      const safeId = escSvg(id);
-      return `<g tabindex="0" role="button" class="net-node" data-node="${safeId}" aria-label="${nName}" transform="translate(${x} ${y*sy})">
-        <title>${nName}</title>
-        <circle class="node-halo" r="${r+7}"/><circle class="node-face" r="${r}"/>
-        <g transform="scale(${r/48})" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none">${ink(id)}</g>
-        <text y="${r+(narrow?37:27)}" text-anchor="middle">${caption}</text>
-      </g>`;
+      const nName = nodes.get(id).name;
+      const artGroup = svgEl('g', {
+        transform: 'scale(' + (r/48) + ')',
+        stroke: 'currentColor',
+        'stroke-width': '2.2',
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+        fill: 'none'
+      }, inkNodes(id));
+
+      svgChildren.push(svgEl('g', {
+        tabindex: '0',
+        role: 'button',
+        class: 'net-node',
+        'data-node': id,
+        'aria-label': nName,
+        transform: 'translate(' + x + ' ' + (y*sy) + ')'
+      }, [
+        svgEl('title', null, nName),
+        svgEl('circle', { class: 'node-halo', r: r+7 }),
+        svgEl('circle', { class: 'node-face', r }),
+        artGroup,
+        textNode
+      ]));
     });
-    stage.innerHTML = `<svg viewBox="0 0 820 ${580*sy}" role="group" aria-label="Quan hệ sinh thái">
-      <defs>${['harm','flower','enemy','habitat'].map(kind=>`<marker id="tip-${kind}" data-kind="${kind}" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="13" markerHeight="13" orient="auto"><path d="M0 0L12 6L0 12 3 6Z" fill="currentColor"/></marker>`).join('')}</defs>
-      ${eco ? '' : '<g class="net-orbit" transform="scale(1,'+sy+')"><circle cx="410" cy="274" r="113"/><ellipse cx="410" cy="274" rx="291" ry="211"/></g>'}
-      ${curves.join('')}${marks.join('')}</svg>`;
+
+    const svg = svgEl('svg', {
+      viewBox: '0 0 820 ' + (580 * sy),
+      role: 'group',
+      'aria-label': 'Quan hệ sinh thái'
+    }, svgChildren);
+    stage.replaceChildren(svg);
     stage.querySelectorAll('[role=button]').forEach(el=>{
       const activate = () => {
         inspect(el.dataset.node || links[el.dataset.index]);

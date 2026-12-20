@@ -801,10 +801,21 @@
 
     var EX_KEY = 'kb_specimen_exchange_v1';
     var defaults = (extraData().exchangeRequests && extraData().exchangeRequests.length) ? extraData().exchangeRequests : [];
+    var STATUS_OPTIONS = ['Chờ duyệt mượn', 'Đang cho mượn', 'Đã trả', 'Từ chối'];
+
+    function getList() {
+      if (window.WIKI_STORE && typeof window.WIKI_STORE.getState === 'function') {
+        var st = window.WIKI_STORE.getState();
+        if (Array.isArray(st.specimenExchanges)) return st.specimenExchanges;
+      }
+      return readJson(EX_KEY, defaults);
+    }
 
     function render() {
       root.replaceChildren();
-      var list = readJson(EX_KEY, defaults);
+      var list = getList();
+      var role = getRole();
+      var canManage = role === 'expert' || role === 'admin' || role === 'director';
 
       var top = el('div', { className: 'grid grid-cols-1 lg:grid-cols-12 gap-lg items-start' });
       var formCard = el('section', { className: 'bento-card lg:col-span-5' }, [
@@ -812,31 +823,46 @@
         el('h2', { className: 'font-headline text-headline-md text-on-surface', textContent: 'Gửi Yêu cầu Mượn / Đối chiếu Tiêu bản' })
       ]);
 
-      var catIn = el('input', { type: 'text', required: true, placeholder: 'Mã tiêu bản (vd: DBSCL-HERB-2025-0204)', className: 'ds-input' });
-      var spIn = el('input', { type: 'text', required: true, placeholder: 'Tên loài (vd: Sen hồng Nelumbo nucifera)', className: 'ds-input' });
-      var unitIn = el('input', { type: 'text', required: true, placeholder: 'Đơn vị đề nghị mượn (vd: ĐH Cần Thơ)', className: 'ds-input' });
-      var purpIn = el('input', { type: 'text', required: true, placeholder: 'Mục đích nghiên cứu / đối chiếu...', className: 'ds-input' });
+      var catIn = el('input', { type: 'text', id: 'exg-catalog', required: true, placeholder: 'Mã tiêu bản (vd: DBSCL-HERB-2025-0204)', className: 'ds-input' });
+      var spIn = el('input', { type: 'text', id: 'exg-species', required: true, placeholder: 'Tên loài (vd: Sen hồng Nelumbo nucifera)', className: 'ds-input' });
+      var unitIn = el('input', { type: 'text', id: 'exg-unit', required: true, placeholder: 'Đơn vị đề nghị mượn (vd: ĐH Cần Thơ)', className: 'ds-input' });
+      var purpIn = el('input', { type: 'text', id: 'exg-purpose', required: true, placeholder: 'Mục đích nghiên cứu / đối chiếu...', className: 'ds-input' });
 
       formCard.appendChild(el('form', {
+        id: 'exg-request-form',
         className: 'flex flex-col gap-sm',
         onsubmit: function (e) {
           e.preventDefault();
-          var cur = readJson(EX_KEY, defaults);
-          cur.unshift({
-            id: 'EXG-' + Date.now().toString().slice(-3),
-            catalog: catIn.value.trim(),
-            species: spIn.value.trim(),
-            fromInst: unitIn.value.trim(),
-            toInst: 'Kho Lưu trữ Trung tâm ĐBSCL',
-            purpose: purpIn.value.trim(),
-            status: 'Chờ duyệt mượn'
-          });
-          writeJson(EX_KEY, cur);
-          if (window.WIKI_STORE) {
-            window.WIKI_STORE.addAudit({ action: 'SPECIMEN_EXCHANGE_REQ', target: catIn.value.trim() + ' (' + unitIn.value.trim() + ')' });
-            window.WIKI_STORE.pushNotification({ title: 'Yêu cầu mượn tiêu bản mới', msg: catIn.value.trim() + ' — ' + unitIn.value.trim(), type: 'info' });
+          var cat = catIn.value.trim();
+          var sp = spIn.value.trim();
+          var unit = unitIn.value.trim();
+          var purp = purpIn.value.trim();
+          if (window.WIKI_STORE && typeof window.WIKI_STORE.createExchangeRequest === 'function') {
+            var res = window.WIKI_STORE.createExchangeRequest({
+              catalog: cat,
+              species: sp,
+              fromInst: unit,
+              toInst: 'Kho Lưu trữ Trung tâm ĐBSCL',
+              purpose: purp
+            });
+            if (!res.ok) {
+              notify('Không thể tạo phiếu mượn', res.error || 'Thiếu quyền thao tác.', true);
+              return;
+            }
+          } else {
+            var cur = readJson(EX_KEY, defaults);
+            cur.unshift({
+              id: 'EXG-' + Date.now().toString().slice(-3),
+              catalog: cat,
+              species: sp,
+              fromInst: unit,
+              toInst: 'Kho Lưu trữ Trung tâm ĐBSCL',
+              purpose: purp,
+              status: 'Chờ duyệt mượn'
+            });
+            writeJson(EX_KEY, cur);
           }
-          notify('Đã gửi phiếu mượn tiêu bản', catIn.value.trim());
+          notify('Đã gửi phiếu mượn tiêu bản vào WIKI_STORE', cat);
           render();
         }
       }, [catIn, spIn, unitIn, purpIn, el('button', { type: 'submit', className: 'ds-btn', textContent: 'Gửi yêu cầu trao đổi' })]));
@@ -848,16 +874,52 @@
         ])
       ]);
 
-      var wrap = el('div', { className: 'ds-table-wrap' });
+      var wrap = el('div', { className: 'ds-table-wrap overflow-x-auto' });
       var tbl = el('table', { className: 'ds-table' });
       tbl.appendChild(el('thead', null, el('tr', null, [
         el('th', { textContent: 'Mã' }),
         el('th', { textContent: 'Tiêu bản & Loài' }),
         el('th', { textContent: 'Đơn vị giao – nhận' }),
-        el('th', { textContent: 'Trạng thái' })
+        el('th', { textContent: 'Trạng thái' }),
+        el('th', { textContent: 'Thao tác' })
       ])));
       var tbody = el('tbody');
       list.forEach(function (r) {
+        var actionCell = el('td', { className: 'whitespace-nowrap' });
+        if (canManage && window.WIKI_STORE && typeof window.WIKI_STORE.updateExchangeStatus === 'function') {
+          var sel = el('select', {
+            className: 'px-xs py-1 rounded border border-outline bg-surface font-body text-label-sm mr-xs',
+            'aria-label': 'Cập nhật trạng thái phiếu ' + r.catalog,
+            onchange: function () {
+              var res = window.WIKI_STORE.updateExchangeStatus(r.id, sel.value);
+              if (res && res.ok) {
+                notify('Đã cập nhật trạng thái phiếu', r.catalog + ' → ' + sel.value);
+                render();
+              }
+            }
+          });
+          STATUS_OPTIONS.forEach(function (stOpt) {
+            var opt = el('option', { value: stOpt, textContent: stOpt });
+            if (r.status === stOpt) opt.selected = true;
+            sel.appendChild(opt);
+          });
+          actionCell.appendChild(sel);
+        }
+        if (window.WIKI_STORE && typeof window.WIKI_STORE.deleteExchangeRequest === 'function') {
+          actionCell.appendChild(el('button', {
+            type: 'button',
+            className: 'px-xs py-1 rounded border border-outline bg-surface hover:border-error font-body text-label-sm text-error',
+            textContent: 'Hủy',
+            onclick: function () {
+              var res = window.WIKI_STORE.deleteExchangeRequest(r.id);
+              if (res && res.ok) {
+                notify('Đã hủy phiếu trao đổi', r.catalog);
+                render();
+              }
+            }
+          }));
+        }
+
         tbody.appendChild(el('tr', null, [
           el('td', { className: 'font-mono text-mono-sm text-primary-strong', textContent: r.catalog }),
           el('td', null, [
@@ -865,7 +927,8 @@
             el('div', { className: 'text-label-sm text-on-surface-muted', textContent: r.purpose })
           ]),
           el('td', { className: 'text-body-md', textContent: r.fromInst + ' ↔ ' + r.toInst }),
-          el('td', null, el('span', { className: 'ds-badge ' + (r.status === 'Sẵn sàng' ? 'ds-badge--solid' : 'ds-badge--accent'), textContent: r.status }))
+          el('td', null, el('span', { className: 'ds-badge ' + (r.status === 'Đã trả' || r.status === 'Sẵn sàng' ? 'ds-badge--solid' : 'ds-badge--accent'), textContent: r.status })),
+          actionCell
         ]));
       });
       tbl.appendChild(tbody);
@@ -878,6 +941,10 @@
     }
 
     render();
+    if (window.WIKI_STORE && typeof window.WIKI_STORE.subscribe === 'function') {
+      window.WIKI_STORE.subscribe(render);
+    }
+    window.addEventListener('wiki:rolechange', render);
   }
 
   // ===== P99: Mạng lưới Cố vấn Chuyên gia (mentor-network.html) =====
@@ -1035,8 +1102,8 @@
     var path = (location.pathname || '').replace(/\\/g, '/');
     var fname = path.split('/').pop() || '';
 
-    // 1. contribute.html: Panel gửi quan sát trực tiếp vào WIKI_STORE -> ChoDuyet1
-    if (fname === 'contribute.html') {
+    // 1. contribute.html: ai-community.js đã hợp nhất trực tiếp #submit-obs vào WIKI_STORE -> không chèn thêm form thứ hai trùng lặp
+    if (fname === 'contribute.html' && !document.getElementById('submit-obs')) {
       var mainC = document.querySelector('main');
       if (!mainC || document.getElementById('wiki-live-submit-panel')) return;
       var sec = el('section', { id: 'wiki-live-submit-panel', className: 'max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl mt-lg' });
@@ -1090,8 +1157,8 @@
       window.addEventListener('wiki:rolechange', renderContributeLive);
     }
 
-    // 2. review.html / image-review.html / feedback-queue.html: Bảng Kiểm duyệt 4 mắt sống ép BR-06
-    if (fname === 'review.html' || fname === 'image-review.html' || fname === 'feedback-queue.html') {
+    // 2. image-review.html / feedback-queue.html: Bảng Kiểm duyệt 4 mắt sống ép BR-06 (review.html dùng Workbench hợp nhất trong admin-interactive.js)
+    if ((fname === 'image-review.html' || fname === 'feedback-queue.html') || (fname === 'review.html' && !document.getElementById('review-workbench'))) {
       var mainR = document.querySelector('main');
       if (!mainR || document.getElementById('wiki-live-review-panel')) return;
       var secR = el('section', { id: 'wiki-live-review-panel', className: 'max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl mt-lg' });
@@ -1174,8 +1241,8 @@
       window.addEventListener('wiki:rolechange', renderReviewLive);
     }
 
-    // 3. notifications.html: Đồng bộ feed thông báo từ WIKI_STORE
-    if (fname === 'notifications.html') {
+    // 3. notifications.html: Đồng bộ feed thông báo khi trang chưa có #notif-list chính
+    if (fname === 'notifications.html' && !document.getElementById('notif-list')) {
       var mainN = document.querySelector('main');
       if (!mainN || document.getElementById('wiki-live-notif-panel')) return;
       var secN = el('section', { id: 'wiki-live-notif-panel', className: 'max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl mt-lg' });

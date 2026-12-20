@@ -113,6 +113,37 @@ globalThis.tailwind.config = {
       </section>
 
       <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 py-6 flex flex-col gap-6">
+        <div id="mod-locked-banner" hidden role="alert" class="rounded-xl border-2 border-error bg-surface-card p-4"></div>
+
+        <!-- Tạo lệnh chặn thủ công -->
+        <section class="ds-card flex flex-col gap-4">
+          <div>
+            <h2 class="font-headline text-xl font-semibold text-on-surface">Tạo lệnh chặn thủ công (RequestBan)</h2>
+            <p class="text-xs text-on-surface-muted">Bổ sung lệnh chặn theo IP, API Key hoặc Device ID vào WIKI_STORE kèm AuditLog.</p>
+          </div>
+          <form id="mod-ban-create-form" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+            <div class="md:col-span-2 ds-field mb-0">
+              <label for="mod-ban-type">Loại khóa</label>
+              <select id="mod-ban-type" class="ds-select text-sm">
+                <option value="ip">ip:</option>
+                <option value="apikey">apikey:</option>
+                <option value="device">device:</option>
+              </select>
+            </div>
+            <div class="md:col-span-3 ds-field mb-0">
+              <label for="mod-ban-target">Địa chỉ / Mã thiết bị</label>
+              <input id="mod-ban-target" type="text" required placeholder="VD: 103.45.12.90" class="ds-input font-mono text-sm">
+            </div>
+            <div class="md:col-span-4 ds-field mb-0">
+              <label for="mod-ban-reason">Lý do chặn</label>
+              <input id="mod-ban-reason" type="text" required placeholder="Quét tự động / vượt ngưỡng request" class="ds-input text-sm">
+            </div>
+            <div class="md:col-span-3 flex flex-wrap gap-2">
+              <button type="submit" class="ds-btn ds-btn-danger w-full">+ Tạo lệnh chặn</button>
+            </div>
+          </form>
+        </section>
+
         <!-- Bảng RequestBan đang hiệu lực -->
         <section class="ds-card flex flex-col gap-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
@@ -127,8 +158,9 @@ globalThis.tailwind.config = {
               <option value="device">Device phiên (device:)</option>
             </select>
           </div>
-          <div class="ds-table-wrap">
+          <div class="overflow-x-auto ds-table-wrap">
             <table class="ds-table">
+              <caption class="sr-only">Danh sách lệnh chặn rate-limit và bảo mật RequestBan</caption>
               <thead>
                 <tr>
                   <th>BanKey</th>

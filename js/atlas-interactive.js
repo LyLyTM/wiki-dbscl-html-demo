@@ -30,10 +30,88 @@
 
   function getSpeciesImage(sp) {
     if (!sp) return '../assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_2.png';
+    if (sp.image) {
+      var img = String(sp.image).trim();
+      if (img && img.indexOf('data:') !== 0) {
+        return img.indexOf('../') === 0 || img.indexOf('http') === 0 ? img : '../' + img.replace(/^\/+/, '');
+      }
+    }
     if (SPECIES_IMAGE_MAP[sp.id]) return SPECIES_IMAGE_MAP[sp.id];
     if (sp.group === 'plant') return '../assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_4.png';
     if (sp.group === 'disease') return '../assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_7.png';
     return '../assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_2.png';
+  }
+
+  function domEl(tag, props, children) {
+    if (window.WIKI_DOM && typeof window.WIKI_DOM.el === 'function') {
+      return window.WIKI_DOM.el(tag, props, children);
+    }
+    var node = document.createElement(tag);
+    if (props && typeof props === 'object') {
+      Object.keys(props).forEach(function (k) {
+        var v = props[k];
+        if (v === undefined || v === null || v === false) return;
+        if (k === 'className') node.className = String(v);
+        else if (k === 'textContent') node.textContent = String(v);
+        else if (k === 'value' || k === 'checked' || k === 'selected' || k === 'disabled' || k === 'hidden') node[k] = v;
+        else if (k === 'dataset' && typeof v === 'object') {
+          Object.keys(v).forEach(function (dk) { node.dataset[dk] = String(v[dk]); });
+        } else if (k.indexOf('on') === 0 && typeof v === 'function') {
+          node.addEventListener(k.slice(2).toLowerCase(), v);
+        } else {
+          node.setAttribute(k, v === true ? '' : String(v));
+        }
+      });
+    }
+    if (children !== undefined && children !== null && children !== false) {
+      var list = Array.isArray(children) ? children : [children];
+      list.forEach(function (c) {
+        if (c === undefined || c === null || c === false) return;
+        if (typeof c === 'string' || typeof c === 'number') node.appendChild(document.createTextNode(String(c)));
+        else node.appendChild(c);
+      });
+    }
+    return node;
+  }
+
+  function clearEl(node) {
+    if (!node) return node;
+    while (node.firstChild) node.removeChild(node.firstChild);
+    return node;
+  }
+
+  function mountSvgMarkup(host, markup) {
+    if (!host) return;
+    clearEl(host);
+    if (!markup) return;
+    try {
+      var doc = new DOMParser().parseFromString(String(markup), 'image/svg+xml');
+      if (doc && doc.documentElement && doc.documentElement.nodeName.toLowerCase() === 'svg') {
+        host.appendChild(document.importNode(doc.documentElement, true));
+      }
+    } catch (_) {}
+  }
+
+  function safeHref(url) {
+    if (window.WIKI_DOM && typeof window.WIKI_DOM.safeUrl === 'function') {
+      return window.WIKI_DOM.safeUrl(url);
+    }
+    var s = String(url || '').trim();
+    if (!s || /^javascript:/i.test(s) || /^data:/i.test(s)) return '';
+    return s;
+  }
+
+  function canManageSpeciesEntity(sp) {
+    if (!window.WIKI_STORE || typeof window.WIKI_STORE.getCurrentUser !== 'function') return false;
+    var u = window.WIKI_STORE.getCurrentUser();
+    if (!u || u.actorType === 'SYSTEM' || u.roleId === 'guest') return false;
+    if (u.roleId === 'expert' || u.roleId === 'admin' || u.roleId === 'director') return true;
+    return Boolean(sp && sp.submittedBy === u.userId && sp.status === 'Nhap');
+  }
+
+  function speciesEditHref(sp) {
+    var tab = sp && sp.group === 'plant' ? '#tab-plant' : (sp && sp.group === 'disease' ? '#tab-disease' : '#tab-species');
+    return 'species-edit.html?id=' + encodeURIComponent((sp && sp.id) || 'ray-nau') + tab;
   }
 
   function foldText(str) {
@@ -144,6 +222,9 @@
   }
 
   function getSpeciesData() {
+    if (window.WIKI_STORE && typeof window.WIKI_STORE.getVisibleSpecies === 'function') {
+      return window.WIKI_STORE.getVisibleSpecies();
+    }
     return Array.isArray(window.WIKI_SPECIES) ? window.WIKI_SPECIES : [];
   }
 
@@ -314,9 +395,44 @@
       });
     }
 
+    function syncGroupCounts() {
+      var listNow = getSpeciesData();
+      if (window.WIKI_SCALE && window.WIKI_SCALE.SearchIndex && typeof window.WIKI_SCALE.SearchIndex.createIndex === 'function') {
+        exploreSearchIndex = window.WIKI_SCALE.SearchIndex.createIndex(listNow);
+      }
+      var countByGroup = {
+        all: listNow.length,
+        'Côn trùng': listNow.filter(function (s) { return s.tag === 'Côn trùng' || s.tag === 'Thụ phấn'; }).length,
+        'Thiên địch': listNow.filter(function (s) { return s.tag === 'Thiên địch'; }).length,
+        'Thực vật': listNow.filter(function (s) { return s.tag === 'Thực vật'; }).length,
+        'Bệnh lý': listNow.filter(function (s) { return s.tag === 'Bệnh lý'; }).length,
+        'Động vật': listNow.filter(function (s) { return s.group === 'animal'; }).length
+      };
+      groupRadios.forEach(function (r) {
+        var lbl = r.closest('label');
+        var cnt = lbl && lbl.lastElementChild;
+        if (cnt && cnt.tagName === 'SPAN' && typeof countByGroup[r.value] === 'number') {
+          cnt.textContent = String(countByGroup[r.value]);
+        }
+      });
+      return listNow;
+    }
+
+    var exploreSearchIndex = null;
+
     function getFilteredList() {
+      allSpecies = getSpeciesData();
       var qFold = foldText(state.query);
-      var filtered = allSpecies.filter(function (sp) {
+      var pool = allSpecies;
+      if (qFold && exploreSearchIndex && window.WIKI_SCALE && window.WIKI_SCALE.SearchIndex && typeof window.WIKI_SCALE.SearchIndex.query === 'function') {
+        var idxRes = window.WIKI_SCALE.SearchIndex.query(exploreSearchIndex, { q: state.query, limit: 500 });
+        if (idxRes && Array.isArray(idxRes.items) && idxRes.items.length) {
+          var hitIds = Object.create(null);
+          idxRes.items.forEach(function (it) { if (it && it.id) hitIds[it.id] = true; });
+          pool = allSpecies.filter(function (sp) { return hitIds[sp.id]; });
+        }
+      }
+      var filtered = pool.filter(function (sp) {
         if (state.group !== 'all') {
           if (state.group === 'Côn trùng' && sp.tag !== 'Côn trùng' && sp.tag !== 'Thụ phấn') return false;
           if (state.group === 'Thiên địch' && sp.tag !== 'Thiên địch') return false;
@@ -325,7 +441,7 @@
           if (state.group === 'Động vật' && sp.group !== 'animal') return false;
         }
         if (qFold) {
-          var hay = foldText(sp.name + ' ' + sp.latin + ' ' + sp.tag + ' ' + sp.habitat + ' ' + sp.role + ' ' + sp.provinces.join(' '));
+          var hay = foldText(sp.name + ' ' + sp.latin + ' ' + sp.tag + ' ' + sp.habitat + ' ' + sp.role + ' ' + (sp.provinces || []).join(' '));
           if (hay.indexOf(qFold) === -1) return false;
         }
         if (state.roles.length) {
@@ -362,7 +478,7 @@
       filtered.sort(function (a, b) {
         if (state.sort === 'name') return a.name.localeCompare(b.name, 'vi');
         if (state.sort === 'records') return (b.records || 0) - (a.records || 0);
-        if (state.sort === 'group') return a.tag.localeCompare(b.tag, 'vi');
+        if (state.sort === 'group') return (a.tag || '').localeCompare(b.tag || '', 'vi');
         return ((b.featured ? 1 : 0) - (a.featured ? 1 : 0)) || ((b.records || 0) - (a.records || 0));
       });
 
@@ -383,18 +499,23 @@
       if (filterBadge) filterBadge.textContent = pills.length + ' đang bật';
       if (!pillsEl) return;
 
+      clearEl(pillsEl);
+      pillsEl.appendChild(domEl('span', { className: 'font-body text-label-sm text-on-surface-muted mr-xs', textContent: 'Đang lọc:' }));
       if (!pills.length) {
-        pillsEl.innerHTML = '<span class="font-body text-label-sm text-on-surface-muted mr-xs">Đang lọc:</span>' +
-          '<span class="font-body text-label-sm text-on-surface-muted">Tất cả loài đã kiểm duyệt (BR-02)</span>';
+        pillsEl.appendChild(domEl('span', { className: 'font-body text-label-sm text-on-surface-muted', textContent: 'Tất cả loài đã kiểm duyệt (BR-02)' }));
         return;
       }
 
-      pillsEl.innerHTML = '<span class="font-body text-label-sm text-on-surface-muted mr-xs">Đang lọc:</span>' +
-        pills.map(function (p) {
-          return '<button type="button" data-clear-pill="' + escapeHtml(p.key) + '" data-clear-val="' + escapeHtml(p.val) + '" ' +
-            'class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-primary/10 border border-primary/30 font-body text-label-sm text-primary-strong hover:bg-primary/20">' +
-            '<span>' + escapeHtml(p.label) + '</span><span aria-hidden="true">×</span></button>';
-        }).join('');
+      pills.forEach(function (p) {
+        pillsEl.appendChild(domEl('button', {
+          type: 'button',
+          dataset: { clearPill: p.key, clearVal: p.val },
+          className: 'inline-flex items-center gap-xs px-sm py-xs rounded-full bg-primary/10 border border-primary/30 font-body text-label-sm text-primary-strong hover:bg-primary/20'
+        }, [
+          domEl('span', { textContent: p.label }),
+          domEl('span', { 'aria-hidden': 'true', textContent: '×' })
+        ]));
+      });
     }
 
     function renderCompareTray() {
@@ -403,20 +524,32 @@
       var ids = getCompareIds();
       if (!trayItems) return;
 
-      var chips = ids.map(function (id) {
+      clearEl(trayItems);
+      trayItems.appendChild(domEl('span', { className: 'font-body text-label-lg font-medium', textContent: 'Khay so sánh:' }));
+
+      ids.forEach(function (id) {
         var sp = findSpeciesById(id);
-        if (!sp) return '';
-        return '<span class="inline-flex items-center gap-xs px-sm py-xs rounded bg-surface-card text-on-surface font-body text-label-sm">' +
-          '<span>' + escapeHtml(sp.name) + '</span>' +
-          '<button type="button" data-remove-compare="' + escapeHtml(sp.id) + '" aria-label="Bỏ ' + escapeHtml(sp.name) + '" class="inline-flex items-center text-on-surface-muted hover:text-error">' +
-          '<span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span></button></span>';
-      }).join('');
+        if (!sp) return;
+        trayItems.appendChild(domEl('span', { className: 'inline-flex items-center gap-xs px-sm py-xs rounded bg-surface-card text-on-surface font-body text-label-sm' }, [
+          domEl('span', { textContent: sp.name }),
+          domEl('button', {
+            type: 'button',
+            dataset: { removeCompare: sp.id },
+            'aria-label': 'Bỏ ' + sp.name,
+            className: 'inline-flex items-center text-on-surface-muted hover:text-error'
+          }, [
+            domEl('span', { className: 'material-symbols-outlined text-[14px]', 'aria-hidden': 'true', textContent: 'close' })
+          ])
+        ]));
+      });
 
-      var slotHint = ids.length < 3
-        ? '<span class="inline-flex items-center px-sm py-xs rounded border border-on-primary-strong/30 font-body text-label-sm text-on-primary-strong/80">+ Chọn tối đa 3 loài</span>'
-        : '';
+      if (ids.length < 3) {
+        trayItems.appendChild(domEl('span', {
+          className: 'inline-flex items-center px-sm py-xs rounded border border-on-primary-strong/30 font-body text-label-sm text-on-primary-strong/80',
+          textContent: '+ Chọn tối đa 3 loài'
+        }));
+      }
 
-      trayItems.innerHTML = '<span class="font-body text-label-lg font-medium">Khay so sánh:</span>' + chips + slotHint;
       if (goBtn) {
         var a = ids[0] || 'ray-nau';
         var b = ids[1] || 'nhen-soi';
@@ -424,6 +557,23 @@
         var lbl = goBtn.querySelector('span');
         if (lbl) lbl.textContent = 'So sánh ngay (' + ids.length + '/3)';
       }
+    }
+
+    function buildCrudActionNodes(sp) {
+      if (!canManageSpeciesEntity(sp)) return [];
+      return [
+        domEl('a', {
+          href: speciesEditHref(sp),
+          className: 'inline-flex items-center px-sm py-xs rounded border border-outline bg-surface hover:border-primary font-body text-label-sm text-on-surface',
+          textContent: 'Sửa'
+        }),
+        domEl('button', {
+          type: 'button',
+          dataset: { archiveSpeciesId: sp.id },
+          className: 'inline-flex items-center px-sm py-xs rounded border border-error/40 bg-surface hover:bg-error/10 font-body text-label-sm text-error',
+          textContent: sp.status === 'Nhap' ? 'Xóa nháp' : 'Lưu trữ / Xóa'
+        })
+      ];
     }
 
     function renderCards(list) {
@@ -435,9 +585,16 @@
 
       if (countEl) {
         var endIdx = Math.min(start + pageItems.length, total);
-        countEl.innerHTML = total
-          ? 'Hiển thị <span class="font-semibold">' + (start + 1) + '–' + endIdx + '</span> / <span class="font-semibold">' + total + '</span> loài ĐBSCL'
-          : 'Không có loài phù hợp (0 / ' + allSpecies.length + ')';
+        clearEl(countEl);
+        if (total) {
+          countEl.appendChild(document.createTextNode('Hiển thị '));
+          countEl.appendChild(domEl('span', { className: 'font-semibold', textContent: (start + 1) + '–' + endIdx }));
+          countEl.appendChild(document.createTextNode(' / '));
+          countEl.appendChild(domEl('span', { className: 'font-semibold', textContent: String(total) }));
+          countEl.appendChild(document.createTextNode(' loài ĐBSCL'));
+        } else {
+          countEl.textContent = 'Không có loài phù hợp (0 / ' + allSpecies.length + ')';
+        }
       }
 
       if (emptyBox) emptyBox.hidden = total > 0;
@@ -453,93 +610,145 @@
           ? 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-lg items-stretch'
           : 'flex flex-col gap-md';
 
-        grid.innerHTML = pageItems.map(function (sp, idx) {
+        clearEl(grid);
+        var frag = document.createDocumentFragment();
+        pageItems.forEach(function (sp, idx) {
           var isSaved = saved.indexOf(sp.id) !== -1;
           var isCmp = cmp.indexOf(sp.id) !== -1;
           var img = getSpeciesImage(sp);
-          var codeStr = 'DBSCL-' + String(idx + start + 1).padStart(3, '0');
+          var codeStr = sp.code || ('DBSCL-' + String(idx + start + 1).padStart(3, '0'));
           var isHarmful = foldText(sp.role).indexOf('sau hai') !== -1 || sp.group === 'disease';
-          var iucnCode = sp.iucn === '—' ? 'NE' : sp.iucn;
+          var iucnCode = (!sp.iucn || sp.iucn === '—') ? 'NE' : sp.iucn;
           var iucnTone = (iucnCode === 'VU' || iucnCode === 'EN' || iucnCode === 'CR')
             ? 'bg-error text-on-error'
             : 'bg-surface-card/95 border border-outline text-primary-strong';
           var badgeTone = isHarmful ? 'bg-error text-on-error' : 'bg-primary/10 text-primary-strong';
+          var spHref = 'species.html?id=' + encodeURIComponent(sp.id);
+
+          var saveBtnNode = domEl('button', {
+            type: 'button',
+            dataset: { saveId: sp.id },
+            className: 'inline-flex items-center gap-xs px-sm py-xs rounded border ' + (isSaved ? 'border-primary/30 bg-primary/10 text-primary-strong' : 'border-outline bg-surface text-on-surface-muted hover:text-primary-strong hover:border-primary') + ' font-body text-label-sm transition-colors'
+          }, [
+            domEl('span', { className: 'material-symbols-outlined text-[16px]', 'aria-hidden': 'true', textContent: isSaved ? 'star' : 'star_outline' }),
+            domEl('span', { textContent: isSaved ? 'Đã lưu' : 'Lưu' })
+          ]);
+
+          var cmpBtnNode = domEl('button', {
+            type: 'button',
+            dataset: { compareId: sp.id },
+            className: 'inline-flex items-center gap-xs px-sm py-xs rounded border ' + (isCmp ? 'border-primary bg-primary text-on-primary' : 'border-outline bg-surface text-on-surface hover:border-primary hover:text-primary-strong') + ' font-body text-label-sm transition-colors'
+          }, [
+            domEl('span', { className: 'material-symbols-outlined text-[16px]', 'aria-hidden': 'true', textContent: isCmp ? 'check' : 'add' }),
+            domEl('span', { textContent: isCmp ? 'Đang so sánh' : 'So sánh' })
+          ]);
+
+          var crudNodes = buildCrudActionNodes(sp);
 
           if (state.view === 'list') {
-            return '<article class="bg-surface-card border border-outline rounded-lg overflow-hidden flex flex-col sm:flex-row soft-card hover:border-primary transition-colors">' +
-              '<a href="species.html?id=' + encodeURIComponent(sp.id) + '" class="sm:w-56 aspect-[4/3] sm:aspect-auto shrink-0 overflow-hidden bg-surface block">' +
-              '<img src="' + img + '" alt="' + escapeHtml(sp.name) + '" class="w-full h-full object-cover">' +
-              '</a>' +
-              '<div class="p-md flex flex-col gap-sm flex-1 justify-between">' +
-              '<div class="flex flex-col gap-xs">' +
-              '<div class="flex flex-wrap items-center justify-between gap-xs">' +
-              '<div class="flex items-center gap-xs">' +
-              '<span class="px-sm py-xs rounded-full ' + badgeTone + ' font-body text-label-sm font-medium">' + escapeHtml(sp.tag) + '</span>' +
-              '<span class="px-sm py-xs rounded font-mono text-mono-sm ' + iucnTone + '">IUCN · ' + escapeHtml(iucnCode) + '</span>' +
-              '</div>' +
-              '<span class="font-mono text-mono-sm text-on-surface-muted tabular-nums">' + Number(sp.records || 0).toLocaleString('vi-VN') + ' quan sát</span>' +
-              '</div>' +
-              '<h3 class="font-body text-title-lg text-on-surface"><a href="species.html?id=' + encodeURIComponent(sp.id) + '" class="hover:text-primary-strong">' + escapeHtml(sp.name) + '</a> <span class="font-headline italic text-body-md text-on-surface-muted font-normal">(' + escapeHtml(sp.latin) + ')</span></h3>' +
-              '<p class="font-body text-body-md text-on-surface-muted">' + escapeHtml(sp.desc) + '</p>' +
-              '<p class="font-body text-label-sm text-on-surface-muted">Sinh cảnh: ' + escapeHtml(sp.habitat) + ' · Tỉnh: ' + escapeHtml((sp.provinces || []).join(', ')) + '</p>' +
-              '</div>' +
-              '<div class="pt-sm border-t border-outline flex flex-wrap items-center justify-between gap-xs">' +
-              '<div class="flex items-center gap-xs">' +
-              '<a href="species.html?id=' + encodeURIComponent(sp.id) + '" class="px-sm py-xs rounded bg-primary text-on-primary font-body text-label-sm hover:bg-primary-strong">Hồ sơ</a>' +
-              '</div>' +
-              '<div class="flex items-center gap-xs">' +
-              '<button type="button" data-save-id="' + escapeHtml(sp.id) + '" class="inline-flex items-center gap-xs px-sm py-xs rounded border ' + (isSaved ? 'border-primary/30 bg-primary/10 text-primary-strong' : 'border-outline bg-surface text-on-surface-muted') + ' font-body text-label-sm">' +
-              '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">' + (isSaved ? 'star' : 'star_outline') + '</span><span>' + (isSaved ? 'Đã lưu' : 'Lưu') + '</span></button>' +
-              '<button type="button" data-compare-id="' + escapeHtml(sp.id) + '" class="inline-flex items-center gap-xs px-sm py-xs rounded border ' + (isCmp ? 'border-primary bg-primary text-on-primary' : 'border-outline bg-surface text-on-surface') + ' font-body text-label-sm">' +
-              '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">' + (isCmp ? 'check' : 'add') + '</span><span>' + (isCmp ? 'Đang so sánh' : 'So sánh') + '</span></button>' +
-              '</div></div></div></article>';
+            var listActionsLeft = [
+              domEl('a', { href: spHref, className: 'px-sm py-xs rounded bg-primary text-on-primary font-body text-label-sm hover:bg-primary-strong', textContent: 'Hồ sơ' })
+            ].concat(crudNodes);
+
+            frag.appendChild(domEl('article', {
+              className: 'bg-surface-card border border-outline rounded-lg overflow-hidden flex flex-col sm:flex-row soft-card hover:border-primary transition-colors'
+            }, [
+              domEl('a', { href: spHref, className: 'sm:w-56 aspect-[4/3] sm:aspect-auto shrink-0 overflow-hidden bg-surface block' }, [
+                domEl('img', { src: img, alt: sp.name, className: 'w-full h-full object-cover' })
+              ]),
+              domEl('div', { className: 'p-md flex flex-col gap-sm flex-1 justify-between' }, [
+                domEl('div', { className: 'flex flex-col gap-xs' }, [
+                  domEl('div', { className: 'flex flex-wrap items-center justify-between gap-xs' }, [
+                    domEl('div', { className: 'flex flex-wrap items-center gap-xs' }, [
+                      domEl('span', { className: 'px-sm py-xs rounded-full ' + badgeTone + ' font-body text-label-sm font-medium', textContent: sp.tag }),
+                      domEl('span', { className: 'px-sm py-xs rounded font-mono text-mono-sm ' + iucnTone, textContent: 'IUCN · ' + iucnCode })
+                    ]),
+                    domEl('span', { className: 'font-mono text-mono-sm text-on-surface-muted tabular-nums', textContent: Number(sp.records || 0).toLocaleString('vi-VN') + ' quan sát' })
+                  ]),
+                  domEl('h3', { className: 'font-body text-title-lg text-on-surface' }, [
+                    domEl('a', { href: spHref, className: 'hover:text-primary-strong', textContent: sp.name }),
+                    ' ',
+                    domEl('span', { className: 'font-headline italic text-body-md text-on-surface-muted font-normal', textContent: '(' + sp.latin + ')' })
+                  ]),
+                  domEl('p', { className: 'font-body text-body-md text-on-surface-muted', textContent: sp.desc }),
+                  domEl('p', { className: 'font-body text-label-sm text-on-surface-muted', textContent: 'Sinh cảnh: ' + sp.habitat + ' · Tỉnh: ' + (sp.provinces || []).join(', ') })
+                ]),
+                domEl('div', { className: 'pt-sm border-t border-outline flex flex-wrap items-center justify-between gap-xs' }, [
+                  domEl('div', { className: 'flex flex-wrap items-center gap-xs' }, listActionsLeft),
+                  domEl('div', { className: 'flex flex-wrap items-center gap-xs' }, [saveBtnNode, cmpBtnNode])
+                ])
+              ])
+            ]));
+            return;
           }
 
-          return '<article data-component-id="specimen-card" data-component-type="card" class="bg-surface-card border border-outline rounded-lg overflow-hidden flex flex-col h-full soft-card hover:border-primary transition-colors duration-state-change">' +
-            '<a href="species.html?id=' + encodeURIComponent(sp.id) + '" class="relative block aspect-[4/3] overflow-hidden bg-surface">' +
-            '<img src="' + img + '" alt="' + escapeHtml(sp.name + ' ' + sp.latin) + '" class="w-full h-full object-cover">' +
-            '<span class="absolute top-3 left-3 px-sm py-xs rounded bg-surface-card/95 border border-outline font-mono text-mono-sm text-on-surface">' + codeStr + '</span>' +
-            '<span class="absolute top-3 right-3 px-sm py-xs rounded font-mono text-mono-sm ' + iucnTone + '">IUCN · ' + escapeHtml(iucnCode) + '</span>' +
-            '</a>' +
-            '<div class="p-md flex flex-col gap-sm flex-1">' +
-            '<div class="flex items-center justify-between gap-xs">' +
-            '<span class="px-sm py-xs rounded-full ' + badgeTone + ' font-body text-label-sm font-medium">' + escapeHtml(sp.tag) + '</span>' +
-            '<span class="font-mono text-mono-sm text-on-surface-muted tabular-nums">' + Number(sp.records || 0).toLocaleString('vi-VN') + ' quan sát</span>' +
-            '</div>' +
-            '<div>' +
-            '<h3 class="font-body text-title-lg text-on-surface"><a href="species.html?id=' + encodeURIComponent(sp.id) + '" class="hover:text-primary-strong transition-colors">' + escapeHtml(sp.name) + '</a></h3>' +
-            '<p class="font-headline italic text-body-md text-on-surface-muted">' + escapeHtml(sp.latin) + '</p>' +
-            '</div>' +
-            '<p class="font-body text-label-sm text-on-surface-muted">' + escapeHtml(sp.habitat) + ' · ' + escapeHtml((sp.provinces || []).slice(0, 2).join(', ')) + '</p>' +
-            '<div class="mt-auto pt-sm border-t border-outline flex items-center justify-between gap-xs">' +
-            '<div class="flex items-center gap-xs">' +
-            '<button type="button" data-save-id="' + escapeHtml(sp.id) + '" class="inline-flex items-center gap-xs px-sm py-xs rounded border ' + (isSaved ? 'border-primary/30 bg-primary/10 text-primary-strong' : 'border-outline bg-surface text-on-surface-muted hover:text-primary-strong hover:border-primary') + ' font-body text-label-sm transition-colors">' +
-            '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">' + (isSaved ? 'star' : 'star_outline') + '</span>' +
-            '<span>' + (isSaved ? 'Đã lưu' : 'Lưu') + '</span></button>' +
-            '<a href="species.html?id=' + encodeURIComponent(sp.id) + '" class="px-sm py-xs rounded border border-outline bg-surface text-on-surface hover:border-primary font-body text-label-sm" title="Mở hồ sơ">Hồ sơ</a>' +
-            '</div>' +
-            '<button type="button" data-compare-id="' + escapeHtml(sp.id) + '" class="inline-flex items-center gap-xs px-sm py-xs rounded border ' + (isCmp ? 'border-primary bg-primary text-on-primary' : 'border-outline bg-surface text-on-surface hover:border-primary hover:text-primary-strong') + ' font-body text-label-sm transition-colors">' +
-            '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">' + (isCmp ? 'check' : 'add') + '</span>' +
-            '<span>' + (isCmp ? 'Đang so sánh' : 'So sánh') + '</span></button>' +
-            '</div></div></article>';
-        }).join('');
+          // Chế độ Grid: chỉ append <article> trực tiếp vào #explore-grid, các nút hành động bọc flex-wrap gap-xs chống tràn ở 240x240 & 280x653
+          var cardFootNodes = [
+            saveBtnNode,
+            domEl('a', { href: spHref, className: 'px-sm py-xs rounded border border-outline bg-surface text-on-surface hover:border-primary font-body text-label-sm', title: 'Mở hồ sơ', textContent: 'Hồ sơ' }),
+            cmpBtnNode
+          ].concat(crudNodes);
+
+          frag.appendChild(domEl('article', {
+            dataset: { componentId: 'specimen-card', componentType: 'card' },
+            className: 'bg-surface-card border border-outline rounded-lg overflow-hidden flex flex-col h-full soft-card hover:border-primary transition-colors duration-state-change'
+          }, [
+            domEl('a', { href: spHref, className: 'relative block aspect-[4/3] overflow-hidden bg-surface' }, [
+              domEl('img', { src: img, alt: sp.name + ' ' + sp.latin, className: 'w-full h-full object-cover' }),
+              domEl('span', { className: 'absolute top-3 left-3 px-sm py-xs rounded bg-surface-card/95 border border-outline font-mono text-mono-sm text-on-surface', textContent: codeStr }),
+              domEl('span', { className: 'absolute top-3 right-3 px-sm py-xs rounded font-mono text-mono-sm ' + iucnTone, textContent: 'IUCN · ' + iucnCode })
+            ]),
+            domEl('div', { className: 'p-md flex flex-col gap-sm flex-1' }, [
+              domEl('div', { className: 'flex flex-wrap items-center justify-between gap-xs' }, [
+                domEl('span', { className: 'px-sm py-xs rounded-full ' + badgeTone + ' font-body text-label-sm font-medium', textContent: sp.tag }),
+                domEl('span', { className: 'font-mono text-mono-sm text-on-surface-muted tabular-nums', textContent: Number(sp.records || 0).toLocaleString('vi-VN') + ' quan sát' })
+              ]),
+              domEl('div', null, [
+                domEl('h3', { className: 'font-body text-title-lg text-on-surface' }, [
+                  domEl('a', { href: spHref, className: 'hover:text-primary-strong transition-colors', textContent: sp.name })
+                ]),
+                domEl('p', { className: 'font-headline italic text-body-md text-on-surface-muted', textContent: sp.latin })
+              ]),
+              domEl('p', { className: 'font-body text-label-sm text-on-surface-muted', textContent: sp.habitat + ' · ' + (sp.provinces || []).slice(0, 2).join(', ') }),
+              domEl('div', { className: 'mt-auto pt-sm border-t border-outline flex flex-wrap items-center justify-between gap-xs' }, cardFootNodes)
+            ])
+          ]));
+        });
+        grid.appendChild(frag);
       } else if (state.view === 'table' && tablePanel) {
-        tablePanel.innerHTML = '<div class="overflow-x-auto"><table class="w-full text-left border-collapse">' +
-          '<thead><tr class="bg-surface border-b border-outline font-body text-label-sm text-on-surface-muted">' +
-          '<th class="px-md py-sm">Tên loài</th><th class="px-md py-sm">Tên khoa học</th><th class="px-md py-sm">Nhóm</th>' +
-          '<th class="px-md py-sm">Sinh cảnh</th><th class="px-md py-sm">Tỉnh ĐBSCL</th><th class="px-md py-sm text-right">Quan sát</th><th class="px-md py-sm">Chi tiết</th></tr></thead>' +
-          '<tbody class="divide-y divide-outline font-body text-body-md">' +
-          pageItems.map(function (sp) {
-            return '<tr class="hover:bg-surface/60">' +
-              '<td class="px-md py-xs font-medium text-on-surface"><a href="species.html?id=' + encodeURIComponent(sp.id) + '" class="hover:text-primary-strong">' + escapeHtml(sp.name) + '</a></td>' +
-              '<td class="px-md py-xs font-headline italic text-on-surface-muted">' + escapeHtml(sp.latin) + '</td>' +
-              '<td class="px-md py-xs font-mono text-mono-sm text-primary-strong">' + escapeHtml(sp.tag) + '</td>' +
-              '<td class="px-md py-xs">' + escapeHtml(sp.habitat) + '</td>' +
-              '<td class="px-md py-xs text-label-sm text-on-surface-muted">' + escapeHtml((sp.provinces || []).join(', ')) + '</td>' +
-              '<td class="px-md py-xs text-right font-mono text-mono-sm tabular-nums">' + Number(sp.records || 0).toLocaleString('vi-VN') + '</td>' +
-              '<td class="px-md py-xs"><a href="species.html?id=' + encodeURIComponent(sp.id) + '" class="text-primary-strong hover:underline font-body text-label-sm">Hồ sơ →</a></td>' +
-              '</tr>';
-          }).join('') + '</tbody></table></div>';
+        clearEl(tablePanel);
+        var theadRow = domEl('tr', { className: 'bg-surface border-b border-outline font-body text-label-sm text-on-surface-muted' }, [
+          domEl('th', { className: 'px-md py-sm', textContent: 'Tên loài' }),
+          domEl('th', { className: 'px-md py-sm', textContent: 'Tên khoa học' }),
+          domEl('th', { className: 'px-md py-sm', textContent: 'Nhóm' }),
+          domEl('th', { className: 'px-md py-sm', textContent: 'Sinh cảnh' }),
+          domEl('th', { className: 'px-md py-sm', textContent: 'Tỉnh ĐBSCL' }),
+          domEl('th', { className: 'px-md py-sm text-right', textContent: 'Quan sát' }),
+          domEl('th', { className: 'px-md py-sm', textContent: 'Chi tiết' })
+        ]);
+        var tBodyNode = domEl('tbody', { className: 'divide-y divide-outline font-body text-body-md' }, pageItems.map(function (sp) {
+          var rowActions = [
+            domEl('a', { href: 'species.html?id=' + encodeURIComponent(sp.id), className: 'text-primary-strong hover:underline font-body text-label-sm', textContent: 'Hồ sơ →' })
+          ].concat(buildCrudActionNodes(sp));
+          return domEl('tr', { className: 'hover:bg-surface/60' }, [
+            domEl('td', { className: 'px-md py-xs font-medium text-on-surface' }, [
+              domEl('a', { href: 'species.html?id=' + encodeURIComponent(sp.id), className: 'hover:text-primary-strong', textContent: sp.name })
+            ]),
+            domEl('td', { className: 'px-md py-xs font-headline italic text-on-surface-muted', textContent: sp.latin }),
+            domEl('td', { className: 'px-md py-xs font-mono text-mono-sm text-primary-strong', textContent: sp.tag }),
+            domEl('td', { className: 'px-md py-xs', textContent: sp.habitat }),
+            domEl('td', { className: 'px-md py-xs text-label-sm text-on-surface-muted', textContent: (sp.provinces || []).join(', ') }),
+            domEl('td', { className: 'px-md py-xs text-right font-mono text-mono-sm tabular-nums', textContent: Number(sp.records || 0).toLocaleString('vi-VN') }),
+            domEl('td', { className: 'px-md py-xs' }, [domEl('div', { className: 'flex flex-wrap gap-xs items-center' }, rowActions)])
+          ]);
+        }));
+        tablePanel.appendChild(domEl('div', { className: 'overflow-x-auto' }, [
+          domEl('table', { className: 'w-full text-left border-collapse' }, [
+            domEl('caption', { className: 'sr-only', textContent: 'Danh mục loài ĐBSCL dạng bảng' }),
+            domEl('thead', null, [theadRow]),
+            tBodyNode
+          ])
+        ]));
       } else if (state.view === 'map' && mapPanel) {
         var provCounts = {};
         list.forEach(function (sp) {
@@ -548,41 +757,65 @@
           });
         });
         var provList = Object.keys(provCounts).sort(function (a, b) { return provCounts[b] - provCounts[a]; });
-        mapPanel.innerHTML =
-          '<div class="flex flex-wrap items-center justify-between gap-sm">' +
-          '<div><h3 class="font-headline text-headline-md text-on-surface">Phân bố tập trung theo tỉnh ĐBSCL</h3>' +
-          '<p class="font-body text-body-md text-on-surface-muted">Tổng hợp từ ' + total + ' loài khớp bộ lọc hiện tại</p></div>' +
-          '<a href="map.html" class="px-md py-xs rounded bg-primary text-on-primary font-body text-label-sm hover:bg-primary-strong">Mở bản đồ WGS84 đầy đủ →</a></div>' +
-          '<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-sm">' +
-          provList.map(function (pv) {
-            return '<button type="button" data-pick-province="' + escapeHtml(pv) + '" class="text-left p-md rounded border border-outline bg-surface hover:border-primary transition-colors">' +
-              '<span class="font-body text-title-md text-on-surface block">' + escapeHtml(pv) + '</span>' +
-              '<span class="font-mono text-mono-sm text-primary-strong tabular-nums">' + provCounts[pv] + ' loài ghi nhận</span>' +
-              '</button>';
-          }).join('') + '</div>';
+        clearEl(mapPanel);
+        mapPanel.appendChild(domEl('div', { className: 'flex flex-wrap items-center justify-between gap-sm' }, [
+          domEl('div', null, [
+            domEl('h3', { className: 'font-headline text-headline-md text-on-surface', textContent: 'Phân bố tập trung theo tỉnh ĐBSCL' }),
+            domEl('p', { className: 'font-body text-body-md text-on-surface-muted', textContent: 'Tổng hợp từ ' + total + ' loài khớp bộ lọc hiện tại' })
+          ]),
+          domEl('a', { href: 'map.html', className: 'px-md py-xs rounded bg-primary text-on-primary font-body text-label-sm hover:bg-primary-strong', textContent: 'Mở bản đồ WGS84 đầy đủ →' })
+        ]));
+        mapPanel.appendChild(domEl('div', { className: 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-sm' }, provList.map(function (pv) {
+          return domEl('button', {
+            type: 'button',
+            dataset: { pickProvince: pv },
+            className: 'text-left p-md rounded border border-outline bg-surface hover:border-primary transition-colors'
+          }, [
+            domEl('span', { className: 'font-body text-title-md text-on-surface block', textContent: pv }),
+            domEl('span', { className: 'font-mono text-mono-sm text-primary-strong tabular-nums', textContent: provCounts[pv] + ' loài ghi nhận' })
+          ]);
+        })));
       }
 
       // Phân trang
       if (pageInfoEl) pageInfoEl.textContent = 'Trang ' + state.page + ' / ' + totalPages;
       if (pageBtnsEl) {
-        var btnsHtml = '<button type="button" data-page-step="-1" ' + (state.page <= 1 ? 'disabled ' : '') +
-          'class="inline-flex items-center justify-center w-9 h-9 rounded border border-outline bg-surface text-on-surface-muted ' + (state.page <= 1 ? 'opacity-50' : 'hover:border-primary') + '" aria-label="Trang trước">' +
-          '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_left</span></button>';
+        clearEl(pageBtnsEl);
+        pageBtnsEl.appendChild(domEl('button', {
+          type: 'button',
+          dataset: { pageStep: '-1' },
+          disabled: state.page <= 1,
+          'aria-label': 'Trang trước',
+          className: 'inline-flex items-center justify-center w-9 h-9 rounded border border-outline bg-surface text-on-surface-muted ' + (state.page <= 1 ? 'opacity-50' : 'hover:border-primary')
+        }, [
+          domEl('span', { className: 'material-symbols-outlined text-[18px]', 'aria-hidden': 'true', textContent: 'chevron_left' })
+        ]));
         for (var pg = 1; pg <= totalPages; pg++) {
           var isCur = pg === state.page;
-          btnsHtml += '<button type="button" data-page-num="' + pg + '" ' + (isCur ? 'aria-current="page" ' : '') +
-            'class="inline-flex items-center justify-center w-9 h-9 rounded ' +
-            (isCur ? 'bg-primary text-on-primary' : 'border border-outline bg-surface-card text-on-surface hover:border-primary') +
-            ' font-mono text-mono-md tabular-nums">' + pg + '</button>';
+          pageBtnsEl.appendChild(domEl('button', {
+            type: 'button',
+            dataset: { pageNum: String(pg) },
+            'aria-current': isCur ? 'page' : null,
+            className: 'inline-flex items-center justify-center w-9 h-9 rounded ' +
+              (isCur ? 'bg-primary text-on-primary' : 'border border-outline bg-surface-card text-on-surface hover:border-primary') +
+              ' font-mono text-mono-md tabular-nums',
+            textContent: String(pg)
+          }));
         }
-        btnsHtml += '<button type="button" data-page-step="1" ' + (state.page >= totalPages ? 'disabled ' : '') +
-          'class="inline-flex items-center justify-center w-9 h-9 rounded border border-outline bg-surface-card text-on-surface ' + (state.page >= totalPages ? 'opacity-50' : 'hover:border-primary') + '" aria-label="Trang sau">' +
-          '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span></button>';
-        pageBtnsEl.innerHTML = btnsHtml;
+        pageBtnsEl.appendChild(domEl('button', {
+          type: 'button',
+          dataset: { pageStep: '1' },
+          disabled: state.page >= totalPages,
+          'aria-label': 'Trang sau',
+          className: 'inline-flex items-center justify-center w-9 h-9 rounded border border-outline bg-surface-card text-on-surface ' + (state.page >= totalPages ? 'opacity-50' : 'hover:border-primary')
+        }, [
+          domEl('span', { className: 'material-symbols-outlined text-[18px]', 'aria-hidden': 'true', textContent: 'chevron_right' })
+        ]));
       }
     }
 
     function updateAll() {
+      syncGroupCounts();
       updateIucnButtons();
       updateGroupRadioStyles();
       renderActivePills();
@@ -794,6 +1027,20 @@
       if (pgStep) {
         state.page = Math.max(1, state.page + Number(pgStep.dataset.pageStep));
         updateAll();
+        return;
+      }
+
+      var archBtn = e.target.closest('[data-archive-species-id]');
+      if (archBtn && window.WIKI_STORE && typeof window.WIKI_STORE.deleteOrArchiveSpeciesEntity === 'function') {
+        var archId = archBtn.dataset.archiveSpeciesId;
+        var spTarget = findSpeciesById(archId);
+        var res = window.WIKI_STORE.deleteOrArchiveSpeciesEntity(archId, !!(spTarget && spTarget.status === 'Nhap'));
+        if (res && res.ok) {
+          notify(res.deleted ? 'Đã xóa bản nháp' : 'Đã lưu trữ hồ sơ', (spTarget && spTarget.name) || archId);
+          updateAll();
+        } else if (res && res.error) {
+          notify('Không thể thao tác', res.error, true);
+        }
       }
     });
 
@@ -827,6 +1074,9 @@
       });
     }, { passive: true });
 
+    window.addEventListener('wiki:storechange', updateAll);
+    window.addEventListener('wiki:rolechange', updateAll);
+    window.addEventListener('wiki:role-change', updateAll);
     updateAll();
   }
 
@@ -852,7 +1102,7 @@
       link.search = '?id=' + url;
     }
     if (isHopper) {
-      $('sp-web').innerHTML = WIKI_ART.knowledgeGraphSVG();
+      mountSvgMarkup($('sp-web'), WIKI_ART.knowledgeGraphSVG());
       const note = el('p','Chọn một loài trên sơ đồ để chuyển đến hồ sơ của loài đó.');
       note.className = 'chapter-note';
       $('sp-web').after(note);
@@ -1032,7 +1282,30 @@
       linkCmp.href = 'compare.html?a=' + encodeURIComponent(sp.id) + '&b=' + encodeURIComponent(partner);
     }
     var linkEdit = document.getElementById('sp-edit-link');
-    if (linkEdit) linkEdit.href = 'species-edit.html?id=' + encodeURIComponent(sp.id);
+    if (linkEdit) {
+      linkEdit.href = speciesEditHref(sp);
+      var oldSpArch = document.getElementById('sp-archive-btn');
+      if (oldSpArch) oldSpArch.remove();
+      if (canManageSpeciesEntity(sp) && linkEdit.parentElement) {
+        var archSpBtn = domEl('button', {
+          type: 'button',
+          id: 'sp-archive-btn',
+          className: 'inline-flex items-center justify-center gap-xs px-md py-xs min-h-10 rounded border border-error/40 bg-surface text-error hover:bg-error/10 font-body text-label-sm transition-colors',
+          textContent: sp.status === 'Nhap' ? 'Xóa bản nháp' : 'Lưu trữ / Xóa',
+          onClick: function () {
+            if (!window.WIKI_STORE || typeof window.WIKI_STORE.deleteOrArchiveSpeciesEntity !== 'function') return;
+            var res = window.WIKI_STORE.deleteOrArchiveSpeciesEntity(sp.id, sp.status === 'Nhap');
+            if (res && res.ok) {
+              notify(res.deleted ? 'Đã xóa bản nháp' : 'Đã lưu trữ hồ sơ loài', sp.name);
+              window.location.href = 'explore.html';
+            } else if (res && res.error) {
+              notify('Không thể thao tác', res.error, true);
+            }
+          }
+        });
+        linkEdit.parentElement.appendChild(archSpBtn);
+      }
+    }
     var linkContrib = document.getElementById('sp-contrib-link');
     if (linkContrib) linkContrib.href = 'contribute.html?species=' + encodeURIComponent(sp.id);
 
@@ -1094,13 +1367,14 @@
     function renderMorphStage(stage) {
       if (!morphTbody) return;
       var rows = morphRowsByStage[stage] || morphRowsByStage.adult;
-      morphTbody.innerHTML = rows.map(function (r) {
-        return '<tr>' +
-          '<td class="px-md py-sm text-on-surface-muted font-medium">' + escapeHtml(r[0]) + '</td>' +
-          '<td class="px-md py-sm text-on-surface">' + escapeHtml(r[1]) + '</td>' +
-          '<td class="px-md py-sm font-mono text-mono-md text-primary-strong tabular-nums">' + escapeHtml(r[2]) + '</td>' +
-          '</tr>';
-      }).join('');
+      clearEl(morphTbody);
+      rows.forEach(function (r) {
+        morphTbody.appendChild(domEl('tr', null, [
+          domEl('td', { className: 'px-md py-sm text-on-surface-muted font-medium', textContent: r[0] }),
+          domEl('td', { className: 'px-md py-sm text-on-surface', textContent: r[1] }),
+          domEl('td', { className: 'px-md py-sm font-mono text-mono-md text-primary-strong tabular-nums', textContent: r[2] })
+        ]));
+      });
     }
 
     document.querySelectorAll('#sp-morph-tabs .sp-morph-tab').forEach(function (btn) {
@@ -1189,11 +1463,13 @@
     if (!findSpeciesById(idA)) idA = species[0].id;
     if (!findSpeciesById(idB)) idB = (species[1] || species[0]).id;
 
-    var optionsHtml = species.map(function (sp) {
-      return '<option value="' + escapeHtml(sp.id) + '">' + escapeHtml(sp.name + ' (' + sp.latin + ') — ' + sp.tag) + '</option>';
-    }).join('');
-    selA.innerHTML = optionsHtml;
-    selB.innerHTML = optionsHtml;
+    clearEl(selA);
+    clearEl(selB);
+    species.forEach(function (sp) {
+      var label = sp.name + ' (' + sp.latin + ') — ' + sp.tag;
+      selA.appendChild(domEl('option', { value: sp.id, textContent: label }));
+      selB.appendChild(domEl('option', { value: sp.id, textContent: label }));
+    });
     selA.value = idA;
     selB.value = idB;
 
@@ -1211,20 +1487,28 @@
         window.history.replaceState(null, '', nextUrl);
       } catch (_) {}
 
-      thead.innerHTML =
-        '<tr class="bg-surface border-b border-outline">' +
-        '<th class="p-lg w-[220px] font-body text-label-lg text-on-surface-muted align-bottom">Tiêu chí đối chiếu</th>' +
-        '<th class="p-lg border-l border-outline">' +
-        '<div class="flex items-center gap-sm">' +
-        '<img src="' + getSpeciesImage(a) + '" alt="' + escapeHtml(a.name) + '" class="w-14 h-14 rounded object-cover border border-primary shrink-0">' +
-        '<div><span class="font-headline text-title-lg text-on-surface block">' + escapeHtml(a.name) + '</span>' +
-        '<span class="font-headline italic text-label-sm text-primary-strong">' + escapeHtml(a.latin) + '</span></div></div></th>' +
-        '<th class="p-lg border-l border-outline">' +
-        '<div class="flex items-center gap-sm">' +
-        '<img src="' + getSpeciesImage(b) + '" alt="' + escapeHtml(b.name) + '" class="w-14 h-14 rounded object-cover border border-outline shrink-0">' +
-        '<div><span class="font-headline text-title-lg text-on-surface block">' + escapeHtml(b.name) + '</span>' +
-        '<span class="font-headline italic text-label-sm text-on-surface-muted">' + escapeHtml(b.latin) + '</span></div></div></th>' +
-        '</tr>';
+      clearEl(thead);
+      thead.appendChild(domEl('tr', { className: 'bg-surface border-b border-outline' }, [
+        domEl('th', { className: 'p-lg w-[220px] font-body text-label-lg text-on-surface-muted align-bottom', textContent: 'Tiêu chí đối chiếu' }),
+        domEl('th', { className: 'p-lg border-l border-outline' }, [
+          domEl('div', { className: 'flex items-center gap-sm' }, [
+            domEl('img', { src: getSpeciesImage(a), alt: a.name, className: 'w-14 h-14 rounded object-cover border border-primary shrink-0' }),
+            domEl('div', null, [
+              domEl('span', { className: 'font-headline text-title-lg text-on-surface block', textContent: a.name }),
+              domEl('span', { className: 'font-headline italic text-label-sm text-primary-strong', textContent: a.latin })
+            ])
+          ])
+        ]),
+        domEl('th', { className: 'p-lg border-l border-outline' }, [
+          domEl('div', { className: 'flex items-center gap-sm' }, [
+            domEl('img', { src: getSpeciesImage(b), alt: b.name, className: 'w-14 h-14 rounded object-cover border border-outline shrink-0' }),
+            domEl('div', null, [
+              domEl('span', { className: 'font-headline text-title-lg text-on-surface block', textContent: b.name }),
+              domEl('span', { className: 'font-headline italic text-label-sm text-on-surface-muted', textContent: b.latin })
+            ])
+          ])
+        ])
+      ]));
 
       var rows = [
         { label: 'Nhóm sinh học', va: a.tag, vb: b.tag, mono: false },
@@ -1240,28 +1524,35 @@
       ];
 
       var onlyDiff = diffOnlyCheck && diffOnlyCheck.checked;
-      var bodyHtml = rows.filter(function (r) {
-        return !onlyDiff || r.va !== r.vb;
-      }).map(function (r) {
+      clearEl(tbody);
+      rows.filter(function (r) { return !onlyDiff || r.va !== r.vb; }).forEach(function (r) {
         var diff = r.va !== r.vb;
         var cls = r.mono ? 'font-mono text-mono-sm' : 'font-body text-body-md';
-        return '<tr' + (diff ? '' : ' class="opacity-85"') + '>' +
-          '<td class="p-md font-medium text-on-surface bg-surface/50">' + escapeHtml(r.label) +
-          (diff ? ' <span class="ml-1 inline-block w-1.5 h-1.5 rounded-full bg-primary" title="Khác biệt"></span>' : '') + '</td>' +
-          '<td class="p-md border-l border-outline ' + cls + (diff ? ' text-primary-strong font-medium' : '') + '">' + escapeHtml(r.va) + '</td>' +
-          '<td class="p-md border-l border-outline ' + cls + '">' + escapeHtml(r.vb) + '</td>' +
-          '</tr>';
-      }).join('');
+        var tdLabel = domEl('td', { className: 'p-md font-medium text-on-surface bg-surface/50' }, [r.label]);
+        if (diff) {
+          tdLabel.appendChild(document.createTextNode(' '));
+          tdLabel.appendChild(domEl('span', { className: 'ml-1 inline-block w-1.5 h-1.5 rounded-full bg-primary', title: 'Khác biệt' }));
+        }
+        tbody.appendChild(domEl('tr', { className: diff ? '' : 'opacity-85' }, [
+          tdLabel,
+          domEl('td', { className: 'p-md border-l border-outline ' + cls + (diff ? ' text-primary-strong font-medium' : ''), textContent: r.va }),
+          domEl('td', { className: 'p-md border-l border-outline ' + cls, textContent: r.vb })
+        ]));
+      });
 
-      bodyHtml += '<tr>' +
-        '<td class="p-md font-medium text-on-surface bg-surface/50">Hồ sơ chi tiết</td>' +
-        '<td class="p-md border-l border-outline"><div class="flex flex-wrap gap-sm">' +
-        '<a href="species.html?id=' + encodeURIComponent(a.id) + '" class="text-primary-strong font-medium hover:underline">Hồ sơ →</a></div></td>' +
-        '<td class="p-md border-l border-outline"><div class="flex flex-wrap gap-sm">' +
-        '<a href="species.html?id=' + encodeURIComponent(b.id) + '" class="text-primary-strong font-medium hover:underline">Hồ sơ →</a></div></td>' +
-        '</tr>';
-
-      tbody.innerHTML = bodyHtml;
+      tbody.appendChild(domEl('tr', null, [
+        domEl('td', { className: 'p-md font-medium text-on-surface bg-surface/50', textContent: 'Hồ sơ chi tiết' }),
+        domEl('td', { className: 'p-md border-l border-outline' }, [
+          domEl('div', { className: 'flex flex-wrap gap-sm' }, [
+            domEl('a', { href: 'species.html?id=' + encodeURIComponent(a.id), className: 'text-primary-strong font-medium hover:underline', textContent: 'Hồ sơ →' })
+          ])
+        ]),
+        domEl('td', { className: 'p-md border-l border-outline' }, [
+          domEl('div', { className: 'flex flex-wrap gap-sm' }, [
+            domEl('a', { href: 'species.html?id=' + encodeURIComponent(b.id), className: 'text-primary-strong font-medium hover:underline', textContent: 'Hồ sơ →' })
+          ])
+        ])
+      ]));
     }
 
     selA.addEventListener('change', renderComparison);
@@ -1450,33 +1741,38 @@
     ];
 
     if (treeWrap) {
-      treeWrap.innerHTML = '<div class="grid grid-cols-1 lg:grid-cols-3 gap-md">' +
-        TREE_DATA.map(function (kg, kIdx) {
-          return '<details class="tax-branch-group bg-surface-card border border-outline rounded-lg p-sm" ' + (kIdx === 0 ? 'open' : '') + '>' +
-            '<summary class="cursor-pointer font-body text-label-lg text-primary-strong font-medium select-none flex items-center justify-between gap-xs">' +
-            '<span>' + escapeHtml(kg.kingdom) + '</span><span class="font-mono text-mono-sm text-on-surface-muted">Đóng/Mở</span></summary>' +
-            '<div class="mt-sm flex flex-col gap-xs pl-sm border-l border-outline">' +
-            kg.phyla.map(function (ph) {
-              return '<details class="tax-branch-group" open>' +
-                '<summary class="cursor-pointer font-body text-label-sm text-on-surface font-medium py-xs select-none">' + escapeHtml(ph.name) + '</summary>' +
-                '<div class="flex flex-col gap-xs pl-sm border-l border-outline">' +
-                ph.orders.map(function (ord) {
-                  return '<details class="tax-branch-group" open>' +
-                    '<summary class="cursor-pointer font-body text-label-sm text-on-surface-muted py-xs select-none">' + escapeHtml(ord.name) + '</summary>' +
-                    '<div class="flex flex-col gap-xs pl-sm pt-xs">' +
-                    ord.leaves.map(function (lf) {
-                      return '<button type="button" data-taxon-id="' + lf.id + '" data-search="' + escapeHtml(foldText(lf.id + ' ' + lf.name + ' ' + lf.sci)) + '" ' +
-                        'class="tree-leaf-btn text-left px-sm py-xs rounded border border-outline bg-surface hover:border-primary font-body text-label-sm transition-colors">' +
-                        '<span class="font-medium">' + escapeHtml(lf.name) + '</span> · <em class="font-headline">' + escapeHtml(lf.sci) + '</em>' +
-                        ' <span class="font-mono text-mono-sm opacity-75">(' + lf.id + ')</span></button>';
-                    }).join('') +
-                    '</div></details>';
-                }).join('') +
-                '</div></details>';
-            }).join('') +
-            '</div></details>';
-        }).join('') +
-        '</div>';
+      clearEl(treeWrap);
+      treeWrap.appendChild(domEl('div', { className: 'grid grid-cols-1 lg:grid-cols-3 gap-md' }, TREE_DATA.map(function (kg, kIdx) {
+        return domEl('details', { className: 'tax-branch-group bg-surface-card border border-outline rounded-lg p-sm', open: kIdx === 0 }, [
+          domEl('summary', { className: 'cursor-pointer font-body text-label-lg text-primary-strong font-medium select-none flex items-center justify-between gap-xs' }, [
+            domEl('span', { textContent: kg.kingdom }),
+            domEl('span', { className: 'font-mono text-mono-sm text-on-surface-muted', textContent: 'Đóng/Mở' })
+          ]),
+          domEl('div', { className: 'mt-sm flex flex-col gap-xs pl-sm border-l border-outline' }, kg.phyla.map(function (ph) {
+            return domEl('details', { className: 'tax-branch-group', open: true }, [
+              domEl('summary', { className: 'cursor-pointer font-body text-label-sm text-on-surface font-medium py-xs select-none', textContent: ph.name }),
+              domEl('div', { className: 'flex flex-col gap-xs pl-sm border-l border-outline' }, ph.orders.map(function (ord) {
+                return domEl('details', { className: 'tax-branch-group', open: true }, [
+                  domEl('summary', { className: 'cursor-pointer font-body text-label-sm text-on-surface-muted py-xs select-none', textContent: ord.name }),
+                  domEl('div', { className: 'flex flex-col gap-xs pl-sm pt-xs' }, ord.leaves.map(function (lf) {
+                    return domEl('button', {
+                      type: 'button',
+                      dataset: { taxonId: lf.id, search: foldText(lf.id + ' ' + lf.name + ' ' + lf.sci) },
+                      className: 'tree-leaf-btn text-left px-sm py-xs rounded border border-outline bg-surface hover:border-primary font-body text-label-sm transition-colors'
+                    }, [
+                      domEl('span', { className: 'font-medium', textContent: lf.name }),
+                      ' · ',
+                      domEl('em', { className: 'font-headline', textContent: lf.sci }),
+                      ' ',
+                      domEl('span', { className: 'font-mono text-mono-sm opacity-75', textContent: '(' + lf.id + ')' })
+                    ]);
+                  }))
+                ]);
+              }))
+            ]);
+          }))
+        ]);
+      })));
 
       treeWrap.addEventListener('click', function (e) {
         var leaf = e.target.closest('.tree-leaf-btn');
@@ -2129,10 +2425,13 @@
     var countEl = document.getElementById('redlist-count');
     var gridEl = document.getElementById('redlist-grid');
 
-    // Đồng bộ bổ sung các loài Sách Đỏ (CR/EN/VU) từ WIKI_SPECIES chưa có trên lưới tĩnh
-    if (gridEl && Array.isArray(window.WIKI_SPECIES)) {
+    function syncDynamicRedlistCards() {
+      if (!gridEl) return;
+      gridEl.querySelectorAll('article[data-redlist-dynamic="1"]').forEach(function (n) { n.remove(); });
+      var spSource = getSpeciesData();
+      if (!Array.isArray(spSource) || !spSource.length) return;
       var existingText = foldText(gridEl.textContent || '');
-      var extraRed = window.WIKI_SPECIES.filter(function (sp) {
+      var extraRed = spSource.filter(function (sp) {
         return ['CR', 'EN', 'VU'].indexOf(sp.iucn) !== -1 && existingText.indexOf(foldText(sp.latin)) === -1;
       });
       var obsList = (window.WIKI_STORE && typeof window.WIKI_STORE.getVisibleObservations === 'function')
@@ -2144,32 +2443,68 @@
         var masked = (obs && window.WIKI_STORE && typeof window.WIKI_STORE.maskCoordinates === 'function')
           ? window.WIKI_STORE.maskCoordinates(obs, 'guest')
           : null;
+        var latVal = obs ? Number(obs.lat) : 10.0;
+        var lngVal = obs ? Number(obs.lng !== undefined ? obs.lng : obs.lon) : 105.5;
         var guestCoord = masked
           ? (Number(masked.lat).toFixed(1) + '°N, ' + Number(masked.lng).toFixed(1) + '°E (±5 km · Lưới bảo tồn)')
-          : (obs ? (obs.lat.toFixed(1) + '°N, ' + obs.lng.toFixed(1) + '°E (±5 km · Lưới bảo tồn)') : (prov + ' (±5 km)'));
-        var expertCoord = obs ? (obs.lat.toFixed(4) + '°N, ' + obs.lng.toFixed(4) + '°E · ' + obs.district + ', ' + obs.province) : (prov + ' (WGS84)');
-        var art = document.createElement('article');
-        art.className = 'redlist-card bg-surface-card border border-outline rounded-lg overflow-hidden flex flex-col soft-card';
-        art.dataset.iucn = sp.iucn;
-        art.dataset.search = sp.name + ' ' + sp.latin + ' ' + sp.habitat + ' ' + prov + ' ' + sp.iucn;
-        art.innerHTML =
-          '<div class="aspect-[16/10] bg-surface relative overflow-hidden">' +
-          '<img src="../' + escapeHtml(sp.image) + '" alt="' + escapeHtml(sp.name) + '" loading="lazy" class="w-full h-full object-cover">' +
-          '<span class="absolute top-3 left-3 px-sm py-0.5 rounded bg-error text-on-error font-mono text-mono-sm font-medium">' + escapeHtml(sp.iucn) + '</span>' +
-          '</div>' +
-          '<div class="p-md flex flex-col gap-xs flex-1">' +
-          '<h3 class="font-headline text-title-lg text-on-surface">' + escapeHtml(sp.name) + '</h3>' +
-          '<p class="font-headline italic text-body-md text-on-surface-muted">' + escapeHtml(sp.latin) + '</p>' +
-          '<p class="font-body text-body-md text-on-surface-muted">' + escapeHtml(sp.desc) + '</p>' +
-          '<div class="mt-auto pt-sm border-t border-outline flex flex-col gap-xs">' +
-          '<span class="font-mono text-mono-sm text-error redlist-coord" data-guest="' + escapeHtml(guestCoord) + '" data-expert="' + escapeHtml(expertCoord) + '">' + escapeHtml(guestCoord) + '</span>' +
-          '<div class="flex items-center justify-between gap-xs">' +
-          '<span class="font-body text-label-sm text-on-surface-muted">' + escapeHtml(prov) + '</span>' +
-          '<a href="species.html?id=' + encodeURIComponent(sp.id) + '" class="font-body text-label-sm text-primary-strong hover:underline">Mở hồ sơ →</a>' +
-          '</div></div></div>';
-        gridEl.appendChild(art);
+          : (obs ? (latVal.toFixed(1) + '°N, ' + lngVal.toFixed(1) + '°E (±5 km · Lưới bảo tồn)') : (prov + ' (±5 km)'));
+        var expertCoord = obs ? (latVal.toFixed(4) + '°N, ' + lngVal.toFixed(4) + '°E · ' + (obs.district || '') + ', ' + obs.province) : (prov + ' (WGS84)');
+
+        var actionRowChildren = [
+          domEl('span', { className: 'font-body text-label-sm text-on-surface-muted', textContent: prov }),
+          domEl('a', { href: 'species.html?id=' + encodeURIComponent(sp.id), className: 'font-body text-label-sm text-primary-strong hover:underline', textContent: 'Mở hồ sơ →' })
+        ];
+        if (canManageSpeciesEntity(sp)) {
+          actionRowChildren.push(domEl('a', {
+            href: speciesEditHref(sp),
+            className: 'px-xs py-0.5 rounded border border-outline bg-surface hover:border-primary font-body text-label-sm text-on-surface',
+            textContent: 'Sửa'
+          }));
+          actionRowChildren.push(domEl('button', {
+            type: 'button',
+            className: 'px-xs py-0.5 rounded border border-error/40 bg-surface hover:bg-error/10 font-body text-label-sm text-error',
+            textContent: sp.status === 'Nhap' ? 'Xóa nháp' : 'Lưu trữ / Xóa',
+            onClick: function () {
+              if (!window.WIKI_STORE || typeof window.WIKI_STORE.deleteOrArchiveSpeciesEntity !== 'function') return;
+              var r = window.WIKI_STORE.deleteOrArchiveSpeciesEntity(sp.id, sp.status === 'Nhap');
+              if (r && r.ok) {
+                notify(r.deleted ? 'Đã xóa bản nháp' : 'Đã lưu trữ hồ sơ', sp.name);
+                syncDynamicRedlistCards();
+                filterRedlist();
+              } else if (r && r.error) notify('Không thể thao tác', r.error, true);
+            }
+          }));
+        }
+
+        gridEl.appendChild(domEl('article', {
+          className: 'redlist-card bg-surface-card border border-outline rounded-lg overflow-hidden flex flex-col soft-card',
+          dataset: {
+            redlistDynamic: '1',
+            iucn: sp.iucn,
+            search: sp.name + ' ' + sp.latin + ' ' + sp.habitat + ' ' + prov + ' ' + sp.iucn
+          }
+        }, [
+          domEl('div', { className: 'aspect-[16/10] bg-surface relative overflow-hidden' }, [
+            domEl('img', { src: getSpeciesImage(sp), alt: sp.name, loading: 'lazy', className: 'w-full h-full object-cover' }),
+            domEl('span', { className: 'absolute top-3 left-3 px-sm py-0.5 rounded bg-error text-on-error font-mono text-mono-sm font-medium', textContent: sp.iucn })
+          ]),
+          domEl('div', { className: 'p-md flex flex-col gap-xs flex-1' }, [
+            domEl('h3', { className: 'font-headline text-title-lg text-on-surface', textContent: sp.name }),
+            domEl('p', { className: 'font-headline italic text-body-md text-on-surface-muted', textContent: sp.latin }),
+            domEl('p', { className: 'font-body text-body-md text-on-surface-muted', textContent: sp.desc }),
+            domEl('div', { className: 'mt-auto pt-sm border-t border-outline flex flex-col gap-xs' }, [
+              domEl('span', {
+                className: 'font-mono text-mono-sm text-error redlist-coord',
+                dataset: { guest: guestCoord, expert: expertCoord },
+                textContent: guestCoord
+              }),
+              domEl('div', { className: 'flex flex-wrap items-center justify-between gap-xs' }, actionRowChildren)
+            ])
+          ])
+        ]));
       });
     }
+    syncDynamicRedlistCards();
 
     // Thêm nút xuất CSV danh mục Sách Đỏ (ẩn tọa độ gốc nếu chưa đủ quyền ABAC)
     if (searchInput && searchInput.parentNode && !document.getElementById('redlist-export-csv')) {
@@ -2272,6 +2607,11 @@
     filterRedlist();
     window.addEventListener('wiki:role-change', syncRedlistAbac);
     window.addEventListener('wiki:manifest-change', syncRedlistAbac);
+    window.addEventListener('wiki:storechange', function () {
+      syncDynamicRedlistCards();
+      syncRedlistAbac();
+      filterRedlist();
+    });
   }
 
   // =========================================================================
@@ -2285,69 +2625,402 @@
     var searchInput = document.getElementById('herbarium-search');
     var gridEl = document.getElementById('herbarium-grid');
     var filterBar = document.getElementById('herbarium-filter-bar');
+    var createBtn = document.getElementById('hb-create-btn');
+    var loanBtn = document.getElementById('herbarium-loan-btn');
+    var lastFocused = null;
 
-    // Tự động đồng bộ đầy đủ 10 tiêu bản từ WIKI_HERBARIUM vào lưới (không trùng mã lưu trữ)
-    if (gridEl && Array.isArray(window.WIKI_HERBARIUM)) {
-      var existingCatalogs = foldText(gridEl.textContent || '');
-      window.WIKI_HERBARIUM.forEach(function (hb) {
-        if (existingCatalogs.indexOf(foldText(hb.catalogNumber)) !== -1) return;
-        var grp = hb.catalogNumber.indexOf('-ENT-') !== -1 ? 'insect'
-          : hb.catalogNumber.indexOf('-MYC-') !== -1 ? 'disease' : 'plant';
-        var grpLabel = grp === 'insect' ? 'Côn trùng' : grp === 'disease' ? 'Nấm bệnh' : 'Thực vật';
-        var art = document.createElement('article');
-        art.className = 'hb-card bg-surface-card border border-outline rounded-lg overflow-hidden flex flex-col soft-card';
-        art.dataset.hbGroup = grp;
-        art.dataset.search = [hb.catalogNumber, hb.speciesName, hb.latin, hb.province, hb.institution || '', hb.habitat].join(' ');
-        art.innerHTML =
-          '<div class="aspect-[16/10] bg-surface relative overflow-hidden">' +
-          '<img src="../' + escapeHtml(hb.previewUrl) + '" alt="' + escapeHtml(hb.speciesName) + '" loading="lazy" class="w-full h-full object-cover">' +
-          '<span class="absolute top-3 left-3 px-sm py-0.5 rounded bg-surface-card/90 border border-outline font-mono text-mono-sm text-primary-strong">' + escapeHtml(hb.catalogNumber) + '</span>' +
-          '</div>' +
-          '<div class="p-md flex flex-col gap-xs flex-1">' +
-          '<div class="flex items-center justify-between gap-xs">' +
-          '<span class="px-xs py-0.5 rounded bg-primary/10 text-primary-strong font-body text-label-sm">' + grpLabel + '</span>' +
-          '<span class="font-mono text-mono-sm text-on-surface-muted">' + escapeHtml(hb.collectedAt || 'Đang cập nhật') + '</span>' +
-          '</div>' +
-          '<h3 class="font-headline text-title-lg text-on-surface">' + escapeHtml(hb.speciesName) + '</h3>' +
-          '<p class="font-headline italic text-body-md text-on-surface-muted">' + escapeHtml(hb.latin) + '</p>' +
-          '<p class="font-body text-body-md text-on-surface-muted">' + escapeHtml(hb.notes) + '</p>' +
-          '<div class="text-label-sm font-body text-on-surface-muted pt-xs border-t border-outline mt-auto flex flex-col gap-1">' +
-          '<span><strong>Nơi lưu:</strong> ' + escapeHtml(hb.institution || 'Chưa có dữ liệu trong hệ thống') + '</span>' +
-          '<span><strong>Địa bàn:</strong> ' + escapeHtml(hb.province) + ' · ' + escapeHtml(hb.storageCondition || 'Đang số hóa') + '</span>' +
-          '<div class="flex items-center justify-between gap-xs pt-xs">' +
-          '<a href="herbarium-detail.html?id=' + encodeURIComponent(hb.id) + '" class="text-primary-strong hover:underline font-medium">Chi tiết tiêu bản →</a>' +
-          '<button type="button" class="hb-copy-label px-xs py-0.5 rounded border border-outline bg-surface hover:border-primary font-mono text-mono-sm text-on-surface" data-label="' + escapeHtml(hb.catalogNumber + ' | ' + hb.speciesName + ' (' + hb.latin + ') | ' + hb.province + ' | ' + (hb.institution || 'Đang cập nhật')) + '">Chép nhãn</button>' +
-          '</div></div></div>';
-        gridEl.appendChild(art);
+    function canManageHerbarium() {
+      if (!window.WIKI_STORE || typeof window.WIKI_STORE.getCurrentUser !== 'function') return false;
+      var u = window.WIKI_STORE.getCurrentUser();
+      if (!u || u.actorType === 'SYSTEM') return false;
+      return u.roleId === 'expert' || u.roleId === 'admin' || u.roleId === 'director';
+    }
+
+    function canSubmitHerbarium() {
+      if (!window.WIKI_STORE || typeof window.WIKI_STORE.getCurrentUser !== 'function') return false;
+      var u = window.WIKI_STORE.getCurrentUser();
+      return Boolean(u && u.actorType !== 'SYSTEM' && u.roleId !== 'guest');
+    }
+
+    function resolveHbImg(hb) {
+      var raw = (hb && (hb.image || hb.previewUrl)) || 'assets/stitch/p_herbarium_th_vi_n_ti_u_b_n_herbarium_herbarium_biosphere_wiki_bscl/image_2.png';
+      return raw.indexOf('../') === 0 || raw.indexOf('http') === 0 ? raw : '../' + raw.replace(/^\/+/, '');
+    }
+
+    function getMergedHerbariumList() {
+      var list = (window.WIKI_STORE && typeof window.WIKI_STORE.listHerbarium === 'function')
+        ? window.WIKI_STORE.listHerbarium()
+        : [];
+      var seenCat = Object.create(null);
+      list.forEach(function (item) {
+        if (item.catalogNumber) seenCat[foldText(item.catalogNumber)] = true;
+        if (item.id) seenCat[foldText(item.id)] = true;
       });
-      gridEl.querySelectorAll('.hb-copy-label').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          copyText(btn.dataset.label, 'nhãn tiêu bản');
+      if (Array.isArray(window.WIKI_HERBARIUM)) {
+        window.WIKI_HERBARIUM.forEach(function (hb) {
+          if (seenCat[foldText(hb.catalogNumber)] || seenCat[foldText(hb.id)]) return;
+          var grp = hb.catalogNumber.indexOf('-ENT-') !== -1 ? 'insect'
+            : hb.catalogNumber.indexOf('-MYC-') !== -1 ? 'disease' : 'plant';
+          list.push({
+            id: hb.id,
+            catalogNumber: hb.catalogNumber,
+            speciesId: hb.speciesId,
+            name: hb.speciesName,
+            speciesName: hb.speciesName,
+            latin: hb.latin,
+            group: grp,
+            storageLocation: hb.institution || 'Đang cập nhật',
+            institution: hb.institution || 'Đang cập nhật',
+            collector: hb.determiner || 'Chưa rõ',
+            collectedDate: hb.collectedAt || 'Đang cập nhật',
+            locality: hb.province,
+            province: hb.province,
+            license: 'CC BY-NC 4.0',
+            image: hb.previewUrl,
+            notes: hb.notes || hb.storageCondition || '',
+            status: hb.status || 'DaDuyet'
+          });
         });
+      }
+      return list;
+    }
+
+    // Dựng 2 modal accessible (#hb-crud-modal & #hb-loan-modal) vào document.body (ngoài #herbarium-grid)
+    var crudModal = document.getElementById('hb-crud-modal');
+    var crudForm = document.getElementById('hb-crud-form');
+    if (!crudModal) {
+      crudModal = domEl('div', {
+        id: 'hb-crud-modal',
+        role: 'dialog',
+        'aria-modal': 'true',
+        'aria-labelledby': 'hb-crud-modal-title',
+        hidden: true,
+        className: 'fixed inset-0 z-50 bg-on-surface/50 flex items-center justify-center p-4'
+      }, [
+        domEl('div', { className: 'bg-surface-card border border-outline rounded-xl p-lg w-full max-w-[min(640px,94vw)] max-h-[90vh] overflow-y-auto flex flex-col gap-md soft-card' }, [
+          domEl('div', { className: 'flex items-center justify-between gap-sm pb-sm border-b border-outline' }, [
+            domEl('h2', { id: 'hb-crud-modal-title', className: 'font-headline text-headline-md text-on-surface', textContent: 'Nhập tiêu bản Herbarium mới' }),
+            domEl('button', {
+              type: 'button',
+              id: 'hb-crud-close',
+              className: 'ds-btn ds-btn-secondary ds-btn-sm',
+              textContent: 'Đóng',
+              onClick: closeModals
+            })
+          ]),
+          domEl('form', { id: 'hb-crud-form', className: 'grid grid-cols-1 sm:grid-cols-2 gap-md' }, [
+            domEl('input', { type: 'hidden', id: 'hb-edit-id', value: '' }),
+            domEl('label', { className: 'flex flex-col gap-xs' }, [
+              domEl('span', { className: 'font-body text-label-sm', textContent: 'Mã tiêu bản (CatalogNumber)' }),
+              domEl('input', { type: 'text', id: 'hb-in-catalog', className: 'ds-input', placeholder: 'Vd: DBSCL-HB-0301', required: true })
+            ]),
+            domEl('label', { className: 'flex flex-col gap-xs' }, [
+              domEl('span', { className: 'font-body text-label-sm', textContent: 'Nhóm mẫu vật' }),
+              domEl('select', { id: 'hb-in-group', className: 'ds-select' }, [
+                domEl('option', { value: 'plant', textContent: 'Thực vật ép khô' }),
+                domEl('option', { value: 'insect', textContent: 'Mẫu côn trùng' }),
+                domEl('option', { value: 'disease', textContent: 'Mẫu bệnh lý' })
+              ])
+            ]),
+            domEl('label', { className: 'flex flex-col gap-xs' }, [
+              domEl('span', { className: 'font-body text-label-sm', textContent: 'Tên loài tiếng Việt' }),
+              domEl('input', { type: 'text', id: 'hb-in-name', className: 'ds-input', placeholder: 'Vd: Tràm cừ Trà Sư', required: true })
+            ]),
+            domEl('label', { className: 'flex flex-col gap-xs' }, [
+              domEl('span', { className: 'font-body text-label-sm', textContent: 'Danh pháp khoa học (Latin)' }),
+              domEl('input', { type: 'text', id: 'hb-in-latin', className: 'ds-input', placeholder: 'Vd: Melaleuca cajuputi', required: true })
+            ]),
+            domEl('label', { className: 'flex flex-col gap-xs sm:col-span-2' }, [
+              domEl('span', { className: 'font-body text-label-sm', textContent: 'Nơi lưu trữ vật lý' }),
+              domEl('input', { type: 'text', id: 'hb-in-location', className: 'ds-input', placeholder: 'Phòng Tiêu bản Viện Sinh thái ĐBSCL', required: true })
+            ]),
+            domEl('label', { className: 'flex flex-col gap-xs' }, [
+              domEl('span', { className: 'font-body text-label-sm', textContent: 'Địa điểm thu mẫu' }),
+              domEl('input', { type: 'text', id: 'hb-in-locality', className: 'ds-input', placeholder: 'Trà Sư, An Giang' })
+            ]),
+            domEl('label', { className: 'flex flex-col gap-xs' }, [
+              domEl('span', { className: 'font-body text-label-sm', textContent: 'Giấy phép mở' }),
+              domEl('select', { id: 'hb-in-license', className: 'ds-select' }, [
+                domEl('option', { value: 'CC BY-NC 4.0', textContent: 'CC BY-NC 4.0' }),
+                domEl('option', { value: 'CC BY 4.0', textContent: 'CC BY 4.0' }),
+                domEl('option', { value: 'CC0 1.0', textContent: 'CC0 1.0' })
+              ])
+            ]),
+            domEl('label', { className: 'flex flex-col gap-xs sm:col-span-2' }, [
+              domEl('span', { className: 'font-body text-label-sm', textContent: 'Ghi chú hình thái / bảo quản' }),
+              domEl('textarea', { id: 'hb-in-notes', rows: '2', className: 'ds-input', placeholder: 'Mẫu cành mang hoa, ép khô chuẩn...' })
+            ]),
+            domEl('div', { className: 'sm:col-span-2 flex flex-wrap justify-end gap-sm pt-sm border-t border-outline' }, [
+              domEl('button', { type: 'button', className: 'ds-btn ds-btn-secondary', textContent: 'Hủy', onClick: closeModals }),
+              domEl('button', { type: 'submit', id: 'hb-crud-submit', className: 'ds-btn', textContent: 'Lưu tiêu bản' })
+            ])
+          ])
+        ])
+      ]);
+      document.body.appendChild(crudModal);
+      crudForm = document.getElementById('hb-crud-form');
+    }
+
+    var loanModal = document.getElementById('hb-loan-modal');
+    var loanForm = document.getElementById('hb-loan-form');
+    if (!loanModal) {
+      loanModal = domEl('div', {
+        id: 'hb-loan-modal',
+        role: 'dialog',
+        'aria-modal': 'true',
+        'aria-labelledby': 'hb-loan-modal-title',
+        hidden: true,
+        className: 'fixed inset-0 z-50 bg-on-surface/50 flex items-center justify-center p-4'
+      }, [
+        domEl('div', { className: 'bg-surface-card border border-outline rounded-xl p-lg w-full max-w-[min(640px,94vw)] max-h-[90vh] overflow-y-auto flex flex-col gap-md soft-card' }, [
+          domEl('div', { className: 'flex items-center justify-between gap-sm pb-sm border-b border-outline' }, [
+            domEl('h2', { id: 'hb-loan-modal-title', className: 'font-headline text-headline-md text-on-surface', textContent: 'Đăng ký mượn tiêu bản nghiên cứu' }),
+            domEl('button', {
+              type: 'button',
+              id: 'hb-loan-close',
+              className: 'ds-btn ds-btn-secondary ds-btn-sm',
+              textContent: 'Đóng',
+              onClick: closeModals
+            })
+          ]),
+          domEl('form', { id: 'hb-loan-form', className: 'grid grid-cols-1 gap-md' }, [
+            domEl('label', { className: 'flex flex-col gap-xs' }, [
+              domEl('span', { className: 'font-body text-label-sm', textContent: 'Mã tiêu bản muốn mượn' }),
+              domEl('input', { type: 'text', id: 'hb-loan-catalog', className: 'ds-input', required: true })
+            ]),
+            domEl('label', { className: 'flex flex-col gap-xs' }, [
+              domEl('span', { className: 'font-body text-label-sm', textContent: 'Tên loài & Danh pháp' }),
+              domEl('input', { type: 'text', id: 'hb-loan-species', className: 'ds-input', required: true })
+            ]),
+            domEl('label', { className: 'flex flex-col gap-xs' }, [
+              domEl('span', { className: 'font-body text-label-sm', textContent: 'Đơn vị tiếp nhận mượn' }),
+              domEl('input', { type: 'text', id: 'hb-loan-to', className: 'ds-input', placeholder: 'Vd: Bộ môn Bảo vệ Thực vật · ĐH Cần Thơ', required: true })
+            ]),
+            domEl('label', { className: 'flex flex-col gap-xs' }, [
+              domEl('span', { className: 'font-body text-label-sm', textContent: 'Mục đích nghiên cứu' }),
+              domEl('textarea', { id: 'hb-loan-purpose', rows: '2', className: 'ds-input', placeholder: 'Đối chiếu hình thái định loại và trích mẫu DNA...', required: true })
+            ]),
+            domEl('div', { className: 'flex flex-wrap justify-end gap-sm pt-sm border-t border-outline' }, [
+              domEl('button', { type: 'button', className: 'ds-btn ds-btn-secondary', textContent: 'Hủy', onClick: closeModals }),
+              domEl('button', { type: 'submit', className: 'ds-btn', textContent: 'Gửi phiếu mượn' })
+            ])
+          ])
+        ])
+      ]);
+      document.body.appendChild(loanModal);
+      loanForm = document.getElementById('hb-loan-form');
+    }
+
+    function closeModals() {
+      if (crudModal) crudModal.hidden = true;
+      if (loanModal) loanModal.hidden = true;
+      if (lastFocused && typeof lastFocused.focus === 'function') {
+        lastFocused.focus();
+        lastFocused = null;
+      }
+    }
+
+    function openCrudModal(specimen, triggerEl) {
+      if (!canSubmitHerbarium()) {
+        notify('Cần đăng nhập', 'Vui lòng chuyển sang Thành viên trở lên để nhập tiêu bản.', true);
+        return;
+      }
+      lastFocused = triggerEl || document.activeElement;
+      var isEdit = Boolean(specimen);
+      document.getElementById('hb-crud-modal-title').textContent = isEdit ? 'Cập nhật tiêu bản ' + specimen.catalogNumber : 'Nhập tiêu bản Herbarium mới';
+      document.getElementById('hb-edit-id').value = isEdit ? (specimen.id || specimen.catalogNumber) : '';
+      document.getElementById('hb-in-catalog').value = isEdit ? (specimen.catalogNumber || '') : ('DBSCL-HB-' + Date.now().toString().slice(-4));
+      document.getElementById('hb-in-group').value = isEdit ? (specimen.group || 'plant') : 'plant';
+      document.getElementById('hb-in-name').value = isEdit ? (specimen.name || specimen.speciesName || '') : '';
+      document.getElementById('hb-in-latin').value = isEdit ? (specimen.latin || '') : '';
+      document.getElementById('hb-in-location').value = isEdit ? (specimen.storageLocation || specimen.institution || '') : 'Phòng Tiêu bản Viện Sinh thái ĐBSCL';
+      document.getElementById('hb-in-locality').value = isEdit ? (specimen.locality || specimen.province || '') : 'Cần Thơ';
+      document.getElementById('hb-in-license').value = isEdit ? (specimen.license || 'CC BY-NC 4.0') : 'CC BY-NC 4.0';
+      document.getElementById('hb-in-notes').value = isEdit ? (specimen.notes || '') : '';
+      crudModal.hidden = false;
+      document.getElementById('hb-in-name').focus();
+    }
+
+    function openLoanModal(specimen, triggerEl) {
+      if (!canSubmitHerbarium()) {
+        notify('Cần đăng nhập', 'Vui lòng chuyển sang Thành viên trở lên để đăng ký mượn mẫu.', true);
+        return;
+      }
+      lastFocused = triggerEl || document.activeElement;
+      document.getElementById('hb-loan-catalog').value = specimen ? (specimen.catalogNumber || specimen.id) : 'DBSCL-HB-0041';
+      document.getElementById('hb-loan-species').value = specimen ? ((specimen.name || specimen.speciesName) + ' (' + specimen.latin + ')') : 'Tràm cừ ĐBSCL (Melaleuca cajuputi)';
+      document.getElementById('hb-loan-to').value = '';
+      document.getElementById('hb-loan-purpose').value = '';
+      loanModal.hidden = false;
+      document.getElementById('hb-loan-to').focus();
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && ((crudModal && !crudModal.hidden) || (loanModal && !loanModal.hidden))) {
+        closeModals();
+      }
+    });
+    if (crudModal) crudModal.addEventListener('click', function (e) { if (e.target === crudModal) closeModals(); });
+    if (loanModal) loanModal.addEventListener('click', function (e) { if (e.target === loanModal) closeModals(); });
+
+    if (crudForm) {
+      crudForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!window.WIKI_STORE) return;
+        var editId = document.getElementById('hb-edit-id').value.trim();
+        var payload = {
+          catalogNumber: document.getElementById('hb-in-catalog').value.trim(),
+          group: document.getElementById('hb-in-group').value,
+          name: document.getElementById('hb-in-name').value.trim(),
+          speciesName: document.getElementById('hb-in-name').value.trim(),
+          latin: document.getElementById('hb-in-latin').value.trim(),
+          storageLocation: document.getElementById('hb-in-location').value.trim(),
+          institution: document.getElementById('hb-in-location').value.trim(),
+          locality: document.getElementById('hb-in-locality').value.trim(),
+          province: document.getElementById('hb-in-locality').value.trim(),
+          license: document.getElementById('hb-in-license').value,
+          notes: document.getElementById('hb-in-notes').value.trim()
+        };
+        var res = editId
+          ? window.WIKI_STORE.updateHerbarium(editId, payload)
+          : window.WIKI_STORE.createHerbarium(payload);
+        if (res && res.ok) {
+          closeModals();
+          notify(editId ? 'Đã cập nhật tiêu bản' : 'Đã nhập tiêu bản mới', payload.catalogNumber + ' · ' + payload.name);
+          renderHerbariumGrid();
+        } else {
+          notify('Không thể lưu tiêu bản', (res && res.error) || 'Vui lòng kiểm tra lại quyền và dữ liệu.', true);
+        }
       });
     }
 
-    if (filterBar && !document.getElementById('hb-export-csv')) {
-      var hbCsvBtn = document.createElement('button');
-      hbCsvBtn.type = 'button';
-      hbCsvBtn.id = 'hb-export-csv';
-      hbCsvBtn.className = 'px-md py-xs rounded-full bg-surface-card border border-outline hover:border-primary font-body text-label-sm text-on-surface';
-      hbCsvBtn.textContent = 'Xuất danh mục CSV';
-      hbCsvBtn.addEventListener('click', function () {
-        var rows = [['MaTieuBan', 'TenLoai', 'TenKhoaHoc', 'DonViLuuGiu', 'DiaBan', 'NgayThu', 'DieuKienBaoQuan']];
-        (window.WIKI_HERBARIUM || []).forEach(function (h) {
-          rows.push([h.catalogNumber, h.speciesName, h.latin, h.institution || '', h.province, h.collectedAt || '', h.storageCondition || '']);
+    if (loanForm) {
+      loanForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!window.WIKI_STORE || typeof window.WIKI_STORE.createExchangeRequest !== 'function') return;
+        var res = window.WIKI_STORE.createExchangeRequest({
+          catalog: document.getElementById('hb-loan-catalog').value.trim(),
+          species: document.getElementById('hb-loan-species').value.trim(),
+          toInst: document.getElementById('hb-loan-to').value.trim(),
+          purpose: document.getElementById('hb-loan-purpose').value.trim()
         });
-        var csv = '\uFEFF' + rows.map(function (r) {
-          return r.map(function (c) { return '"' + String(c || '').replace(/"/g, '""') + '"'; }).join(',');
-        }).join('\r\n');
-        var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-        var a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'dbscl-herbarium-catalog.csv';
-        a.click();
-        setTimeout(function () { URL.revokeObjectURL(a.href); }, 500);
-        notify('Đã xuất danh mục Herbarium CSV', (rows.length - 1) + ' tiêu bản lưu trữ.');
+        if (res && res.ok) {
+          closeModals();
+          notify('Đã tạo phiếu mượn tiêu bản', res.exchange.id + ' · ' + res.exchange.catalog + ' (đã đồng bộ specimen-exchange.html).');
+        } else {
+          notify('Không thể gửi phiếu mượn', (res && res.error) || 'Lỗi không xác định.', true);
+        }
+      });
+    }
+
+    function renderHerbariumGrid() {
+      if (!gridEl) return;
+      var list = getMergedHerbariumList();
+      var allBtn = filterBar && filterBar.querySelector('[data-hb-group="all"]');
+      if (allBtn) allBtn.textContent = 'Tất cả (' + list.length + ')';
+
+      clearEl(gridEl);
+      var manager = canManageHerbarium();
+      list.forEach(function (hb) {
+        var grp = hb.group || 'plant';
+        var grpLabel = grp === 'insect' ? 'Mẫu côn trùng' : (grp === 'disease' ? 'Mẫu bệnh lý' : (hb.license || 'CC BY-NC 4.0'));
+        var labelText = (hb.catalogNumber || hb.id) + ' | ' + (hb.name || hb.speciesName) + ' (' + (hb.latin || '') + ') | ' + (hb.locality || hb.province || '') + ' | ' + (hb.storageLocation || hb.institution || 'Đang cập nhật');
+        var actionButtons = [
+          domEl('a', {
+            href: 'herbarium-detail.html?id=' + encodeURIComponent(hb.id),
+            className: 'text-primary-strong hover:underline font-medium font-body text-label-sm',
+            textContent: 'Chi tiết tiêu bản →'
+          }),
+          domEl('button', {
+            type: 'button',
+            className: 'hb-copy-label px-xs py-0.5 rounded border border-outline bg-surface hover:border-primary font-mono text-mono-sm text-on-surface',
+            textContent: 'Chép nhãn',
+            onClick: function () { copyText(labelText, 'nhãn tiêu bản'); }
+          }),
+          domEl('button', {
+            type: 'button',
+            className: 'px-xs py-0.5 rounded border border-primary/40 bg-primary/10 hover:bg-primary/20 font-body text-label-sm text-primary-strong',
+            textContent: 'Đăng ký mượn mẫu',
+            onClick: function (ev) { openLoanModal(hb, ev.currentTarget); }
+          })
+        ];
+        if (manager) {
+          actionButtons.push(domEl('button', {
+            type: 'button',
+            className: 'px-xs py-0.5 rounded border border-outline bg-surface hover:border-primary font-body text-label-sm text-on-surface',
+            textContent: 'Sửa',
+            onClick: function (ev) { openCrudModal(hb, ev.currentTarget); }
+          }));
+          actionButtons.push(domEl('button', {
+            type: 'button',
+            className: 'px-xs py-0.5 rounded border border-error/40 bg-surface hover:bg-error/10 font-body text-label-sm text-error',
+            textContent: 'Xóa / Lưu trữ',
+            onClick: function () {
+              if (!window.WIKI_STORE || typeof window.WIKI_STORE.deleteHerbarium !== 'function') return;
+              var res = window.WIKI_STORE.deleteHerbarium(hb.id);
+              if (res && res.ok) {
+                notify('Đã lưu trữ tiêu bản', hb.catalogNumber || hb.id);
+                renderHerbariumGrid();
+              } else if (res && res.error) notify('Không thể xóa', res.error, true);
+            }
+          }));
+        }
+
+        // Chỉ append <article> trực tiếp vào #herbarium-grid (bảo toàn FULL_WIDTH_CARD_PAGES)
+        gridEl.appendChild(domEl('article', {
+          className: 'hb-card bg-surface-card border border-outline rounded-lg overflow-hidden flex flex-col soft-card',
+          dataset: {
+            hbGroup: grp,
+            search: [hb.catalogNumber, hb.id, hb.name, hb.speciesName, hb.latin, hb.locality, hb.province, hb.storageLocation, hb.institution].filter(Boolean).join(' ')
+          }
+        }, [
+          domEl('img', { src: resolveHbImg(hb), alt: hb.name || hb.speciesName || 'Tiêu bản', loading: 'lazy', className: 'w-full h-52 object-cover' }),
+          domEl('div', { className: 'p-lg flex flex-col gap-xs flex-1 justify-between' }, [
+            domEl('div', { className: 'flex flex-col gap-xs' }, [
+              domEl('div', { className: 'flex flex-wrap items-center justify-between gap-xs' }, [
+                domEl('span', { className: 'font-mono text-mono-sm text-primary-strong', textContent: hb.catalogNumber || hb.id }),
+                domEl('span', { className: 'px-sm py-xs rounded-full bg-primary/10 font-mono text-mono-sm text-primary-strong', textContent: grpLabel })
+              ]),
+              domEl('h2', { className: 'font-headline text-headline-md text-on-surface', textContent: hb.name || hb.speciesName }),
+              domEl('p', { className: 'font-headline italic text-body-md text-on-surface-muted', textContent: hb.latin }),
+              domEl('p', { className: 'font-body text-body-md text-on-surface-muted', textContent: 'Nơi lưu: ' + (hb.storageLocation || hb.institution || 'Đang cập nhật') + ' · Người thu: ' + (hb.collector || 'Chưa rõ') }),
+              hb.notes ? domEl('p', { className: 'font-body text-label-sm text-on-surface-muted', textContent: hb.notes }) : null
+            ]),
+            domEl('div', { className: 'pt-sm border-t border-outline flex flex-col gap-xs' }, [
+              domEl('div', { className: 'flex flex-wrap items-center justify-between gap-xs font-mono text-mono-sm text-on-surface-muted' }, [
+                domEl('span', { textContent: hb.locality || hb.province || 'ĐBSCL' }),
+                domEl('span', { textContent: hb.collectedDate || '' })
+              ]),
+              domEl('div', { className: 'flex flex-wrap items-center gap-xs pt-xs' }, actionButtons)
+            ])
+          ])
+        ]));
+      });
+      filterHerbarium();
+    }
+
+    if (filterBar && !document.getElementById('hb-export-csv')) {
+      var hbCsvBtn = domEl('button', {
+        type: 'button',
+        id: 'hb-export-csv',
+        className: 'px-md py-xs rounded-full bg-surface-card border border-outline hover:border-primary font-body text-label-sm text-on-surface',
+        textContent: 'Xuất danh mục CSV',
+        onClick: function () {
+          var rows = [['MaTieuBan', 'TenLoai', 'TenKhoaHoc', 'DonViLuuGiu', 'DiaBan', 'NgayThu', 'GiayPhep']];
+          getMergedHerbariumList().forEach(function (h) {
+            rows.push([h.catalogNumber || h.id, h.name || h.speciesName, h.latin, h.storageLocation || h.institution || '', h.locality || h.province || '', h.collectedDate || '', h.license || '']);
+          });
+          var csv = '\uFEFF' + rows.map(function (r) {
+            return r.map(function (c) { return '"' + String(c || '').replace(/"/g, '""') + '"'; }).join(',');
+          }).join('\r\n');
+          var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'dbscl-herbarium-catalog.csv';
+          a.click();
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 500);
+          notify('Đã xuất danh mục Herbarium CSV', (rows.length - 1) + ' tiêu bản lưu trữ.');
+        }
       });
       filterBar.appendChild(hbCsvBtn);
     }
@@ -2377,13 +3050,13 @@
     });
 
     if (searchInput) searchInput.addEventListener('input', filterHerbarium);
+    if (createBtn) createBtn.addEventListener('click', function (ev) { openCrudModal(null, ev.currentTarget); });
+    if (loanBtn) loanBtn.addEventListener('click', function (ev) { openLoanModal(getMergedHerbariumList()[0] || null, ev.currentTarget); });
 
-    var loanBtn = document.getElementById('herbarium-loan-btn');
-    if (loanBtn) {
-      loanBtn.addEventListener('click', function () {
-        notify('Đã gửi yêu cầu mượn tiêu bản', 'Phòng Lưu trữ Viện Sinh thái ĐBSCL sẽ phản hồi trong 24 giờ làm việc.');
-      });
-    }
+    window.addEventListener('wiki:storechange', renderHerbariumGrid);
+    window.addEventListener('wiki:rolechange', renderHerbariumGrid);
+    window.addEventListener('wiki:role-change', renderHerbariumGrid);
+    renderHerbariumGrid();
   }
 
   // =========================================================================
@@ -2397,7 +3070,7 @@
     var docsListEl = document.getElementById('ref-docs-list');
     var activeRefFilter = 'all';
 
-    // Tự động nạp đầy đủ 14 tài liệu khoa học DOI từ WIKI_DOCUMENTS (chống trùng theo DOI)
+    // Tự động nạp đầy đủ 14 tài liệu khoa học DOI từ WIKI_DOCUMENTS (chống trùng theo DOI, Zero innerHTML)
     if (docsListEl && Array.isArray(window.WIKI_DOCUMENTS)) {
       var existingDois = foldText(docsListEl.textContent || '');
       window.WIKI_DOCUMENTS.forEach(function (doc) {
@@ -2405,41 +3078,69 @@
         var key = 'dbscl' + doc.year + doc.id.toLowerCase().replace(/[^a-z0-9]/g, '');
         var bib = '@article{' + key + ', title={' + doc.title + '}, author={' + doc.authors + '}, year={' + doc.year + '}, doi={' + (doc.doi || '') + '}}';
         var apa = doc.authors + '. (' + doc.year + '). ' + doc.title + '. https://doi.org/' + (doc.doi || '');
-        var row = document.createElement('div');
-        row.className = 'ref-doc-item p-md flex flex-col gap-xs';
-        row.dataset.lang = (doc.language || 'VI').toUpperCase();
-        row.dataset.oa = doc.openAccess ? 'oa' : 'closed';
-        row.dataset.search = [doc.title, doc.authors, doc.year, doc.doi || '', doc.relation || '', doc.language || ''].join(' ');
-        row.innerHTML =
-          '<div class="flex flex-wrap items-center gap-xs">' +
-          '<span class="px-xs py-0.5 rounded bg-primary/10 text-primary-strong font-mono text-mono-sm">' + escapeHtml(doc.relation || 'Tài liệu') + '</span>' +
-          '<span class="px-xs py-0.5 rounded bg-surface border border-outline font-mono text-mono-sm text-on-surface-muted">' + escapeHtml(doc.language || 'VI') + ' · ' + (doc.openAccess ? 'Open Access' : 'Bản quyền DOI') + '</span>' +
-          '</div>' +
-          '<p class="font-body text-title-md text-on-surface">' + escapeHtml(doc.title) + '</p>' +
-          '<span class="font-body text-label-sm text-on-surface-muted">' + escapeHtml(doc.authors) + ' · ' + escapeHtml(doc.year) + '</span>' +
-          '<div class="flex flex-wrap items-center justify-between gap-xs pt-xs">' +
-          '<span class="font-mono text-mono-sm text-primary-strong">DOI: ' + escapeHtml(doc.doi || 'Đang gán') + '</span>' +
-          '<div class="flex items-center gap-xs">' +
-          '<button type="button" data-bibtex="' + escapeHtml(bib) + '" class="copy-bibtex-btn inline-flex items-center gap-1 px-sm py-1 rounded border border-outline bg-surface hover:border-primary font-mono text-mono-sm text-on-surface">' +
-          '<span class="material-symbols-outlined text-[14px]" aria-hidden="true">content_copy</span><span>BibTeX</span></button>' +
-          '<button type="button" data-apa="' + escapeHtml(apa) + '" class="copy-apa-btn inline-flex items-center gap-1 px-sm py-1 rounded border border-outline bg-surface hover:border-primary font-mono text-mono-sm text-on-surface-muted"><span>APA</span></button>' +
-          '</div></div>';
-        docsListEl.appendChild(row);
+        docsListEl.appendChild(domEl('div', {
+          className: 'ref-doc-item p-md flex flex-col gap-xs',
+          dataset: {
+            lang: (doc.language || 'VI').toUpperCase(),
+            oa: doc.openAccess ? 'oa' : 'closed',
+            search: [doc.title, doc.authors, doc.year, doc.doi || '', doc.relation || '', doc.language || ''].join(' ')
+          }
+        }, [
+          domEl('div', { className: 'flex flex-wrap items-center gap-xs' }, [
+            domEl('span', { className: 'px-xs py-0.5 rounded bg-primary/10 text-primary-strong font-mono text-mono-sm', textContent: doc.relation || 'Tài liệu' }),
+            domEl('span', { className: 'px-xs py-0.5 rounded bg-surface border border-outline font-mono text-mono-sm text-on-surface-muted', textContent: (doc.language || 'VI') + ' · ' + (doc.openAccess ? 'Open Access' : 'Bản quyền DOI') })
+          ]),
+          domEl('p', { className: 'font-body text-title-md text-on-surface', textContent: doc.title }),
+          domEl('span', { className: 'font-body text-label-sm text-on-surface-muted', textContent: doc.authors + ' · ' + doc.year }),
+          domEl('div', { className: 'flex flex-wrap items-center justify-between gap-xs pt-xs' }, [
+            domEl('span', { className: 'font-mono text-mono-sm text-primary-strong', textContent: 'DOI: ' + (doc.doi || 'Đang gán') }),
+            domEl('div', { className: 'flex items-center gap-xs' }, [
+              domEl('button', {
+                type: 'button',
+                dataset: { bibtex: bib },
+                className: 'copy-bibtex-btn inline-flex items-center gap-1 px-sm py-1 rounded border border-outline bg-surface hover:border-primary font-mono text-mono-sm text-on-surface'
+              }, [
+                domEl('span', { className: 'material-symbols-outlined text-[14px]', 'aria-hidden': 'true', textContent: 'content_copy' }),
+                domEl('span', { textContent: 'BibTeX' })
+              ]),
+              domEl('button', {
+                type: 'button',
+                dataset: { apa: apa },
+                className: 'copy-apa-btn inline-flex items-center gap-1 px-sm py-1 rounded border border-outline bg-surface hover:border-primary font-mono text-mono-sm text-on-surface-muted'
+              }, [
+                domEl('span', { textContent: 'APA' })
+              ])
+            ])
+          ])
+        ]));
       });
 
       // Chèn thanh lọc nhanh (Tất cả / VI / EN / Open Access) & nút tải trọn bộ tệp .bib
       if (docsListEl.parentNode && !document.getElementById('ref-filter-toolbar')) {
-        var bar = document.createElement('div');
-        bar.id = 'ref-filter-toolbar';
-        bar.className = 'flex flex-wrap items-center justify-between gap-xs';
-        bar.innerHTML =
-          '<div class="flex flex-wrap items-center gap-xs">' +
-          '<button type="button" data-ref-filter="all" class="ref-flt-btn px-sm py-1 rounded-full bg-primary text-on-primary font-body text-label-sm">Tất cả</button>' +
-          '<button type="button" data-ref-filter="VI" class="ref-flt-btn px-sm py-1 rounded-full bg-surface border border-outline text-on-surface-muted font-body text-label-sm">Tiếng Việt</button>' +
-          '<button type="button" data-ref-filter="EN" class="ref-flt-btn px-sm py-1 rounded-full bg-surface border border-outline text-on-surface-muted font-body text-label-sm">Tiếng Anh</button>' +
-          '<button type="button" data-ref-filter="oa" class="ref-flt-btn px-sm py-1 rounded-full bg-surface border border-outline text-on-surface-muted font-body text-label-sm">Open Access</button>' +
-          '</div>' +
-          '<button type="button" id="ref-export-bib" class="px-sm py-1 rounded border border-outline bg-surface hover:border-primary font-mono text-mono-sm text-primary-strong">Tải tệp .bib</button>';
+        var filterBtnsSpec = [
+          { val: 'all', label: 'Tất cả', active: true },
+          { val: 'VI', label: 'Tiếng Việt', active: false },
+          { val: 'EN', label: 'Tiếng Anh', active: false },
+          { val: 'oa', label: 'Open Access', active: false }
+        ];
+        var bar = domEl('div', { id: 'ref-filter-toolbar', className: 'flex flex-wrap items-center justify-between gap-xs' }, [
+          domEl('div', { className: 'flex flex-wrap items-center gap-xs' }, filterBtnsSpec.map(function (fb) {
+            return domEl('button', {
+              type: 'button',
+              dataset: { refFilter: fb.val },
+              className: fb.active
+                ? 'ref-flt-btn px-sm py-1 rounded-full bg-primary text-on-primary font-body text-label-sm'
+                : 'ref-flt-btn px-sm py-1 rounded-full bg-surface border border-outline text-on-surface-muted font-body text-label-sm',
+              textContent: fb.label
+            });
+          })),
+          domEl('button', {
+            type: 'button',
+            id: 'ref-export-bib',
+            className: 'px-sm py-1 rounded border border-outline bg-surface hover:border-primary font-mono text-mono-sm text-primary-strong',
+            textContent: 'Tải tệp .bib'
+          })
+        ]);
         docsListEl.parentNode.insertBefore(bar, docsListEl);
 
         bar.querySelectorAll('.ref-flt-btn').forEach(function (btn) {

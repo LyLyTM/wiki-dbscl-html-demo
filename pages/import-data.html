@@ -147,6 +147,17 @@ globalThis.tailwind.config = {
           <div id="rp-results" aria-live="polite"></div>
           <div class="next-row"><button type="button" id="rp-commit" class="ds-btn" >Lưu dòng hợp lệ</button><button type="button" id="rp-clear" class="ds-btn ds-btn-secondary" >Bỏ bảng</button></div>
         </section>
+        <section id="tab-history" hidden class="flex flex-col gap-md">
+          <div class="flex flex-wrap items-center justify-between gap-sm">
+            <h2>Lịch sử nhập bảng &amp; Nháp WIKI_STORE</h2>
+            <a href="#tab-import" id="rp-back-import" class="ds-btn ds-btn-secondary ds-btn-sm">+ Nhập bảng mới</a>
+          </div>
+          <div class="next-grid">
+            <label>Tìm theo tên tệp<input id="rp-history-search" type="search" class="ds-input" placeholder="Tên tệp CSV/TSV..."></label>
+            <label>Chất lượng lô<select id="rp-history-quality" class="ds-select"><option value="">Tất cả lô</option><option value="ok">100% hợp lệ</option><option value="errors">Có dòng bỏ qua</option></select></label>
+          </div>
+          <div id="rp-history-results" aria-live="polite"></div>
+        </section>
   <p id="rp-status" role="status"></p>
 </div>
   </main>
@@ -218,6 +229,7 @@ globalThis.tailwind.config = {
   <script src="../js/data.js"></script>
   <script src="../js/scale-engine.js"></script>
   <script src="../js/roles.js"></script>
+  <script src="../js/wiki-store.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>
   <script src="../js/illustrations.js"></script>

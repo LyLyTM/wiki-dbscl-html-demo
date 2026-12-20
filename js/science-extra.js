@@ -58,6 +58,19 @@
     while (node.firstChild) node.removeChild(node.firstChild);
   }
 
+  // Chèn SVG chuỗi từ WIKI_ART an toàn qua DOMParser (Zero innerHTML)
+  function mountSvgMarkup(host, markup) {
+    if (!host) return;
+    clearNode(host);
+    if (!markup) return;
+    try {
+      var doc = new DOMParser().parseFromString(String(markup), 'image/svg+xml');
+      if (doc && doc.documentElement && doc.documentElement.nodeName.toLowerCase() === 'svg') {
+        host.appendChild(document.importNode(doc.documentElement, true));
+      }
+    } catch (_) {}
+  }
+
   function foldText(s) {
     return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').trim();
   }
@@ -232,13 +245,13 @@
         [5, 6, 5, 3, 4, 5, 6, 6, 7, 6, 4, 4],
         [7, 8, 7, 6, 7, 8, 8, 7, 6, 5, 6, 7]
       ];
-      heatBox.innerHTML = window.WIKI_ART.heatmapSVG(pests, months, matrix, {
+      mountSvgMarkup(heatBox, window.WIKI_ART.heatmapSVG(pests, months, matrix, {
         maxVal: 10,
         cellW: 44,
         cellH: 30,
         labelW: 112,
         ariaLabel: 'Biểu đồ nhiệt áp lực sâu bệnh và thiên địch theo 12 tháng trên 3 vụ lúa ĐBSCL'
-      });
+      }));
     }
 
     if (checkForm && checkResult) {
@@ -352,13 +365,13 @@
     var mat = window.WIKI_SALINITY_MATRIX || { months: [], provinces: [], salinityPpt: [], phSummary: [] };
 
     if (heatBox && window.WIKI_ART && typeof window.WIKI_ART.heatmapSVG === 'function') {
-      heatBox.innerHTML = window.WIKI_ART.heatmapSVG(mat.provinces, mat.months, mat.salinityPpt, {
+      mountSvgMarkup(heatBox, window.WIKI_ART.heatmapSVG(mat.provinces, mat.months, mat.salinityPpt, {
         maxVal: 28,
         cellW: 42,
         cellH: 27,
         labelW: 108,
         ariaLabel: 'Bản đồ nhiệt xâm nhập mặn 13 tỉnh ĐBSCL qua 12 tháng (đơn vị phần nghìn ‰)'
-      });
+      }));
     }
 
     if (monthSel && mat.months.length) {
@@ -734,10 +747,10 @@
       var baselineVals = [0.45, 0.4, 0.42, 0.48, 0.4, 0.4];
 
       if (radarStage && window.WIKI_ART && typeof window.WIKI_ART.radarSVG === 'function') {
-        radarStage.innerHTML = window.WIKI_ART.radarSVG(axes, [
+        mountSvgMarkup(radarStage, window.WIKI_ART.radarSVG(axes, [
           { name: 'Nguy cơ dự báo 7 ngày', values: currentVals, danger: true },
           { name: 'Ngưỡng nền an toàn', values: baselineVals, danger: false }
-        ], { size: 320, ariaLabel: 'Biểu đồ radar dự báo bùng phát dịch hại ĐBSCL' });
+        ], { size: 320, ariaLabel: 'Biểu đồ radar dự báo bùng phát dịch hại ĐBSCL' }));
       }
 
       if (forecastBox) {
@@ -1012,6 +1025,334 @@
   }
 
   // =========================================================================
+  // P82 / P81 — plants.html & diseases.html (Thay thế inline script & CRUD WIKI_STORE)
+  // =========================================================================
+  function canManageSpeciesEntity(sp) {
+    if (!window.WIKI_STORE || typeof window.WIKI_STORE.getCurrentUser !== 'function') return false;
+    var u = window.WIKI_STORE.getCurrentUser();
+    if (!u || u.actorType === 'SYSTEM' || u.roleId === 'guest') return false;
+    if (u.roleId === 'expert' || u.roleId === 'admin' || u.roleId === 'director') return true;
+    return Boolean(sp && sp.submittedBy === u.userId && sp.status === 'Nhap');
+  }
+
+  function extractIdFromHref(href) {
+    var s = String(href || '');
+    var m = /[?&]id=([^&#]+)/.exec(s);
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+
+  function inferPlantFilterGroup(sp) {
+    var hay = foldText((sp.name || '') + ' ' + (sp.habitat || '') + ' ' + (sp.desc || ''));
+    if (hay.indexOf('lua') !== -1) return 'lua';
+    if (hay.indexOf('ngap man') !== -1 || hay.indexOf('phen') !== -1 || hay.indexOf('tram') !== -1 || hay.indexOf('duoc') !== -1 || hay.indexOf('mam') !== -1) return 'ngap';
+    if (hay.indexOf('xoai') !== -1 || hay.indexOf('quyt') !== -1 || hay.indexOf('cam') !== -1 || hay.indexOf('sau rieng') !== -1 || hay.indexOf('vuon') !== -1 || hay.indexOf('cu lao') !== -1) return 'cantrai';
+    return 'thuy';
+  }
+
+  function inferDiseaseFilterGroup(sp) {
+    var hay = foldText((sp.name || '') + ' ' + (sp.habitat || '') + ' ' + (sp.desc || ''));
+    if (hay.indexOf('xoai') !== -1 || hay.indexOf('cam') !== -1 || hay.indexOf('quyt') !== -1 || hay.indexOf('sau rieng') !== -1 || hay.indexOf('vuon') !== -1) return 'cantrai';
+    return 'lua';
+  }
+
+  function initPlantsAndDiseasesCrud() {
+    var plantsMain = document.getElementById('main-plants');
+    var diseasesMain = document.getElementById('main-diseases');
+    if (!plantsMain && !diseasesMain) return;
+
+    var isPlants = Boolean(plantsMain);
+    var main = plantsMain || diseasesMain;
+    var targetGroup = isPlants ? 'plant' : 'disease';
+    var tabHash = isPlants ? '#tab-plant' : '#tab-disease';
+    var detailPage = isPlants ? 'plant-detail.html' : 'disease-detail.html';
+    var filterGroup = main.querySelector('[role="group"][aria-label="Lọc theo nhóm"]');
+    var grid = main.querySelector('.grid-auto-fit');
+    var activeFilter = 'all';
+
+    // Bổ sung cây Cam sành Vĩnh Long & 10 phác đồ IPM trên plants.html (Zero innerHTML)
+    if (isPlants && grid && foldText(grid.textContent).indexOf('cam sanh') === -1) {
+      grid.appendChild(el('article', {
+        className: 'species-card taxon-card group bg-surface-card border border-outline rounded-xl overflow-hidden flex flex-col',
+        'data-group': 'cantrai',
+        'data-species-id': 'cam-sanh'
+      }, [
+        el('a', { href: 'species.html?id=cam-sanh', className: 'block', 'aria-label': 'Xem Cam sành Vĩnh Long' }, [
+          el('div', { className: 'art g2 relative flex items-center justify-center' }, [
+            el('span', { className: 'material-symbols-outlined', 'aria-hidden': 'true', style: 'font-size:1.15em;vertical-align:-0.2em', text: 'nutrition' }),
+            el('span', { className: 'fg-tag', text: 'Cù lao' })
+          ])
+        ]),
+        el('div', { className: 'p-lg flex flex-col gap-xs flex-1' }, [
+          el('h3', { className: 'font-title text-title-lg text-on-surface' }, [
+            el('a', { href: 'species.html?id=cam-sanh', className: 'hover:text-primary-strong', text: 'Cam sành Vĩnh Long' })
+          ]),
+          el('p', { className: 'font-body text-body-md italic text-on-surface-muted', text: 'Citrus reticulata' }),
+          el('p', { className: 'font-body text-body-md text-on-surface-muted', text: 'Cây có múi trọng điểm · Vĩnh Long, Cần Thơ (Hậu Giang cũ) · Nuôi kiến vàng phòng Greening' }),
+          el('a', { href: 'species.html?id=cam-sanh', className: 'mt-auto pt-sm font-body text-label-lg text-primary-strong hover:underline', text: 'Xem hồ sơ loài →' })
+        ])
+      ]));
+    }
+
+    if (isPlants) {
+      var tbody = main.querySelector('table tbody');
+      if (tbody && Array.isArray(window.WIKI_IPM_PROTOCOLS)) {
+        var existingRows = foldText(tbody.textContent);
+        window.WIKI_IPM_PROTOCOLS.forEach(function (p) {
+          var shortCrop = p.crop.split('(')[0].trim();
+          if (existingRows.indexOf(foldText(shortCrop)) !== -1 && existingRows.indexOf(foldText(p.targetPest.split('(')[0].trim())) !== -1) return;
+          tbody.appendChild(el('tr', { className: 'border-b border-outline' }, [
+            el('td', { className: 'py-md pr-md font-body text-label-lg text-on-surface', text: p.crop }),
+            el('td', { className: 'py-md pr-md font-body text-body-md text-on-surface-muted', text: p.targetPest + ' (' + p.threshold + ')' }),
+            el('td', { className: 'py-md pr-md font-body text-body-md text-on-surface-muted', text: p.biological }),
+            el('td', { className: 'py-md' }, [
+              el('a', { className: 'text-primary-strong underline', href: 'ipm-advisor.html', text: 'Xem IPM' })
+            ])
+          ]));
+        });
+      }
+    }
+
+    // Bổ sung 3 bệnh quan trọng ĐBSCL trên diseases.html (Zero innerHTML)
+    if (!isPlants && grid && foldText(grid.textContent).indexOf('greening') === -1) {
+      [
+        { id: 'greening', grp: 'cantrai', href: 'species.html?id=greening', icon: 'coronavirus', tag: 'Cam & quýt', name: 'Vàng lá Greening (HLB)', sci: 'Candidatus Liberibacter asiaticus', desc: 'Vi khuẩn mạch libe · Véc-tơ: Rầy chổng cánh · Phòng bằng giống sạch & kiến vàng' },
+        { id: 'ray-nau-virus', grp: 'lua', href: 'species.html?id=ray-nau', icon: 'bug_report', tag: 'Virus lúa', name: 'Vàng lùn – Lùn xoắn lá', sci: 'RGSV / RRSV (truyền bởi Rầy nâu)', desc: 'Virus · Lúa lùn bụi, xoắn lá, lép trắng · Quản lý chặt mật số rầy nâu đầu vụ' },
+        { id: 'xi-mu-sau-rieng', grp: 'cantrai', href: 'ipm-advisor.html', icon: 'forest', tag: 'Gốc sầu riêng', name: 'Xì mủ thối gốc sầu riêng', sci: 'Phytophthora palmivora', desc: 'Nấm đất · Chảy nhựa nâu thân gốc mùa mưa · Xử lý bằng Trichoderma & thoát nước' }
+      ].forEach(function (d, idx) {
+        grid.appendChild(el('article', {
+          className: 'species-card taxon-card group bg-surface-card border border-outline rounded-xl overflow-hidden flex flex-col',
+          'data-group': d.grp,
+          'data-species-id': d.id
+        }, [
+          el('a', { href: d.href, className: 'block', 'aria-label': 'Xem ' + d.name }, [
+            el('div', { className: 'art g' + ((idx % 4) + 1) + ' relative flex items-center justify-center' }, [
+              el('span', { className: 'material-symbols-outlined', 'aria-hidden': 'true', style: 'font-size:1.15em;vertical-align:-0.2em', text: d.icon }),
+              el('span', { className: 'fg-tag', text: d.tag })
+            ])
+          ]),
+          el('div', { className: 'p-lg flex flex-col gap-xs flex-1' }, [
+            el('h3', { className: 'font-title text-title-lg text-on-surface' }, [
+              el('a', { href: d.href, className: 'hover:text-primary-strong', text: d.name })
+            ]),
+            el('p', { className: 'font-body text-body-md italic text-on-surface-muted', text: d.sci }),
+            el('p', { className: 'font-body text-body-md text-on-surface-muted', text: d.desc }),
+            el('a', { href: d.href, className: 'mt-auto pt-sm font-body text-label-lg text-primary-strong hover:underline', text: 'Xem chi tiết & IPM →' })
+          ])
+        ]));
+      });
+    }
+
+    // Đánh dấu data-species-id cho các thẻ tĩnh hiện có
+    if (grid) {
+      grid.querySelectorAll('article.species-card').forEach(function (card) {
+        if (!card.getAttribute('data-species-id')) {
+          var firstLink = card.querySelector('a[href*="?id="]');
+          var sid = extractIdFromHref(firstLink ? firstLink.getAttribute('href') : '');
+          if (sid) card.setAttribute('data-species-id', sid);
+        }
+      });
+    }
+
+    // Thanh tìm kiếm, bộ đếm & nút xuất CSV
+    var searchEl = document.getElementById(isPlants ? 'plants-search' : 'diseases-search');
+    var countEl = document.getElementById(isPlants ? 'plants-count' : 'diseases-count');
+    if (filterGroup && !searchEl) {
+      searchEl = el('input', {
+        type: 'search',
+        id: isPlants ? 'plants-search' : 'diseases-search',
+        placeholder: isPlants ? 'Tìm cây trồng, tên khoa học, địa bàn...' : 'Tìm bệnh hại, tác nhân, cây ký chủ...',
+        className: 'px-md py-xs min-h-11 rounded-full border border-outline bg-surface-card font-body text-body-md text-on-surface'
+      });
+      countEl = el('span', {
+        id: isPlants ? 'plants-count' : 'diseases-count',
+        className: 'font-mono text-mono-sm text-on-surface-muted'
+      });
+      var csvBtn = el('button', {
+        type: 'button',
+        className: 'ui-press px-md py-xs min-h-11 rounded-full border border-outline bg-surface-card font-body text-label-lg text-primary-strong hover:border-primary transition-colors',
+        text: 'Xuất CSV',
+        onClick: function () {
+          var rows = [isPlants ? ['TenCay', 'TenKhoaHoc', 'MoTa', 'Nhom'] : ['TenBenh', 'TacNhan', 'TrieuChungVaPhongTru', 'Nhom']];
+          main.querySelectorAll('[data-group]:not([hidden])').forEach(function (c) {
+            var h3 = c.querySelector('h3');
+            var ps = c.querySelectorAll('p');
+            rows.push([h3 ? h3.textContent.trim() : '', ps[0] ? ps[0].textContent.trim() : '', ps[1] ? ps[1].textContent.trim() : '', c.getAttribute('data-group') || '']);
+          });
+          var csv = '\uFEFF' + rows.map(function (r) {
+            return r.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(',');
+          }).join('\r\n');
+          var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = el('a', { href: url, download: isPlants ? 'dbscl-cay-trong-thuc-vat.csv' : 'dbscl-benh-hai-cay-trong.csv' });
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 600);
+        }
+      });
+      filterGroup.appendChild(searchEl);
+      filterGroup.appendChild(countEl);
+      filterGroup.appendChild(csvBtn);
+    }
+
+    function applyFilter() {
+      var q = foldText(searchEl ? searchEl.value : '');
+      var cards = main.querySelectorAll('.grid-auto-fit [data-group]');
+      var visible = 0;
+      var totalActive = 0;
+      cards.forEach(function (c) {
+        if (c.dataset.archived === '1') {
+          c.hidden = true;
+          return;
+        }
+        totalActive++;
+        var okGrp = activeFilter === 'all' || (' ' + (c.getAttribute('data-group') || '') + ' ').indexOf(' ' + activeFilter + ' ') > -1;
+        var okQ = !q || foldText(c.textContent).indexOf(q) !== -1;
+        c.hidden = !(okGrp && okQ);
+        if (!c.hidden) visible++;
+      });
+      if (countEl) countEl.textContent = visible + '/' + totalActive + (isPlants ? ' loài' : ' bệnh lý');
+    }
+
+    function syncStoreCards() {
+      if (!grid || !window.WIKI_STORE || typeof window.WIKI_STORE.getVisibleSpecies !== 'function') {
+        applyFilter();
+        return;
+      }
+
+      var st = window.WIKI_STORE.getState();
+      var archivedSet = Object.create(null);
+      (st.speciesCatalog || []).forEach(function (item) {
+        if (item && window.WIKI_STORE.isArchivedStatus(item.status)) archivedSet[item.id] = true;
+      });
+
+      var visibleAll = window.WIKI_STORE.getVisibleSpecies();
+      var items = visibleAll.filter(function (sp) { return sp && sp.group === targetGroup; });
+      var byId = Object.create(null);
+      items.forEach(function (sp) { byId[sp.id] = sp; });
+
+      // Xóa thẻ sinh động cũ để tái dựng sạch theo trạng thái hiện hành (BR-02)
+      grid.querySelectorAll('article[data-store-dynamic="1"]').forEach(function (node) { node.remove(); });
+
+      // Đánh dấu ẩn nếu thẻ tĩnh đã bị Lưu trữ hoặc cập nhật nút CRUD trên từng thẻ tĩnh
+      var staticIds = Object.create(null);
+      grid.querySelectorAll('article.species-card').forEach(function (card) {
+        var sid = card.getAttribute('data-species-id') || '';
+        if (sid) staticIds[sid] = true;
+        if (sid && archivedSet[sid]) {
+          card.dataset.archived = '1';
+          card.hidden = true;
+          return;
+        }
+        delete card.dataset.archived;
+
+        var sp = byId[sid] || null;
+        if (sp) {
+          var h3Link = card.querySelector('h3 a');
+          var ps = card.querySelectorAll('p');
+          if (h3Link && sp.name) h3Link.textContent = sp.name;
+          if (ps[0] && sp.latin) ps[0].textContent = sp.latin;
+        }
+        attachCrudActionsToCard(card, sid, sp);
+      });
+
+      // Chèn thêm thẻ mới được tạo/duyệt trong WIKI_STORE chưa có trong lưới tĩnh
+      items.forEach(function (sp, idx) {
+        if (staticIds[sp.id]) return;
+        var grp = isPlants ? inferPlantFilterGroup(sp) : inferDiseaseFilterGroup(sp);
+        var stLabel = window.WIKI_STORE.getStatusLabel(sp.status || 'DaDuyet');
+        var href = (sp.kind === 'species' ? 'species.html' : detailPage) + '?id=' + encodeURIComponent(sp.id);
+        var card = el('article', {
+          className: 'species-card taxon-card group bg-surface-card border border-outline rounded-xl overflow-hidden flex flex-col',
+          'data-group': grp,
+          'data-species-id': sp.id,
+          'data-store-dynamic': '1'
+        }, [
+          el('a', { href: href, className: 'block', 'aria-label': 'Xem ' + sp.name }, [
+            el('div', { className: 'art g' + ((idx % 4) + 1) + ' relative flex items-center justify-center' }, [
+              el('span', { className: 'material-symbols-outlined', 'aria-hidden': 'true', style: 'font-size:1.15em;vertical-align:-0.2em', text: isPlants ? 'eco' : 'coronavirus' }),
+              el('span', { className: 'fg-tag', text: stLabel })
+            ])
+          ]),
+          el('div', { className: 'p-lg flex flex-col gap-xs flex-1' }, [
+            el('h3', { className: 'font-title text-title-lg text-on-surface' }, [
+              el('a', { href: href, className: 'hover:text-primary-strong', text: sp.name })
+            ]),
+            el('p', { className: 'font-body text-body-md italic text-on-surface-muted', text: sp.latin }),
+            el('p', { className: 'font-body text-body-md text-on-surface-muted', text: (sp.habitat || 'ĐBSCL') + (sp.desc ? ' · ' + sp.desc : '') }),
+            el('a', { href: href, className: 'mt-auto pt-sm font-body text-label-lg text-primary-strong hover:underline', text: 'Xem chi tiết →' })
+          ])
+        ]);
+        attachCrudActionsToCard(card, sp.id, sp);
+        grid.insertBefore(card, grid.firstChild);
+      });
+
+      applyFilter();
+    }
+
+    function attachCrudActionsToCard(card, sid, sp) {
+      var oldBar = card.querySelector('[data-crud-actions="1"]');
+      if (oldBar) oldBar.remove();
+      if (!sid || !canManageSpeciesEntity(sp)) return;
+
+      var bodyBox = card.querySelector('.p-lg, .p-md') || card;
+      var row = el('div', {
+        'data-crud-actions': '1',
+        className: 'mt-sm pt-sm border-t border-outline flex flex-wrap gap-xs items-center'
+      }, [
+        el('a', {
+          href: 'species-edit.html?id=' + encodeURIComponent(sid) + tabHash,
+          className: 'inline-flex items-center px-sm py-xs rounded border border-outline bg-surface hover:border-primary font-body text-label-sm text-on-surface',
+          text: 'Sửa'
+        }),
+        el('button', {
+          type: 'button',
+          className: 'inline-flex items-center px-sm py-xs rounded border border-error/40 bg-surface hover:bg-error/10 font-body text-label-sm text-error',
+          text: (sp && sp.status === 'Nhap') ? 'Xóa nháp' : 'Lưu trữ / Xóa',
+          onClick: function () {
+            if (!window.WIKI_STORE || typeof window.WIKI_STORE.deleteOrArchiveSpeciesEntity !== 'function') return;
+            var res = window.WIKI_STORE.deleteOrArchiveSpeciesEntity(sid, !!(sp && sp.status === 'Nhap'));
+            if (res && res.ok) {
+              toast(res.deleted ? 'Đã xóa bản nháp' : 'Đã lưu trữ hồ sơ', (sp && sp.name) || sid);
+              syncStoreCards();
+            } else if (res && res.error) {
+              toast('Không thể thao tác', res.error, true);
+            }
+          }
+        })
+      ]);
+      bodyBox.appendChild(row);
+    }
+
+    var btns = main.querySelectorAll('[data-filter]');
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        btns.forEach(function (x) { x.setAttribute('aria-pressed', 'false'); x.classList.remove('filter-on'); });
+        b.setAttribute('aria-pressed', 'true');
+        b.classList.add('filter-on');
+        activeFilter = b.getAttribute('data-filter') || 'all';
+        applyFilter();
+      });
+    });
+    if (searchEl) searchEl.addEventListener('input', applyFilter);
+
+    main.querySelectorAll('[data-tab]').forEach(function (t) {
+      t.addEventListener('click', function () {
+        main.querySelectorAll('[data-tab]').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); x.classList.remove('filter-on'); });
+        t.setAttribute('aria-pressed', 'true');
+        t.classList.add('filter-on');
+        var p = t.getAttribute('data-tab');
+        main.querySelectorAll('[data-panel]').forEach(function (x) { x.hidden = x.getAttribute('data-panel') !== p; });
+      });
+    });
+
+    window.addEventListener('wiki:storechange', syncStoreCards);
+    window.addEventListener('wiki:rolechange', syncStoreCards);
+    window.addEventListener('wiki:role-change', syncStoreCards);
+    syncStoreCards();
+  }
+
+  // =========================================================================
   // Cầu nối window.WIKI_STORE cho explore.html, species.html, plants.html, diseases.html
   // =========================================================================
   function initScienceStoreBridge() {
@@ -1029,7 +1370,8 @@
           id: 'sp-store-note',
           className: 'ds-btn ds-btn-secondary ds-btn-sm',
           onClick: function () {
-            var sp = (window.WIKI_SPECIES || []).find(function (s) { return s.id === spId; }) || { name: spId };
+            var spList = (window.WIKI_STORE.getVisibleSpecies ? window.WIKI_STORE.getVisibleSpecies() : window.WIKI_SPECIES) || [];
+            var sp = spList.find(function (s) { return s.id === spId; }) || { name: spId };
             window.WIKI_STORE.addFieldNote({
               speciesId: spId,
               title: 'Ghi chú thực địa · ' + sp.name,
@@ -1098,63 +1440,65 @@
         refreshBar();
       }
 
-      // Gắn Watchlist live (data-watch-btn) lên từng thẻ loài của explore.html, plants.html, diseases.html
-      var cards = document.querySelectorAll('article[data-component-id="specimen-card"], article.species-card');
-      var spList = Array.isArray(window.WIKI_SPECIES) ? window.WIKI_SPECIES : [];
-      function resolveCardSpeciesId(card, idx) {
-        var titleEl = card.querySelector('h3, h2');
-        var latinEl = card.querySelector('p.italic, .italic');
-        var titleFold = foldText(titleEl ? titleEl.textContent : '');
-        var latinFold = foldText(latinEl ? latinEl.textContent : '');
-        var match = spList.find(function (s) {
-          return (latinFold && foldText(s.latin) === latinFold) || (titleFold && foldText(s.name).indexOf(titleFold) !== -1);
-        });
-        if (match) return match.id;
-        return spList[idx % Math.max(1, spList.length)] ? spList[idx % spList.length].id : ('sp-' + (idx + 1));
-      }
-
-      cards.forEach(function (card, idx) {
-        var spId = card.getAttribute('data-species-id') || resolveCardSpeciesId(card, idx);
-        var btn = Array.from(card.querySelectorAll('button')).find(function (b) {
-          return foldText(b.textContent).indexOf('luu') !== -1 || b.hasAttribute('data-watch-btn');
-        });
-        if (!btn) {
-          var bodyBox = card.querySelector('.p-lg, .p-md, div:last-child') || card;
-          var row = el('div', { className: 'mt-sm pt-sm border-t border-outline flex items-center justify-between gap-2' });
-          btn = el('button', {
-            type: 'button',
-            className: 'inline-flex items-center gap-xs px-sm py-xs rounded border border-outline bg-surface text-on-surface-muted hover:text-primary-strong hover:border-primary font-body text-label-sm transition-colors'
+      // Gắn Watchlist live (data-watch-btn) lên từng thẻ loài của plants.html / diseases.html (explore.html có handler riêng)
+      if (path.indexOf('plants.html') !== -1 || path.indexOf('diseases.html') !== -1) {
+        var cards = document.querySelectorAll('article.species-card');
+        var spList = (window.WIKI_STORE.getVisibleSpecies ? window.WIKI_STORE.getVisibleSpecies() : window.WIKI_SPECIES) || [];
+        function resolveCardSpeciesId(card, idx) {
+          var explicit = card.getAttribute('data-species-id');
+          if (explicit) return explicit;
+          var titleEl = card.querySelector('h3, h2');
+          var latinEl = card.querySelector('p.italic, .italic');
+          var titleFold = foldText(titleEl ? titleEl.textContent : '');
+          var latinFold = foldText(latinEl ? latinEl.textContent : '');
+          var match = spList.find(function (s) {
+            return (latinFold && foldText(s.latin) === latinFold) || (titleFold && foldText(s.name).indexOf(titleFold) !== -1);
           });
-          row.appendChild(btn);
-          bodyBox.appendChild(row);
+          if (match) return match.id;
+          return spList[idx % Math.max(1, spList.length)] ? spList[idx % spList.length].id : ('sp-' + (idx + 1));
         }
-        btn.setAttribute('data-watch-btn', spId);
 
-        function paintWatchBtn() {
-          var on = window.WIKI_STORE.getState().watchlist.indexOf(spId) !== -1;
-          clearNode(btn);
-          btn.appendChild(iconNode('shield', 14));
-          btn.appendChild(el('span', { text: on ? 'Đã lưu Watchlist' : 'Lưu Watchlist' }));
-          if (on) {
-            btn.classList.add('border-primary', 'text-primary-strong');
-          } else {
-            btn.classList.remove('border-primary', 'text-primary-strong');
+        cards.forEach(function (card, idx) {
+          var spId = resolveCardSpeciesId(card, idx);
+          var btn = card.querySelector('[data-watch-btn]');
+          if (!btn) {
+            var bodyBox = card.querySelector('.p-lg, .p-md') || card;
+            var row = el('div', { className: 'mt-xs flex flex-wrap items-center justify-between gap-2' });
+            btn = el('button', {
+              type: 'button',
+              className: 'inline-flex items-center gap-xs px-sm py-xs rounded border border-outline bg-surface text-on-surface-muted hover:text-primary-strong hover:border-primary font-body text-label-sm transition-colors'
+            });
+            row.appendChild(btn);
+            bodyBox.appendChild(row);
           }
-        }
-        if (!btn.dataset.watchBound) {
-          btn.dataset.watchBound = '1';
-          btn.addEventListener('click', function () {
-            var res = window.WIKI_STORE.toggleWatchlist(spId);
-            if (res && res.ok) {
-              var wlCnt = Array.isArray(res.watchlist) ? res.watchlist.length : 0;
-              toast(res.added ? 'Đã thêm Watchlist' : 'Đã bỏ Watchlist', spId + ' (' + wlCnt + '/50)');
-            } else if (res && res.error) toast('Thông báo', res.error, true);
-            paintWatchBtn();
-          });
-          window.addEventListener('wiki:storechange', paintWatchBtn);
-        }
-        paintWatchBtn();
-      });
+          btn.setAttribute('data-watch-btn', spId);
+
+          function paintWatchBtn() {
+            var on = window.WIKI_STORE.getState().watchlist.indexOf(spId) !== -1;
+            clearNode(btn);
+            btn.appendChild(iconNode('shield', 14));
+            btn.appendChild(el('span', { text: on ? 'Đã lưu Watchlist' : 'Lưu Watchlist' }));
+            if (on) {
+              btn.classList.add('border-primary', 'text-primary-strong');
+            } else {
+              btn.classList.remove('border-primary', 'text-primary-strong');
+            }
+          }
+          if (!btn.dataset.watchBound) {
+            btn.dataset.watchBound = '1';
+            btn.addEventListener('click', function () {
+              var res = window.WIKI_STORE.toggleWatchlist(spId);
+              if (res && res.ok) {
+                var wlCnt = Array.isArray(res.watchlist) ? res.watchlist.length : 0;
+                toast(res.added ? 'Đã thêm Watchlist' : 'Đã bỏ Watchlist', spId + ' (' + wlCnt + '/50)');
+              } else if (res && res.error) toast('Thông báo', res.error, true);
+              paintWatchBtn();
+            });
+            window.addEventListener('wiki:storechange', paintWatchBtn);
+          }
+          paintWatchBtn();
+        });
+      }
     }
   }
 
@@ -1169,6 +1513,7 @@
     initPestRadar();
     initSpecimenScanner();
     initBiodiversityMetrics();
+    initPlantsAndDiseasesCrud();
     initScienceStoreBridge();
   });
 })();

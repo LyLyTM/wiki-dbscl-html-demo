@@ -147,7 +147,6 @@ globalThis.tailwind.config = {
   <h2 class="mt-3xl mb-lg font-headline text-headline-md text-on-surface">Quy trình khôi phục</h2>
   <ol class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-lg"><li class="rounded-xl border border-outline bg-surface-card p-lg"><p class="font-body text-label-lg text-on-surface">1 · Dừng ghi</p><p class="mt-xs font-body text-body-md text-on-surface-muted">Đóng cửa ghi trong cửa sổ khôi phục đã báo trước; đọc (tra cứu) vẫn mở.</p></li><li class="rounded-xl border border-outline bg-surface-card p-lg"><p class="font-body text-label-lg text-on-surface">2 · Nạp bản sao</p><p class="mt-xs font-body text-body-md text-on-surface-muted">Nạp bản sao đã chọn vào kho trống; không ghi đè thẳng lên kho đang sống.</p></li><li class="rounded-xl border border-outline bg-surface-card p-lg"><p class="font-body text-label-lg text-on-surface">3 · Đối chiếu</p><p class="mt-xs font-body text-body-md text-on-surface-muted">Đếm lại hồ sơ, tài liệu, ảnh — khớp số liệu trang Chất lượng dữ liệu mới mở ghi.</p></li><li class="rounded-xl border border-outline bg-surface-card p-lg"><p class="font-body text-label-lg text-on-surface">4 · Ghi vết</p><p class="mt-xs font-body text-body-md text-on-surface-muted">Toàn bộ khôi phục ghi AuditLog kèm mã bản sao và người thực hiện.</p></li></ol>
 </section>
-<script>(function(){document.getElementById('bk-run').addEventListener('click',function(){document.getElementById('bk-status').textContent='Đã xếp hàng tạo bản sao backup-' + new Date().toISOString().slice(0,10) + ' (demo). Xong sẽ hiện đầu bảng trên với trạng thái chờ kiểm chứng mở.';});})();</script>
 
 <section class="w-full max-w-[min(1440px,96vw)] mx-auto px-xl mt-3xl">
   <h2 class="font-headline text-headline-md text-on-surface mb-lg">Trang liên quan</h2>
@@ -224,6 +223,7 @@ globalThis.tailwind.config = {
   <script src="../js/data.js"></script>
   <script src="../js/scale-engine.js"></script>
   <script src="../js/roles.js"></script>
+  <script src="../js/wiki-store.js"></script>
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>
   <script src="../js/admin-interactive.js"></script>

@@ -421,37 +421,48 @@ globalThis.tailwind.config = {
   </main>
 
   <!-- Modal Cấp Role Nội bộ có thời hạn -->
-  <div id="rbac-grant-modal" hidden class="fixed inset-0 z-50 flex items-center justify-center p-sm sm:p-md bg-on-surface/50 backdrop-blur-sm">
-    <div class="bg-surface-card border border-outline rounded-xl max-w-md w-full p-md sm:p-lg soft-card flex flex-col gap-md min-w-0" role="dialog" aria-modal="true" aria-labelledby="grant-modal-title">
+  <div id="rbac-grant-modal" hidden class="ds-modal-backdrop">
+    <div class="ds-modal bg-surface-card border border-outline rounded-xl w-full max-w-[min(640px,94vw)] max-h-[90vh] overflow-y-auto p-md sm:p-lg soft-card flex flex-col gap-md min-w-0" role="dialog" aria-modal="true" aria-labelledby="grant-modal-title">
       <div class="flex flex-wrap items-center justify-between border-b border-outline pb-sm gap-sm">
         <h2 id="grant-modal-title" class="font-headline text-headline-md text-on-surface">Cấp vai trò nội bộ có thời hạn</h2>
-        <button type="button" id="rbac-close-grant-btn" class="px-sm py-xs rounded border border-outline text-on-surface-muted hover:text-on-surface">Đóng</button>
+        <button type="button" id="rbac-close-grant-btn" class="px-sm py-xs min-h-10 rounded border border-outline text-on-surface-muted hover:text-on-surface">Đóng</button>
       </div>
+      <p id="grant-form-error" hidden role="alert" class="rounded-lg border border-error bg-surface p-sm font-body text-label-sm text-error"></p>
       <form id="rbac-grant-form" class="flex flex-col gap-md min-w-0">
-        <div>
-          <label for="grant-user-name" class="block font-body text-label-sm text-on-surface-muted mb-xs">Họ tên cán bộ / chuyên gia hoặc tên Service</label>
-          <input id="grant-user-name" type="text" required value="TS. Huỳnh Minh Khôi" class="w-full min-w-0 rounded bg-surface border border-outline px-md py-xs font-body text-body-md text-on-surface">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-sm">
+          <div class="min-w-0">
+            <label for="grant-user-name" class="block font-body text-label-sm text-on-surface-muted mb-xs">Họ tên cán bộ / chuyên gia hoặc tên Service</label>
+            <input id="grant-user-name" type="text" required value="TS. Huỳnh Minh Khôi" class="w-full min-w-0 min-h-10 rounded bg-surface border border-outline px-md py-xs font-body text-body-md text-on-surface">
+          </div>
+          <div class="min-w-0">
+            <label for="grant-user-email" class="block font-body text-label-sm text-on-surface-muted mb-xs">Email định danh</label>
+            <input id="grant-user-email" type="email" placeholder="canbo@biosphere-wiki.vn" class="w-full min-w-0 min-h-10 rounded bg-surface border border-outline px-md py-xs font-body text-body-md text-on-surface">
+          </div>
         </div>
         <div>
           <label for="grant-role-id" class="block font-body text-label-sm text-on-surface-muted mb-xs">Vai trò cấp phát (41 Role USER &amp; SYSTEM)</label>
-          <select id="grant-role-id" class="w-full min-w-0 rounded bg-surface border border-outline px-md py-xs font-body text-body-md text-on-surface">
+          <select id="grant-role-id" class="w-full min-w-0 min-h-10 rounded bg-surface border border-outline px-md py-xs font-body text-body-md text-on-surface">
             <option value="entomologist">[USER] Chuyên gia côn trùng (expert)</option>
             <option value="data_steward">[USER] Data Steward (admin)</option>
             <option value="field_contributor">[USER] Cộng tác viên đóng góp (member)</option>
             <option value="sys_ai_vision">[SYSTEM] AI nhận diện (admin · BR-06)</option>
           </select>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-sm">
           <div class="min-w-0">
             <label for="grant-region" class="block font-body text-label-sm text-on-surface-muted mb-xs">Phạm vi vùng / Scope ABAC</label>
-            <input id="grant-region" type="text" value="Cà Mau · Bạc Liêu" class="w-full min-w-0 rounded bg-surface border border-outline px-md py-xs font-body text-body-md text-on-surface">
+            <input id="grant-region" type="text" value="Cà Mau · Bạc Liêu" class="w-full min-w-0 min-h-10 rounded bg-surface border border-outline px-md py-xs font-body text-body-md text-on-surface">
+          </div>
+          <div class="min-w-0">
+            <label for="grant-taxon-scope" class="block font-body text-label-sm text-on-surface-muted mb-xs">Phạm vi nhóm loài (Taxon)</label>
+            <input id="grant-taxon-scope" type="text" value="Côn trùng &amp; Thiên địch" class="w-full min-w-0 min-h-10 rounded bg-surface border border-outline px-md py-xs font-body text-body-md text-on-surface">
           </div>
           <div class="min-w-0">
             <label for="grant-days" class="block font-body text-label-sm text-on-surface-muted mb-xs">Thời hạn (ngày)</label>
-            <input id="grant-days" type="number" min="7" max="365" value="90" class="w-full min-w-0 rounded bg-surface border border-outline px-md py-xs font-mono text-mono-md text-on-surface">
+            <input id="grant-days" type="number" min="7" max="365" value="90" class="w-full min-w-0 min-h-10 rounded bg-surface border border-outline px-md py-xs font-mono text-mono-md text-on-surface">
           </div>
         </div>
-        <button type="submit" class="inline-flex items-center justify-center px-lg py-xs min-h-10 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg text-center">
+        <button type="submit" class="inline-flex items-center justify-center px-lg py-xs min-h-11 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg text-center">
           Xác nhận cấp quyền &amp; Ghi Audit Log
         </button>
       </form>
@@ -529,6 +540,7 @@ globalThis.tailwind.config = {
   <script src="../js/manifest.js"></script>
   <script src="../js/rbac-shell.js"></script>
   <script src="../js/app.js"></script>
+  <script src="../js/r1-accounts-crud.js"></script>
   <script src="../js/admin-interactive.js"></script>
 </body>
 </html>
