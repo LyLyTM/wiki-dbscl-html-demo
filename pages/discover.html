@@ -120,18 +120,23 @@ globalThis.tailwind.config = {
   </header>
 
   <main id="main-content" class="flex-1 wiki-next" tabindex="-1">
-<nav class="next-kicker"><a href="../index.html">Trang chủ</a> / Khám phá</nav>
+<nav class="next-kicker"><a href="../index.html">Trang chủ</a> <span aria-hidden="true">›</span> Khám phá</nav>
 <h1>Bạn muốn tìm hiểu gì?</h1>
+<p class="discover-intro">Bắt đầu từ nhu cầu của bạn: tra cứu loài, xem bản đồ, nhận diện bằng ảnh hoặc đóng góp quan sát thực địa.</p>
 <div class="discover-paths">
-  <a href="advanced-search.html"><img src="../assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_4.png" alt=""><span>Tra cứu loài</span></a>
-  <a href="field-trips.html"><img src="../assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_4.png" alt=""><span>Đi thực địa</span></a>
-  <a href="learn.html#tab-paths"><img src="../assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_3.png" alt=""><span>Học qua hình ảnh</span></a>
+  <a href="explore.html"><img src="../assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_4.png" alt=""><span>Tra cứu loài</span></a>
+  <a href="map.html"><img src="../assets/stitch/trang_ch_portfolio_biosphere_wiki_bscl/image_4.png" alt=""><span>Xem bản đồ</span></a>
+  <a href="ask.html#vision"><img src="../assets/stitch/p06_danh_m_c_lo_i_kham_pha_biosphere_wiki_bscl/image_3.png" alt=""><span>Nhận diện bằng ảnh</span></a>
 </div>
-<section aria-label="Danh mục theo vai trò">
+<section aria-label="Công cụ theo nhu cầu">
   <div class="next-row directory-head"><h2>Công cụ và tài liệu</h2>
-    <input class="ds-input" id="directory-q" type="search" placeholder="Tìm chức năng, tên hoặc mã trang" aria-label="Tìm chức năng">
+    <input class="ds-input" id="directory-q" type="search" placeholder="Tìm loài, bản đồ, đóng góp hoặc công việc…" aria-label="Tìm công cụ và tài liệu">
   </div>
-  <div class="next-row" id="directory-groups" role="group" aria-label="Chọn lĩnh vực"></div>
+  <div class="next-row" id="directory-needs" role="group" aria-label="Chọn nhu cầu"></div>
+  <details class="directory-more" id="directory-more">
+    <summary>Bộ lọc chi tiết</summary>
+    <div class="next-row" id="directory-groups" role="group" aria-label="Chọn nhóm chi tiết"></div>
+  </details>
   <p id="result-count" role="status"></p>
   <div class="directory-results" id="results"></div>
 </section>

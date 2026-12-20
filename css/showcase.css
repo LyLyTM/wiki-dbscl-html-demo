@@ -825,9 +825,9 @@ html[data-vp-short="1"] .delta-photo {max-height:62dvh;min-height:0}
 /* Nút nổi giữa đáy "Hiện bản đồ ĐBSCL" */
 .hy-map-fab {
   position: fixed;
-  left: 50%;
-  bottom: max(20px, env(safe-area-inset-bottom));
-  transform: translateX(-50%);
+  right: max(18px, env(safe-area-inset-right));
+  bottom: calc(92px + env(safe-area-inset-bottom));
+  transform: none;
   z-index: 78;
   display: inline-flex;
   align-items: center;
@@ -846,12 +846,14 @@ html[data-vp-short="1"] .delta-photo {max-height:62dvh;min-height:0}
   box-shadow: 0 12px 30px color-mix(in srgb, #161B19 28%, transparent);
   transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background 140ms ease;
 }
-.hy-map-fab:hover { background: #0D6847; transform: translateX(-50%) translateY(-2px); }
-.hy-map-fab:active { transform: translateX(-50%) scale(0.96); }
+.hy-map-fab { opacity: 0; pointer-events: none; translate: 0 12px; }
+.hy-map-fab.hy-map-fab-visible { opacity: 1; pointer-events: auto; translate: 0 0; }
+.hy-map-fab:hover { background: #0D6847; transform: translateY(-2px); }
+.hy-map-fab:active { transform: scale(0.96); }
 .hy-map-fab .material-symbols-outlined { font-size: 19px; }
 
 @media (max-width: 767px) and (min-height: 501px) and (min-width: 300px) {
-  .hy-map-fab { bottom: calc(74px + env(safe-area-inset-bottom)); }
+  .hy-map-fab { right: 12px; bottom: calc(148px + env(safe-area-inset-bottom)); padding: 10px 14px; }
 }
 @media (max-width: 299px), (max-height: 500px) and (orientation: landscape) {
   .hy-map-fab { display: none !important; }

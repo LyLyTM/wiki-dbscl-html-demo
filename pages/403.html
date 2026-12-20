@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>403 — Không có quyền tải trang — Biosphere Wiki ĐBSCL</title>
+  <title>Trang này dành cho quản trị viên · Biosphere Wiki ĐBSCL</title>
   <link rel="stylesheet" href="../assets/styles/0dfa9d9c.css">
   <link rel="stylesheet" href="../assets/fonts/fonts.css">
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
@@ -125,30 +125,30 @@ globalThis.tailwind.config = {
       </div>
 
       <div class="flex flex-col gap-xs">
-        <span class="font-mono text-mono-md text-error tabular-nums">HTTP 403 · ZERO-LOAD AUTHORIZATION</span>
+        <span class="font-mono text-mono-md text-error tabular-nums">Vận hành · Quyền truy cập</span>
         <h1 class="font-headline text-headline-lg text-on-surface text-balance">
-          Không có quyền tải trang này
+          Trang này dành cho quản trị viên
         </h1>
         <p id="forbidden-reason" class="font-body text-body-lg text-on-surface-muted text-pretty">
-          Bạn không có quyền truy cập trang này. Nội dung và dữ liệu trang không được tải xuống trình duyệt theo chính sách bảo mật mặc định.
+          Bạn chưa có quyền xem trang này. Nội dung không được tải xuống trình duyệt; hãy đăng nhập bằng tài khoản được cấp quyền hoặc quay lại phần tra cứu công khai.
         </p>
       </div>
 
       <div class="w-full flex flex-col gap-sm text-left">
         <div class="w-full p-md rounded bg-surface border border-outline flex flex-wrap items-center justify-between gap-md">
           <div>
-            <span class="font-body text-label-sm text-on-surface-muted block">Trang vừa bị từ chối tải</span>
-            <span id="forbidden-page-info" class="font-mono text-mono-md text-error">Trang phân quyền hạn chế</span>
+            <span class="font-body text-label-sm text-on-surface-muted block">Trang bạn vừa mở</span>
+            <span id="forbidden-page-info" class="font-mono text-mono-md text-error">Khu vực cần quyền cao hơn</span>
           </div>
-          <span class="px-sm py-xs rounded-full bg-error text-on-error font-mono text-mono-sm">Allowed = false</span>
+          <span class="px-sm py-xs rounded-full bg-error text-on-error font-mono text-mono-sm">Chưa được phép xem</span>
         </div>
 
         <div class="w-full p-md rounded bg-surface border border-outline flex flex-wrap items-center justify-between gap-md">
           <div>
-            <span class="font-body text-label-sm text-on-surface-muted block">Vai trò phiên hiện tại</span>
-            <span id="forbidden-role-info" class="font-body text-title-md text-on-surface">Khách (Công chúng)</span>
+            <span class="font-body text-label-sm text-on-surface-muted block">Vai trò hiện tại</span>
+            <span id="forbidden-role-info" class="font-body text-title-md text-on-surface">Khách</span>
           </div>
-          <span class="px-sm py-xs rounded-full bg-surface-card border border-outline font-mono text-mono-sm text-on-surface-muted">RBAC + ABAC Guard</span>
+          <span class="px-sm py-xs rounded-full bg-surface-card border border-outline font-mono text-mono-sm text-on-surface-muted">Theo vai trò và phạm vi</span>
         </div>
       </div>
 
@@ -157,16 +157,16 @@ globalThis.tailwind.config = {
           Mở trang vừa yêu cầu →
         </a>
         <a href="sso-authorize.html" class="ds-btn">
-          Ủy quyền One-Login SSO
+          Đăng nhập một lần
         </a>
         <a href="atlas.html" class="ds-btn ds-btn-secondary">
-          Xem Sơ đồ Atlas 114 trang
+          Xem trang bạn được phép mở
         </a>
         <a href="explore.html" class="ds-btn ds-btn-secondary">
-          Khám phá loài
+          Tra cứu loài
         </a>
         <a href="login.html" class="ds-btn ds-btn-secondary text-primary-strong">
-          Chuyển sang Đăng nhập
+          Đăng nhập
         </a>
       </div>
     </section>
@@ -193,10 +193,10 @@ globalThis.tailwind.config = {
           <div class="flex flex-col gap-sm">
             <h3 class="font-body text-label-lg text-on-surface font-medium">Tra cứu</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
-              <li><a href="../index.html" class="hover:text-primary-strong">Trang chủ Portfolio</a></li>
+              <li><a href="../index.html" class="hover:text-primary-strong">Trang chủ</a></li>
               <li><a href="explore.html" class="hover:text-primary-strong">Danh mục loài</a></li>
               <li><a href="taxonomy.html" class="hover:text-primary-strong">Cây phân loại học</a></li>
-              <li><a href="map.html" class="hover:text-primary-strong">Bản đồ 2026</a></li>
+              <li><a href="map.html" class="hover:text-primary-strong">Bản đồ phân bố</a></li>
             </ul>
           </div>
           <div class="flex flex-col gap-sm">
@@ -205,7 +205,7 @@ globalThis.tailwind.config = {
               <li><a href="ask.html#vision" class="hover:text-primary-strong">Nhận diện bằng ảnh</a></li>
               <li><a href="ask.html" class="hover:text-primary-strong">Hỏi đáp có nguồn</a></li>
               <li><a href="data.html" class="hover:text-primary-strong">Dữ liệu Darwin Core</a></li>
-              <li><a href="atlas.html" class="hover:text-primary-strong">Sơ đồ Atlas hệ thống</a></li>
+              <li><a href="atlas.html" class="hover:text-primary-strong">Sơ đồ trang</a></li>
             </ul>
           </div>
           <div class="flex flex-col gap-sm">
@@ -223,7 +223,7 @@ globalThis.tailwind.config = {
               <li><a href="institute.html" class="hover:text-primary-strong">Viện Nghiên cứu</a></li>
               <li><a href="map.html" class="hover:text-primary-strong">Bảo mật tọa độ</a></li>
               <li><a href="atlas.html" class="hover:text-primary-strong">Trang theo quyền</a></li>
-              <li><a href="404.html" class="hover:text-primary-strong">Trang báo lỗi 404</a></li>
+              <li><a href="404.html" class="hover:text-primary-strong">Trang không tìm thấy</a></li>
             </ul>
           </div>
         </div>

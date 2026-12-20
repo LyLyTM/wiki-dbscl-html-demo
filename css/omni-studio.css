@@ -638,3 +638,33 @@
     transition: none !important;
   }
 }
+
+/* Ngữ cảnh kiến trúc chỉ xuất hiện khi người dùng chủ động bật. */
+html[data-architecture-mode="off"] #wiki-plane-bar {
+  display: none !important;
+}
+.omni-plane-bar {
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  font-size: 0.78rem;
+}
+.omni-pb-page {
+  color: var(--ink);
+  font-weight: 600;
+}
+.omni-sla-btn,
+.omni-panel-title {
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+@media (max-width: 720px), (max-height: 500px) {
+  html[data-architecture-mode="on"] .omni-plane-bar {
+    display: block;
+  }
+  .omni-plane-bar-inner {
+    align-items: flex-start;
+  }
+  .omni-pb-right {
+    width: 100%;
+  }
+}

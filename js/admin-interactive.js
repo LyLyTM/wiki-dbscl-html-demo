@@ -69,6 +69,23 @@
       .trim();
   }
 
+
+  function cleanText(value) {
+    return window.WIKI_SHELL && window.WIKI_SHELL.cleanDisplayText
+      ? window.WIKI_SHELL.cleanDisplayText(value)
+      : String(value || '');
+  }
+  function tierLabel(tier) {
+    return { guest: 'Khách', member: 'Thành viên', expert: 'Chuyên gia', admin: 'Quản trị viên', director: 'Viện trưởng' }[tier] || cleanText(tier);
+  }
+  function auditActionLabel(code) {
+    return {
+      GRANT_ROLE: 'Cấp vai trò', FOUR_EYES_OK: 'Kiểm duyệt bốn mắt', MASK_COORD: 'Che tọa độ nhạy cảm',
+      UPDATE_CRUD: 'Cập nhật quyền thao tác', ALLOW_PAGE: 'Mở quyền xem trang', DENY_PAGE: 'Đóng quyền xem trang',
+      PAGE_FUNC: 'Cập nhật quyền hành động', SET_PERSONA: 'Đổi vai trò xem thử', USER_ROLES: 'Cập nhật tài khoản'
+    }[code] || 'Thay đổi quyền';
+  }
+
   function notify(title, msg, isError) {
     if (window.WIKI_SHELL && typeof window.WIKI_SHELL.showToast === 'function') {
       window.WIKI_SHELL.showToast(title, msg, !!isError);
@@ -144,9 +161,9 @@
       inspectorRole: currentRole() === 'guest' ? 'director' : currentRole(),
       selectedPageCode: 'P28',
       auditFeed: [
-        { time: '14:22:08', code: 'GRANT_ROLE', severity: 'primary', text: 'System Admin cấp quyền Data Steward cho ThS. Trần Quốc Bảo (ĐH Cần Thơ).' },
+        { time: '14:22:08', code: 'GRANT_ROLE', severity: 'primary', text: 'Quản trị viên cấp quyền quản trị chất lượng dữ liệu cho ThS. Trần Quốc Bảo.' },
         { time: '13:50:41', code: 'FOUR_EYES_OK', severity: 'primary', text: 'Chuyên gia thực vật + Trưởng phòng xác thực tiêu bản Melaleuca cajuputi.' },
-        { time: '11:15:19', code: 'MASK_COORD', severity: 'error', text: 'Security Officer kích hoạt làm mờ tọa độ loài Grus antigone (IUCN VU).' }
+        { time: '11:15:19', code: 'MASK_COORD', severity: 'error', text: 'Phụ trách bảo mật kích hoạt làm mờ tọa độ sếu đầu đỏ.' }
       ]
     };
 
@@ -171,14 +188,14 @@
       var allPages = window.WIKI_MANIFEST.Pages || [];
       var prevVal = groupSelect.value || 'all';
       domClear(groupSelect);
-      groupSelect.appendChild(domEl('option', { value: 'all', textContent: 'Tất cả 5 Plane & 10 Nhóm (' + allPages.length + ' trang)' }));
+      groupSelect.appendChild(domEl('option', { value: 'all', textContent: 'Tất cả lĩnh vực (' + allPages.length + ' trang)' }));
       window.WIKI_MANIFEST.MENU_DOMAINS.forEach(function (dom) {
         var domCount = allPages.filter(function (p) { return p.domain === dom.id; }).length;
         var og = domEl('optgroup', { label: dom.label + ' (' + domCount + ' trang)' });
-        og.appendChild(domEl('option', { value: 'domain:' + dom.id, textContent: '↳ Toàn bộ ' + dom.label + ' (' + domCount + ')' }));
+        og.appendChild(domEl('option', { value: 'domain:' + dom.id, textContent: 'Toàn bộ ' + dom.label + ' (' + domCount + ' trang)' }));
         (dom.groups || []).forEach(function (gName) {
           var gCount = allPages.filter(function (p) { return p.menuGroup === gName; }).length;
-          og.appendChild(domEl('option', { value: gName, textContent: gName + ' (' + gCount + ')' }));
+          og.appendChild(domEl('option', { value: gName, textContent: cleanText(gName) + ' (' + gCount + ' trang)' }));
         });
         groupSelect.appendChild(og);
       });
@@ -196,8 +213,8 @@
         var items = catalog.filter(function (r) { return r.actorType === br.id; });
         var og = domEl('optgroup', { label: br.label + ' (' + items.length + ')' });
         items.forEach(function (r) {
-          var suffix = r.actorType === 'SYSTEM' ? (r.baseTier + ' · BR-06') : r.baseTier;
-          og.appendChild(domEl('option', { value: r.id, textContent: r.actorBadge + ' ' + r.label + ' (' + suffix + ')' }));
+          var suffix = r.actorType === 'SYSTEM' ? 'Không đăng nhập trang web' : tierLabel(r.baseTier);
+          og.appendChild(domEl('option', { value: r.id, textContent: r.actorBadge + ' · ' + cleanText(r.label) + ' (' + suffix + ')' }));
         });
         grantRoleSelectEl.appendChild(og);
       });
@@ -223,9 +240,9 @@
         auditFeedEl.appendChild(domEl('div', { className: 'bg-surface border border-outline rounded p-sm flex flex-col gap-xs' }, [
           domEl('div', { className: 'flex justify-between text-on-surface-muted tabular-nums' }, [
             domEl('span', { textContent: item.time }),
-            domEl('span', { className: cls, textContent: item.code })
+            domEl('span', { className: cls, textContent: auditActionLabel(item.code) })
           ]),
-          domEl('p', { className: 'font-body text-label-sm text-on-surface', textContent: item.text })
+          domEl('p', { className: 'font-body text-label-sm text-on-surface', textContent: cleanText(item.text) })
         ]));
       });
     }
@@ -236,7 +253,7 @@
       var roles = window.WIKI_MANIFEST.Roles;
       domClear(roleStatsEl);
       roles.forEach(function (r) {
-        var st = stats[r.id] || { allowed: 0, total: 114 };
+        var st = stats[r.id] || { allowed: 0, total: 115 };
         var isInspect = r.id === state.inspectorRole;
         var btn = domEl('button', {
           type: 'button',
@@ -254,9 +271,9 @@
         }, [
           domEl('div', { className: 'flex items-center justify-between gap-xs' }, [
             domEl('span', { className: 'font-body text-label-sm text-on-surface-muted', textContent: r.shortName }),
-            domEl('span', { className: 'font-mono text-mono-sm text-primary-strong tabular-nums', textContent: st.allowed + '/' + st.total })
+            domEl('span', { className: 'font-mono text-mono-sm text-primary-strong tabular-nums', textContent: st.allowed + ' trang' })
           ]),
-          domEl('div', { className: 'font-mono text-mono-sm text-on-surface mt-xs', textContent: r.badge })
+          domEl('div', { className: 'font-mono text-mono-sm text-on-surface mt-xs', textContent: cleanText(r.badge) })
         ]);
         roleStatsEl.appendChild(btn);
       });
@@ -283,14 +300,14 @@
           var isSys = inspectedPersona.actorType === 'SYSTEM';
           var bannerChildren = [
             domEl('div', { className: 'flex flex-wrap items-center justify-between gap-xs' }, [
-              domEl('span', { className: 'font-mono text-mono-sm font-medium ' + (isSys ? 'text-error' : 'text-primary-strong'), textContent: inspectedPersona.actorBadge + ' ' + inspectedPersona.id }),
-              domEl('span', { className: 'font-mono text-mono-sm text-on-surface-muted', textContent: inspectedPersona.groupLabel })
+              domEl('span', { className: 'font-mono text-mono-sm font-medium ' + (isSys ? 'text-error' : 'text-primary-strong'), textContent: inspectedPersona.actorBadge }),
+              domEl('span', { className: 'font-mono text-mono-sm text-on-surface-muted', textContent: cleanText(inspectedPersona.groupLabel) })
             ]),
-            domEl('div', { className: 'font-body text-title-md text-on-surface', textContent: inspectedPersona.label }),
-            domEl('div', { className: 'font-body text-label-sm text-on-surface-muted', textContent: inspectedPersona.description })
+            domEl('div', { className: 'font-body text-title-md text-on-surface', textContent: cleanText(inspectedPersona.label) }),
+            domEl('div', { className: 'font-body text-label-sm text-on-surface-muted', textContent: cleanText(inspectedPersona.description) })
           ];
           if (isSys) {
-            bannerChildren.push(domEl('div', { className: 'font-mono text-mono-sm text-error', textContent: 'Scope: ' + inspectedPersona.serviceScope + ' · Không tự duyệt BR-06' }));
+            bannerChildren.push(domEl('div', { className: 'font-mono text-mono-sm text-error', textContent: 'Phạm vi: ' + cleanText(inspectedPersona.serviceScope) + ' · Không đăng nhập trang web, chỉ đề xuất' }));
           }
           inspectorBody.appendChild(domEl('div', {
             className: 'rounded-lg border p-sm flex flex-col gap-xs ' + (isSys ? 'border-error/40 system-wash' : 'border-primary/30 tint-wash')
@@ -298,8 +315,8 @@
         }
 
         inspectorBody.appendChild(domEl('div', null, [
-          domEl('h3', { className: 'font-headline text-headline-md text-on-surface', textContent: m.role.name }),
-          domEl('p', { className: 'font-body text-body-md text-on-surface-muted', textContent: m.role.description })
+          domEl('h3', { className: 'font-headline text-headline-md text-on-surface', textContent: cleanText(m.role.name) }),
+          domEl('p', { className: 'font-body text-body-md text-on-surface-muted', textContent: cleanText(m.role.description) })
         ]));
 
         var abacRows = [
@@ -310,7 +327,7 @@
           { k: 'Ủy quyền:', v: prof.delegationExpiry, cls: 'font-mono text-mono-sm text-on-surface text-right' }
         ];
         var abacBox = domEl('div', { className: 'bg-surface border border-outline rounded-lg p-md flex flex-col gap-sm' }, [
-          domEl('span', { className: 'font-mono text-mono-sm text-on-surface-muted', textContent: 'HỒ SƠ & RÀNG BUỘC ABAC (UserRoles)' })
+          domEl('span', { className: 'font-mono text-mono-sm text-on-surface-muted', textContent: 'Phạm vi vùng, nhóm loài và tọa độ' })
         ]);
         abacRows.forEach(function (ar) {
           abacBox.appendChild(domEl('div', { className: 'flex justify-between gap-sm font-body text-label-sm' }, [
@@ -323,26 +340,26 @@
         inspectorBody.appendChild(domEl('div', { className: 'flex flex-col gap-xs font-body text-label-sm' }, [
           domEl('div', { className: 'flex items-center justify-between py-xs border-b border-outline' }, [
             domEl('span', { className: 'text-on-surface-muted', textContent: 'Trang được cấp phép:' }),
-            domEl('span', { className: 'font-mono text-mono-sm text-primary-strong tabular-nums', textContent: m.stats.allowedCount + ' / ' + m.stats.totalCount })
+            domEl('span', { className: 'font-mono text-mono-sm text-primary-strong tabular-nums', textContent: m.stats.allowedCount + ' trang' })
           ]),
           domEl('div', { className: 'flex items-center justify-between py-xs border-b border-outline' }, [
-            domEl('span', { className: 'text-on-surface-muted', textContent: 'Trang bị chặn (Zero-Load):' }),
+            domEl('span', { className: 'text-on-surface-muted', textContent: 'Trang không hiện với vai trò này:' }),
             domEl('span', { className: 'font-mono text-mono-sm text-error tabular-nums', textContent: m.stats.deniedCount + ' trang' })
           ]),
           domEl('div', { className: 'flex items-center justify-between py-xs' }, [
             domEl('span', { className: 'text-on-surface-muted', textContent: 'Nút chức năng mở:' }),
-            domEl('span', { className: 'font-mono text-mono-sm text-on-surface tabular-nums', textContent: m.allowedFunctions.length + ' / ' + window.WIKI_MANIFEST.PageFunctions.length })
+            domEl('span', { className: 'font-mono text-mono-sm text-on-surface tabular-nums', textContent: m.allowedFunctions.length + ' hành động' })
           ])
         ]));
       }
 
       if (manifestSummaryEl) {
-        manifestSummaryEl.textContent = m.role.shortName + ' · ' + m.stats.allowedCount + ' route được tải · ' + m.stats.deniedCount + ' route không trả về client';
+        manifestSummaryEl.textContent = cleanText(m.role.shortName) + ' · ' + m.stats.allowedCount + ' trang được hiện · ' + m.stats.deniedCount + ' trang được ẩn hoàn toàn';
       }
 
       if (manifestJsonEl) {
         var previewPayload = {
-          role: m.role.id,
+          roleNameOnly: cleanText(m.role.name),
           roleName: m.role.name,
           abacScope: {
             region: prof.regionScope,
@@ -351,9 +368,9 @@
           },
           stats: m.stats,
           allowedRoutes: m.allowedPages.filter(function (p) { return !p.isSystemBypass; }).map(function (p) {
-            return p.code + ' -> ' + p.route;
+            return cleanText(p.title);
           }),
-          allowedFunctions: m.allowedFunctions
+          allowedActionCount: m.allowedFunctions.length
         };
         manifestJsonEl.textContent = JSON.stringify(previewPayload, null, 2);
       }
@@ -366,22 +383,22 @@
       var canEdit = window.WIKI_MANIFEST.hasFunctionPermission(currentRole(), 'F_TOGGLE_RBAC');
       var roles = window.WIKI_MANIFEST.Roles;
       var actions = [
-        { key: 'allowed', label: 'Allowed (Tải trang)' },
-        { key: 'view', label: 'View' },
-        { key: 'create', label: 'Create' },
-        { key: 'edit', label: 'Edit' },
-        { key: 'delete', label: 'Delete' },
-        { key: 'approve', label: 'Approve (4 mắt)' },
-        { key: 'exportData', label: 'Export' }
+        { key: 'allowed', label: 'Được xem trang' },
+        { key: 'view', label: 'Xem' },
+        { key: 'create', label: 'Tạo' },
+        { key: 'edit', label: 'Sửa' },
+        { key: 'delete', label: 'Lưu trữ hoặc xóa mềm' },
+        { key: 'approve', label: 'Kiểm duyệt' },
+        { key: 'exportData', label: 'Xuất dữ liệu' }
       ];
 
       domClear(crudDetailEl);
       crudDetailEl.appendChild(domEl('div', { className: 'flex flex-wrap items-center justify-between gap-sm pb-sm border-b border-outline' }, [
         domEl('div', null, [
-          domEl('span', { className: 'font-mono text-mono-sm text-primary-strong', textContent: page.code + ' · ' + page.route }),
-          domEl('h3', { className: 'font-body text-title-md text-on-surface', textContent: 'Chi tiết quyền CRUD: ' + page.title })
+          domEl('span', { className: 'font-mono text-mono-sm text-primary-strong', textContent: cleanText(page.presentationSpaceLabel) + ' · ' + cleanText(page.presentationSectionLabel) }),
+          domEl('h3', { className: 'font-body text-title-md text-on-surface', textContent: 'Quyền thao tác: ' + cleanText(page.title) })
         ]),
-        domEl('span', { className: 'font-body text-label-sm text-on-surface-muted', textContent: page.description })
+        domEl('span', { className: 'font-body text-label-sm text-on-surface-muted', textContent: cleanText(page.description) })
       ]));
 
       var thRow = domEl('tr', { className: 'bg-surface border-b border-outline font-body text-label-sm text-on-surface-muted' }, [
@@ -399,12 +416,12 @@
             className: 'rounded border-outline text-primary focus:ring-primary cursor-pointer',
             checked: !!perm[act.key],
             disabled: !canEdit || (page.isSystemBypass && act.key === 'allowed'),
-            ariaLabel: act.label + ' cho ' + r.shortName + ' trên ' + page.code,
+            ariaLabel: act.label + ' cho ' + cleanText(r.shortName) + ' trên ' + cleanText(page.title),
             onchange: function () {
               window.WIKI_MANIFEST.setRolePageAction(r.id, page.code, act.key, cb.checked);
               var rObj = window.WIKI_MANIFEST.getRole(r.id);
-              logRbacEvent('UPDATE_CRUD', rObj.shortName + ' · ' + page.code + '.' + act.key + ' = ' + cb.checked, !cb.checked);
-              pushAuditEntry(window.WIKI_MANIFEST.getUserProfile(currentRole()).fullName, rObj.shortName, 'UPDATE_ROLE_PAGES', page.code + ' (' + act.key + '=' + cb.checked + ')', 'warn');
+              logRbacEvent('UPDATE_CRUD', cleanText(rObj.shortName) + ' · ' + cleanText(page.title) + ' · ' + act.label + ': ' + (cb.checked ? 'mở' : 'đóng'), !cb.checked);
+              pushAuditEntry(window.WIKI_MANIFEST.getUserProfile(currentRole()).fullName, cleanText(rObj.shortName), 'UPDATE_ROLE_PAGES', cleanText(page.title) + ' · ' + act.label + ': ' + (cb.checked ? 'mở' : 'đóng'), 'warn');
               renderAllRbac();
             }
           });
@@ -451,20 +468,19 @@
       }
 
       var theadRow = domEl('tr', { className: 'bg-surface border-b border-outline font-body text-label-sm text-on-surface-muted' }, [
-        domEl('th', { className: 'px-md py-sm', textContent: 'Mã & Trang' }),
-        domEl('th', { className: 'px-md py-sm', textContent: 'Nhóm menu' })
+        domEl('th', { className: 'px-md py-sm', textContent: 'Trang' }),
+        domEl('th', { className: 'px-md py-sm', textContent: 'Không gian và lĩnh vực' })
       ]);
       roles.forEach(function (r) {
         theadRow.appendChild(domEl('th', { className: 'px-sm py-sm text-center whitespace-nowrap', textContent: r.shortName }));
       });
-      theadRow.appendChild(domEl('th', { className: 'px-sm py-sm text-right', textContent: 'CRUD' }));
+      theadRow.appendChild(domEl('th', { className: 'px-sm py-sm text-right', textContent: 'Quyền thao tác' }));
 
       var tbody = domEl('tbody', { className: 'divide-y divide-outline font-body text-body-md' });
       rows.forEach(function (p) {
         var isSelected = p.code === state.selectedPageCode;
         var titleRow = domEl('div', { className: 'flex items-center gap-xs' }, [
-          domEl('span', { className: 'font-mono text-mono-sm text-primary-strong font-medium', textContent: p.code }),
-          domEl('span', { className: 'font-medium text-on-surface', textContent: p.title })
+          domEl('span', { className: 'font-medium text-on-surface', textContent: cleanText(p.title) })
         ]);
         if (p.isSystemBypass) {
           titleRow.appendChild(domEl('span', { className: 'px-xs py-0.5 rounded bg-surface border border-outline font-mono text-mono-sm text-on-surface-muted', textContent: 'Hệ thống' }));
@@ -475,11 +491,11 @@
         }, [
           domEl('td', { className: 'px-md py-sm' }, [
             titleRow,
-            domEl('div', { className: 'font-mono text-mono-sm text-on-surface-muted', textContent: p.route })
+            domEl('div', { className: 'text-label-sm text-on-surface-muted', textContent: cleanText(p.description) })
           ]),
           domEl('td', { className: 'px-md py-sm text-on-surface-muted text-label-sm whitespace-nowrap' }, [
-            domEl('div', { className: 'font-mono text-mono-sm text-primary-strong', textContent: p.domainLabel || '1. Người dùng' }),
-            domEl('div', { textContent: p.menuGroup })
+            domEl('div', { className: 'font-mono text-mono-sm text-primary-strong', textContent: cleanText(p.presentationSpaceLabel || 'Sử dụng') }),
+            domEl('div', { textContent: cleanText(p.presentationSectionLabel || p.domainLabel) })
           ])
         ]);
 
@@ -490,16 +506,16 @@
             className: 'w-4 h-4 rounded border-outline text-primary focus:ring-primary cursor-pointer',
             checked: !!perm.allowed,
             disabled: !canToggle || p.isSystemBypass,
-            ariaLabel: 'Cấp quyền ' + p.code + ' ' + p.title + ' cho role ' + r.shortName,
+            ariaLabel: 'Cấp quyền xem ' + cleanText(p.title) + ' cho ' + cleanText(r.shortName),
             onchange: function () {
               var nextVal = cb.checked;
               window.WIKI_MANIFEST.setRolePageAllowed(r.id, p.code, nextVal);
               var rObj = window.WIKI_MANIFEST.getRole(r.id);
               state.selectedPageCode = p.code;
               state.inspectorRole = r.id;
-              logRbacEvent(nextVal ? 'ALLOW_PAGE' : 'DENY_PAGE', rObj.shortName + ': ' + p.code + ' (' + p.route + ') -> Allowed=' + nextVal, !nextVal);
-              pushAuditEntry('Viện trưởng', rObj.shortName, 'UPDATE_ROLE_PAGES', p.code + ' -> ' + rObj.shortName + ' (Allowed=' + nextVal + ')', nextVal ? 'info' : 'warn');
-              notify('Đã cập nhật RolePages (' + p.code + ')', rObj.shortName + ' → ' + (nextVal ? 'Được phép tải trang' : 'Bị chặn Zero-Load (403)'), !nextVal);
+              logRbacEvent(nextVal ? 'ALLOW_PAGE' : 'DENY_PAGE', cleanText(rObj.shortName) + ': ' + cleanText(p.title) + ' · ' + (nextVal ? 'được xem' : 'không hiện trang'), !nextVal);
+              pushAuditEntry('Viện trưởng', cleanText(rObj.shortName), 'UPDATE_ROLE_PAGES', cleanText(p.title) + ' · ' + (nextVal ? 'được xem' : 'không hiện trang'), nextVal ? 'info' : 'warn');
+              notify('Đã cập nhật quyền xem trang', cleanText(rObj.shortName) + ' · ' + cleanText(p.title) + ': ' + (nextVal ? 'được xem' : 'không hiện trang'), !nextVal);
               renderAllRbac();
             }
           });
@@ -543,8 +559,8 @@
 
       domClear(tableHost);
       var theadRow = domEl('tr', { className: 'bg-surface border-b border-outline font-body text-label-sm text-on-surface-muted' }, [
-        domEl('th', { className: 'px-md py-sm', textContent: 'Mã & Chức năng (PageFunctions)' }),
-        domEl('th', { className: 'px-md py-sm', textContent: 'Trang & Luật ABAC' })
+        domEl('th', { className: 'px-md py-sm', textContent: 'Hành động' }),
+        domEl('th', { className: 'px-md py-sm', textContent: 'Trang và điều kiện phạm vi' })
       ]);
       roles.forEach(function (r) { theadRow.appendChild(domEl('th', { className: 'px-sm py-sm text-center whitespace-nowrap', textContent: r.shortName })); });
 
@@ -552,13 +568,12 @@
       funcs.forEach(function (fn) {
         var tr = domEl('tr', { className: 'hover:bg-surface/60' }, [
           domEl('td', { className: 'px-md py-sm' }, [
-            domEl('div', { className: 'font-mono text-mono-sm text-primary-strong font-medium', textContent: fn.code }),
-            domEl('div', { className: 'font-medium text-on-surface', textContent: fn.title }),
-            domEl('div', { className: 'text-label-sm text-on-surface-muted', textContent: fn.description })
+            domEl('div', { className: 'font-medium text-on-surface', textContent: cleanText(fn.title) }),
+            domEl('div', { className: 'text-label-sm text-on-surface-muted', textContent: cleanText(fn.description) })
           ]),
           domEl('td', { className: 'px-md py-sm text-label-sm text-on-surface-muted' }, [
-            domEl('span', { className: 'font-mono text-mono-sm text-on-surface block', textContent: fn.pageCode }),
-            String(fn.abacRule || '')
+            domEl('span', { className: 'text-on-surface block', textContent: cleanText((window.WIKI_MANIFEST.getPage(fn.pageCode) || {}).title || 'Trang liên quan') }),
+            cleanText(fn.abacRule || '')
           ])
         ]);
         roles.forEach(function (r) {
@@ -567,13 +582,13 @@
             className: 'w-4 h-4 rounded border-outline text-primary focus:ring-primary cursor-pointer',
             checked: !!fn.roles[r.id],
             disabled: !canToggle,
-            ariaLabel: 'Cấp hàm ' + fn.code + ' cho role ' + r.shortName,
+            ariaLabel: 'Cấp hành động ' + cleanText(fn.title) + ' cho ' + cleanText(r.shortName),
             onchange: function () {
               var nextVal = cb.checked;
               window.WIKI_MANIFEST.setFunctionPermission(r.id, fn.code, nextVal);
               var rObj = window.WIKI_MANIFEST.getRole(r.id);
-              logRbacEvent('PAGE_FUNC', rObj.shortName + ': ' + fn.code + ' = ' + nextVal, !nextVal);
-              notify('Đã cập nhật PageFunctions', fn.code + ' cho ' + rObj.shortName + ' → ' + (nextVal ? 'Mở' : 'Khóa'), !nextVal);
+              logRbacEvent('PAGE_FUNC', cleanText(rObj.shortName) + ' · ' + cleanText(fn.title) + ': ' + (nextVal ? 'mở' : 'đóng'), !nextVal);
+              notify('Đã cập nhật quyền hành động', cleanText(fn.title) + ' cho ' + cleanText(rObj.shortName) + ': ' + (nextVal ? 'mở' : 'đóng'), !nextVal);
               renderAllRbac();
             }
           });
@@ -609,7 +624,6 @@
         wrap.appendChild(domEl('div', { className: 'p-lg flex flex-col md:flex-row md:items-center justify-between gap-md' }, [
           domEl('div', { className: 'flex flex-col gap-xs' }, [
             domEl('div', { className: 'flex flex-wrap items-center gap-xs' }, [
-              domEl('span', { className: 'font-mono text-mono-sm text-primary-strong', textContent: u.userId }),
               domEl('strong', { className: 'font-body text-title-md text-on-surface', textContent: u.fullName }),
               domEl('span', { className: 'px-sm py-0.5 rounded-full bg-primary/10 text-primary-strong font-mono text-mono-sm', textContent: rObj.shortName })
             ]),
@@ -649,13 +663,13 @@
       var personaScopeEl = document.getElementById('rbac-active-persona-scope');
       if (personaTextEl && activePersona) {
         var tierObj = window.WIKI_MANIFEST.getRole(activePersona.baseTier);
-        var tierSt = statsByTier[activePersona.baseTier] || { allowed: 0, total: 114 };
-        personaTextEl.textContent = activePersona.actorBadge + ' ' + activePersona.label +
-          ' · Bậc nền: ' + tierObj.name + ' (' + tierSt.allowed + '/' + tierSt.total + ' trang)';
+        var tierSt = statsByTier[activePersona.baseTier] || { allowed: 0, total: 115 };
+        personaTextEl.textContent = activePersona.actorBadge + ' · ' + cleanText(activePersona.label) +
+          ' · Mức quyền: ' + cleanText(tierObj.name) + ' · ' + tierSt.allowed + ' trang được hiện';
       }
       if (personaScopeEl && activePersona) {
-        personaScopeEl.textContent = activePersona.groupLabel +
-          (activePersona.serviceScope ? ' · ' + activePersona.serviceScope : '');
+        personaScopeEl.textContent = cleanText(activePersona.groupLabel) +
+          (activePersona.serviceScope ? ' · ' + cleanText(activePersona.serviceScope) : '');
       }
 
       // Đồng bộ trạng thái các nút lọc nhánh all / USER / SYSTEM
@@ -706,7 +720,7 @@
 
           var grid = domEl('div', { className: 'role-catalog-grid' });
           items.forEach(function (r) {
-            var tierSt = statsByTier[r.baseTier] || { allowed: 0, total: 114 };
+            var tierSt = statsByTier[r.baseTier] || { allowed: 0, total: 115 };
             var tierMeta = window.WIKI_MANIFEST.getRole(r.baseTier);
             var isCurrentPersona = activePersona && activePersona.id === r.id;
             var isInspected = state.inspectedPersonaId === r.id;
@@ -717,32 +731,31 @@
             var bottomRows = [
               domEl('div', { className: 'flex flex-wrap items-center justify-between gap-xs font-mono text-mono-sm' }, [
                 domEl('span', { className: 'text-on-surface-muted' }, [
-                  'Bậc nền: ',
-                  domEl('strong', { className: 'text-on-surface', textContent: tierMeta.shortName }),
-                  ' (' + r.baseTier + ')'
+                  'Mức quyền: ',
+                  domEl('strong', { className: 'text-on-surface', textContent: cleanText(tierMeta.shortName) })
                 ]),
-                domEl('span', { className: 'text-primary-strong tabular-nums', textContent: tierSt.allowed + '/' + tierSt.total + ' trang' })
+                domEl('span', { className: 'text-primary-strong tabular-nums', textContent: tierSt.allowed + ' trang được hiện' })
               ])
             ];
             if (isSys) {
               bottomRows.push(domEl('div', { className: 'flex flex-wrap items-center justify-between gap-xs font-mono text-mono-sm' }, [
-                domEl('span', { className: 'px-xs py-0.5 rounded bg-surface border border-outline text-on-surface truncate', title: r.serviceScope || '', textContent: r.serviceScope || '' }),
-                domEl('span', { className: 'text-error', textContent: 'Không tự duyệt BR-06' })
+                domEl('span', { className: 'px-xs py-0.5 rounded bg-surface border border-outline text-on-surface truncate', title: cleanText(r.serviceScope || ''), textContent: cleanText(r.serviceScope || '') }),
+                domEl('span', { className: 'text-error', textContent: 'Không đăng nhập trang web' })
               ]));
             } else {
-              bottomRows.push(domEl('div', { className: 'font-mono text-mono-sm text-on-surface-muted truncate', textContent: 'Cụm: ' + r.groupLabel }));
+              bottomRows.push(domEl('div', { className: 'font-mono text-mono-sm text-on-surface-muted truncate', textContent: 'Nhóm: ' + cleanText(r.groupLabel) }));
             }
             bottomRows.push(domEl('div', { className: 'flex flex-wrap items-center gap-xs pt-xs' }, [
               domEl('button', {
                 type: 'button',
                 className: 'flex-1 px-sm py-xs rounded border border-outline bg-surface hover:border-primary font-body text-label-sm text-on-surface whitespace-nowrap',
-                textContent: 'Xem Manifest',
+                textContent: 'Xem quyền',
                 onclick: function () {
                   var pObj = window.WIKI_ROLES.getPersona(r.id);
                   state.inspectedPersonaId = pObj.id;
                   state.inspectorRole = pObj.baseTier;
                   if (inspectorSelect) inspectorSelect.value = pObj.baseTier;
-                  notify('Đang xem Manifest của ' + pObj.actorBadge + ' ' + pObj.label, 'Bậc quyền nền: ' + pObj.baseTier + ' · Kiểm tra cột Inspector bên phải.');
+                  notify('Đang xem quyền của ' + pObj.actorBadge + ' · ' + cleanText(pObj.label), 'Mức quyền: ' + tierLabel(pObj.baseTier) + '.');
                   renderAllRbac();
                 }
               }),
@@ -755,7 +768,7 @@
                   var pObj = window.WIKI_ROLES.getPersona(r.id);
                   state.inspectedPersonaId = pObj.id;
                   state.inspectorRole = pObj.baseTier;
-                  logRbacEvent('SET_PERSONA', 'Chuyển đóng vai sang ' + pObj.actorBadge + ' ' + pObj.label + ' (baseTier=' + pObj.baseTier + ').', pObj.actorType === 'SYSTEM');
+                  logRbacEvent('SET_PERSONA', 'Chuyển xem thử sang ' + pObj.actorBadge + ' · ' + cleanText(pObj.label) + '.', pObj.actorType === 'SYSTEM');
                   window.WIKI_ROLES.setPersona(pObj.id);
                 }
               })
@@ -768,10 +781,10 @@
               domEl('div', { className: 'flex flex-col gap-xs min-w-0' }, [
                 domEl('div', { className: 'flex flex-wrap items-center justify-between gap-xs' }, [
                   domEl('span', { className: 'px-xs py-0.5 rounded font-mono text-mono-sm font-medium ' + (isSys ? 'bg-error text-on-error' : 'bg-primary/10 text-primary-strong'), textContent: r.actorBadge }),
-                  domEl('code', { className: 'font-mono text-mono-sm text-on-surface-muted truncate', textContent: r.id })
+                  domEl('span', { className: 'text-label-sm text-on-surface-muted truncate', textContent: cleanText(r.groupLabel) })
                 ]),
-                domEl('h4', { className: 'font-body text-title-md text-on-surface', textContent: r.label }),
-                domEl('p', { className: 'font-body text-body-md text-on-surface-muted', textContent: r.description })
+                domEl('h4', { className: 'font-body text-title-md text-on-surface', textContent: cleanText(r.label) }),
+                domEl('p', { className: 'font-body text-body-md text-on-surface-muted', textContent: cleanText(r.description) })
               ]),
               domEl('div', { className: 'pt-sm border-t border-outline flex flex-col gap-xs min-w-0' }, bottomRows)
             ]));
@@ -782,12 +795,12 @@
               domEl('div', { className: 'flex flex-col gap-xs min-w-0' }, [
                 domEl('div', { className: 'flex flex-wrap items-center gap-xs' }, [
                   domEl('span', { className: 'material-symbols-outlined text-[18px] ' + (isSys ? 'text-error' : 'text-primary-strong'), ariaHidden: 'true', textContent: grp.icon || 'verified_user' }),
-                  domEl('h3', { className: 'font-headline text-title-lg text-on-surface', textContent: grp.title }),
+                  domEl('h3', { className: 'font-headline text-title-lg text-on-surface', textContent: cleanText(grp.title) }),
                   domEl('span', { className: 'px-xs py-0.5 rounded bg-surface border border-outline font-mono text-mono-sm ' + (isSys ? 'text-error' : 'text-primary-strong'), textContent: items.length + ' vai trò' })
                 ]),
-                domEl('p', { className: 'font-body text-label-sm text-on-surface-muted', textContent: grp.description })
+                domEl('p', { className: 'font-body text-label-sm text-on-surface-muted', textContent: cleanText(grp.description) })
               ]),
-              domEl('span', { className: 'px-sm py-0.5 rounded-full bg-surface border border-outline font-mono text-mono-sm text-on-surface-muted', textContent: grp.badge })
+              domEl('span', { className: 'px-sm py-0.5 rounded-full bg-surface border border-outline font-mono text-mono-sm text-on-surface-muted', textContent: cleanText(grp.badge) })
             ]),
             grid
           ]));
@@ -1246,36 +1259,36 @@
       var pageObj = pageParam ? window.WIKI_MANIFEST.getPage(pageParam) : null;
 
       if (roleEl) {
-        roleEl.textContent = roleObj.name + ' (' + roleObj.badge + ')';
+        roleEl.textContent = cleanText(roleObj.name).replace(/\s*\([^)]*\)\s*$/, '');
       }
 
       if (pageEl) {
         if (pageObj) {
           var isHiddenInternal = !!(pageObj.adminOnly && !window.WIKI_MANIFEST.isPageAllowed(currentRole(), pageObj.code));
           pageEl.textContent = isHiddenInternal
-            ? 'Khu vực quản trị nội bộ (Hạn chế tuyệt đối)'
-            : (pageObj.code + ' · ' + pageObj.title + ' (' + pageObj.route + ')');
+            ? 'Khu vực quản trị nội bộ'
+            : cleanText(pageObj.title);
         } else if (pageParam) {
-          pageEl.textContent = 'Trang yêu cầu: ' + pageParam;
+          pageEl.textContent = 'Khu vực cần quyền cao hơn';
         } else {
-          pageEl.textContent = 'Trang phân quyền hạn chế (Không tải về client)';
+          pageEl.textContent = 'Khu vực cần quyền cao hơn';
         }
       }
 
       if (reasonEl && pageObj) {
         var isNowAllowed = window.WIKI_MANIFEST.isPageAllowed(currentRole(), pageObj.code);
         if (isNowAllowed) {
-          reasonEl.textContent = 'Vai trò hiện tại của bạn (' + window.WIKI_MANIFEST.getRole(currentRole()).shortName + ') đã được mở quyền truy cập trang ' + pageObj.code + '. Bạn có thể mở lại ngay.';
+          reasonEl.textContent = 'Vai trò hiện tại của bạn đã được mở quyền xem trang này. Bạn có thể mở lại ngay.';
           if (retryBtn) {
             var prefix = (window.WIKI_SHELL && window.WIKI_SHELL.prefix) ? window.WIKI_SHELL.prefix : '../';
             retryBtn.href = prefix + pageObj.route;
             retryBtn.hidden = false;
           }
         } else if (pageObj.adminOnly) {
-          reasonEl.textContent = 'Nội dung này không thuộc phạm vi hiển thị của vai trò hiện tại. Chính sách Zero-Load đã ngăn tải dữ liệu về trình duyệt.';
+          reasonEl.textContent = 'Trang này dành cho quản trị viên. Nội dung không được tải xuống trình duyệt với vai trò hiện tại.';
           if (retryBtn) retryBtn.hidden = true;
         } else {
-          reasonEl.textContent = 'Trang "' + pageObj.title + '" có Allowed = false đối với vai trò ' + roleObj.shortName + '. Dữ liệu trang không được tải xuống trình duyệt theo chính sách Zero-Load Authorization.';
+          reasonEl.textContent = 'Bạn chưa có quyền xem trang “' + cleanText(pageObj.title) + '”. Nội dung không được tải xuống trình duyệt.';
           if (retryBtn) retryBtn.hidden = true;
         }
       }
@@ -1638,7 +1651,7 @@
               domEl('img', { src: item.fieldImg, alt: item.title, className: 'w-12 h-12 rounded object-cover border border-outline shrink-0' }),
               domEl('div', { className: 'min-w-0 flex-1' }, [
                 domEl('div', { className: 'flex items-center justify-between gap-xs' }, [
-                  domEl('span', { className: 'font-mono text-mono-sm ' + (isSel ? 'text-primary-strong' : 'text-on-surface-muted'), textContent: item.code }),
+                  domEl('span', { className: 'font-mono text-mono-sm ' + (isSel ? 'text-primary-strong' : 'text-on-surface-muted'), textContent: auditActionLabel(item.code) }),
                   domEl('span', { className: badgeCls, textContent: item.statusTag })
                 ]),
                 domEl('p', { className: 'font-body text-title-md text-on-surface truncate', textContent: item.title }),

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Bảng điều khiển Quản trị &amp; Viện trưởng — Biosphere Wiki ĐBSCL</title>
+  <title>Bảng điều khiển vận hành — Biosphere Wiki ĐBSCL</title>
   <link rel="stylesheet" href="../assets/styles/0dfa9d9c.css">
   <link rel="stylesheet" href="../assets/fonts/fonts.css">
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
@@ -127,43 +127,44 @@ globalThis.tailwind.config = {
           <nav aria-label="Breadcrumb" class="flex items-center gap-xs font-body text-label-sm text-on-surface-muted">
             <a href="../index.html" class="hover:text-primary-strong">Trang chủ</a>
             <span aria-hidden="true">›</span>
-            <span class="text-on-surface font-medium">Quản trị &amp; Giám sát Viện Nghiên cứu</span>
+            <span class="text-on-surface font-medium">Vận hành · Quản trị</span>
           </nav>
           <h1 class="font-headline text-headline-lg text-on-surface">
-            Bảng điều khiển Quản trị &amp; Viện trưởng
+            Bảng điều khiển vận hành
           </h1>
           <p class="font-body text-body-md text-on-surface-muted text-balance">
-            Giám sát hiệu suất kiểm duyệt 4 mắt, đồng bộ GBIF / Darwin Core và nhật ký truy cập tọa độ nhạy cảm ABAC toàn hệ thống
+            Việc cần xử lý, kiểm duyệt, chất lượng dữ liệu và truy cập tọa độ nhạy cảm trong phạm vi được giao.
           </p>
         </div>
 
         <div class="flex flex-wrap items-center gap-sm shrink-0">
           <a href="quota-ai.html" class="inline-flex items-center gap-xs px-md py-xs min-h-10 rounded bg-surface-card border border-outline text-on-surface hover:border-primary font-body text-label-lg transition-colors">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">monitoring</span>
-            <span>Quota AI</span>
+            <span>Hạn mức xử lý</span>
           </a>
           <a href="audit-log.html" class="inline-flex items-center gap-xs px-md py-xs min-h-10 rounded bg-surface-card border border-outline text-on-surface hover:border-primary font-body text-label-lg transition-colors">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">history_edu</span>
-            <span>Audit Log</span>
+            <span>Nhật ký thay đổi</span>
           </a>
           <a href="rbac-matrix.html" data-rbac-page="P36" class="inline-flex items-center gap-xs px-md py-xs min-h-10 rounded bg-surface-card border border-outline text-on-surface hover:border-primary font-body text-label-lg transition-colors">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">security</span>
-            <span>Ma trận RolePages</span>
+            <span>Phân quyền</span>
           </a>
           <a href="review.html" class="inline-flex items-center gap-xs px-lg py-xs min-h-10 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg transition-colors">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">fact_check</span>
-            <span>Mở Cổng 4 mắt</span>
+            <span>Mở kiểm duyệt</span>
           </a>
         </div>
       </div>
     </section>
 
+<section class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl py-lg"><div id="entity-workbench" class="entity-workbench"></div></section>
     <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl py-lg flex flex-col gap-lg">
 
       <!-- Bộ lọc KPI & chuyên ngành -->
       <section class="flex flex-wrap items-center justify-between gap-md bg-surface-card border border-outline rounded-lg p-md soft-card">
         <div class="flex flex-wrap items-center gap-sm">
-          <span class="font-mono text-mono-sm text-primary-strong">BỘ LỌC GIÁM SÁT:</span>
+          <span class="font-mono text-mono-sm text-primary-strong">Lọc theo kỳ và chuyên ngành</span>
           <select id="portal-period-filter" aria-label="Chọn kỳ báo cáo" class="rounded bg-surface border border-outline px-md py-xs font-body text-label-sm text-on-surface">
             <option value="2026-12">Tháng 12/2026</option>
             <option value="2026-Q4">Quý IV/2026</option>
@@ -177,7 +178,7 @@ globalThis.tailwind.config = {
             <option value="disease">Nấm &amp; Bệnh lý</option>
           </select>
         </div>
-        <span class="wiki-abac-badge">Phạm vi: <span data-abac-scope="region">13 tỉnh ĐBSCL</span></span>
+        <span class="wiki-abac-badge">Phạm vi vùng: <span data-abac-scope="region">13 tỉnh ĐBSCL</span></span>
       </section>
 
       <!-- 1. Governance KPI Strip (4 cards) -->
@@ -185,32 +186,32 @@ globalThis.tailwind.config = {
         <div class="bg-surface-card border border-outline rounded-lg p-md flex flex-col gap-xs soft-card">
           <span class="font-body text-label-sm text-on-surface-muted">Chuyên gia đang hoạt động</span>
           <span id="portal-kpi-experts" class="font-mono text-headline-md text-on-surface tabular-nums">34</span>
-          <span class="font-body text-label-sm text-primary-strong">Đã xác minh COI &amp; ORCID</span>
+          <span class="font-body text-label-sm text-primary-strong">Đã khai báo xung đột lợi ích</span>
         </div>
         <div class="bg-surface-card border border-outline rounded-lg p-md flex flex-col gap-xs soft-card">
           <span class="font-body text-label-sm text-on-surface-muted">Thời gian duyệt trung bình</span>
           <span id="portal-kpi-sla" class="font-mono text-headline-md text-primary-strong tabular-nums">14,2 giờ</span>
-          <span class="font-body text-label-sm text-on-surface-muted">Đạt SLA dưới 24 giờ</span>
+          <span class="font-body text-label-sm text-on-surface-muted">Mục tiêu dưới 24 giờ</span>
         </div>
         <div class="bg-surface-card border border-outline rounded-lg p-md flex flex-col gap-xs soft-card">
           <span class="font-body text-label-sm text-on-surface-muted">Truy cập tọa độ IUCN CR</span>
           <span id="portal-kpi-cr" class="font-mono text-headline-md text-error tabular-nums">12 lượt</span>
-          <span class="font-body text-label-sm text-on-surface-muted">100% có ghi nhật ký ABAC</span>
+          <span class="font-body text-label-sm text-on-surface-muted">Mọi lượt xem đều ghi nhật ký</span>
         </div>
         <div class="bg-surface-card border border-outline rounded-lg p-md flex flex-col gap-xs soft-card">
           <span class="font-body text-label-sm text-on-surface-muted">Đồng bộ GBIF DwC-A</span>
           <span id="portal-kpi-gbif" class="font-mono text-headline-md text-on-surface tabular-nums">v2.4.1</span>
-          <span class="font-body text-label-sm text-primary-strong">Khớp 100% mã TaxonID</span>
+          <span class="font-body text-label-sm text-primary-strong">Khớp mã phân loại đối chiếu</span>
         </div>
       </section>
 
-      <!-- 2. Expert SLA & ABAC Audit Log (2 Columns 6/6) -->
+      <!-- 2. Expert SLA & ABAC Nhật ký thay đổi (2 Columns 6/6) -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-stretch">
 
         <!-- Left 6 cols: Hiệu suất Hội đồng Chuyên gia -->
         <section class="lg:col-span-6 bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-md soft-card h-full">
           <div class="flex items-center justify-between gap-sm">
-            <h2 class="font-headline text-headline-md text-on-surface">Hiệu suất Kiểm duyệt 4 mắt</h2>
+            <h2 class="font-headline text-headline-md text-on-surface">Hiệu suất kiểm duyệt bốn mắt</h2>
             <span class="font-mono text-mono-sm text-primary-strong bg-primary/10 px-sm py-xs rounded">Kỳ 2026</span>
           </div>
 
@@ -221,7 +222,7 @@ globalThis.tailwind.config = {
                   <th class="px-md py-xs">Chuyên gia</th>
                   <th class="px-md py-xs">Chuyên ngành</th>
                   <th class="px-md py-xs text-right">Đã duyệt</th>
-                  <th class="px-md py-xs text-right">SLA</th>
+                  <th class="px-md py-xs text-right">Thời gian duyệt</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-outline font-body text-body-md tabular-nums">
@@ -257,7 +258,7 @@ globalThis.tailwind.config = {
         <!-- Right 6 cols: Nhật ký Truy cập Tọa độ Nhạy cảm ABAC -->
         <section class="lg:col-span-6 bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-md soft-card h-full">
           <div class="flex items-center justify-between gap-sm">
-            <h2 class="font-headline text-headline-md text-on-surface">Nhật ký Bảo mật ABAC</h2>
+            <h2 class="font-headline text-headline-md text-on-surface">Nhật ký truy cập tọa độ nhạy cảm</h2>
             <span class="px-xs py-0.5 rounded bg-error text-on-error font-mono text-mono-sm">IUCN VU/CR</span>
           </div>
 
@@ -304,45 +305,45 @@ globalThis.tailwind.config = {
     <section data-bento-crossnav="1" aria-label="Liên kết phân hệ liên quan" class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-xl mt-xl">
       <div class="bento-card flex flex-col gap-md">
         <div class="flex flex-col gap-xs">
-          <span class="ds-badge ds-badge--accent self-start">Điều hành Vận hành & Giám sát Hạ tầng</span>
-          <h2 class="font-headline text-headline-md text-on-surface text-balance">Truy cập Nhanh Edge Jetson, Sức khỏe SLA & Điều tiết</h2>
-          <p class="font-body text-body-md text-on-surface-muted max-w-[74ch]">Điểm trung chuyển quản trị tới cụm thiết bị Jetson Orin Nano, giám sát hiệu năng hệ thống và điều tiết bảo mật.</p>
+          <span class="ds-badge ds-badge--accent self-start">Vận hành và hạ tầng</span>
+          <h2 class="font-headline text-headline-md text-on-surface text-balance">Thiết bị thực địa, trạng thái hệ thống và điều tiết</h2>
+          <p class="font-body text-body-md text-on-surface-muted max-w-[74ch]">Đi nhanh tới thiết bị thực địa, trạng thái hệ thống và điều tiết truy cập.</p>
         </div>
         <div class="bento-grid">
           <article class="bento-card justify-between min-w-0">
             <div class="flex flex-col gap-xs">
-              <span class="ds-badge ds-badge--mono self-start">P71 · Cụm Jetson Edge</span>
-              <p class="font-body text-body-md text-on-surface-muted">Theo dõi endpoint E1–E10, biểu đồ Latency/FPS và cờ LowConfidence.</p>
+              <span class="ds-badge ds-badge--mono self-start">Thiết bị thực địa</span>
+              <p class="font-body text-body-md text-on-surface-muted">Theo dõi kết nối, tốc độ xử lý và kết quả độ tin cậy thấp.</p>
             </div>
             <div class="pt-sm border-t border-outline">
-              <a href="jetson-edge.html" class="ds-btn ds-btn-secondary ds-btn-sm">Bảng Jetson E1–E10 →</a>
+              <a href="jetson-edge.html" class="ds-btn ds-btn-secondary ds-btn-sm">Mở thiết bị thực địa</a>
             </div>
           </article>
           <article class="bento-card justify-between min-w-0">
             <div class="flex flex-col gap-xs">
-              <span class="ds-badge ds-badge--mono self-start">P79 · Trạng thái Hạ tầng</span>
-              <p class="font-body text-body-md text-on-surface-muted">Giám sát PostgreSQL 48 bảng, SeaweedFS, RAG Sidecar & mốc latency.</p>
+              <span class="ds-badge ds-badge--mono self-start">Trạng thái hệ thống</span>
+              <p class="font-body text-body-md text-on-surface-muted">Theo dõi cơ sở dữ liệu, lưu trữ, hỏi đáp và tốc độ phản hồi.</p>
             </div>
             <div class="pt-sm border-t border-outline">
-              <a href="system-status.html" class="ds-btn ds-btn-secondary ds-btn-sm">Sức khỏe Hệ thống →</a>
+              <a href="system-status.html" class="ds-btn ds-btn-secondary ds-btn-sm">Xem trạng thái hệ thống</a>
             </div>
           </article>
           <article class="bento-card justify-between min-w-0">
             <div class="flex flex-col gap-xs">
-              <span class="ds-badge ds-badge--mono self-start">P76 · Điều tiết & Ban</span>
-              <p class="font-body text-body-md text-on-surface-muted">Xem và gỡ lệnh ban IP/Device/API Key kèm nhật ký Audit.</p>
+              <span class="ds-badge ds-badge--mono self-start">Điều tiết truy cập</span>
+              <p class="font-body text-body-md text-on-surface-muted">Xem và gỡ khóa địa chỉ, thiết bị hoặc khóa API kèm nhật ký.</p>
             </div>
             <div class="pt-sm border-t border-outline">
-              <a href="admin-moderation.html" class="ds-btn ds-btn-secondary ds-btn-sm">Trung tâm Điều tiết →</a>
+              <a href="admin-moderation.html" class="ds-btn ds-btn-secondary ds-btn-sm">Mở điều tiết</a>
             </div>
           </article>
           <article class="bento-card justify-between min-w-0">
             <div class="flex flex-col gap-xs">
-              <span class="ds-badge ds-badge--mono self-start">P80 · Sơ đồ các trang</span>
-              <p class="font-body text-body-md text-on-surface-muted">Toàn cảnh các trang hệ thống nhóm theo quyền hạn RolePages.</p>
+              <span class="ds-badge ds-badge--mono self-start">Sơ đồ trang</span>
+              <p class="font-body text-body-md text-on-surface-muted">Toàn cảnh các trang theo vai trò được phép xem.</p>
             </div>
             <div class="pt-sm border-t border-outline">
-              <a href="atlas.html" class="ds-btn ds-btn-secondary ds-btn-sm">Xem Sơ đồ Atlas P80 →</a>
+              <a href="atlas.html" class="ds-btn ds-btn-secondary ds-btn-sm">Xem sơ đồ trang</a>
             </div>
           </article>
         </div>
@@ -423,5 +424,6 @@ globalThis.tailwind.config = {
   <script src="../js/rbac-shell.js"></script>
   <script src="../js/app.js"></script>
   <script src="../js/admin-interactive.js"></script>
+  <script src="../js/entity-workbench.js"></script>
 </body>
 </html>

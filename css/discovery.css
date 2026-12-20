@@ -77,3 +77,46 @@ p#result-count {color:var(--muted);margin:22px 0;font-size:.9rem}
 @media(min-width:2100px) {
   .species-finder {grid-template-columns:minmax(280px,340px) minmax(0,1fr)}
 }
+
+.discover-intro {
+  max-width: 760px;
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+#directory-needs {
+  gap: 8px;
+  margin-bottom: 10px;
+}
+#directory-needs button,
+#directory-groups button {
+  min-height: 44px;
+}
+.directory-more {
+  margin: 4px 0 6px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.directory-more > summary {
+  min-height: 44px;
+  padding: 10px 14px;
+  color: var(--primary-strong);
+  font-weight: 700;
+  cursor: pointer;
+}
+.directory-more #directory-groups {
+  padding: 0 14px 14px;
+}
+.directory-result-tag {
+  margin-top: 2px;
+  color: var(--primary-strong);
+  font-size: .78rem;
+  font-weight: 600;
+}
+.directory-result-arrow {
+  margin-left: auto;
+  color: var(--muted);
+  flex: none;
+}

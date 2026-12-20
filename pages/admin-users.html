@@ -119,39 +119,39 @@ globalThis.tailwind.config = {
     </div>
   </header>
 
-  <main id="main-admin-users" class="pb-3xl">
+  <main id="main-admin-users" class="pb-3xl admin-users-page">
 
 <section class="w-full max-w-[min(1440px,96vw)] mx-auto px-xl pt-2xl pb-xl">
   <div id="au-locked-banner" hidden role="alert" class="mb-lg rounded-xl border-2 border-error bg-surface-card p-md"></div>
   <div class="grid grid-cols-1 gap-xl items-end">
     <div>
-      <p class="font-mono text-mono-sm text-primary-strong">FR-39 — QUẢN TRỊ NGƯỜI DÙNG · 41 VAI TRÒ (29 USER / 12 SYSTEM)</p>
+      <p class="font-mono text-mono-sm text-primary-strong">Vận hành · Quản trị tài khoản</p>
       <h1 class="mt-sm font-headline text-headline-lg text-on-surface text-balance">Tài khoản &amp; phân vai trò</h1>
-      <p class="mt-md max-w-[62ch] font-body text-body-lg text-on-surface-muted text-pretty">Admin cấp, sửa phạm vi ABAC, khóa hoặc xóa mềm tài khoản; mọi thay đổi ghi AuditLog Hash-Chain qua WIKI_STORE và có hiệu lực ngay. Tài khoản nhánh SYSTEM luôn khóa đăng nhập web (loginAllowed = false).</p>
+      <p class="mt-md max-w-[62ch] font-body text-body-lg text-on-surface-muted text-pretty">Cấp tài khoản, sửa phạm vi được giao, khóa hoặc xóa mềm. Mọi thay đổi được ghi vào nhật ký và có hiệu lực ngay. Hệ thống tự động không đăng nhập trang web.</p>
       <div class="mt-lg flex flex-wrap gap-sm">
         <button type="button" id="au-create-btn" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg transition-colors">+ Tạo tài khoản mới</button>
-        <a href="rbac-matrix.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-surface-card border border-outline text-on-surface hover:border-primary font-body text-label-lg transition-colors">Ma trận RBAC</a>
-        <a href="audit-log.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-surface-card border border-outline text-on-surface hover:border-primary font-body text-label-lg transition-colors">Nhật ký kiểm toán</a>
+        <a href="rbac-matrix.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-surface-card border border-outline text-on-surface hover:border-primary font-body text-label-lg transition-colors">Phân quyền</a>
+        <a href="audit-log.html" class="ui-press inline-flex items-center justify-center px-lg py-sm min-h-11 rounded bg-surface-card border border-outline text-on-surface hover:border-primary font-body text-label-lg transition-colors">Nhật ký thay đổi</a>
       </div>
     </div>
   </div>
-  <div id="au-kpi-summary" class="mt-lg grid grid-cols-2 lg:grid-cols-4 gap-md"></div>
+  <div id="au-kpi-summary" class="au-kpi-summary mt-lg grid grid-cols-2 lg:grid-cols-4 gap-md"></div>
 </section>
 <section class="w-full max-w-[min(1440px,96vw)] mx-auto px-xl">
-  <div class="grid grid-cols-1 md:grid-cols-12 gap-md mb-lg items-end">
-    <label class="md:col-span-6 block min-w-0">
+  <div class="au-filter-grid grid grid-cols-1 md:grid-cols-12 gap-md mb-lg items-end">
+    <label class="au-filter-field au-filter-search md:col-span-6 block min-w-0">
       <span class="font-body text-label-lg text-on-surface">Tìm tài khoản</span>
-      <input id="au-search" type="search" placeholder="Tìm theo tên, email, mã tài khoản, trạm hoặc vùng ABAC…" autocomplete="off" class="mt-xs w-full min-h-11 rounded bg-surface-card border border-outline px-md font-body text-body-md">
+      <input id="au-search" type="search" placeholder="Tìm theo tên, email, đơn vị hoặc vùng…" autocomplete="off" class="mt-xs w-full min-h-11 rounded bg-surface-card border border-outline px-md font-body text-body-md">
     </label>
-    <label class="md:col-span-3 block min-w-0">
-      <span class="font-body text-label-lg text-on-surface">Nhánh vai trò</span>
+    <label class="au-filter-field md:col-span-3 block min-w-0">
+      <span class="font-body text-label-lg text-on-surface">Loại tài khoản</span>
       <select id="au-branch-filter" class="mt-xs w-full min-h-11 rounded bg-surface-card border border-outline px-md font-body text-body-md">
-        <option value="all">Tất cả nhánh (41 vai trò)</option>
-        <option value="USER">USER · Con người (29)</option>
-        <option value="SYSTEM">SYSTEM · Máy / Hệ thống (12)</option>
+        <option value="all">Tất cả tài khoản</option>
+        <option value="USER">Con người</option>
+        <option value="SYSTEM">Hệ thống tự động</option>
       </select>
     </label>
-    <label class="md:col-span-3 block min-w-0">
+    <label class="au-filter-field md:col-span-3 block min-w-0">
       <span class="font-body text-label-lg text-on-surface">Trạng thái</span>
       <select id="au-status-filter" class="mt-xs w-full min-h-11 rounded bg-surface-card border border-outline px-md font-body text-body-md">
         <option value="all">Tất cả trạng thái</option>
@@ -162,14 +162,14 @@ globalThis.tailwind.config = {
       </select>
     </label>
   </div>
-  <div class="overflow-x-auto rounded-xl border border-outline bg-surface-card px-lg">
+  <div class="au-table-wrap overflow-x-auto rounded-xl border border-outline bg-surface-card px-lg">
     <table id="au-table" class="w-full min-w-[960px]">
-      <caption class="sr-only">Danh sách tài khoản, nhánh vai trò USER/SYSTEM và phạm vi ABAC</caption>
+      <caption class="sr-only">Danh sách tài khoản, loại tài khoản, vai trò và phạm vi được giao</caption>
       <thead>
         <tr class="border-b border-outline text-left">
           <th scope="col" class="py-md pr-md font-body text-label-lg text-on-surface">Tài khoản</th>
-          <th scope="col" class="py-md pr-md font-body text-label-lg text-on-surface">Nhánh &amp; Vai trò (41 role)</th>
-          <th scope="col" class="py-md pr-md font-body text-label-lg text-on-surface">Phạm vi ABAC &amp; Trạm</th>
+          <th scope="col" class="py-md pr-md font-body text-label-lg text-on-surface">Loại và vai trò</th>
+          <th scope="col" class="py-md pr-md font-body text-label-lg text-on-surface">Phạm vi và đơn vị</th>
           <th scope="col" class="py-md pr-md font-body text-label-lg text-on-surface">Trạng thái</th>
           <th scope="col" class="py-md font-body text-label-lg text-on-surface">Thao tác</th>
         </tr>
@@ -178,7 +178,7 @@ globalThis.tailwind.config = {
     </table>
   </div>
   <p id="au-status" role="status" aria-live="polite" class="mt-md font-body text-body-md text-on-surface-muted"></p>
-  <p class="mt-sm font-body text-body-md text-on-surface-muted">Thu hồi vai trò hoặc khóa tài khoản có hiệu lực tức thì: mọi thao tác ghi trên WIKI_STORE sẽ bị chặn với mã ACCOUNT_LOCKED.</p>
+  <p class="mt-sm font-body text-body-md text-on-surface-muted">Thu hồi vai trò hoặc khóa tài khoản có hiệu lực tức thì; tài khoản bị khóa không thể ghi dữ liệu.</p>
 </section>
 
 <!-- Modal Tạo / Sửa tài khoản -->
@@ -192,7 +192,7 @@ globalThis.tailwind.config = {
     <form id="au-account-form" class="flex flex-col gap-md">
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
         <label class="block min-w-0">
-          <span class="block font-body text-label-sm text-on-surface-muted mb-xs">Họ tên / Tên Service</span>
+          <span class="block font-body text-label-sm text-on-surface-muted mb-xs">Họ tên / Tên dịch vụ</span>
           <input id="au-field-fullname" type="text" required placeholder="VD: TS. Nguyễn Văn An" class="w-full min-h-11 rounded bg-surface border border-outline px-md font-body text-body-md text-on-surface">
         </label>
         <label class="block min-w-0">
@@ -201,7 +201,7 @@ globalThis.tailwind.config = {
         </label>
       </div>
       <label class="block min-w-0">
-        <span class="block font-body text-label-sm text-on-surface-muted mb-xs">Vai trò chi tiết (41 Role · 29 USER / 12 SYSTEM)</span>
+        <span class="block font-body text-label-sm text-on-surface-muted mb-xs">Vai trò</span>
         <select id="au-field-role" class="w-full min-h-11 rounded bg-surface border border-outline px-md font-body text-body-md text-on-surface"></select>
         <span id="au-role-login-hint" class="block mt-xs font-mono text-mono-sm text-primary-strong"></span>
       </label>
@@ -211,13 +211,13 @@ globalThis.tailwind.config = {
           <input id="au-field-station" type="text" class="w-full min-h-11 rounded bg-surface border border-outline px-md font-body text-body-md text-on-surface">
         </label>
         <label class="block min-w-0">
-          <span class="block font-body text-label-sm text-on-surface-muted mb-xs">Phạm vi vùng (ABAC)</span>
+          <span class="block font-body text-label-sm text-on-surface-muted mb-xs">Phạm vi vùng</span>
           <input id="au-field-region" type="text" class="w-full min-h-11 rounded bg-surface border border-outline px-md font-body text-body-md text-on-surface">
         </label>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-md">
         <label class="sm:col-span-2 block min-w-0">
-          <span class="block font-body text-label-sm text-on-surface-muted mb-xs">Phạm vi nhóm loài (Taxon Scope)</span>
+          <span class="block font-body text-label-sm text-on-surface-muted mb-xs">Phạm vi nhóm loài</span>
           <input id="au-field-taxon" type="text" class="w-full min-h-11 rounded bg-surface border border-outline px-md font-body text-body-md text-on-surface">
         </label>
         <label class="block min-w-0">
@@ -229,29 +229,29 @@ globalThis.tailwind.config = {
         <label class="block min-w-0">
           <span class="block font-body text-label-sm text-on-surface-muted mb-xs">Trạng thái tài khoản</span>
           <select id="au-field-status" class="w-full min-h-11 rounded bg-surface border border-outline px-md font-body text-body-md text-on-surface">
-            <option value="active">Đang hoạt động (active)</option>
-            <option value="pending_verify">Chờ xác minh (pending_verify)</option>
-            <option value="locked">Đã khóa (locked)</option>
+            <option value="active">Đang hoạt động</option>
+            <option value="pending_verify">Chờ xác minh</option>
+            <option value="locked">Đã khóa</option>
           </select>
         </label>
         <label class="flex items-center gap-sm pt-md cursor-pointer">
           <input id="au-field-coi" type="checkbox" class="rounded border-outline text-primary">
-          <span class="font-body text-label-sm text-on-surface">Đã khai báo xung đột lợi ích (COI)</span>
+          <span class="font-body text-label-sm text-on-surface">Đã khai báo xung đột lợi ích</span>
         </label>
       </div>
       <div class="flex flex-wrap justify-end gap-sm pt-sm border-t border-outline">
         <button type="button" id="au-cancel-form-btn" class="min-h-11 px-lg rounded border border-outline bg-surface text-on-surface font-body text-label-lg">Hủy</button>
-        <button type="submit" class="min-h-11 px-lg rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg">Lưu tài khoản &amp; Ghi AuditLog</button>
+        <button type="submit" class="min-h-11 px-lg rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg">Lưu tài khoản</button>
       </div>
     </form>
   </div>
 </div>
 
-<!-- Drawer Chi tiết tài khoản & ABAC -->
+<!-- Ngăn chi tiết tài khoản -->
 <div id="au-detail-drawer" hidden class="ds-drawer-backdrop">
   <div role="dialog" aria-modal="true" aria-labelledby="au-drawer-title" class="ds-drawer bg-surface-card border-l border-outline w-full max-w-[min(520px,94vw)] max-h-screen overflow-y-auto p-md sm:p-lg flex flex-col gap-md">
     <div class="flex items-center justify-between border-b border-outline pb-sm gap-sm">
-      <h2 id="au-drawer-title" class="font-headline text-headline-md text-on-surface">Hồ sơ chi tiết &amp; ABAC</h2>
+      <h2 id="au-drawer-title" class="font-headline text-headline-md text-on-surface">Hồ sơ tài khoản</h2>
       <button type="button" id="au-close-drawer-btn" class="min-h-11 px-md rounded border border-outline text-on-surface-muted hover:text-on-surface font-body text-label-sm">Đóng</button>
     </div>
     <div id="au-drawer-body" class="flex flex-col gap-md"></div>
@@ -264,7 +264,7 @@ globalThis.tailwind.config = {
     <h2 id="au-confirm-title" class="font-headline text-headline-md text-error">Xác nhận xóa mềm tài khoản</h2>
     <p id="au-confirm-desc" class="font-body text-body-md text-on-surface"></p>
     <label class="block">
-      <span class="block font-body text-label-sm text-on-surface-muted mb-xs">Lý do thu hồi / xóa mềm (ghi AuditLog)</span>
+      <span class="block font-body text-label-sm text-on-surface-muted mb-xs">Lý do thu hồi hoặc xóa mềm</span>
       <input id="au-confirm-reason" type="text" class="w-full min-h-11 rounded bg-surface border border-outline px-md font-body text-body-md text-on-surface">
     </label>
     <div class="flex flex-wrap justify-end gap-sm pt-sm border-t border-outline">

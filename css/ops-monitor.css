@@ -1214,3 +1214,19 @@ html.dark .ops-wall-metric {
   background: color-mix(in srgb, #52A882 18%, #161B19);
   color: #FAF6ED;
 }
+
+.ops-priority {
+  border: 1px solid color-mix(in srgb, #C94040 35%, var(--border, #E5DFD2));
+  border-radius: 18px;
+  background: color-mix(in srgb, #C94040 5%, #FFFFFF);
+  padding: 18px;
+}
+.ops-priority-head { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:12px; }
+.ops-priority h2 { margin:0; font-size:1.35rem; }
+.ops-priority-head p { margin:5px 0 0; color:#5A635E; }
+.ops-priority-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-top:14px; }
+.ops-priority-card { display:grid; align-content:start; gap:8px; padding:14px; border:1px solid var(--border,#E5DFD2); border-radius:14px; background:#FFFFFF; }
+.ops-priority-card p { margin:0; color:#5A635E; line-height:1.5; }
+.ops-priority-card .ops-btn { min-height:44px; justify-self:start; }
+@media (max-width:1100px){.ops-priority-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media (max-width:640px){.ops-priority-grid{grid-template-columns:minmax(0,1fr);}}

@@ -8,8 +8,8 @@
   var MENU_DOMAINS = [
     {
       id: 'external',
-      label: '1. Người dùng (External)',
-      shortLabel: '1. Người dùng',
+      label: 'Người dùng',
+      shortLabel: 'Người dùng',
       icon: 'public',
       groups: [
         'Cổng Khám phá & Cộng đồng',
@@ -18,8 +18,8 @@
     },
     {
       id: 'security',
-      label: '2. Bảo mật & Quản trị (Security)',
-      shortLabel: '2. Bảo mật',
+      label: 'Bảo mật',
+      shortLabel: 'Bảo mật',
       icon: 'verified_user',
       groups: [
         'Zero-Trust Auth & Cổng API',
@@ -28,8 +28,8 @@
     },
     {
       id: 'data',
-      label: '3. Lõi Dữ liệu (Data Plane)',
-      shortLabel: '3. Dữ liệu',
+      label: 'Dữ liệu',
+      shortLabel: 'Dữ liệu',
       icon: 'database',
       groups: [
         'Lõi Tri thức Sinh học & Bản đồ',
@@ -38,8 +38,8 @@
     },
     {
       id: 'observability',
-      label: '4. Giám sát & Tự chữa lành (AIOps)',
-      shortLabel: '4. AIOps',
+      label: 'Giám sát',
+      shortLabel: 'Giám sát',
       icon: 'monitoring',
       groups: [
         'Telemetry, Hạ tầng & Cảm biến',
@@ -48,8 +48,8 @@
     },
     {
       id: 'control',
-      label: '5. Điều khiển & Nền tảng (Control)',
-      shortLabel: '5. Điều khiển',
+      label: 'Điều hành',
+      shortLabel: 'Điều hành',
       icon: 'tune',
       groups: [
         'Backoffice, Kiểm duyệt & Quản trị',
@@ -122,6 +122,165 @@
     ]
   };
 
+
+  // Lớp trình bày điều hướng cho giao diện cuối: hai không gian rõ ràng,
+  // dùng chung lõi dữ liệu/quyền hiện có và không đổi logic nghiệp vụ.
+  var NAV_SPACES = [
+    {
+      id: 'use',
+      label: 'Sử dụng',
+      description: 'Tra cứu loài, bản đồ, nhận diện ảnh, đóng góp, cộng đồng và tài khoản của bạn.',
+      icon: 'eco',
+      sections: [
+        { id: 'lookup', label: 'Tra cứu loài & tri thức', icon: 'travel_explore' },
+        { id: 'map', label: 'Bản đồ & thực địa', icon: 'map' },
+        { id: 'identify', label: 'Nhận diện & hỏi đáp', icon: 'photo_camera' },
+        { id: 'contribute', label: 'Đóng góp', icon: 'add_a_photo' },
+        { id: 'community', label: 'Cộng đồng & học tập', icon: 'groups' },
+        { id: 'account', label: 'Tài khoản của tôi', icon: 'manage_accounts' }
+      ]
+    },
+    {
+      id: 'operations',
+      label: 'Vận hành',
+      description: 'Kiểm duyệt, quản trị, giám sát, chất lượng dữ liệu và bảo mật.',
+      icon: 'admin_panel_settings',
+      sections: [
+        { id: 'review', label: 'Kiểm duyệt', icon: 'fact_check' },
+        { id: 'admin', label: 'Quản trị', icon: 'dashboard' },
+        { id: 'monitoring', label: 'Giám sát', icon: 'monitoring' },
+        { id: 'data-quality', label: 'Chất lượng dữ liệu', icon: 'database' },
+        { id: 'security', label: 'Bảo mật', icon: 'shield' }
+      ]
+    }
+  ];
+
+  var PRESENTATION_ROUTE_SECTION = {
+    'pages/map.html': 'map',
+    'pages/season.html': 'map',
+    'pages/habitat.html': 'map',
+    'pages/protected-areas.html': 'map',
+    'pages/observations.html': 'map',
+    'pages/observation-detail.html': 'map',
+    'pages/alerts.html': 'map',
+    'pages/ask.html': 'identify',
+    'pages/dna-barcode.html': 'identify',
+    'pages/sound-library.html': 'identify',
+    'pages/specimen-scanner.html': 'identify',
+    'pages/contribute.html': 'contribute',
+    'pages/species-edit.html': 'contribute',
+    'pages/field-notebook.html': 'contribute',
+    'pages/community.html': 'community',
+    'pages/events.html': 'community',
+    'pages/learn.html': 'community',
+    'pages/news.html': 'community',
+    'pages/field-trips.html': 'community',
+    'pages/article-detail.html': 'community',
+    'pages/event-detail.html': 'community',
+    'pages/expert-profile.html': 'community',
+    'pages/folk-knowledge.html': 'community',
+    'pages/achievements.html': 'community',
+    'pages/gratitude.html': 'community',
+    'pages/editorial.html': 'community',
+    'pages/directory.html': 'community',
+    'pages/guide.html': 'community',
+    'pages/accessibility.html': 'community',
+    'pages/citizen-missions.html': 'community',
+    'pages/research-grants.html': 'community',
+    'pages/school-curriculum.html': 'community',
+    'pages/specimen-exchange.html': 'community',
+    'pages/institute.html': 'community',
+    'pages/profile.html': 'account',
+    'pages/notifications.html': 'account',
+    'pages/login.html': 'account',
+    'pages/register.html': 'account',
+    'pages/forgot-password.html': 'account',
+    'pages/verify-identity.html': 'account',
+    'pages/onboarding.html': 'account',
+    'pages/certificates.html': 'account',
+    'pages/certificate-verify.html': 'account',
+    'pages/collections.html': 'account',
+    'pages/account-settings.html': 'account',
+    'pages/themes-studio.html': 'account',
+    'pages/privacy.html': 'account',
+    'pages/terms.html': 'account',
+    'pages/sso-authorize.html': 'account',
+    'pages/sessions-security.html': 'account',
+    'pages/offline.html': 'account',
+    'pages/404.html': 'lookup',
+    'pages/review.html': 'review',
+    'pages/conflict.html': 'review',
+    'pages/admin-moderation.html': 'review',
+    'pages/atlas.html': 'admin',
+    'pages/portal.html': 'admin',
+    'pages/admin-users.html': 'admin',
+    'pages/rbac-matrix.html': 'admin',
+    'pages/scheduled-reports.html': 'admin',
+    'pages/impact-report.html': 'admin',
+    'pages/changelog.html': 'admin',
+    'pages/thesis-showcase.html': 'admin',
+    'pages/stations.html': 'monitoring',
+    'pages/quota-ai.html': 'monitoring',
+    'pages/api-logs.html': 'monitoring',
+    'pages/jetson-edge.html': 'monitoring',
+    'pages/system-status.html': 'monitoring',
+    'pages/ops-command-analytics.html': 'monitoring',
+    'pages/import-data.html': 'data-quality',
+    'pages/data-quality.html': 'data-quality',
+    'pages/backup.html': 'data-quality',
+    'pages/model-versions.html': 'data-quality',
+    'pages/backbone.html': 'data-quality',
+    'pages/schema-explorer.html': 'data-quality',
+    'pages/ai-benchmark.html': 'data-quality',
+    'pages/etl-pipeline.html': 'data-quality',
+    'pages/webhooks-integrations.html': 'data-quality',
+    'pages/api-portal.html': 'security',
+    'pages/audit-log.html': 'security',
+    'pages/jetson-api-keys.html': 'security',
+    'pages/br-compliance-lab.html': 'security',
+    'pages/rag-eval-security.html': 'security',
+    'pages/403.html': 'security',
+    'pages/500.html': 'monitoring'
+  };
+
+  function getPresentationSection(sectionId) {
+    for (var i = 0; i < NAV_SPACES.length; i++) {
+      var sections = NAV_SPACES[i].sections || [];
+      for (var j = 0; j < sections.length; j++) {
+        if (sections[j].id === sectionId) {
+          return { space: NAV_SPACES[i], section: sections[j] };
+        }
+      }
+    }
+    return { space: NAV_SPACES[0], section: NAV_SPACES[0].sections[0] };
+  }
+
+  function classifyPresentation(page) {
+    var route = page && page.route ? String(page.route) : '';
+    var sectionId = PRESENTATION_ROUTE_SECTION[route];
+    if (!sectionId) {
+      var group = page && page.menuGroup ? String(page.menuGroup) : '';
+      if (group === 'Cổng Khám phá & Cộng đồng') sectionId = 'community';
+      else if (group === 'Tài khoản, Hồ sơ & Cá nhân') sectionId = 'account';
+      else if (group === 'Backoffice, Kiểm duyệt & Quản trị') sectionId = 'admin';
+      else if (group === 'Policy Engine & Audit Log') sectionId = 'security';
+      else if (group === 'Zero-Trust Auth & Cổng API') sectionId = 'security';
+      else if (group === 'Telemetry, Hạ tầng & Cảm biến') sectionId = 'monitoring';
+      else if (group === 'Cảnh báo Bất thường & Tự chữa lành') sectionId = 'monitoring';
+      else if (group === 'Platform, GitOps & Phát hành') sectionId = 'admin';
+      else sectionId = 'lookup';
+    }
+    var found = getPresentationSection(sectionId);
+    return {
+      space: found.space.id,
+      spaceLabel: found.space.label,
+      spaceDescription: found.space.description,
+      section: found.section.id,
+      sectionLabel: found.section.label,
+      sectionIcon: found.section.icon
+    };
+  }
+
   var MENU_GROUPS = MENU_DOMAINS.reduce(function (acc, dom) {
     return acc.concat(dom.groups);
   }, []);
@@ -162,7 +321,7 @@
     { code: 'P38', title: 'Trung tâm cảnh báo & Thông báo', route: 'pages/notifications.html', icon: 'notifications', order: 22, menuGroup: 'Tài khoản, Hồ sơ & Cá nhân', showInNav: true, isSystemBypass: false, description: 'Thông báo kết quả duyệt 4 mắt, cảnh báo dịch hại mùa vụ và hạn mức AI.' },
 
     // --- Nhóm Kiểm duyệt 4 mắt (Dashboard & Portal, từ expert trở lên) ---
-    { code: 'P39', title: 'Kiểm duyệt 4 mắt (BR-06)', route: 'pages/review.html', icon: 'fact_check', order: 23, menuGroup: 'Backoffice, Kiểm duyệt & Quản trị', showInNav: true, isSystemBypass: false, description: 'Hàng đợi thẩm định chuyên môn độc lập hai bước, chống tự duyệt.' },
+    { code: 'P39', title: 'Kiểm duyệt bốn mắt', route: 'pages/review.html', icon: 'fact_check', order: 23, menuGroup: 'Backoffice, Kiểm duyệt & Quản trị', showInNav: true, isSystemBypass: false, description: 'Hàng đợi thẩm định chuyên môn độc lập hai bước, chống tự duyệt.' },
     { code: 'P40', title: 'Xung đột lợi ích & Khiếu nại 24h', route: 'pages/conflict.html', icon: 'gavel', order: 24, menuGroup: 'Policy Engine & Audit Log', showInNav: true, isSystemBypass: false, description: 'Xử lý khai báo COI, tranh chấp định danh và khiếu nại tọa độ nhạy cảm.' },
 
     // --- Nhóm Đóng góp & Cộng đồng / Trạm cảm biến ---
@@ -177,7 +336,7 @@
     { code: 'P41', title: 'Bảng điều khiển Quản trị', route: 'pages/portal.html', icon: 'dashboard', order: 31, menuGroup: 'Backoffice, Kiểm duyệt & Quản trị', showInNav: true, isSystemBypass: false, description: 'Tổng quan KPI vận hành, tiến độ kiểm duyệt SLA và giám sát hai nhánh USE/Monitor.' },
     { code: 'P42', title: 'Giám sát AI Quota & Chi phí', route: 'pages/quota-ai.html', icon: 'monitoring', order: 32, menuGroup: 'Telemetry, Hạ tầng & Cảm biến', showInNav: true, isSystemBypass: false, description: 'Kiểm soát ngân sách API 1 triệu/tháng, bộ định tuyến YOLO/Vision/LLM và cache.' },
     { code: 'P43', title: 'Nhật ký kiểm toán Audit Log', route: 'pages/audit-log.html', icon: 'history_edu', order: 33, menuGroup: 'Policy Engine & Audit Log', showInNav: true, isSystemBypass: false, description: 'Nhật ký bất biến toàn bộ thao tác phân quyền, phê duyệt và truy xuất nhạy cảm.' },
-    { code: 'P36', title: 'Ma trận phân quyền RBAC + ABAC', route: 'pages/rbac-matrix.html', icon: 'admin_panel_settings', order: 34, menuGroup: 'Policy Engine & Audit Log', showInNav: true, isSystemBypass: false, description: 'Cấu hình bảng RolePages, ABAC vùng/loài và quyền chức năng theo Viện trưởng.' },
+    { code: 'P36', title: 'Phân quyền theo vai trò', route: 'pages/rbac-matrix.html', icon: 'admin_panel_settings', order: 34, menuGroup: 'Policy Engine & Audit Log', showInNav: true, isSystemBypass: false, description: 'Cấu hình bảng RolePages, ABAC vùng/loài và quyền chức năng theo Viện trưởng.' },
 
     // --- Nhóm Tài khoản & Cá nhân (14 trang Auth, giữ nguyên isSystemBypass: true) ---
     { code: 'P19', title: 'Đăng nhập tài khoản', route: 'pages/login.html', icon: 'login', order: 35, menuGroup: 'Zero-Trust Auth & Cổng API', showInNav: true, isSystemBypass: true, description: 'Đăng nhập bằng email/mật khẩu hoặc chuyển nhanh vai trò kiểm thử.' },
@@ -226,10 +385,10 @@
     { code: 'P95', title: 'Tuyên bố trợ năng', route: 'pages/accessibility.html', icon: 'accessibility_new', order: 98, menuGroup: 'Cổng Khám phá & Cộng đồng', showInNav: false, isSystemBypass: false, description: 'Phím tắt, cỡ chữ, giảm chuyển động và cách báo lỗi trợ năng.' },
 
     // --- Trang trạng thái hệ thống (Hệ thống & Cấu hình, giữ nguyên isSystemBypass: true) ---
-    { code: 'S01', title: '403 · Không có quyền tải trang', route: 'pages/403.html', icon: 'gpp_bad', order: 49, menuGroup: 'Cảnh báo Bất thường & Tự chữa lành', showInNav: false, isSystemBypass: true, description: 'Từ chối tải trang theo mô hình Zero-Load Navigation khi Allowed = false.' },
-    { code: 'S02', title: '404 · Không tìm thấy trang', route: 'pages/404.html', icon: 'search_off', order: 50, menuGroup: 'Cảnh báo Bất thường & Tự chữa lành', showInNav: false, isSystemBypass: true, description: 'Đường dẫn hoặc mã tiêu bản không tồn tại trong kho dữ liệu.' },
+    { code: 'S01', title: 'Không có quyền xem trang', route: 'pages/403.html', icon: 'gpp_bad', order: 49, menuGroup: 'Cảnh báo Bất thường & Tự chữa lành', showInNav: false, isSystemBypass: true, description: 'Từ chối tải trang theo mô hình Zero-Load Navigation khi Allowed = false.' },
+    { code: 'S02', title: 'Không tìm thấy trang', route: 'pages/404.html', icon: 'search_off', order: 50, menuGroup: 'Cảnh báo Bất thường & Tự chữa lành', showInNav: false, isSystemBypass: true, description: 'Đường dẫn hoặc mã tiêu bản không tồn tại trong kho dữ liệu.' },
     { code: 'S03', title: 'Ngoại tuyến thực địa (PWA)', route: 'pages/offline.html', icon: 'cloud_off', order: 51, menuGroup: 'Cảnh báo Bất thường & Tự chữa lành', showInNav: false, isSystemBypass: true, description: 'Chế độ ghi nhận thực địa khi mất kết nối mạng tại vùng sâu ĐBSCL.' },
-    { code: 'S04', title: '500 · Lỗi hệ thống', route: 'pages/500.html', icon: 'error', order: 99, menuGroup: 'Cảnh báo Bất thường & Tự chữa lành', showInNav: false, isSystemBypass: true, description: 'Máy chủ gặp sự cố tạm thời; hướng dẫn thử lại và quay về trang chủ an toàn.' },
+    { code: 'S04', title: 'Hệ thống đang gặp sự cố', route: 'pages/500.html', icon: 'error', order: 99, menuGroup: 'Cảnh báo Bất thường & Tự chữa lành', showInNav: false, isSystemBypass: true, description: 'Máy chủ gặp sự cố tạm thời; hướng dẫn thử lại và quay về trang chủ an toàn.' },
 
     // --- ĐỢT MỞ RỘNG: P49..P80 ---
     { code: 'P50', title: 'Đồ thị tri thức sinh học', route: 'pages/knowledge-graph.html', icon: 'hub', order: 53, menuGroup: 'Lõi Tri thức Sinh học & Bản đồ', showInNav: true, isSystemBypass: false, description: 'Mạng quan hệ đa chiều GloBI (PREYS_ON, PARASITIZES, POLLINATES, HOST_OF) kèm độ tin cậy.' },
@@ -253,7 +412,7 @@
     { code: 'P76', title: 'Trung tâm điều tiết & Khiếu nại', route: 'pages/admin-moderation.html', icon: 'policy', order: 79, menuGroup: 'Policy Engine & Audit Log', showInNav: true, isSystemBypass: false, description: 'Quản lý lệnh chặn IP/Device/Key vượt rate-limit, gỡ ban và ghi nhận AuditLog.' },
     { code: 'P77', title: 'Cài đặt tài khoản & Riêng tư', route: 'pages/account-settings.html', icon: 'manage_accounts', order: 80, menuGroup: 'Tài khoản, Hồ sơ & Cá nhân', showInNav: true, isSystemBypass: false, description: 'Cấu hình hồ sơ cá nhân, bật/tắt công khai thành tựu và chính sách mật khẩu Argon2id.' },
     { code: 'P78', title: 'Themes & Accessibility Studio', route: 'pages/themes-studio.html', icon: 'palette', order: 81, menuGroup: 'Platform, GitOps & Phát hành', showInNav: true, isSystemBypass: false, description: 'Tinh chỉnh trực tiếp Light/Dark Mode, tương phản cao, cỡ chữ 100–125% và ngôn ngữ.' },
-    { code: 'P79', title: 'Trạng thái hạ tầng & SLA (.100)', route: 'pages/system-status.html', icon: 'dns', order: 82, menuGroup: 'Telemetry, Hạ tầng & Cảm biến', showInNav: true, isSystemBypass: false, description: 'Sức khỏe PostgreSQL 16 (48 bảng), SeaweedFS S3, RAG Sidecar và mốc độ trễ Baseline.' },
+    { code: 'P79', title: 'Trạng thái hệ thống', route: 'pages/system-status.html', icon: 'dns', order: 82, menuGroup: 'Telemetry, Hạ tầng & Cảm biến', showInNav: true, isSystemBypass: false, description: 'Sức khỏe PostgreSQL 16 (48 bảng), SeaweedFS S3, RAG Sidecar và mốc độ trễ Baseline.' },
 
     // --- ĐỢT 3: P136..P165 ---
     { code: 'P136', title: 'Cố vấn Phòng trừ Tổng hợp IPM', route: 'pages/ipm-advisor.html', icon: 'agriculture', order: 140, menuGroup: 'ChatBot AI, Dataset & Event Bus', showInNav: true, isSystemBypass: false, description: 'Khuyến cáo IPM theo 10 cây ký chủ, ngưỡng gây hại và ưu tiên thiên địch.' },
@@ -277,7 +436,7 @@
     { code: 'P164', title: 'Trình diễn Khóa luận & Bảo vệ IN4211', route: 'pages/thesis-showcase.html', icon: 'co_present', order: 168, menuGroup: 'Platform, GitOps & Phát hành', showInNav: false, isSystemBypass: false, description: 'Tổng hợp kiến trúc 4 tầng, bộ câu hỏi bảo vệ và kịch bản demo 1-click.' },
 
     // --- TRUNG TÂM GIÁM SÁT & SOC HỢP NHẤT 360° (P166 gom trọn 20 phân hệ P166–P185 · Ẩn 100% với user thường) ---
-    { code: 'P166', title: 'Trung tâm Giám sát & SOC 360°', route: 'pages/ops-command-analytics.html', icon: 'insights', order: 170, menuGroup: 'Backoffice, Kiểm duyệt & Quản trị', showInNav: true, adminOnly: true, isSystemBypass: false, description: '1 siêu trang duy nhất hợp nhất 20 phân hệ (BI, Hành vi, Lưu lượng, Phiên, Geo, IP/WAF, Thiết bị, CSDL, FinOps, Tracing, RUM, SRE SLO, eBPF, AI Drift, Lineage, SIEM/MITRE, SBOM/DR & War Room).' },
+    { code: 'P166', title: 'Trung tâm giám sát', route: 'pages/ops-command-analytics.html', icon: 'insights', order: 170, menuGroup: 'Backoffice, Kiểm duyệt & Quản trị', showInNav: true, adminOnly: true, isSystemBypass: false, description: '1 siêu trang duy nhất hợp nhất 20 phân hệ (BI, Hành vi, Lưu lượng, Phiên, Geo, IP/WAF, Thiết bị, CSDL, FinOps, Tracing, RUM, SRE SLO, eBPF, AI Drift, Lineage, SIEM/MITRE, SBOM/DR & War Room).' },
   ];
 
   // Tự động gắn định danh Plane (domain/plane) & Nấc lộ trình (stage: 1|2|3) cho toàn bộ 115 Siêu Trang hoạt động (+ 74 trang chuyển hướng = 189 tệp)
@@ -296,6 +455,12 @@
     p.domain = dom.id;
     p.plane = dom.id;
     p.domainLabel = dom.label;
+    var presentation = classifyPresentation(p);
+    p.presentationSpace = presentation.space;
+    p.presentationSpaceLabel = presentation.spaceLabel;
+    p.presentationSection = presentation.section;
+    p.presentationSectionLabel = presentation.sectionLabel;
+    p.presentationSectionIcon = presentation.sectionIcon;
     if (dom.id === 'observability' || STAGE3_CODES[p.code]) {
       p.stage = 3;
     } else if (STAGE2_GROUPS[p.menuGroup]) {
@@ -389,7 +554,7 @@
       level: 0,
       name: 'Khách (Công chúng)',
       shortName: 'Khách',
-      badge: 'PUBLIC · BR-02',
+      badge: 'Công khai · Đã duyệt',
       description: 'Chỉ xem nội dung đã duyệt công khai; tọa độ loài Sách Đỏ tự động làm mờ lưới 5×5 km.'
     },
     {
@@ -397,7 +562,7 @@
       level: 1,
       name: 'Thành viên & CTV thực địa',
       shortName: 'Thành viên',
-      badge: 'USE · ĐÓNG GÓP',
+      badge: 'Đóng góp',
       description: 'Được gửi quan sát thực địa, đề xuất chỉnh sửa hồ sơ loài dạng nháp, theo dõi thông báo và xuất dữ liệu cơ bản.'
     },
     {
@@ -405,24 +570,24 @@
       level: 2,
       name: 'Chuyên gia kiểm duyệt',
       shortName: 'Chuyên gia',
-      badge: '4-EYES · ABAC',
-      description: 'Thẩm định khoa học 4 mắt (BR-06), xử lý xung đột lợi ích 24h và xem tọa độ WGS84 gốc trong phạm vi vùng/nhóm loài được giao.'
+      badge: 'Kiểm duyệt bốn mắt',
+      description: 'Thẩm định khoa học bốn mắt, xử lý xung đột lợi ích và xem tọa độ chính xác trong phạm vi vùng, nhóm loài được giao.'
     },
     {
       id: 'admin',
       level: 3,
       name: 'Quản trị viên hệ thống',
       shortName: 'Quản trị',
-      badge: 'OPS · AUDIT',
-      description: 'Vận hành bảng điều khiển viện, kiểm soát AI Quota & chi phí, tra cứu Audit Log bất biến; chưa mở khóa Ma trận RBAC mặc định.'
+      badge: 'Vận hành',
+      description: 'Vận hành bảng điều khiển, kiểm soát chi phí trí tuệ nhân tạo và tra cứu nhật ký thay đổi.'
     },
     {
       id: 'director',
       level: 4,
       name: 'Viện trưởng (Toàn quyền)',
       shortName: 'Viện trưởng',
-      badge: 'SYSTEM · TOÀN QUYỀN',
-      description: 'Chủ thể vận hành tối cao: mở khóa toàn bộ 115 Siêu Trang (gồm Trung tâm Giám sát Hợp nhất 20 phân hệ P166) và trực tiếp bật/tắt ma trận RolePages + ABAC theo thời gian thực.'
+      badge: 'Toàn quyền',
+      description: 'Điều hành toàn bộ hệ thống, gồm trung tâm giám sát và quyền truy cập của từng vai trò.'
     }
   ];
 
@@ -436,7 +601,7 @@
       title: 'Người tra cứu công khai',
       station: 'Cổng tra cứu mở',
       regionScope: '13 tỉnh ĐBSCL (Che tọa độ nhạy cảm)',
-      taxonScope: 'Chỉ loài đã duyệt (BR-02)',
+      taxonScope: 'Chỉ loài đã duyệt',
       coordPolicy: 'Làm mờ 5×5 km với loài VU/EN/CR',
       delegationExpiry: 'Không áp dụng',
       coiDeclared: false
@@ -462,8 +627,8 @@
       title: 'Chuyên gia Côn trùng & Thực vật',
       station: 'Phòng Nghiên cứu ĐBSCL · An Giang',
       regionScope: 'An Giang · Đồng Tháp · Kiên Giang (ABAC)',
-      taxonScope: 'Insecta (Côn trùng) & Plantae bản địa',
-      coordPolicy: 'Xem WGS84 chính xác trong phạm vi ABAC',
+      taxonScope: 'Côn trùng và thực vật bản địa',
+      coordPolicy: 'Xem tọa độ chính xác trong phạm vi được giao',
       delegationExpiry: '2027-12-31 (Ủy quyền 365 ngày)',
       coiDeclared: true
     },
@@ -488,7 +653,7 @@
       title: 'Viện trưởng · Chủ thể vận hành GĐ1',
       station: 'Ban Lãnh đạo Viện Nghiên cứu ĐBSCL',
       regionScope: 'Toàn ĐBSCL & Đối tác Quốc tế (GBIF)',
-      taxonScope: 'Toàn bộ hệ thống (115 Siêu Trang & RBAC)',
+      taxonScope: 'Toàn bộ hệ thống',
       coordPolicy: 'Toàn quyền truy xuất & cấu hình ẩn tọa độ',
       delegationExpiry: 'Nhiệm kỳ Giai đoạn 1 (2026–2030)',
       coiDeclared: true
@@ -922,6 +1087,25 @@
       groupedNav[p.menuGroup].push(p);
     });
 
+    var spaceNav = NAV_SPACES.map(function (space) {
+      var sections = space.sections.map(function (section) {
+        return {
+          id: section.id,
+          label: section.label,
+          icon: section.icon,
+          pages: allowedPages.filter(function (p) { return p.presentationSection === section.id; })
+        };
+      });
+      return {
+        id: space.id,
+        label: space.label,
+        description: space.description,
+        icon: space.icon,
+        sections: sections,
+        total: sections.reduce(function (sum, section) { return sum + section.pages.length; }, 0)
+      };
+    });
+
     var domainNav = MENU_DOMAINS.map(function (dom) {
       var groups = dom.groups.map(function (gName) {
         return { name: gName, pages: groupedNav[gName] || [] };
@@ -949,6 +1133,7 @@
       allowedPages: allowedPages,
       groupedNav: groupedNav,
       domainNav: domainNav,
+      spaceNav: spaceNav,
       allowedFunctions: allowedFunctions,
       stats: {
         allowedCount: allowedPages.length,
@@ -1029,6 +1214,8 @@
   window.WIKI_MANIFEST = {
     STORAGE_KEY: OVERRIDES_KEY,
     MENU_DOMAINS: MENU_DOMAINS,
+    NAV_SPACES: NAV_SPACES,
+    classifyPresentation: classifyPresentation,
     MULTI_PLANE_META: MULTI_PLANE_META,
     MENU_GROUPS: MENU_GROUPS,
     getDomainForGroup: getDomainForGroup,

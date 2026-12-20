@@ -9,7 +9,7 @@
   // 5 bậc quyền cốt lõi (tương thích ngược tuyệt đối với WIKI_MANIFEST và bộ công cụ kiểm thử)
   var ROLES = [
     { id: 'guest', level: 0, label: 'Khách (Công chúng)', shortLabel: 'Khách' },
-    { id: 'member', level: 1, label: 'Thành viên & CTV', shortLabel: 'Thành viên' },
+    { id: 'member', level: 1, label: 'Thành viên và cộng tác viên', shortLabel: 'Thành viên' },
     { id: 'expert', level: 2, label: 'Chuyên gia kiểm duyệt', shortLabel: 'Chuyên gia' },
     { id: 'admin', level: 3, label: 'Quản trị viên hệ thống', shortLabel: 'Quản trị' },
     { id: 'director', level: 4, label: 'Viện trưởng (Toàn quyền)', shortLabel: 'Viện trưởng' }
@@ -25,7 +25,7 @@
 
   var LABELS = {
     guest: 'Khách (Công chúng)',
-    member: 'Thành viên & CTV',
+    member: 'Thành viên và cộng tác viên',
     expert: 'Chuyên gia kiểm duyệt',
     admin: 'Quản trị viên hệ thống',
     director: 'Viện trưởng (Toàn quyền)'
@@ -41,24 +41,24 @@
     {
       id: ACTOR_TYPES.USER,
       code: 'USER',
-      badge: '[USER]',
-      label: 'USER · Con người',
-      title: 'Nhóm role USER — Mọi role là con người',
+      badge: 'Con người',
+      label: 'Con người',
+      title: 'Vai trò của con người',
       roleCount: 29,
       groupCount: 6,
-      selfApproveRule: 'Tuân thủ kiểm duyệt 4 mắt độc lập (BR-06) & khai báo xung đột lợi ích (COI).',
+      selfApproveRule: 'Tuân thủ kiểm duyệt bốn mắt độc lập và khai báo xung đột lợi ích.',
       description: 'Bao gồm 29 vai trò con người thuộc 6 phân nhóm: công chúng, cộng đồng giáo dục, chuyên gia biên tập, điều hành viện, dữ liệu/an toàn và đối tác.'
     },
     {
       id: ACTOR_TYPES.SYSTEM,
       code: 'SYSTEM',
-      badge: '[SYSTEM]',
-      label: 'SYSTEM · Máy / Hệ thống',
-      title: 'Nhóm role SYSTEM — Mọi role là máy/hệ thống',
+      badge: 'Hệ thống tự động',
+      label: 'Hệ thống tự động',
+      title: 'Vai trò của hệ thống tự động',
       roleCount: 12,
       groupCount: 3,
-      selfApproveRule: 'Service Principal · Không tự duyệt khoa học (BR-06) · Mọi đề xuất AI phải qua hàng đợi 4 mắt.',
-      description: 'Bao gồm 12 tác nhân máy và dịch vụ nền thuộc 3 phân nhóm: AI xử lý, tự động hóa vận hành và giám sát bảo vệ toàn vẹn.'
+      selfApproveRule: 'Không đăng nhập trang web, không tự duyệt khoa học; mọi đề xuất phải qua kiểm duyệt bốn mắt.',
+      description: 'Bao gồm 12 dịch vụ tự động thuộc ba nhóm: xử lý thông minh, tự động hóa vận hành và giám sát bảo vệ.'
     }
   ];
 
@@ -69,7 +69,7 @@
       order: 1,
       actorType: ACTOR_TYPES.USER,
       label: 'Người dùng công cộng',
-      title: '1. Người dùng công cộng',
+      title: 'Người dùng công cộng',
       icon: 'public',
       badge: 'CÔNG KHAI & ĐĂNG KÝ',
       count: 2,
@@ -80,9 +80,9 @@
       order: 2,
       actorType: ACTOR_TYPES.USER,
       label: 'Cộng đồng & giáo dục',
-      title: '2. Cộng đồng & giáo dục',
+      title: 'Cộng đồng & giáo dục',
       icon: 'school',
-      badge: 'ABAC TRẠM / TRƯỜNG',
+      badge: 'Theo trạm và trường',
       count: 4,
       description: 'Mạng lưới cộng tác viên thực địa, học sinh/sinh viên STEM, giáo viên điều phối và người xác minh sơ bộ.'
     },
@@ -91,20 +91,20 @@
       order: 3,
       actorType: ACTOR_TYPES.USER,
       label: 'Chuyên gia & biên tập',
-      title: '3. Chuyên gia & biên tập',
+      title: 'Chuyên gia & biên tập',
       icon: 'biotech',
-      badge: 'DUYỆT 4 MẮT · ABAC LOÀI',
+      badge: 'Kiểm duyệt bốn mắt',
       count: 5,
-      description: 'Thẩm định khoa học 4 mắt theo nhóm sinh vật, biên tập hồ sơ DOI và chuẩn hóa cây phân loại.'
+      description: 'Thẩm định khoa học bốn mắt theo nhóm sinh vật, biên tập hồ sơ và chuẩn hóa cây phân loại.'
     },
     {
       id: 'institute_governance',
       order: 4,
       actorType: ACTOR_TYPES.USER,
       label: 'Điều hành viện nghiên cứu',
-      title: '4. Điều hành viện nghiên cứu',
+      title: 'Điều hành viện nghiên cứu',
       icon: 'account_balance',
-      badge: 'LÃNH ĐẠO · HỘI ĐỒNG · AUDIT',
+      badge: 'Lãnh đạo và kiểm toán',
       count: 6,
       description: 'Điều hành chiến lược viện, phê chuẩn chuẩn khoa học, bảo vệ đạo đức tọa độ Sách Đỏ và kiểm toán độc lập.'
     },
@@ -113,7 +113,7 @@
       order: 5,
       actorType: ACTOR_TYPES.USER,
       label: 'Dữ liệu, siêu dữ liệu & an toàn',
-      title: '5. Dữ liệu, siêu dữ liệu & an toàn',
+      title: 'Dữ liệu, siêu dữ liệu & an toàn',
       icon: 'shield_lock',
       badge: 'QUẢN TRỊ DỮ LIỆU & AN NINH',
       count: 8,
@@ -124,7 +124,7 @@
       order: 6,
       actorType: ACTOR_TYPES.USER,
       label: 'Đối tác',
-      title: '6. Đối tác',
+      title: 'Đối tác',
       icon: 'handshake',
       badge: 'LIÊN THÔNG & HỢP TÁC',
       count: 4,
@@ -134,34 +134,34 @@
       id: 'sys_ai_processing',
       order: 7,
       actorType: ACTOR_TYPES.SYSTEM,
-      label: 'AI xử lý',
-      title: '7. AI xử lý',
+      label: 'Xử lý thông minh',
+      title: 'Xử lý thông minh',
       icon: 'smart_toy',
-      badge: 'SERVICE PRINCIPAL · BR-06',
+      badge: 'Không đăng nhập trang web',
       count: 5,
-      description: 'Các dịch vụ suy luận YOLOv12/Jetson, tiền kiểm ảnh, hỏi đáp RAG có trích dẫn, khai phá sinh thái và định tuyến quota.'
+      description: 'Nhận diện ảnh, tiền kiểm đóng góp, hỏi đáp có trích dẫn, khai phá sinh thái và điều phối tài nguyên.'
     },
     {
       id: 'sys_ops_automation',
       order: 8,
       actorType: ACTOR_TYPES.SYSTEM,
       label: 'Tự động hóa vận hành',
-      title: '8. Tự động hóa vận hành',
+      title: 'Tự động hóa vận hành',
       icon: 'precision_manufacturing',
-      badge: 'BACKGROUND WORKER',
+      badge: 'Chạy nền',
       count: 4,
-      description: 'Worker hàng đợi bất đồng bộ, đồng bộ danh pháp GBIF/COL/WFO, phát cảnh báo tự động và chụp sao lưu định kỳ.'
+      description: 'Xử lý hàng đợi, đồng bộ danh pháp, phát cảnh báo tự động và sao lưu định kỳ.'
     },
     {
       id: 'sys_monitor_protection',
       order: 9,
       actorType: ACTOR_TYPES.SYSTEM,
       label: 'Giám sát & bảo vệ',
-      title: '9. Giám sát & bảo vệ',
+      title: 'Giám sát & bảo vệ',
       icon: 'radar',
-      badge: 'SECURITY & INTEGRITY GUARD',
+      badge: 'Bảo vệ toàn vẹn',
       count: 3,
-      description: 'Thu thập chỉ số SLA/Jetson Edge, phát hiện quét tọa độ Sách Đỏ/bất thường và đối soát toàn vẹn băm SHA-256.'
+      description: 'Theo dõi độ ổn định, phát hiện truy cập tọa độ nhạy cảm và kiểm tra toàn vẹn dữ liệu.'
     }
   ];
 
@@ -179,7 +179,7 @@
       name: def.label,
       shortLabel: def.shortLabel || def.label,
       actorType: grp.actorType,
-      actorBadge: isSystem ? '[SYSTEM]' : '[USER]',
+      actorBadge: isSystem ? 'Hệ thống tự động' : 'Con người',
       groupId: grp.id,
       groupOrder: grp.order,
       groupLabel: grp.label,
@@ -215,7 +215,7 @@
       groupId: 'community_education',
       label: 'Cộng tác viên đóng góp',
       baseTier: 'member',
-      description: 'Ghi nhận mẫu thực địa theo trạm/vùng ABAC.'
+      description: 'Ghi nhận mẫu thực địa theo trạm và vùng được giao.'
     }),
     makeRole({
       id: 'student',
@@ -245,14 +245,14 @@
       groupId: 'experts_editors',
       label: 'Chuyên gia côn trùng',
       baseTier: 'expert',
-      description: 'Thẩm định 4 mắt nhóm Côn trùng & Chân khớp (ABAC nhóm loài).'
+      description: 'Thẩm định bốn mắt nhóm côn trùng và chân khớp trong phạm vi được giao.'
     }),
     makeRole({
       id: 'botanist',
       groupId: 'experts_editors',
       label: 'Chuyên gia thực vật',
       baseTier: 'expert',
-      description: 'Thẩm định 4 mắt Thực vật & Tiêu bản Herbarium.'
+      description: 'Thẩm định bốn mắt thực vật và tiêu bản.'
     }),
     makeRole({
       id: 'pest_ipm_expert',
@@ -282,7 +282,7 @@
       groupId: 'institute_governance',
       label: 'Viện trưởng',
       baseTier: 'director',
-      description: 'Chủ thể vận hành tối cao, toàn quyền 114 Siêu Trang & cấu hình Ma trận RBAC/ABAC.'
+      description: 'Điều hành toàn bộ hệ thống và cấu hình quyền truy cập.'
     }),
     makeRole({
       id: 'science_council',
@@ -317,7 +317,7 @@
       groupId: 'institute_governance',
       label: 'Kiểm toán độc lập',
       baseTier: 'admin',
-      description: 'Kiểm tra độc lập Audit Log bất biến, tuân thủ quy trình 4 mắt (chỉ đọc kiểm toán).'
+      description: 'Kiểm tra độc lập nhật ký thay đổi và tuân thủ kiểm duyệt bốn mắt.'
     }),
 
     // 5. Dữ liệu, siêu dữ liệu & an toàn (8)
@@ -331,7 +331,7 @@
     makeRole({
       id: 'data_steward',
       groupId: 'data_metadata_security',
-      label: 'Data Steward',
+      label: 'Quản trị chất lượng dữ liệu',
       baseTier: 'admin',
       description: 'Quản trị vòng đời dữ liệu, provenance, giấy phép CC & xuất bản Darwin Core/GBIF.'
     }),
@@ -345,14 +345,14 @@
     makeRole({
       id: 'privacy_officer',
       groupId: 'data_metadata_security',
-      label: 'Privacy Officer',
+      label: 'Phụ trách quyền riêng tư',
       baseTier: 'admin',
       description: 'Bảo vệ dữ liệu cá nhân, ẩn danh hóa, xử lý yêu cầu quyền riêng tư.'
     }),
     makeRole({
       id: 'security_officer',
       groupId: 'data_metadata_security',
-      label: 'Security Officer',
+      label: 'Phụ trách bảo mật',
       baseTier: 'admin',
       description: 'Giám sát an toàn phiên, khóa API, sự cố bảo mật & bảo vệ tọa độ nhạy cảm.'
     }),
@@ -366,14 +366,14 @@
     makeRole({
       id: 'ai_operator',
       groupId: 'data_metadata_security',
-      label: 'AI Operator',
+      label: 'Vận hành xử lý thông minh',
       baseTier: 'admin',
-      description: 'Vận hành mô hình YOLOv12/Jetson, định tuyến AI Quota & đánh giá an toàn RAG.'
+      description: 'Vận hành nhận diện ảnh, điều phối tài nguyên và đánh giá an toàn hỏi đáp.'
     }),
     makeRole({
       id: 'moderator',
       groupId: 'data_metadata_security',
-      label: 'Moderator',
+      label: 'Điều phối kiểm duyệt',
       baseTier: 'admin',
       description: 'Điều tiết cộng đồng, xử lý báo lỗi/vi phạm & gỡ chặn rate-limit.'
     }),
@@ -413,26 +413,26 @@
     makeRole({
       id: 'sys_ai_vision',
       groupId: 'sys_ai_processing',
-      label: 'AI nhận diện',
+      label: 'Nhận diện ảnh tự động',
       baseTier: 'admin',
       serviceScope: 'ai:vision.infer',
-      description: 'Suy luận YOLOv12/Jetson đề xuất top-N loài & độ tin cậy, không tự duyệt.'
+      description: 'Đề xuất loài có khả năng khớp và độ tin cậy, không tự duyệt.'
     }),
     makeRole({
       id: 'sys_ai_precheck',
       groupId: 'sys_ai_processing',
-      label: 'AI kiểm duyệt sơ bộ',
+      label: 'Kiểm duyệt sơ bộ tự động',
       baseTier: 'admin',
       serviceScope: 'ai:review.precheck',
-      description: 'Phát hiện ảnh mờ/trùng, thiếu nguồn hoặc tọa độ bất thường trước khi vào hàng đợi 4 mắt.'
+      description: 'Phát hiện ảnh mờ/trùng, thiếu nguồn hoặc tọa độ bất thường trước khi vào hàng đợi kiểm duyệt bốn mắt.'
     }),
     makeRole({
       id: 'sys_ai_rag',
       groupId: 'sys_ai_processing',
-      label: 'RAG hỏi đáp',
+      label: 'Hỏi đáp có trích dẫn',
       baseTier: 'admin',
       serviceScope: 'ai:rag.answer',
-      description: 'Truy xuất tri thức đã duyệt và trả lời tiếng Việt bắt buộc kèm trích dẫn nguồn (BR-28).'
+      description: 'Truy xuất tri thức đã duyệt và trả lời tiếng Việt kèm trích dẫn nguồn.'
     }),
     makeRole({
       id: 'sys_ai_mining',
@@ -445,7 +445,7 @@
     makeRole({
       id: 'sys_ai_router',
       groupId: 'sys_ai_processing',
-      label: 'Router AI',
+      label: 'Điều phối tài nguyên thông minh',
       baseTier: 'admin',
       serviceScope: 'ai:quota.route',
       description: 'Định tuyến thông minh Edge/Cloud, kiểm soát trần ngân sách & bộ nhớ đệm.'
@@ -455,7 +455,7 @@
     makeRole({
       id: 'sys_queue_worker',
       groupId: 'sys_ops_automation',
-      label: 'Worker hàng đợi',
+      label: 'Xử lý hàng đợi',
       baseTier: 'admin',
       serviceScope: 'ops:queue.worker',
       description: 'Xử lý tác vụ nền bất đồng bộ (nén ảnh, đóng gói ZIP dataset, tạo thumbnail).'
@@ -474,7 +474,7 @@
       label: 'Thông báo tự động',
       baseTier: 'admin',
       serviceScope: 'ops:notify.dispatch',
-      description: 'Phát cảnh báo dịch hại mùa vụ, kết quả duyệt 4 mắt & webhook Zalo/Telegram.'
+      description: 'Phát cảnh báo dịch hại mùa vụ, kết quả kiểm duyệt và thông báo tới kênh đã đăng ký.'
     }),
     makeRole({
       id: 'sys_auto_backup',
@@ -492,7 +492,7 @@
       label: 'Giám sát hệ thống',
       baseTier: 'admin',
       serviceScope: 'sec:infra.monitor',
-      description: 'Thu thập chỉ số SLA, độ trễ DB/Sidecar, FPS và nhiệt độ trạm Jetson Edge.'
+      description: 'Theo dõi độ ổn định, thời gian phản hồi và tình trạng thiết bị thực địa.'
     }),
     makeRole({
       id: 'sys_anomaly_detector',
@@ -508,7 +508,7 @@
       label: 'Kiểm tra toàn vẹn dữ liệu',
       baseTier: 'admin',
       serviceScope: 'sec:data.integrity',
-      description: 'Đối soát mã băm SHA-256 ảnh mẫu, chữ ký chuỗi Audit Log và ràng buộc khóa ngoại.'
+      description: 'Kiểm tra toàn vẹn ảnh mẫu, nhật ký thay đổi và liên kết dữ liệu.'
     })
   ];
 

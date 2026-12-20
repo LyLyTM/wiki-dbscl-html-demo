@@ -166,7 +166,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
         <div class="ux-hero-cta">
           <a href="pages/explore.html" class="ds-btn">Khám phá danh mục loài</a>
-          <a href="pages/ask.html" class="ds-btn ds-btn-secondary">Hỏi đáp Ask Studio AI</a>
+          <a href="pages/ask.html" class="ds-btn ds-btn-secondary">Hỏi đáp có trích dẫn</a>
           <a href="pages/ask.html#vision" class="ds-btn ds-btn-ghost">Nhận diện qua ảnh</a>
         </div>
       </div>
@@ -311,12 +311,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
         <div id="persona-cards" class="ux-persona-grid" role="tabpanel" aria-live="polite">
           <a class="ux-persona-card" href="pages/ask.html">
-            <div><small>Trợ lý đa phương thức</small><h3>Ask Studio AI có trích dẫn</h3><p>Hỏi đáp tiếng Việt, chụp ảnh hoặc gửi video để nhận diện sâu hại kèm nguồn kiểm duyệt.</p></div>
-            <span class="ux-card-go">Mở Ask Studio →</span>
+            <div><small>Hỏi đáp và nhận diện</small><h3>Hỏi đáp có trích dẫn</h3><p>Hỏi đáp tiếng Việt, chụp ảnh hoặc gửi video để nhận diện sâu hại kèm nguồn kiểm duyệt.</p></div>
+            <span class="ux-card-go">Mở hỏi đáp</span>
           </a>
           <a class="ux-persona-card" href="pages/ipm-advisor.html">
-            <div><small>Bảo vệ đồng lúa</small><h3>Cố vấn phòng trừ tổng hợp IPM</h3><p>Tra cứu phác đồ xử lý rầy nâu, đạo ôn và thiên địch có ích theo mùa vụ ĐBSCL.</p></div>
-            <span class="ux-card-go">Mở cố vấn IPM →</span>
+            <div><small>Bảo vệ đồng lúa</small><h3>Cố vấn phòng trừ tổng hợp</h3><p>Tra cứu phác đồ xử lý rầy nâu, đạo ôn và thiên địch có ích theo mùa vụ ĐBSCL.</p></div>
+            <span class="ux-card-go">Mở cố vấn</span>
           </a>
           <a class="ux-persona-card" href="pages/contribute.html">
             <div><small>Khoa học công dân</small><h3>Gửi quan sát thực địa</h3><p>Đóng góp ảnh mẫu và vị trí; hệ thống tự làm mờ tọa độ loài quý hiếm theo lưới 5×5 km.</p></div>
@@ -362,9 +362,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span id="live-role-label" class="ds-badge ds-badge--mono">Khách (BR-02)</span>
           </div>
           <div class="flex flex-wrap items-center gap-xs">
-            <a href="pages/observations.html" class="ds-btn ds-btn-secondary ds-btn-sm">Quan sát SD-2</a>
-            <a href="pages/review.html" data-rbac-page="P39" class="ds-btn ds-btn-sm">Hàng đợi 4 mắt (BR-06)</a>
-            <a href="pages/collections.html#tab-watchlist" class="ds-btn ds-btn-ghost ds-btn-sm">Watchlist</a>
+            <a href="pages/observations.html" class="ds-btn ds-btn-secondary ds-btn-sm">Quan sát thực địa</a>
+            <a href="pages/review.html" data-rbac-page="P39" class="ds-btn ds-btn-sm">Hàng đợi kiểm duyệt bốn mắt</a>
+            <a href="pages/collections.html#tab-watchlist" class="ds-btn ds-btn-ghost ds-btn-sm">Danh sách theo dõi</a>
           </div>
         </div>
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-md" aria-live="polite">
@@ -435,7 +435,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </div>
               <div class="p-sm rounded-xl bg-surface border border-outline">
                 <span class="block font-mono text-title-lg text-primary-strong tabular-nums" id="hp-obs">1.380</span>
-                <span class="block font-body text-label-sm text-on-surface-muted">Quan sát SD-2</span>
+                <span class="block font-body text-label-sm text-on-surface-muted">Quan sát thực địa</span>
               </div>
             </div>
             <div class="pt-sm">
@@ -445,8 +445,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
           <div class="pt-sm border-t border-outline flex flex-wrap gap-sm">
             <a id="hp-map" href="pages/map.html" class="ds-btn ds-btn-secondary ds-btn-sm">Xem bản đồ</a>
-            <a href="pages/protected-areas.html" class="ds-btn ds-btn-secondary ds-btn-sm">7 VQG &amp; Khu Bảo tồn</a>
-            <a href="pages/salinity-climate.html" class="ds-btn ds-btn-ghost ds-btn-sm">Bản đồ nhiệt Mặn &amp; pH</a>
+            <a href="pages/protected-areas.html" class="ds-btn ds-btn-secondary ds-btn-sm">Khu bảo tồn</a>
+            <a href="pages/salinity-climate.html" class="ds-btn ds-btn-ghost ds-btn-sm">Bản đồ mặn và độ chua</a>
           </div>
         </div>
       </div>
@@ -952,24 +952,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         if (!wrap) return;
         var data = {
           public: [
-            { tag: 'Trợ lý đa phương thức', title: 'Ask Studio AI có trích dẫn', desc: 'Hỏi đáp tiếng Việt, chụp ảnh hoặc gửi video để nhận diện sâu hại kèm nguồn kiểm duyệt.', href: 'pages/ask.html', cta: 'Mở Ask Studio →' },
-            { tag: 'Bảo vệ đồng lúa', title: 'Cố vấn phòng trừ tổng hợp IPM', desc: 'Tra cứu phác đồ xử lý rầy nâu, đạo ôn và thiên địch có ích theo mùa vụ ĐBSCL.', href: 'pages/ipm-advisor.html', cta: 'Mở cố vấn IPM →' },
+            { tag: 'Hỏi đáp và nhận diện', title: 'Hỏi đáp có trích dẫn', desc: 'Hỏi đáp tiếng Việt, chụp ảnh hoặc gửi video để nhận diện sâu hại kèm nguồn kiểm duyệt.', href: 'pages/ask.html', cta: 'Mở hỏi đáp' },
+            { tag: 'Bảo vệ đồng lúa', title: 'Cố vấn phòng trừ tổng hợp', desc: 'Tra cứu phác đồ xử lý rầy nâu, đạo ôn và thiên địch có ích theo mùa vụ ĐBSCL.', href: 'pages/ipm-advisor.html', cta: 'Mở cố vấn' },
             { tag: 'Khoa học công dân', title: 'Gửi quan sát thực địa', desc: 'Đóng góp ảnh mẫu và vị trí; hệ thống tự làm mờ tọa độ loài quý hiếm theo lưới 5×5 km.', href: 'pages/contribute.html', cta: 'Gửi quan sát →' }
           ],
           student: [
             { tag: 'Thực hành STEM', title: 'Lộ trình học & Thẻ ghi nhớ', desc: 'Ôn tập nhận diện loài theo mùa nước và luyện thẻ 2 mặt lưu tiến độ trên máy.', href: 'pages/learn.html#tab-paths', cta: 'Mở lộ trình học →' },
-            { tag: 'Tương tác', title: 'Mini-game & Quiz 1000 câu', desc: 'Thử sức phân biệt côn trùng gây hại và thiên địch cùng bảng xếp hạng cộng đồng.', href: 'pages/learn.html#tab-quiz-1000', cta: 'Luyện Quiz ngay →' },
+            { tag: 'Tương tác', title: 'Trò chơi nhận diện loài', desc: 'Thử sức phân biệt côn trùng gây hại và thiên địch cùng bảng xếp hạng cộng đồng.', href: 'pages/learn.html#tab-quiz-1000', cta: 'Chơi ngay' },
             { tag: 'Thực địa', title: 'Lên kế hoạch chuyến khảo sát', desc: 'Chọn sinh cảnh miền Tây và đánh dấu danh sách chuẩn bị trước khi khởi hành.', href: 'pages/field-trips.html', cta: 'Mở kế hoạch →' }
           ],
           expert: [
-            { tag: 'Kiểm duyệt 4 mắt', title: 'Hàng đợi thẩm định độc lập', desc: 'Duyệt quan sát thực địa chống tự duyệt, ghi AuditLog bất biến và xử lý khiếu nại COI.', href: 'pages/review.html', cta: 'Mở hàng đợi →' },
-            { tag: 'Phân loại học', title: 'Cây phân loại & Đối chiếu Backbone', desc: 'Quản trị 7 bậc Giới–Loài, tên đồng nghĩa và đồng bộ danh pháp GBIF / COL / WFO.', href: 'pages/taxonomy.html', cta: 'Mở phân loại →' },
-            { tag: 'Tiêu bản số', title: 'Phòng tiêu bản Herbarium & Khóa định loại', desc: 'Tra cứu mẫu ép khô, đo kích thước tiêu bản và khóa lưỡng phân tương tác.', href: 'pages/herbarium.html', cta: 'Mở Herbarium →' }
+            { tag: 'Kiểm duyệt bốn mắt', title: 'Hàng đợi thẩm định độc lập', desc: 'Duyệt quan sát độc lập, chống tự duyệt và xử lý xung đột lợi ích.', href: 'pages/review.html', cta: 'Mở hàng đợi →' },
+            { tag: 'Phân loại học', title: 'Cây phân loại và tên đồng nghĩa', desc: 'Quản trị các bậc phân loại, tên đồng nghĩa và đối chiếu danh pháp quốc tế.', href: 'pages/taxonomy.html', cta: 'Mở phân loại →' },
+            { tag: 'Tiêu bản số', title: 'Tiêu bản và khóa định loại', desc: 'Tra cứu mẫu ép khô, đo kích thước tiêu bản và khóa lưỡng phân tương tác.', href: 'pages/herbarium.html', cta: 'Mở tiêu bản' }
           ],
           institute: [
-            { tag: 'Phân quyền RBAC/ABAC', title: 'Ma trận 41 vai trò (USER / SYSTEM)', desc: 'Cấu hình quyền 114 Siêu Trang (5 Plane / 10 Nhóm) và 17 chức năng chi tiết theo phạm vi vùng và nhóm loài.', href: 'pages/rbac-matrix.html', cta: 'Mở ma trận RBAC →' },
-            { tag: 'Dữ liệu mở', title: 'Bộ dữ liệu Darwin Core & ETL 5×5 km', desc: 'Tạo gói dataset đã kiểm duyệt, kiểm kê chất lượng và nguồn gốc giấy phép CC.', href: 'pages/data.html#tab-download', cta: 'Tải dataset →' },
-            { tag: 'AI & Hạ tầng', title: 'Benchmark YOLOv12 & AI Quota', desc: 'Theo dõi EXP-002/003 trên Jetson Orin Nano, ngân sách API và nhật ký Audit Log.', href: 'pages/ai-benchmark.html', cta: 'Xem benchmark →' }
+            { tag: 'Phân quyền theo phạm vi', title: '41 vai trò con người và hệ thống tự động', desc: 'Cấu hình quyền cho 115 trang theo vai trò, vùng, nhóm loài và mức nhạy cảm tọa độ.', href: 'pages/rbac-matrix.html', cta: 'Mở phân quyền' },
+            { tag: 'Dữ liệu mở', title: 'Bộ dữ liệu mở đã che tọa độ', desc: 'Tạo gói dữ liệu đã kiểm duyệt, kiểm tra chất lượng và giấy phép.', href: 'pages/data.html#tab-download', cta: 'Mở bộ dữ liệu' },
+            { tag: 'Nhận diện và hạ tầng', title: 'Chất lượng nhận diện và hạn mức', desc: 'Theo dõi độ tin cậy nhận diện trên thiết bị thực địa và hạn mức vận hành.', href: 'pages/ai-benchmark.html', cta: 'Xem chất lượng nhận diện' }
           ]
         };
         var tabs = document.querySelectorAll('.ux-persona-tab[data-persona-tab]');
@@ -1018,6 +1018,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         var moreWrap = document.getElementById('hy-more-wrap');
         var mapFab = document.getElementById('hy-map-fab');
         var mapFabLabel = document.getElementById('hy-map-fab-label');
+        if (mapFab) {
+          var syncMapFab = function () {
+            mapFab.classList.toggle('hy-map-fab-visible', window.scrollY > 520);
+          };
+          window.addEventListener('scroll', syncMapFab, { passive: true });
+          syncMapFab();
+        }
         var mapPanel = document.getElementById('hy-map-panel');
         var mapStage = document.getElementById('hy-map-stage');
         var mapProvName = document.getElementById('hy-map-prov-name');

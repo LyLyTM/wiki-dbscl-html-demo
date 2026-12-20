@@ -2285,8 +2285,9 @@
       return { ok: true, deleted: true, id: sid };
     }
 
-    if (!isReviewerUser(user)) {
-      return { ok: false, code: 'RBAC_DENIED', error: 'Chỉ Chuyên gia, Quản trị viên hoặc Viện trưởng mới được lưu trữ/ẩn hồ sơ loài.' };
+    var isOwnerProposal = ent && ent.submittedBy === user.userId && ['Nhap', 'ChoDuyet1', 'ChoDuyetLai', 'TuChoi'].indexOf(ent.status) !== -1;
+    if (!isReviewerUser(user) && !isOwnerProposal) {
+      return { ok: false, code: 'RBAC_DENIED', error: 'Chỉ tác giả bản đề xuất, chuyên gia, quản trị viên hoặc viện trưởng mới được lưu trữ hồ sơ loài.' };
     }
 
     if (ent) {
@@ -2338,6 +2339,8 @@
         existingSyn.source = String(data.source || existingSyn.source || 'GBIF Backbone');
         existingSyn.matchStatus = String(data.matchStatus || existingSyn.matchStatus || 'Khớp');
         existingSyn.externalKey = String(data.externalKey || existingSyn.externalKey || '');
+        existingSyn.status = String(data.status || existingSyn.status || 'ChoDuyet1');
+        existingSyn.updatedAt = nowIso();
         saveState(state, true);
         addAudit({ action: 'UPDATE_TAXON_SYNONYM', target: spId + ' ← ' + synName });
         emitStoreChange('upsertTaxonChange', { synonym: existingSyn });
@@ -2353,7 +2356,10 @@
         matchStatus: String(data.matchStatus || 'Khớp'),
         externalKey: String(data.externalKey || ''),
         createdBy: user.userId,
-        createdAt: nowIso().slice(0, 10)
+        submittedBy: user.userId,
+        status: isReviewerUser(user) ? 'DaDuyet' : 'ChoDuyet1',
+        createdAt: nowIso().slice(0, 10),
+        updatedAt: nowIso()
       };
       state.taxonSynonyms.unshift(synRec);
       saveState(state, true);
@@ -2658,8 +2664,9 @@
       return { ok: true, deleted: true, id: obs.id };
     }
 
-    if (!isAdminOrDirectorUser(user)) {
-      return { ok: false, code: 'RBAC_DENIED', error: 'Chỉ tác giả bản Nháp hoặc Quản trị viên/Viện trưởng mới được xóa/lưu trữ bản ghi này.' };
+    var isOwnerProposal = obs.submittedBy === user.userId && ['Nhap', 'ChoDuyet1', 'ChoDuyetLai', 'TuChoi'].indexOf(obs.status) !== -1;
+    if (!isAdminOrDirectorUser(user) && !isOwnerProposal) {
+      return { ok: false, code: 'RBAC_DENIED', error: 'Chỉ tác giả bản đề xuất hoặc quản trị viên/viện trưởng mới được lưu trữ bản ghi này.' };
     }
 
     // BR-10: Xóa mềm dữ liệu đã gửi/đã duyệt
@@ -3387,7 +3394,7 @@
     var user = getCurrentUser();
     var target = state.mediaAssets.find(function (m) { return m.id === id || m.mediaCode === id; });
     if (!target) return { ok: false, code: 'NOT_FOUND', error: 'Không tìm thấy Media.' };
-    if (!isReviewerUser(user) && !(target.submittedBy === user.userId && target.status === 'Nhap')) {
+    if (!isReviewerUser(user) && !(target.submittedBy === user.userId && ['Nhap', 'ChoDuyet1', 'ChoDuyetLai', 'TuChoi'].indexOf(target.status) !== -1)) {
       return { ok: false, code: 'RBAC_DENIED', error: 'Không đủ quyền xóa/ẩn Media.' };
     }
     target.status = 'Archived';
@@ -3974,7 +3981,7 @@
         id: 'KEY-' + Date.now().toString().slice(-4),
         deviceName: (idOrNew && idOrNew.deviceName) || 'Jetson Orin Nano · Trạm mới',
         prefix: fullKey.slice(0, 12) + '••••' + fullKey.slice(-4),
-        scope: 'metadata:read',
+        scope: String((idOrNew && idOrNew.scope) || 'metadata:read').slice(0, 120),
         rateLimit: Number(idOrNew && idOrNew.rateLimit) || 60,
         status: 'active',
         expiresAt: (idOrNew && idOrNew.expiresAt) || '2027-12-31',
@@ -4018,6 +4025,8 @@
     if (p.deviceName !== undefined) target.deviceName = String(p.deviceName).trim().slice(0, 120);
     if (p.rateLimit !== undefined) target.rateLimit = Math.max(10, Math.min(600, Number(p.rateLimit) || 60));
     if (p.expiresAt !== undefined) target.expiresAt = String(p.expiresAt).trim();
+    if (p.scope !== undefined) target.scope = String(p.scope).trim().slice(0, 120) || 'metadata:read';
+    if (p.status !== undefined && ['active', 'revoked'].indexOf(String(p.status)) !== -1) target.status = String(p.status);
     saveState(state, true);
     addAudit({ action: 'UPDATE_JETSON_KEY', target: target.id + ' (' + target.rateLimit + ' req/phút)' });
     emitStoreChange('updateApiKey', { item: target });
@@ -4134,6 +4143,449 @@
     return state.achievements.publicProfile;
   }
 
+  // =========================================================================
+  // 10B. Lớp thực thể dùng chung + hợp đồng API mô phỏng (demo tĩnh)
+  // Một mô hình cho loài/thực vật/bệnh hại; phân loại, quan sát, tư liệu,
+  // bộ dữ liệu, tài khoản và khóa API dùng cùng danh sách/chi tiết/lưu trữ.
+  // Mọi ghi đều kiểm tra lại RBAC + ABAC tại store, không chỉ ẩn nút ở UI.
+  // =========================================================================
+  var ENTITY_DEFS = {
+    species: { label: 'Loài và côn trùng', singular: 'hồ sơ loài', collection: 'speciesCatalog', titleFields: ['name', 'latin'], searchFields: ['name', 'latin', 'tag', 'family', 'order', 'provinces'], publicStatuses: ['DaDuyet'] },
+    plants: { label: 'Thực vật', singular: 'hồ sơ thực vật', collection: 'speciesCatalog', titleFields: ['name', 'latin'], searchFields: ['name', 'latin', 'tag', 'family', 'order', 'provinces'], publicStatuses: ['DaDuyet'] },
+    taxa: { label: 'Bậc phân loại và tên đồng nghĩa', singular: 'tên đồng nghĩa', collection: 'taxonSynonyms', titleFields: ['synonymName', 'acceptedName'], searchFields: ['synonymName', 'acceptedName', 'speciesName', 'source'], publicStatuses: ['DaDuyet', 'Khớp', 'active'] },
+    observations: { label: 'Ghi nhận quan sát', singular: 'ghi nhận quan sát', collection: 'observations', titleFields: ['speciesName', 'province'], searchFields: ['speciesName', 'latin', 'province', 'district', 'observer', 'habitat'], publicStatuses: ['DaDuyet'] },
+    media: { label: 'Ảnh và tư liệu', singular: 'tư liệu', collection: 'mediaAssets', titleFields: ['title', 'speciesName'], searchFields: ['title', 'speciesName', 'latin', 'license'], publicStatuses: ['DaDuyet'] },
+    datasets: { label: 'Bộ dữ liệu', singular: 'bộ dữ liệu', collection: 'datasetReleases', titleFields: ['version', 'summary'], searchFields: ['version', 'summary', 'doi', 'license'], publicStatuses: ['latest', 'published', 'DaDuyet'] },
+    accounts: { label: 'Tài khoản', singular: 'tài khoản', collection: 'accounts', titleFields: ['fullName', 'email'], searchFields: ['fullName', 'email', 'station', 'regionScope', 'taxonScope'], publicStatuses: [] },
+    'api-keys': { label: 'Khóa và ứng dụng API', singular: 'khóa API', collection: 'apiKeys', titleFields: ['deviceName', 'prefix'], searchFields: ['deviceName', 'scope', 'status'], publicStatuses: [] }
+  };
+  var ENTITY_WORKFLOW = {
+    Nhap: ['ChoDuyet1', 'Archived'],
+    ChoDuyet1: ['ChoDuyet2', 'ChoDuyetLai', 'TuChoi', 'Archived'],
+    ChoDuyet2: ['DaDuyet', 'ChoDuyetLai', 'TuChoi', 'Archived'],
+    ChoDuyetLai: ['ChoDuyet1', 'Archived'],
+    TuChoi: ['Nhap', 'ChoDuyet1', 'Archived'],
+    DaDuyet: ['ChoDuyetLai', 'Archived'],
+    Archived: ['Nhap', 'DaDuyet'],
+    active: ['locked', 'deleted'],
+    locked: ['active', 'deleted'],
+    deleted: ['active'],
+    latest: ['archived'],
+    archived: ['latest'],
+    revoked: ['active']
+  };
+  var apiRateBuckets = {};
+
+  function entityDef(entity) {
+    return ENTITY_DEFS[String(entity || '').trim()] || null;
+  }
+  function entityTitle(entity, rec) {
+    var def = entityDef(entity);
+    if (!def || !rec) return 'Bản ghi';
+    for (var i = 0; i < def.titleFields.length; i++) {
+      if (rec[def.titleFields[i]]) return String(rec[def.titleFields[i]]);
+    }
+    return def.singular;
+  }
+  function entityRecords(entity) {
+    var user = getCurrentUser();
+    if (entity === 'species' || entity === 'plants') {
+      var allSpecies = getVisibleSpecies(user.roleId, { includeArchived: true });
+      return allSpecies.filter(function (sp) {
+        return entity === 'plants' ? sp.group === 'plant' : sp.group !== 'plant';
+      });
+    }
+    if (entity === 'observations') {
+      return getVisibleObservations(user.roleId, { includeArchived: true }).map(function (obs) {
+        var masked = maskCoordinates(obs, user.roleId);
+        return Object.assign({}, obs, masked, { id: obs.id, code: obs.code, status: obs.status });
+      });
+    }
+    var def = entityDef(entity);
+    if (!def) return [];
+    return clone(state[def.collection] || []);
+  }
+  function findEntityRecord(entity, id) {
+    var key = String(id || '').trim();
+    var list = entityRecords(entity);
+    for (var i = 0; i < list.length; i++) {
+      var rec = list[i];
+      if (rec.id === key || rec.userId === key || rec.code === key || rec.mediaCode === key || rec.personaId === key) return rec;
+    }
+    return null;
+  }
+  function scopeAllows(scopeText, values) {
+    var scope = foldText(scopeText || '');
+    if (!scope || scope.indexOf('toan') !== -1 || scope.indexOf('tat ca') !== -1 || scope.indexOf('13 tinh') !== -1 || scope.indexOf('theo phan nhom') !== -1 || scope.indexOf('chuyen mon') !== -1) return true;
+    var hay = foldText((values || []).join(' '));
+    if (!hay) return true;
+    var parts = scope.split(/[·,;/&]/).map(function (part) { return part.trim(); }).filter(Boolean);
+    if (parts.some(function (part) { return part.length > 2 && hay.indexOf(part) !== -1; })) return true;
+    var stop = { va: 1, cua: 1, cac: 1, trong: 1, theo: 1, ban: 1, dia: 1, chi: 1, da: 1, duyet: 1 };
+    return scope.split(/\s+/).some(function (word) {
+      return word.length > 2 && !stop[word] && hay.indexOf(word) !== -1;
+    });
+  }
+  function entityScopeValues(entity, rec, payload) {
+    var src = Object.assign({}, rec || {}, payload || {});
+    return {
+      region: [src.province, src.regionScope, src.provinces, src.station, src.district].flat().filter(Boolean),
+      taxon: [src.speciesName, src.name, src.latin, src.tag, src.group, src.taxonScope, src.acceptedName, src.synonymName].filter(Boolean)
+    };
+  }
+  function authorizeEntity(action, entity, rec, payload) {
+    var def = entityDef(entity);
+    if (!def) return { ok: false, code: 'UNKNOWN_ENTITY', error: 'Loại dữ liệu không hợp lệ.' };
+    var user = getCurrentUser();
+    var role = user.roleId || getCurrentRole();
+    var status = rec ? String(rec.status || rec.matchStatus || '') : '';
+    var isPublic = def.publicStatuses.indexOf(status) !== -1;
+    var isOwner = !!(rec && (rec.submittedBy === user.userId || rec.ownerId === user.userId || rec.userId === user.userId));
+    var isAdmin = isAdminOrDirectorUser(user);
+    var isReviewer = isReviewerUser(user);
+    var values = entityScopeValues(entity, rec, payload);
+    var inScope = scopeAllows(user.regionScope, values.region) && scopeAllows(user.taxonScope, values.taxon);
+
+    if (action === 'read') {
+      if (entity === 'accounts' || entity === 'api-keys') {
+        return (isAdmin || isOwner) ? { ok: true } : { ok: false, code: 'FORBIDDEN', error: 'Trang này dành cho quản trị viên.' };
+      }
+      if (isPublic || isOwner || isAdmin) return { ok: true };
+      if (isReviewer && inScope) return { ok: true };
+      return { ok: false, code: 'FORBIDDEN', error: 'Bạn chưa có quyền xem bản ghi này.' };
+    }
+    if (user.status === 'locked' || user.status === 'deleted') {
+      return { ok: false, code: 'ACCOUNT_LOCKED', error: 'Tài khoản đang bị khóa hoặc đã thu hồi.' };
+    }
+    if (action === 'review') {
+      if (user.actorType === 'SYSTEM') return { ok: false, code: 'SYSTEM_CANNOT_REVIEW', error: 'Hệ thống tự động chỉ được đề xuất, không tự duyệt khoa học.' };
+      if (!isReviewer) return { ok: false, code: 'FORBIDDEN', error: 'Chỉ chuyên gia, quản trị viên hoặc viện trưởng mới được kiểm duyệt.' };
+      if (rec && rec.submittedBy === user.userId) return { ok: false, code: 'SELF_REVIEW', error: 'Không được tự duyệt bản ghi do chính bạn gửi.' };
+      if (!isAdmin && !inScope) return { ok: false, code: 'OUT_OF_SCOPE', error: 'Bản ghi nằm ngoài vùng hoặc nhóm loài được giao.' };
+      return { ok: true };
+    }
+    if (entity === 'accounts' || entity === 'api-keys' || entity === 'datasets') {
+      return isAdmin ? { ok: true } : { ok: false, code: 'FORBIDDEN', error: 'Việc này dành cho quản trị viên.' };
+    }
+    if (action === 'create') {
+      if (role === 'guest') return { ok: false, code: 'FORBIDDEN', error: 'Hãy đăng nhập để đóng góp.' };
+      return { ok: true };
+    }
+    if (action === 'update' || action === 'archive' || action === 'restore') {
+      if (isAdmin) return { ok: true };
+      if (isOwner && ['Nhap', 'ChoDuyet1', 'ChoDuyetLai', 'TuChoi', 'Archived'].indexOf(status) !== -1) return { ok: true };
+      if (isReviewer && inScope && action !== 'restore') return { ok: true };
+      return { ok: false, code: 'FORBIDDEN', error: 'Bạn chỉ sửa được bản nháp hoặc bản chờ bổ sung của mình trong phạm vi được giao.' };
+    }
+    return { ok: false, code: 'FORBIDDEN', error: 'Hành động không được phép.' };
+  }
+  function publicEntityRecord(entity, rec) {
+    var out = clone(rec || {});
+    delete out.hash;
+    delete out.prevHash;
+    if (entity === 'api-keys') {
+      delete out.plaintextOnce;
+      delete out.secret;
+    }
+    if (entity === 'accounts') {
+      delete out.securityStamp;
+      delete out.recoveryCodes;
+    }
+    return out;
+  }
+  function listEntities(entity, opts) {
+    var def = entityDef(entity);
+    if (!def) return { ok: false, code: 'UNKNOWN_ENTITY', error: 'Loại dữ liệu không hợp lệ.' };
+    var o = opts || {};
+    var q = foldText(o.q || '');
+    var status = String(o.status || 'all');
+    var sort = String(o.sort || 'updatedAt');
+    var dir = o.direction === 'asc' ? 1 : -1;
+    var limit = Math.max(1, Math.min(100, Number(o.limit) || 10));
+    var cursor = Math.max(0, Number(o.cursor) || 0);
+    var rows = entityRecords(entity).filter(function (rec) {
+      if (!authorizeEntity('read', entity, rec).ok) return false;
+      if (!o.includeArchived && (isArchivedStatus(rec.status) || rec.status === 'deleted' || rec.status === 'archived')) return false;
+      if (status !== 'all' && String(rec.status || rec.matchStatus || '') !== status) return false;
+      if (q) {
+        var hay = foldText(def.searchFields.map(function (field) {
+          var value = rec[field];
+          return Array.isArray(value) ? value.join(' ') : (value || '');
+        }).join(' '));
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+    rows.sort(function (a, b) {
+      var av = a[sort] || a.updatedAt || a.createdAt || entityTitle(entity, a);
+      var bv = b[sort] || b.updatedAt || b.createdAt || entityTitle(entity, b);
+      return String(av).localeCompare(String(bv), 'vi', { numeric: true }) * dir;
+    });
+    var total = rows.length;
+    var page = rows.slice(cursor, cursor + limit).map(function (rec) { return publicEntityRecord(entity, rec); });
+    return {
+      ok: true,
+      entity: entity,
+      label: def.label,
+      data: page,
+      pagination: {
+        cursor: cursor,
+        limit: limit,
+        total: total,
+        nextCursor: cursor + limit < total ? String(cursor + limit) : null,
+        hasMore: cursor + limit < total
+      }
+    };
+  }
+  function getEntity(entity, id) {
+    var rec = findEntityRecord(entity, id);
+    if (!rec) return { ok: false, code: 'NOT_FOUND', error: 'Không tìm thấy bản ghi.' };
+    var auth = authorizeEntity('read', entity, rec);
+    if (!auth.ok) return auth;
+    return { ok: true, entity: entity, data: publicEntityRecord(entity, rec) };
+  }
+  function entityHistory(entity, id) {
+    var rec = findEntityRecord(entity, id);
+    if (!rec) return { ok: false, code: 'NOT_FOUND', error: 'Không tìm thấy bản ghi.' };
+    var auth = authorizeEntity('read', entity, rec);
+    if (!auth.ok) return auth;
+    var title = entityTitle(entity, rec);
+    var rows = (state.auditLog || []).filter(function (log) {
+      var target = String(log.target || '');
+      return target.indexOf(String(rec.id || '')) !== -1 || target.indexOf(title) !== -1;
+    }).slice(0, 20).map(function (log) {
+      return { id: log.id, time: log.time, actor: log.actor, action: log.action, target: log.target, severity: log.severity };
+    });
+    return { ok: true, data: rows };
+  }
+  function restoreEntity(entity, id) {
+    var blocked = assertActorWritable('restoreEntity');
+    if (blocked) return blocked;
+    var rec = findEntityRecord(entity, id);
+    if (!rec) return { ok: false, code: 'NOT_FOUND', error: 'Không tìm thấy bản ghi để khôi phục.' };
+    var auth = authorizeEntity('restore', entity, rec);
+    if (!auth.ok) return auth;
+    var result;
+    if (entity === 'accounts') result = setAccountStatus(rec.userId, 'active', 'Khôi phục từ trung tâm dữ liệu');
+    else if (entity === 'api-keys') result = updateApiKey(rec.id, { status: 'active' });
+    else if (entity === 'datasets') result = updateDatasetRelease(rec.id, { status: 'latest' });
+    else if (entity === 'species' || entity === 'plants') {
+      var target = state.speciesCatalog.find(function (sp) { return sp.id === rec.id; });
+      if (!target) return { ok: false, code: 'NOT_FOUND', error: 'Hồ sơ gốc chưa có bản lưu trữ để khôi phục.' };
+      target.status = 'ChoDuyetLai';
+      target.updatedAt = nowIso();
+      (state.speciesRevisions || []).forEach(function (rev) { if (rev.targetId === target.id) rev.status = 'ChoDuyetLai'; });
+      saveState(state, true);
+      addAudit({ action: 'RESTORE_SPECIES', target: target.name + ' · Chờ kiểm duyệt lại' });
+      emitStoreChange('restoreEntity', { entity: entity, id: rec.id });
+      result = { ok: true, entity: clone(target) };
+    } else {
+      var def = entityDef(entity);
+      var row = (state[def.collection] || []).find(function (item) { return item.id === rec.id || item.code === rec.id || item.mediaCode === rec.id; });
+      if (!row) return { ok: false, code: 'NOT_FOUND', error: 'Không tìm thấy bản ghi để khôi phục.' };
+      row.status = entity === 'taxa' ? 'ChoDuyet1' : 'ChoDuyetLai';
+      row.updatedAt = nowIso();
+      saveState(state, true);
+      addAudit({ action: 'RESTORE_ENTITY', target: entityTitle(entity, row) + ' · Chờ kiểm duyệt lại' });
+      emitStoreChange('restoreEntity', { entity: entity, id: rec.id });
+      result = { ok: true, data: publicEntityRecord(entity, row) };
+    }
+    return result && result.ok ? { ok: true, entity: entity, data: publicEntityRecord(entity, result.account || result.keyItem || result.release || result.entity || result.data || rec) } : result;
+  }
+  function archiveEntity(entity, id) {
+    var rec = findEntityRecord(entity, id);
+    if (!rec) return { ok: false, code: 'NOT_FOUND', error: 'Không tìm thấy bản ghi.' };
+    var auth = authorizeEntity('archive', entity, rec);
+    if (!auth.ok) return auth;
+    if (entity === 'species' || entity === 'plants') return deleteOrArchiveSpeciesEntity(rec.id, false);
+    if (entity === 'observations') return deleteObservation(rec.id, {});
+    if (entity === 'media') return deleteMediaAsset(rec.id);
+    if (entity === 'datasets') return updateDatasetRelease(rec.id, { status: 'archived' });
+    if (entity === 'accounts') return setAccountStatus(rec.userId, 'deleted', 'Xóa mềm từ trung tâm dữ liệu');
+    if (entity === 'api-keys') return rotateApiKey(rec.id, 'revoke');
+    if (entity === 'taxa') {
+      var row = state.taxonSynonyms.find(function (item) { return item.id === rec.id; });
+      if (!row) return { ok: false, code: 'NOT_FOUND', error: 'Không tìm thấy tên đồng nghĩa.' };
+      row.status = 'Archived';
+      row.updatedAt = nowIso();
+      saveState(state, true);
+      addAudit({ action: 'ARCHIVE_TAXON_SYNONYM', target: row.synonymName });
+      emitStoreChange('archiveEntity', { entity: entity, id: rec.id });
+      return { ok: true, archived: true, id: rec.id };
+    }
+    return { ok: false, code: 'UNSUPPORTED', error: 'Loại dữ liệu này chưa hỗ trợ lưu trữ.' };
+  }
+  function transitionEntity(entity, id, nextStatus, opts) {
+    var blocked = assertActorWritable('transitionEntity');
+    if (blocked) return blocked;
+    var rec = findEntityRecord(entity, id);
+    if (!rec) return { ok: false, code: 'NOT_FOUND', error: 'Không tìm thấy bản ghi.' };
+    var current = String(rec.status || rec.matchStatus || 'Nhap');
+    var allowed = ENTITY_WORKFLOW[current] || [];
+    if (allowed.indexOf(nextStatus) === -1) {
+      return { ok: false, code: 'INVALID_TRANSITION', error: 'Không thể chuyển từ trạng thái hiện tại sang trạng thái đã chọn.' };
+    }
+    var isReviewTransition = ['ChoDuyet2', 'DaDuyet', 'TuChoi'].indexOf(nextStatus) !== -1;
+    var auth = authorizeEntity(isReviewTransition ? 'review' : 'update', entity, rec);
+    if (!auth.ok) return auth;
+    var o = opts || {};
+    if ((entity === 'species' || entity === 'plants' || entity === 'observations' || entity === 'media' || entity === 'taxa') &&
+        ((nextStatus === 'ChoDuyet1' && ['Nhap', 'ChoDuyetLai', 'TuChoi'].indexOf(current) !== -1) || nextStatus === 'ChoDuyetLai')) {
+      var workflowDef = entityDef(entity);
+      var workflowRow = (state[workflowDef.collection] || []).find(function (item) { return item.id === rec.id; });
+      if (!workflowRow) return { ok: false, code: 'NOT_FOUND', error: 'Không tìm thấy bản ghi.' };
+      workflowRow.status = nextStatus;
+      if (o.assigneeId) workflowRow.assigneeId = String(o.assigneeId);
+      if (o.dueAt) workflowRow.dueAt = String(o.dueAt);
+      if (o.note) workflowRow.reviewNote = String(o.note).slice(0, 500);
+      workflowRow.updatedAt = nowIso();
+      if (entity === 'species' || entity === 'plants') {
+        (state.speciesRevisions || []).forEach(function (rev) { if (rev.targetId === workflowRow.id) rev.status = nextStatus; });
+      }
+      saveState(state, true);
+      addAudit({ action: 'TRANSITION_ENTITY', target: entityTitle(entity, workflowRow) + ' · ' + getStatusLabel(nextStatus) });
+      emitStoreChange('transitionEntity', { entity: entity, id: rec.id, status: nextStatus });
+      return { ok: true, data: publicEntityRecord(entity, workflowRow) };
+    }
+    if (entity === 'species' || entity === 'plants') {
+      if (nextStatus === 'Archived') return archiveEntity(entity, id);
+      if (current === 'Archived') return restoreEntity(entity, id);
+      return reviewSpeciesEntity(rec.id, { approve: nextStatus !== 'TuChoi', note: o.note || '' });
+    }
+    if (entity === 'observations') {
+      if (nextStatus === 'Archived') return archiveEntity(entity, id);
+      if (current === 'Archived') return restoreEntity(entity, id);
+      if (nextStatus === 'ChoDuyet1') return updateObservation(rec.id, { submitForReview: true });
+      return reviewObservation(rec.id, { approve: nextStatus !== 'TuChoi', note: o.note || '' });
+    }
+    if (entity === 'media') {
+      if (nextStatus === 'Archived') return archiveEntity(entity, id);
+      if (current === 'Archived') return restoreEntity(entity, id);
+      return reviewMediaAsset(rec.id, { approve: nextStatus !== 'TuChoi', note: o.note || '' });
+    }
+    if (nextStatus === 'Archived' || nextStatus === 'deleted' || nextStatus === 'archived') return archiveEntity(entity, id);
+    if (current === 'Archived' || current === 'deleted' || current === 'archived') return restoreEntity(entity, id);
+    var def = entityDef(entity);
+    var row = (state[def.collection] || []).find(function (item) { return item.id === rec.id || item.userId === rec.id; });
+    if (!row) return { ok: false, code: 'NOT_FOUND', error: 'Không tìm thấy bản ghi.' };
+    row.status = nextStatus;
+    if (o.assigneeId) row.assigneeId = String(o.assigneeId);
+    if (o.dueAt) row.dueAt = String(o.dueAt);
+    row.updatedAt = nowIso();
+    saveState(state, true);
+    addAudit({ action: 'TRANSITION_ENTITY', target: entityTitle(entity, row) + ' · ' + getStatusLabel(nextStatus) });
+    emitStoreChange('transitionEntity', { entity: entity, id: rec.id, status: nextStatus });
+    return { ok: true, data: publicEntityRecord(entity, row) };
+  }
+  function createEntity(entity, payload) {
+    var auth = authorizeEntity('create', entity, null, payload || {});
+    if (!auth.ok) return auth;
+    var data = payload || {};
+    if (entity === 'species' || entity === 'plants') {
+      return upsertSpeciesEntity(Object.assign({}, data, { group: entity === 'plants' ? 'plant' : (data.group || 'insect'), kind: entity === 'plants' ? 'plant' : 'species' }));
+    }
+    if (entity === 'taxa') return upsertTaxonChange(data);
+    if (entity === 'observations') return submitObservation(data);
+    if (entity === 'media') return createMediaAsset(data);
+    if (entity === 'datasets') return createDatasetRelease(data);
+    if (entity === 'accounts') return createAccount(data);
+    if (entity === 'api-keys') return rotateApiKey(data, 'create');
+    return { ok: false, code: 'UNSUPPORTED', error: 'Loại dữ liệu này chưa hỗ trợ tạo mới.' };
+  }
+  function updateEntity(entity, id, payload) {
+    var rec = findEntityRecord(entity, id);
+    if (!rec) return { ok: false, code: 'NOT_FOUND', error: 'Không tìm thấy bản ghi.' };
+    var auth = authorizeEntity('update', entity, rec, payload || {});
+    if (!auth.ok) return auth;
+    var data = Object.assign({}, payload || {}, { id: rec.id });
+    if (entity === 'species' || entity === 'plants') return upsertSpeciesEntity(data);
+    if (entity === 'taxa') return upsertTaxonChange(data);
+    if (entity === 'observations') return updateObservation(rec.id, payload || {});
+    if (entity === 'media') return updateMediaAsset(rec.id, payload || {});
+    if (entity === 'datasets') return updateDatasetRelease(rec.id, payload || {});
+    if (entity === 'accounts') return updateAccount(rec.userId, payload || {});
+    if (entity === 'api-keys') return updateApiKey(rec.id, payload || {});
+    return { ok: false, code: 'UNSUPPORTED', error: 'Loại dữ liệu này chưa hỗ trợ cập nhật.' };
+  }
+  function validateApiKeyForRequest(headers, requiredScope) {
+    var h = headers || {};
+    var raw = String(h['x-api-key'] || h['X-Api-Key'] || h.authorization || h.Authorization || '').replace(/^Bearer\s+/i, '').trim();
+    if (!raw) return { ok: false, status: 401, code: 'UNAUTHORIZED', error: 'Thiếu khóa API.' };
+    var key = (state.apiKeys || []).find(function (item) {
+      return item.status === 'active' && (raw === item.id || raw.slice(0, 12) === String(item.prefix || '').slice(0, 12));
+    });
+    if (!key && raw.indexOf('kb_live_') !== 0) return { ok: false, status: 401, code: 'UNAUTHORIZED', error: 'Khóa API không hợp lệ.' };
+    var scopes = String((key && key.scope) || 'metadata:read').split(/[\s,]+/);
+    if (requiredScope && scopes.indexOf(requiredScope) === -1 && scopes.indexOf('admin') === -1) {
+      return { ok: false, status: 403, code: 'FORBIDDEN', error: 'Khóa API không có phạm vi cần thiết.' };
+    }
+    var bucketKey = (key && key.id) || raw.slice(0, 12);
+    var now = Date.now();
+    var bucket = (apiRateBuckets[bucketKey] || []).filter(function (at) { return now - at < 60000; });
+    var limit = Number(key && key.rateLimit) || 60;
+    if (bucket.length >= limit) return { ok: false, status: 429, code: 'RATE_LIMITED', error: 'Đã vượt giới hạn tần suất.', retryAfterSeconds: 60 };
+    bucket.push(now);
+    apiRateBuckets[bucketKey] = bucket;
+    return { ok: true, key: key ? publicEntityRecord('api-keys', key) : { scope: 'metadata:read', rateLimit: limit } };
+  }
+  function simulateApiRequest(request) {
+    var req = request || {};
+    var method = String(req.method || 'GET').toUpperCase();
+    var path = String(req.path || '/api/v1/species').split('?')[0].replace(/\/+$/, '') || '/api/v1/species';
+    var query = req.query || {};
+    var body = req.body || {};
+    var headers = req.headers || {};
+    var match = path.match(/^\/api\/v1\/(species|plants|taxa|observations|media|datasets|accounts|api-keys)(?:\/([^/]+))?(?:\/(restore|transition|history))?$/);
+    if (path === '/api/v1/health') {
+      return { ok: true, status: 200, simulated: true, data: { status: 'ok', version: 'v1', time: nowIso() } };
+    }
+    if (!match) return { ok: false, status: 404, simulated: true, error: { code: 'NOT_FOUND', message: 'Đường dẫn không tồn tại trong hợp đồng mô phỏng.' } };
+    var entity = match[1];
+    var id = match[2] ? decodeURIComponent(match[2]) : null;
+    var action = match[3] || null;
+    var requiredScope = method === 'GET' ? 'metadata:read' : 'metadata:write';
+    var keyAuth = validateApiKeyForRequest(headers, requiredScope);
+    if (!keyAuth.ok) {
+      return { ok: false, status: keyAuth.status, simulated: true, error: { code: keyAuth.code, message: keyAuth.error }, retryAfterSeconds: keyAuth.retryAfterSeconds || null };
+    }
+    var idempotencyKey = headers['idempotency-key'] || headers['Idempotency-Key'];
+    if (method === 'POST' && idempotencyKey) {
+      var dup = findIdempotencyRecord('api:' + entity, idempotencyKey);
+      if (dup) return { ok: true, status: 200, simulated: true, idempotentReplay: true, data: getEntity(entity, dup.targetId).data || null };
+    }
+    var result;
+    var status = 200;
+    if (method === 'GET' && !id) result = listEntities(entity, query);
+    else if (method === 'GET' && action === 'history') result = entityHistory(entity, id);
+    else if (method === 'GET') result = getEntity(entity, id);
+    else if (method === 'POST' && !id) { result = createEntity(entity, body); status = 201; }
+    else if (method === 'POST' && action === 'restore') result = restoreEntity(entity, id);
+    else if (method === 'POST' && action === 'transition') result = transitionEntity(entity, id, body.status, body);
+    else if ((method === 'PATCH' || method === 'PUT') && id) {
+      var current = findEntityRecord(entity, id);
+      if (body.version !== undefined && current && Number(body.version) !== Number(current.version || 0)) {
+        return { ok: false, status: 409, simulated: true, error: { code: 'VERSION_CONFLICT', message: 'Bản ghi đã thay đổi; hãy tải lại trước khi sửa.' } };
+      }
+      result = updateEntity(entity, id, body);
+    } else if (method === 'DELETE' && id) result = archiveEntity(entity, id);
+    else return { ok: false, status: 405, simulated: true, error: { code: 'METHOD_NOT_ALLOWED', message: 'Phương thức không được hỗ trợ cho đường dẫn này.' } };
+
+    if (!result || result.ok === false) {
+      var code = result && result.code;
+      return {
+        ok: false,
+        status: code === 'NOT_FOUND' ? 404 : (code === 'VALIDATION_ERROR' ? 422 : 403),
+        simulated: true,
+        error: { code: code || 'ERROR', message: (result && (result.error || result.message)) || 'Yêu cầu không thành công.' }
+      };
+    }
+    var data = result.data || result.entity || result.observation || result.media || result.release || result.account || result.keyItem || result.synonym || result.taxonNode || result;
+    if (method === 'POST' && idempotencyKey && data && data.id) recordIdempotencyKey('api:' + entity, idempotencyKey, data.id);
+    addAudit({ action: 'API_SIMULATED_REQUEST', target: method + ' ' + path + ' · ' + status });
+    return { ok: true, status: status, simulated: true, data: data, pagination: result.pagination || null };
+  }
+
+
   function resetDemoData() {
     var fresh = buildInitialState();
     saveState(fresh, true);
@@ -4246,6 +4698,17 @@
     deleteBan: deleteBan,
     toggleExpeditionJoin: toggleExpeditionJoin,
     setAchievementsPublic: setAchievementsPublic,
+    entityDefinitions: ENTITY_DEFS,
+    authorizeEntity: authorizeEntity,
+    listEntities: listEntities,
+    getEntity: getEntity,
+    createEntity: createEntity,
+    updateEntity: updateEntity,
+    archiveEntity: archiveEntity,
+    restoreEntity: restoreEntity,
+    transitionEntity: transitionEntity,
+    entityHistory: entityHistory,
+    simulateApiRequest: simulateApiRequest,
     resetDemoData: resetDemoData,
     subscribe: function (fn) {
       if (typeof fn !== 'function') return function () {};

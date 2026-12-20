@@ -1538,3 +1538,481 @@ body > header .wiki-tpl-btn:focus-visible { outline: 3px solid color-mix(in srgb
     min-width: 44px;
   }
 }
+
+/* ===== Giao diện cuối: hai không gian, ít mã nội bộ, progressive disclosure ===== */
+html[data-architecture-mode="off"] [data-architecture-spec],
+html[data-architecture-mode="off"] #wiki-plane-bar {
+  display: none !important;
+}
+.wiki-architecture-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.wiki-architecture-toggle[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+}
+.wiki-mega-head-copy {
+  min-width: min(320px, 100%);
+  flex: 1 1 280px;
+}
+.wiki-mega-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex: 2 1 520px;
+}
+.wiki-mega-tools .wiki-mega-filter {
+  flex: 1 1 240px;
+}
+.wiki-mega-space-heading {
+  justify-content: flex-start;
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.wiki-mega-space-copy {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+}
+.wiki-mega-space-copy strong {
+  font-size: 14px;
+  line-height: 1.25;
+}
+.wiki-mega-space-copy small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.wiki-mega-space-count {
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  border: 1px solid color-mix(in srgb, var(--primary) 28%, var(--border));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  font-size: 11px;
+  font-weight: 700;
+}
+.wiki-mega-group-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.wiki-mega-grp-count {
+  margin-left: auto;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11px;
+}
+.wiki-mega-item {
+  align-items: flex-start;
+  min-height: 44px;
+  padding: 7px 8px;
+}
+.wiki-mega-item-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1px;
+}
+.wiki-mega-item-title {
+  font-weight: 600;
+  line-height: 1.3;
+}
+.wiki-mega-item-section {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.3;
+}
+.wiki-mega-item-badge,
+.wiki-cmd-badge {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.wiki-cmd-section {
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.wiki-role-dock {
+  max-width: min(calc(100vw - 16px), 300px);
+}
+.wiki-role-dock:has(details[open]) {
+  width: min(calc(100vw - 16px), 340px);
+}
+.wiki-role-dock summary {
+  min-height: 44px;
+  padding: 6px 10px 6px 12px;
+}
+.wiki-role-dock-summary-copy {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+}
+.wiki-role-dock-icon {
+  flex: 0 0 auto;
+  color: var(--primary-strong);
+}
+.wiki-role-dock-name {
+  max-width: 190px;
+  overflow: hidden;
+  color: var(--primary-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wiki-role-dock-chevron {
+  flex: 0 0 auto;
+  color: var(--muted);
+  transition: transform 160ms ease;
+}
+.wiki-role-dock details[open] > summary .wiki-role-dock-chevron {
+  transform: rotate(180deg);
+}
+.wiki-dock-more {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.wiki-dock-more > summary {
+  min-height: 44px;
+  padding: 8px 10px;
+  color: var(--primary-strong);
+  font-size: 12px;
+  font-weight: 700;
+}
+.wiki-dock-more-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 10px 10px;
+}
+@media (min-width: 921px) {
+  body {
+    padding-bottom: 76px;
+  }
+}
+@media (max-width: 920px) {
+  body > header .wiki-role-dock summary .wiki-role-dock-name,
+  body > header .wiki-role-dock summary .wiki-role-dock-chevron {
+    display: none;
+  }
+  body > header .wiki-role-dock summary .wiki-role-dock-icon {
+    display: inline-flex;
+  }
+  .wiki-mega-head-copy {
+    flex-basis: 100%;
+  }
+  .wiki-mega-tools {
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 560px) {
+  .wiki-mega-space-heading {
+    align-items: flex-start;
+  }
+  .wiki-mega-space-count {
+    margin-left: 26px;
+  }
+  .wiki-mega-tools > .wiki-role-btn {
+    flex: 1 1 auto;
+  }
+}
+
+/* Quản trị tài khoản: bộ lọc không cắt chữ, KPI gọn, hành động phụ thu gọn. */
+.admin-users-page .au-filter-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(180px, 1fr) minmax(180px, 1fr);
+  align-items: end;
+}
+.admin-users-page .au-filter-field,
+.admin-users-page .au-filter-field input,
+.admin-users-page .au-filter-field select {
+  min-width: 0;
+  width: 100%;
+}
+.admin-users-page .au-filter-field select {
+  padding-right: 2.25rem;
+  text-overflow: ellipsis;
+}
+.admin-users-page .au-kpi-summary {
+  gap: 10px;
+}
+.admin-users-page .au-kpi-card {
+  padding: 12px 14px;
+}
+.admin-users-page .au-kpi-value {
+  display: block;
+  margin-top: 2px;
+  line-height: 1.15;
+}
+.au-more-actions {
+  position: relative;
+}
+.au-more-actions > summary {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--primary-strong);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+  white-space: nowrap;
+}
+.au-more-actions > summary::-webkit-details-marker { display: none; }
+.au-more-actions-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.au-toolbar-search { min-height: 44px; }
+.au-toolbar-select { min-height: 44px; min-width: min(190px, 100%); }
+@media (max-width: 900px) {
+  .admin-users-page .au-filter-grid { grid-template-columns: 1fr 1fr; }
+  .admin-users-page .au-filter-search { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  .admin-users-page .au-filter-grid { grid-template-columns: minmax(0, 1fr); }
+  .admin-users-page .au-filter-search { grid-column: auto; }
+  .admin-users-page .au-table-wrap { padding-inline: 12px; }
+}
+
+/* Trung tâm dữ liệu lõi: một mẫu CRUD nhất quán, không mã nội bộ trên bề mặt. */
+.entity-workbench {
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  padding: clamp(16px, 2.4vw, 28px);
+  box-shadow: var(--shadow-sm);
+}
+.entity-workbench-head,
+.entity-panel-head,
+.entity-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+.entity-kicker {
+  margin: 0 0 4px;
+  color: var(--primary-strong);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.entity-workbench h2 { margin: 0; font-size: clamp(1.45rem, 2.4vw, 2rem); }
+.entity-intro { max-width: 76ch; margin: 8px 0 0; color: var(--muted); line-height: 1.6; }
+.entity-toolbar {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(240px, 2fr) minmax(170px, 1fr) minmax(150px, 1fr) auto;
+  gap: 10px;
+  align-items: end;
+  margin: 20px 0 8px;
+}
+.entity-toolbar label,
+.entity-form-grid label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.entity-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+}
+.entity-check {
+  display: inline-flex !important;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px !important;
+  white-space: nowrap;
+}
+.entity-live { color: var(--muted); font-size: 13px; }
+.entity-list { border-top: 1px solid var(--border); }
+.entity-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 4px;
+  border-bottom: 1px solid var(--border);
+}
+.entity-row-copy { min-width: 0; }
+.entity-row-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.entity-row-copy p { margin: 4px 0; color: var(--muted); }
+.entity-row-copy small { color: var(--muted); }
+.entity-status {
+  padding: 2px 8px;
+  border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--border));
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+  font-size: 11px;
+  font-weight: 800;
+}
+.entity-row-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px; }
+.entity-btn {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.entity-btn:disabled { opacity: .45; cursor: not-allowed; }
+.entity-btn-primary { border-color: var(--primary); background: var(--primary); color: #FFFFFF; }
+.entity-empty { padding: 28px 8px; text-align: center; color: var(--muted); }
+.entity-pagination { align-items: center; margin-top: 14px; color: var(--muted); font-size: 13px; }
+.entity-panel {
+  margin-top: 18px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface-2);
+}
+.entity-panel h3 { margin: 0; }
+.entity-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.entity-panel-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.entity-error {
+  padding: 10px 12px;
+  border: 1px solid var(--danger);
+  border-radius: 10px;
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+.entity-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(130px, .35fr) minmax(0, 1fr);
+  gap: 8px 16px;
+  margin: 16px 0;
+}
+.entity-detail-grid dt { color: var(--muted); font-weight: 700; }
+.entity-detail-grid dd { margin: 0; overflow-wrap: anywhere; }
+.entity-history { margin: 8px 0 0; padding-left: 20px; color: var(--muted); line-height: 1.6; }
+.entity-muted { color: var(--muted); }
+@media (max-width: 1100px) {
+  .entity-toolbar { grid-template-columns: 1fr 1fr; }
+  .entity-search-label { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .entity-toolbar, .entity-form-grid { grid-template-columns: minmax(0, 1fr); }
+  .entity-search-label { grid-column: auto; }
+  .entity-row { flex-direction: column; }
+  .entity-row-actions { width: 100%; }
+  .entity-detail-grid { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .entity-detail-grid dd { margin-bottom: 8px; }
+}
+
+.api-contract-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 20px 0;
+}
+.api-contract-card {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+.api-contract-card code { overflow-wrap: anywhere; color: var(--primary-strong); }
+.api-contract-card span { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.api-contract-toolbar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.api-contract-body { display: grid; gap: 6px; color: var(--muted); font-size: 12px; font-weight: 700; }
+.api-contract-details { margin-top: 12px; }
+.api-contract-details summary { min-height: 44px; cursor: pointer; font-weight: 800; }
+.api-contract-raw {
+  max-height: 420px;
+  overflow: auto;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  font-size: 12px;
+  line-height: 1.55;
+}
+@media (max-width: 1100px) { .api-contract-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .api-contract-grid, .api-contract-toolbar { grid-template-columns: minmax(0, 1fr); }
+}
+
+.rbac-disclosure {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  padding: 6px 14px 14px;
+}
+.rbac-disclosure > summary {
+  min-height: 44px;
+  padding-top: 12px;
+  cursor: pointer;
+  font-weight: 800;
+}
+.rbac-disclosure .role-principles-grid { margin-top: 8px; }
+
+html[data-architecture-mode="off"] #omni-portal-studio,
+html[data-architecture-mode="off"] #omni-aiops-studio,
+html[data-architecture-mode="off"] #omni-explore-studio {
+  display: none !important;
+}

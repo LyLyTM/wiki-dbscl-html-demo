@@ -18,63 +18,87 @@
   }
   if ($('directory-q')) {
     const query = $('directory-q');
+    const needsBar = $('directory-needs');
     const groups = $('directory-groups');
-    const all = 'Tất cả';
-    const domains = (Array.isArray(WIKI_MANIFEST.MENU_DOMAINS) && WIKI_MANIFEST.MENU_DOMAINS.length)
-      ? WIKI_MANIFEST.MENU_DOMAINS
-      : [{ id: 'user', label: '1. Người dùng', groups: WIKI_MANIFEST.MENU_GROUPS }];
-    let selectedDomain = 'all';
-    let selected = all;
+    const clean = value => window.WIKI_SHELL && typeof WIKI_SHELL.cleanDisplayText === 'function'
+      ? WIKI_SHELL.cleanDisplayText(value)
+      : String(value || '');
+    const needs = [
+      { id: 'all', label: 'Tất cả' },
+      { id: 'lookup', label: 'Tra cứu loài' },
+      { id: 'map', label: 'Bản đồ & thực địa' },
+      { id: 'identify', label: 'Nhận diện & hỏi đáp' },
+      { id: 'contribute', label: 'Đóng góp' },
+      { id: 'community', label: 'Cộng đồng & học tập' },
+      { id: 'account', label: 'Tài khoản của tôi' },
+      { id: 'operations', label: 'Vận hành' }
+    ];
+    let selectedNeed = 'all';
+    let selectedSection = 'all';
     let showExtra = false;
 
-    // Tạo hàng lọc 5 Plane kiến trúc phía trên hàng lọc 10 nhóm con
-    let domainBar = $('directory-domains');
-    if (!domainBar) {
-      domainBar = node('div', null, 'next-row');
-      domainBar.id = 'directory-domains';
-      domainBar.setAttribute('role', 'group');
-      domainBar.setAttribute('aria-label', 'Chọn phân hệ');
-      domainBar.style.marginBottom = '10px';
-      domainBar.style.gap = '8px';
-      groups.before(domainBar);
+    function currentManifest() {
+      return WIKI_MANIFEST.getManifestForRole(WIKI_SHELL.getCurrentRole());
     }
 
-    function renderDomainButtons() {
-      domainBar.replaceChildren();
-      const domainChoices = [{ id: 'all', label: 'Tất cả phân hệ' }, ...domains.map(d => ({ id: d.id, label: d.label }))];
-      for (const dom of domainChoices) {
-        const button = node('button', dom.label, 'ds-chip');
+    function availableNeeds(manifest) {
+      const sectionIds = new Set();
+      let hasOperations = false;
+      manifest.allowedPages.forEach(page => {
+        if (page.presentationSection) sectionIds.add(page.presentationSection);
+        if (page.presentationSpace === 'operations') hasOperations = true;
+      });
+      return needs.filter(need => {
+        if (need.id === 'all') return true;
+        if (need.id === 'operations') return hasOperations;
+        return sectionIds.has(need.id);
+      });
+    }
+
+    function availableSections(manifest) {
+      const byId = new Map();
+      manifest.allowedPages.forEach(page => {
+        if (!page.presentationSection || byId.has(page.presentationSection)) return;
+        if (selectedNeed === 'operations' && page.presentationSpace !== 'operations') return;
+        if (selectedNeed !== 'all' && selectedNeed !== 'operations' && page.presentationSection !== selectedNeed) return;
+        byId.set(page.presentationSection, page.presentationSectionLabel || 'Nhóm khác');
+      });
+      return [...byId.entries()].map(([id, label]) => ({ id, label }));
+    }
+
+    function renderNeedButtons(manifest) {
+      if (!needsBar) return;
+      needsBar.replaceChildren();
+      for (const need of availableNeeds(manifest)) {
+        const button = node('button', need.label, 'ds-chip');
         button.type = 'button';
-        button.dataset.domain = dom.id;
-        button.setAttribute('aria-pressed', String(selectedDomain === dom.id));
+        button.dataset.need = need.id;
+        button.setAttribute('aria-pressed', String(selectedNeed === need.id));
         button.onclick = () => {
-          selectedDomain = dom.id;
-          // Đặt lại nhóm con về Tất cả nếu nhóm đang chọn không thuộc phân hệ mới
-          if (selected !== all && selectedDomain !== 'all') {
-            const activeDom = domains.find(d => d.id === selectedDomain);
-            if (!activeDom || !activeDom.groups.includes(selected)) selected = all;
-          }
+          selectedNeed = need.id;
+          selectedSection = 'all';
           render();
         };
-        domainBar.append(button);
+        needsBar.append(button);
       }
     }
 
-    function renderGroupButtons() {
+    function renderSectionButtons(manifest) {
+      if (!groups) return;
       groups.replaceChildren();
-      const visibleGroupNames = selectedDomain === 'all'
-        ? WIKI_MANIFEST.MENU_GROUPS
-        : ((domains.find(d => d.id === selectedDomain) || {}).groups || []);
-
-      for (const group of [all, ...visibleGroupNames]) {
-        const button = node('button', group === all ? 'Tất cả nhóm' : group, 'ds-chip');
+      const sections = availableSections(manifest);
+      if (selectedSection !== 'all' && !sections.some(section => section.id === selectedSection)) {
+        selectedSection = 'all';
+      }
+      for (const section of [{ id: 'all', label: 'Tất cả nhóm' }, ...sections]) {
+        const button = node('button', section.label, 'ds-chip');
         button.type = 'button';
-        button.dataset.group = group;
-        button.setAttribute('aria-pressed', String(selected === group));
-        button.onclick = () => { selected = group; render(); };
+        button.dataset.section = section.id;
+        button.setAttribute('aria-pressed', String(selectedSection === section.id));
+        button.onclick = () => { selectedSection = section.id; render(); };
         groups.append(button);
       }
-      const extraToggle = node('button', showExtra ? 'Chỉ hiện mục chính' : 'Hiện trang chuyên sâu', 'ds-chip');
+      const extraToggle = node('button', showExtra ? 'Chỉ hiện mục chính' : 'Hiện mục chuyên sâu', 'ds-chip');
       extraToggle.type = 'button';
       extraToggle.dataset.extraToggle = '1';
       extraToggle.setAttribute('aria-pressed', String(showExtra));
@@ -82,61 +106,58 @@
       groups.append(extraToggle);
     }
 
-    function getDomainLabel(p) {
-      if (p.domainLabel) return p.domainLabel;
-      if (typeof WIKI_MANIFEST.getDomainForGroup === 'function') {
-        const dom = WIKI_MANIFEST.getDomainForGroup(p.menuGroup);
-        if (dom) return dom.label;
-      }
-      return '1. Người dùng';
-    }
-
-    function getDomainId(p) {
-      if (p.domain) return p.domain;
-      if (typeof WIKI_MANIFEST.getDomainForGroup === 'function') {
-        const dom = WIKI_MANIFEST.getDomainForGroup(p.menuGroup);
-        if (dom) return dom.id;
-      }
-      return 'user';
-    }
-
     function render() {
-      const role = WIKI_SHELL.getCurrentRole();
+      const manifest = currentManifest();
       const hasQuery = fold(query.value).length > 0;
-      const pages = WIKI_MANIFEST.getManifestForRole(role).allowedPages.filter(p => {
-        const domId = getDomainId(p);
-        const domLabel = getDomainLabel(p);
-        return (showExtra || hasQuery || p.showInNav)
-          && WIKI_MANIFEST.MENU_GROUPS.includes(p.menuGroup)
-          && p.code !== 'P96'
-          && (selectedDomain === 'all' || domId === selectedDomain)
-          && (selected === all || selected === p.menuGroup)
-          && match([p.title, p.description, p.menuGroup, domLabel, p.code].join(' '), query.value);
+      const pages = manifest.allowedPages.filter(page => {
+        const needMatch = selectedNeed === 'all'
+          || (selectedNeed === 'operations'
+            ? page.presentationSpace === 'operations'
+            : page.presentationSection === selectedNeed);
+        const sectionMatch = selectedSection === 'all' || page.presentationSection === selectedSection;
+        return (showExtra || hasQuery || page.showInNav)
+          && page.code !== 'P96'
+          && needMatch
+          && sectionMatch
+          && match([
+            page.title,
+            page.description,
+            page.presentationSpaceLabel,
+            page.presentationSectionLabel,
+            page.code
+          ].join(' '), query.value);
       });
 
-      renderDomainButtons();
-      renderGroupButtons();
+      renderNeedButtons(manifest);
+      renderSectionButtons(manifest);
 
-      const activeDomainObj = domains.find(d => d.id === selectedDomain);
-      const scopeLabel = activeDomainObj ? (' · ' + activeDomainObj.label) : '';
-      $('result-count').textContent = pages.length + (showExtra || hasQuery ? ' trang' : ' mục chính') + scopeLabel + ' · ' + WIKI_ROLES.getLabel(role);
+      const needLabel = (needs.find(need => need.id === selectedNeed) || needs[0]).label;
+      $('result-count').textContent = pages.length + (showExtra || hasQuery ? ' trang' : ' mục chính') +
+        (selectedNeed === 'all' ? '' : ' · ' + needLabel);
       results.replaceChildren();
-      for (const p of pages) {
+      for (const page of pages) {
         const link = node('a');
-        link.href = WIKI_SHELL.href(p.route);
-        const icon = node('span', p.icon, 'material-symbols-outlined');
+        link.href = WIKI_SHELL.href(page.route);
+        const icon = node('span', page.icon, 'material-symbols-outlined');
         icon.setAttribute('aria-hidden', 'true');
         const label = node('div');
-        const tag = node('div', getDomainLabel(p) + ' · ' + p.menuGroup);
-        tag.style.fontSize = '0.78rem';
-        tag.style.fontWeight = '600';
-        tag.style.color = 'var(--primary-strong)';
-        tag.style.marginTop = '2px';
-        label.append(node('strong', p.title), tag, node('p', p.description));
-        link.append(icon, label, node('small', p.code));
+        const tag = node('div', (page.presentationSpaceLabel || 'Sử dụng') + ' · ' +
+          (page.presentationSectionLabel || 'Tra cứu loài & tri thức'), 'directory-result-tag');
+        label.append(node('strong', clean(page.title)), tag, node('p', clean(page.description)));
+        const arrow = node('span', 'arrow_forward', 'material-symbols-outlined directory-result-arrow');
+        arrow.setAttribute('aria-hidden', 'true');
+        link.append(icon, label, arrow);
         results.append(link);
       }
-      if (!pages.length) empty(() => { query.value = ''; selectedDomain = 'all'; selected = all; showExtra = false; render(); });
+      if (!pages.length) {
+        empty(() => {
+          query.value = '';
+          selectedNeed = 'all';
+          selectedSection = 'all';
+          showExtra = false;
+          render();
+        });
+      }
     }
     query.addEventListener('input', render);
     window.addEventListener('wiki:role-change', render);
@@ -189,7 +210,7 @@
       if (plates.includes(s.id)) link.append(image);
       else {
         const panel = node('div',null,'taxon-plate');
-        panel.append(node('small',s.code),node('em',s.genus),node('span',s.family));
+        panel.append(node('small',s.tag || 'Hồ sơ loài'),node('em',s.genus),node('span',s.family));
         link.append(panel);
       }
       link.append(text);

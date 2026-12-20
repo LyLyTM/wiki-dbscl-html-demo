@@ -61,6 +61,27 @@
     }
   }
 
+  function cleanText(value) {
+    return root.WIKI_SHELL && typeof root.WIKI_SHELL.cleanDisplayText === 'function'
+      ? root.WIKI_SHELL.cleanDisplayText(value)
+      : String(value || '');
+  }
+  function actorLabel(actorType) {
+    return actorType === 'SYSTEM' ? 'Hệ thống tự động' : 'Con người';
+  }
+  function tierLabel(tier) {
+    return ({ guest: 'Khách', member: 'Thành viên', expert: 'Chuyên gia', admin: 'Quản trị', director: 'Viện trưởng' })[tier] || 'Thành viên';
+  }
+  function auditActionLabel(action) {
+    var labels = {
+      CREATE_ACCOUNT: 'Tạo tài khoản', UPDATE_ACCOUNT: 'Cập nhật tài khoản',
+      GRANT_ROLE: 'Cấp vai trò', UPDATE_USER_ROLE: 'Cập nhật vai trò',
+      LOCK_ACCOUNT: 'Khóa tài khoản', ACTIVATE_ACCOUNT: 'Mở khóa tài khoản',
+      DELETE_ACCOUNT: 'Xóa mềm tài khoản', RESTORE_ACCOUNT: 'Khôi phục tài khoản'
+    };
+    return labels[action] || 'Thay đổi tài khoản';
+  }
+
   function getRoleCatalog() {
     return (root.WIKI_ROLES && Array.isArray(root.WIKI_ROLES.ROLE_CATALOG))
       ? root.WIKI_ROLES.ROLE_CATALOG
@@ -71,8 +92,8 @@
     return (root.WIKI_ROLES && Array.isArray(root.WIKI_ROLES.ACTOR_BRANCHES))
       ? root.WIKI_ROLES.ACTOR_BRANCHES
       : [
-          { id: 'USER', label: 'USER · Con người', roleCount: 29 },
-          { id: 'SYSTEM', label: 'SYSTEM · Máy / Hệ thống', roleCount: 12 }
+          { id: 'USER', label: 'Con người', roleCount: 29 },
+          { id: 'SYSTEM', label: 'Hệ thống tự động', roleCount: 12 }
         ];
   }
 
@@ -89,7 +110,7 @@
       id: key || 'member',
       label: key || 'Thành viên',
       actorType: 'USER',
-      actorBadge: '[USER]',
+      actorBadge: 'Con người',
       baseTier: 'member',
       groupLabel: 'Cộng đồng'
     };
@@ -150,12 +171,12 @@
     var branches = getActorBranches();
     branches.forEach(function (br) {
       var items = catalog.filter(function (r) { return r.actorType === br.id; });
-      var og = D.el('optgroup', { label: br.label + ' (' + items.length + ')' });
+      var og = D.el('optgroup', { label: actorLabel(br.id) + (br.id === 'SYSTEM' ? ' · Không đăng nhập trang web' : '') });
       items.forEach(function (r) {
-        var suffix = r.actorType === 'SYSTEM' ? (r.baseTier + ' · BR-06 · Không login web') : r.baseTier;
+        var suffix = cleanText(r.groupLabel || tierLabel(r.baseTier)) + (r.actorType === 'SYSTEM' ? ' · Không đăng nhập trang web' : '');
         var opt = D.el('option', {
           value: r.id,
-          textContent: (r.actorBadge || ('[' + r.actorType + ']')) + ' ' + r.label + ' (' + suffix + ')',
+          textContent: cleanText(r.label) + ' · ' + suffix,
           selected: r.id === selectedId
         });
         og.appendChild(opt);
@@ -235,7 +256,7 @@
 
     var lockedActor = isCurrentActorLocked();
     if (lockedActor) {
-      notify('Tài khoản đang bị khóa (ACCOUNT_LOCKED)', 'Không thể cấp hoặc sửa vai trò khi tài khoản đang khóa.', true);
+      notify('Tài khoản đang bị khóa', 'Không thể cấp hoặc sửa vai trò khi tài khoản đang khóa.', true);
       return;
     }
 
@@ -257,7 +278,7 @@
     if (acc) {
       rbacEditingUserId = acc.userId;
       populateRoleSelect(roleEl, acc.personaId || acc.roleId);
-      if (titleEl) titleEl.textContent = 'Cập nhật phân quyền & ABAC (' + acc.userId + ')';
+      if (titleEl) titleEl.textContent = 'Cập nhật vai trò và phạm vi của ' + acc.fullName;
       if (nameEl) nameEl.value = acc.fullName || '';
       if (emailEl) emailEl.value = acc.email || '';
       if (regionEl) regionEl.value = acc.regionScope || 'Toàn ĐBSCL (13 tỉnh)';
@@ -370,9 +391,9 @@
 
       var acc = res.account;
       var actionCode = rbacEditingUserId ? 'UPDATE_USER_ROLE' : 'GRANT_ROLE';
-      var summary = acc.fullName + ' → ' + acc.personaId + ' (' + acc.regionScope + ' · hạn ' + acc.delegationExpiry + ')';
+      var summary = acc.fullName + ' · ' + cleanText(findRoleMeta(acc.personaId).label) + ' · ' + acc.regionScope + ' · hạn ' + acc.delegationExpiry;
       emitAuditToCaller(rbacModalOpts, actionCode, summary, acc.actorType === 'SYSTEM', acc);
-      notify(rbacEditingUserId ? 'Đã cập nhật ABAC & Vai trò' : 'Đã cấp tài khoản & vai trò mới', summary);
+      notify(rbacEditingUserId ? 'Đã cập nhật vai trò và phạm vi' : 'Đã cấp tài khoản và vai trò mới', summary);
       closeRbacGrantModal();
       if (activeUserRolesHost) {
         renderUserRolesTab(activeUserRolesHost, activeUserRolesOpts);
@@ -390,7 +411,7 @@
     if (!root.WIKI_STORE || typeof root.WIKI_STORE.listAccounts !== 'function') {
       container.appendChild(D.el('div', {
         className: 'p-lg text-center text-on-surface-muted font-body text-body-md',
-        textContent: 'Chưa nạp WIKI_STORE để hiển thị danh sách tài khoản sống.'
+        textContent: 'Chưa tải được danh sách tài khoản.'
       }));
       return;
     }
@@ -416,10 +437,10 @@
         role: 'alert',
         className: 'rounded-lg border-2 border-error bg-surface p-md flex flex-col gap-xs'
       }, [
-        D.el('strong', { className: 'font-body text-title-md text-error', textContent: 'CẢNH BÁO: TÀI KHOẢN ĐANG BỊ KHÓA (ACCOUNT_LOCKED)' }),
+        D.el('strong', { className: 'font-body text-title-md text-error', textContent: 'Tài khoản đang bị khóa' }),
         D.el('p', {
           className: 'font-body text-body-md text-on-surface',
-          textContent: 'Tài khoản "' + lockedActor.fullName + '" đã bị khóa/thu hồi quyền. Mọi thao tác cấp role, sửa ABAC hoặc thay đổi trạng thái đã bị vô hiệu hóa tức thì.'
+          textContent: 'Tài khoản "' + lockedActor.fullName + '" đã bị khóa hoặc thu hồi quyền. Mọi thao tác cấp vai trò, sửa phạm vi hoặc thay đổi trạng thái đã bị vô hiệu hóa.'
         })
       ]));
     }
@@ -430,9 +451,9 @@
       type: 'search',
       id: 'rbac-userroles-search',
       value: rbacTabState.q,
-      placeholder: 'Tìm mã, họ tên, email, vai trò hoặc phạm vi ABAC...',
-      'aria-label': 'Tìm tài khoản trong UserRoles',
-      className: 'flex-1 min-w-[200px] rounded bg-surface border border-outline px-md py-xs font-body text-body-md text-on-surface'
+      placeholder: 'Tìm họ tên, email, vai trò hoặc phạm vi…',
+      'aria-label': 'Tìm tài khoản và phạm vi',
+      className: 'au-toolbar-search flex-1 min-w-[200px] rounded bg-surface border border-outline px-md py-xs font-body text-body-md text-on-surface'
     });
     searchInp.addEventListener('input', function () {
       rbacTabState.q = searchInp.value;
@@ -447,11 +468,11 @@
     var branchSel = D.el('select', {
       id: 'rbac-userroles-branch',
       'aria-label': 'Lọc nhánh tài khoản',
-      className: 'rounded bg-surface border border-outline px-sm py-xs font-body text-label-sm text-on-surface'
+      className: 'au-toolbar-select rounded bg-surface border border-outline px-sm py-xs font-body text-label-sm text-on-surface'
     }, [
-      D.el('option', { value: 'all', textContent: 'Tất cả nhánh (' + allAccounts.length + ')', selected: rbacTabState.branch === 'all' }),
-      D.el('option', { value: 'USER', textContent: 'USER · Con người (29+)', selected: rbacTabState.branch === 'USER' }),
-      D.el('option', { value: 'SYSTEM', textContent: 'SYSTEM · Máy (12)', selected: rbacTabState.branch === 'SYSTEM' })
+      D.el('option', { value: 'all', textContent: 'Tất cả tài khoản', selected: rbacTabState.branch === 'all' }),
+      D.el('option', { value: 'USER', textContent: 'Con người', selected: rbacTabState.branch === 'USER' }),
+      D.el('option', { value: 'SYSTEM', textContent: 'Hệ thống tự động', selected: rbacTabState.branch === 'SYSTEM' })
     ]);
     branchSel.addEventListener('change', function () {
       rbacTabState.branch = branchSel.value;
@@ -479,7 +500,7 @@
       id: 'rbac-userroles-add-btn',
       disabled: !canWrite,
       className: 'px-md py-xs rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-sm disabled:opacity-50',
-      textContent: '+ Tạo / Cấp tài khoản mới',
+      textContent: 'Tạo tài khoản',
       onClick: function () { openGrantModal(null, activeUserRolesOpts); }
     });
 
@@ -513,15 +534,14 @@
 
       var infoCol = D.el('div', { className: 'flex flex-col gap-xs min-w-0' }, [
         D.el('div', { className: 'flex flex-wrap items-center gap-xs' }, [
-          D.el('span', { className: 'font-mono text-mono-sm text-primary-strong font-medium', textContent: acc.userId }),
           D.el('strong', { className: 'font-body text-title-md text-on-surface', textContent: acc.fullName }),
           D.el('span', {
-            className: 'px-xs py-0.5 rounded font-mono text-mono-sm ' + (isSys ? 'bg-error text-on-error' : 'bg-primary/10 text-primary-strong'),
-            textContent: (isSys ? '[SYSTEM] ' : '[USER] ') + rMeta.label + ' (' + acc.roleId + ')'
+            className: 'px-xs py-0.5 rounded font-body text-label-sm ' + (isSys ? 'bg-error text-on-error' : 'bg-primary/10 text-primary-strong'),
+            textContent: actorLabel(acc.actorType) + ' · ' + cleanText(rMeta.label)
           }),
           D.el('span', { className: stMeta.cls, textContent: stMeta.label }),
           acc.loginAllowed === false
-            ? D.el('span', { className: 'px-xs py-0.5 rounded border border-error text-error font-mono text-mono-sm', textContent: 'Không đăng nhập web' })
+            ? D.el('span', { className: 'px-xs py-0.5 rounded border border-error text-error font-body text-label-sm', textContent: 'Không đăng nhập trang web' })
             : null
         ]),
         D.el('p', {
@@ -531,16 +551,25 @@
         D.el('div', { className: 'flex flex-wrap gap-sm font-body text-label-sm text-on-surface-muted' }, [
           D.el('span', {}, ['Vùng: ', D.el('strong', { className: 'text-on-surface', textContent: acc.regionScope || 'Toàn ĐBSCL' })]),
           D.el('span', {}, ['· Loài: ', D.el('strong', { className: 'text-on-surface', textContent: acc.taxonScope || 'Tất cả' })]),
-          D.el('span', { className: 'font-mono text-mono-sm' }, ['· Hạn: ' + (acc.delegationExpiry || '2027-12-31')])
+          D.el('span', {}, ['· Hạn: ' + (acc.delegationExpiry || '2027-12-31')])
         ])
       ]);
 
-      var actionBtns = [];
+      var primaryAction = D.el('button', {
+        type: 'button',
+        disabled: !canWrite,
+        className: 'min-h-11 px-md rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-sm disabled:opacity-50',
+        textContent: 'Sửa phạm vi',
+        'aria-label': 'Sửa vai trò và phạm vi của ' + acc.fullName,
+        onClick: function () { openGrantModal(acc.userId, activeUserRolesOpts); }
+      });
+      var secondaryActions = [];
       if (!isSys && acc.status !== 'deleted') {
-        actionBtns.push(D.el('button', {
+        secondaryActions.push(D.el('button', {
           type: 'button',
-          className: 'px-sm py-xs rounded border border-outline bg-surface hover:border-primary font-body text-label-sm text-primary-strong',
-          textContent: 'Đóng vai thử',
+          className: 'min-h-11 px-sm rounded border border-outline bg-surface hover:border-primary font-body text-label-sm text-primary-strong',
+          textContent: 'Xem với vai trò này',
+          'aria-label': 'Xem giao diện với vai trò của ' + acc.fullName,
           onClick: function () {
             if (root.WIKI_ROLES && typeof root.WIKI_ROLES.setPersona === 'function') {
               root.WIKI_ROLES.setPersona(acc.personaId || acc.roleId);
@@ -550,80 +579,78 @@
           }
         }));
       }
-
-      actionBtns.push(D.el('button', {
-        type: 'button',
-        disabled: !canWrite,
-        className: 'px-sm py-xs rounded border border-outline bg-surface-card hover:border-primary font-body text-label-sm text-on-surface disabled:opacity-50',
-        textContent: 'Sửa ABAC',
-        onClick: function () { openGrantModal(acc.userId, activeUserRolesOpts); }
-      }));
-
       if (acc.status !== 'deleted') {
         var nextLockStatus = acc.status === 'locked' ? 'active' : 'locked';
-        actionBtns.push(D.el('button', {
+        secondaryActions.push(D.el('button', {
           type: 'button',
           disabled: !canWrite || isProtected,
-          className: 'px-sm py-xs rounded border font-body text-label-sm disabled:opacity-50 ' +
-            (acc.status === 'locked'
-              ? 'border-primary text-primary-strong hover:bg-primary/10'
-              : 'border-outline text-error hover:border-error'),
+          className: 'min-h-11 px-sm rounded border font-body text-label-sm disabled:opacity-50 ' +
+            (acc.status === 'locked' ? 'border-primary text-primary-strong hover:bg-primary/10' : 'border-outline text-error hover:border-error'),
           textContent: acc.status === 'locked' ? 'Mở khóa' : 'Khóa',
+          'aria-label': (acc.status === 'locked' ? 'Mở khóa ' : 'Khóa ') + acc.fullName,
           onClick: function () {
-            var res = root.WIKI_STORE.setAccountStatus(acc.userId, nextLockStatus, 'Cập nhật từ Tab UserRoles RBAC');
-            if (!res.ok) {
-              notify('Không thể cập nhật trạng thái', res.error, true);
-              return;
-            }
-            emitAuditToCaller(activeUserRolesOpts, nextLockStatus === 'locked' ? 'LOCK_ACCOUNT' : 'ACTIVATE_ACCOUNT', acc.userId + ' → ' + nextLockStatus, nextLockStatus === 'locked', res.account);
-            notify(nextLockStatus === 'locked' ? 'Đã khóa tài khoản' : 'Đã mở khóa tài khoản', acc.fullName + ' (' + acc.userId + ')');
+            var res = root.WIKI_STORE.setAccountStatus(acc.userId, nextLockStatus, 'Cập nhật từ quản trị phân quyền');
+            if (!res.ok) { notify('Không thể cập nhật trạng thái', cleanText(res.error), true); return; }
+            emitAuditToCaller(activeUserRolesOpts, nextLockStatus === 'locked' ? 'LOCK_ACCOUNT' : 'ACTIVATE_ACCOUNT', acc.fullName + ' · ' + getStatusMeta(nextLockStatus).label, nextLockStatus === 'locked', res.account);
+            notify(nextLockStatus === 'locked' ? 'Đã khóa tài khoản' : 'Đã mở khóa tài khoản', acc.fullName);
             renderUserRolesTab(container, activeUserRolesOpts);
           }
         }));
-
         if (isConfirmingDel) {
-          actionBtns.push(D.el('button', {
-            type: 'button',
-            disabled: !canWrite || isProtected,
-            className: 'px-sm py-xs rounded bg-error text-on-error font-body text-label-sm',
+          secondaryActions.push(D.el('button', {
+            type: 'button', disabled: !canWrite || isProtected,
+            className: 'min-h-11 px-sm rounded bg-error text-on-error font-body text-label-sm',
             textContent: 'Xác nhận xóa mềm',
+            'aria-label': 'Xác nhận xóa mềm ' + acc.fullName,
             onClick: function () {
-              var res = root.WIKI_STORE.setAccountStatus(acc.userId, 'deleted', 'Xóa mềm từ Tab UserRoles');
+              var res = root.WIKI_STORE.setAccountStatus(acc.userId, 'deleted', 'Xóa mềm từ quản trị phân quyền');
               rbacTabState.confirmDeleteId = null;
-              if (!res.ok) {
-                notify('Không thể xóa mềm', res.error, true);
-                return;
-              }
-              emitAuditToCaller(activeUserRolesOpts, 'DELETE_ACCOUNT', acc.userId + ' → deleted', true, res.account);
-              notify('Đã xóa mềm tài khoản', acc.fullName + ' đã chuyển sang trạng thái deleted.');
+              if (!res.ok) { notify('Không thể xóa mềm', cleanText(res.error), true); return; }
+              emitAuditToCaller(activeUserRolesOpts, 'DELETE_ACCOUNT', acc.fullName + ' · Đã xóa mềm', true, res.account);
+              notify('Đã xóa mềm tài khoản', acc.fullName);
               renderUserRolesTab(container, activeUserRolesOpts);
             }
           }));
-          actionBtns.push(D.el('button', {
+          secondaryActions.push(D.el('button', {
             type: 'button',
-            className: 'px-sm py-xs rounded border border-outline bg-surface font-body text-label-sm text-on-surface-muted',
+            className: 'min-h-11 px-sm rounded border border-outline bg-surface font-body text-label-sm text-on-surface-muted',
             textContent: 'Hủy',
-            onClick: function () {
-              rbacTabState.confirmDeleteId = null;
-              renderUserRolesTab(container, activeUserRolesOpts);
-            }
+            onClick: function () { rbacTabState.confirmDeleteId = null; renderUserRolesTab(container, activeUserRolesOpts); }
           }));
         } else {
-          actionBtns.push(D.el('button', {
-            type: 'button',
-            disabled: !canWrite || isProtected,
-            className: 'px-sm py-xs rounded border border-outline text-error hover:border-error font-body text-label-sm disabled:opacity-50',
+          secondaryActions.push(D.el('button', {
+            type: 'button', disabled: !canWrite || isProtected,
+            className: 'min-h-11 px-sm rounded border border-outline text-error hover:border-error font-body text-label-sm disabled:opacity-50',
             textContent: isProtected ? 'Được bảo vệ' : 'Xóa mềm',
-            onClick: function () {
-              rbacTabState.confirmDeleteId = acc.userId;
-              renderUserRolesTab(container, activeUserRolesOpts);
-            }
+            'aria-label': 'Xóa mềm ' + acc.fullName,
+            onClick: function () { rbacTabState.confirmDeleteId = acc.userId; renderUserRolesTab(container, activeUserRolesOpts); }
           }));
         }
+      } else {
+        secondaryActions.push(D.el('button', {
+          type: 'button', disabled: !canWrite,
+          className: 'min-h-11 px-sm rounded border border-primary text-primary-strong font-body text-label-sm disabled:opacity-50',
+          textContent: 'Khôi phục',
+          'aria-label': 'Khôi phục ' + acc.fullName,
+          onClick: function () {
+            var res = root.WIKI_STORE.setAccountStatus(acc.userId, 'active', 'Khôi phục từ quản trị phân quyền');
+            if (!res.ok) { notify('Không thể khôi phục', cleanText(res.error), true); return; }
+            emitAuditToCaller(activeUserRolesOpts, 'RESTORE_ACCOUNT', acc.fullName + ' · Đang hoạt động', false, res.account);
+            notify('Đã khôi phục tài khoản', acc.fullName);
+            renderUserRolesTab(container, activeUserRolesOpts);
+          }
+        }));
       }
+      var actionWrap = D.el('div', { className: 'au-row-actions flex flex-wrap items-start gap-xs shrink-0' }, [
+        primaryAction,
+        secondaryActions.length ? D.el('details', { className: 'au-more-actions' }, [
+          D.el('summary', { 'aria-label': 'Thao tác khác cho ' + acc.fullName }, 'Thao tác khác'),
+          D.el('div', { className: 'au-more-actions-body' }, secondaryActions)
+        ]) : null
+      ]);
 
       row.appendChild(infoCol);
-      row.appendChild(D.el('div', { className: 'flex flex-wrap items-center gap-xs shrink-0' }, actionBtns));
+      row.appendChild(actionWrap);
       listEl.appendChild(row);
     });
 
@@ -689,11 +716,11 @@
       if (!fRole || !fRoleHint) return;
       var meta = findRoleMeta(fRole.value);
       if (meta.actorType === 'SYSTEM') {
-        fRoleHint.textContent = '[SYSTEM] Service Principal: Bắt buộc loginAllowed = false (không đăng nhập web), chỉ chạy qua API/Worker nội bộ và không tự duyệt khoa học (BR-06).';
-        fRoleHint.className = 'font-mono text-mono-sm text-error';
+        fRoleHint.textContent = 'Hệ thống tự động: không đăng nhập trang web, chỉ gửi đề xuất qua dịch vụ nội bộ và không tự duyệt khoa học.';
+        fRoleHint.className = 'font-body text-label-sm text-error';
       } else {
-        fRoleHint.textContent = '[USER] Con người · Bậc nền: ' + meta.baseTier + ' (' + (meta.groupLabel || 'ĐBSCL') + ') · loginAllowed = true.';
-        fRoleHint.className = 'font-mono text-mono-sm text-primary-strong';
+        fRoleHint.textContent = 'Con người · Quyền ' + tierLabel(meta.baseTier) + ' · ' + cleanText(meta.groupLabel || 'Đồng bằng sông Cửu Long') + '.';
+        fRoleHint.className = 'font-body text-label-sm text-primary-strong';
       }
     }
 
@@ -712,7 +739,7 @@
       var acc = userIdOrNull ? root.WIKI_STORE.getAccount(userIdOrNull) : null;
       if (acc) {
         editingUserId = acc.userId;
-        if (modalTitle) modalTitle.textContent = 'Chỉnh sửa tài khoản & ABAC (' + acc.userId + ')';
+        if (modalTitle) modalTitle.textContent = 'Chỉnh sửa ' + acc.fullName;
         populateRoleSelect(fRole, acc.personaId || acc.roleId);
         if (fName) fName.value = acc.fullName || '';
         if (fEmail) fEmail.value = acc.email || '';
@@ -727,7 +754,7 @@
         if (fCoi) fCoi.checked = !!acc.coiDeclared;
       } else {
         editingUserId = null;
-        if (modalTitle) modalTitle.textContent = 'Tạo tài khoản mới (41 Vai trò USER & SYSTEM)';
+        if (modalTitle) modalTitle.textContent = 'Tạo tài khoản mới';
         populateRoleSelect(fRole, 'field_contributor');
         if (fName) fName.value = '';
         if (fEmail) fEmail.value = '';
@@ -771,37 +798,36 @@
 
       drawerBody.appendChild(D.el('div', { className: 'rounded-lg border border-outline bg-surface p-md flex flex-col gap-xs' }, [
         D.el('div', { className: 'flex flex-wrap items-center justify-between gap-xs' }, [
-          D.el('span', { className: 'font-mono text-mono-sm text-primary-strong font-medium', textContent: acc.userId }),
+          D.el('span', { className: 'font-body text-label-sm text-primary-strong font-medium', textContent: actorLabel(acc.actorType) }),
           D.el('span', { className: stMeta.cls, textContent: stMeta.label })
         ]),
         D.el('h3', { className: 'font-headline text-headline-md text-on-surface', textContent: acc.fullName }),
-        D.el('p', { className: 'font-mono text-mono-sm text-on-surface-muted', textContent: acc.email }),
+        D.el('p', { className: 'font-body text-label-sm text-on-surface-muted', textContent: acc.email }),
         D.el('div', { className: 'flex flex-wrap gap-xs pt-xs' }, [
           D.el('span', {
-            className: 'px-sm py-0.5 rounded font-mono text-mono-sm ' + (isSys ? 'bg-error text-on-error' : 'bg-primary/10 text-primary-strong'),
-            textContent: (isSys ? '[SYSTEM] ' : '[USER] ') + rMeta.label + ' (' + acc.personaId + ')'
+            className: 'px-sm py-0.5 rounded font-body text-label-sm ' + (isSys ? 'bg-error text-on-error' : 'bg-primary/10 text-primary-strong'),
+            textContent: cleanText(rMeta.label) + ' · ' + cleanText(rMeta.groupLabel || tierLabel(acc.roleId))
           }),
           D.el('span', {
-            className: 'px-sm py-0.5 rounded border font-mono text-mono-sm ' + (acc.loginAllowed ? 'border-primary text-primary-strong' : 'border-error text-error'),
-            textContent: acc.loginAllowed ? 'loginAllowed: true (Đăng nhập Web)' : 'loginAllowed: false (Service Principal)'
+            className: 'px-sm py-0.5 rounded border font-body text-label-sm ' + (acc.loginAllowed ? 'border-primary text-primary-strong' : 'border-error text-error'),
+            textContent: acc.loginAllowed ? 'Được đăng nhập trang web' : 'Không đăng nhập trang web'
           })
         ])
       ]));
 
       var abacRows = [
-        ['Bậc quyền nền', acc.roleId],
+        ['Mức quyền', tierLabel(acc.roleId)],
         ['Đơn vị / Trạm', acc.station || '—'],
-        ['Phạm vi vùng (ABAC)', acc.regionScope || 'Toàn ĐBSCL'],
+        ['Phạm vi vùng', acc.regionScope || 'Toàn Đồng bằng sông Cửu Long'],
         ['Phạm vi nhóm loài', acc.taxonScope || 'Tất cả'],
-        ['Chính sách tọa độ', acc.coordPolicy || 'Tuân thủ BR-02'],
+        ['Chính sách tọa độ', cleanText(acc.coordPolicy || 'Làm mờ tọa độ nhạy cảm')],
         ['Hạn ủy quyền', acc.delegationExpiry || '2027-12-31'],
-        ['Chứng nhận COI', acc.coiDeclared ? 'Đã khai báo minh bạch COI' : 'Chưa khai báo COI'],
-        ['Xác thực 2FA / MFA', acc.mfaEnabled ? 'Đang bật MFA' : 'Chưa bật MFA'],
-        ['SecurityStamp', 'v' + (acc.securityStamp || 1)]
+        ['Xung đột lợi ích', acc.coiDeclared ? 'Đã khai báo' : 'Chưa khai báo'],
+        ['Xác thực hai lớp', acc.mfaEnabled ? 'Đang bật' : 'Chưa bật'],
       ];
 
       var abacCard = D.el('div', { className: 'rounded-lg border border-outline bg-surface-card p-md flex flex-col gap-xs' }, [
-        D.el('h4', { className: 'font-mono text-mono-sm text-primary-strong pb-xs border-b border-outline', textContent: 'CHI TIẾT PHẠM VI ABAC & BẢO MẬT' })
+        D.el('h4', { className: 'font-mono text-mono-sm text-primary-strong pb-xs border-b border-outline', textContent: 'Phạm vi và bảo mật' })
       ]);
       abacRows.forEach(function (pair) {
         abacCard.appendChild(D.el('div', { className: 'flex justify-between gap-sm py-xs border-b border-outline last:border-b-0 font-body text-label-sm' }, [
@@ -817,19 +843,18 @@
       }).slice(0, 6);
 
       var logCard = D.el('div', { className: 'rounded-lg border border-outline bg-surface-card p-md flex flex-col gap-xs' }, [
-        D.el('h4', { className: 'font-mono text-mono-sm text-primary-strong pb-xs border-b border-outline', textContent: 'LỊCH SỬ AUDITLOG GẦN NHẤT (' + logs.length + ')' })
+        D.el('h4', { className: 'font-mono text-mono-sm text-primary-strong pb-xs border-b border-outline', textContent: 'Thay đổi gần đây' })
       ]);
       if (!logs.length) {
-        logCard.appendChild(D.el('p', { className: 'font-body text-label-sm text-on-surface-muted', textContent: 'Chưa có sự kiện AuditLog phát sinh riêng cho tài khoản này trong phiên.' }));
+        logCard.appendChild(D.el('p', { className: 'font-body text-label-sm text-on-surface-muted', textContent: 'Chưa có thay đổi nào được ghi cho tài khoản này.' }));
       } else {
         logs.forEach(function (l) {
           logCard.appendChild(D.el('div', { className: 'rounded border border-outline bg-surface p-sm flex flex-col gap-xs' }, [
-            D.el('div', { className: 'flex justify-between gap-xs font-mono text-mono-sm' }, [
-              D.el('span', { className: l.severity === 'warn' ? 'text-error' : 'text-primary-strong', textContent: l.action }),
+            D.el('div', { className: 'flex justify-between gap-xs font-body text-label-sm' }, [
+              D.el('span', { className: l.severity === 'warn' ? 'text-error' : 'text-primary-strong', textContent: auditActionLabel(l.action) }),
               D.el('span', { className: 'text-on-surface-muted', textContent: l.time })
             ]),
-            D.el('p', { className: 'font-body text-label-sm text-on-surface', textContent: l.target }),
-            D.el('span', { className: 'font-mono text-mono-sm text-on-surface-muted', textContent: l.hash || '' })
+            D.el('p', { className: 'font-body text-label-sm text-on-surface', textContent: cleanText(l.target) })
           ]));
         });
       }
@@ -853,14 +878,14 @@
     function openConfirmDeleteModal(acc) {
       if (!confirmModal || !acc) return;
       if (acc.userId === 'U-DIR-001') {
-        notify('Tài khoản được bảo vệ', 'Không thể xóa tài khoản Viện trưởng gốc (U-DIR-001).', true);
+        notify('Tài khoản được bảo vệ', 'Không thể xóa tài khoản Viện trưởng gốc.', true);
         return;
       }
       lastFocusedEl = document.activeElement;
       pendingDeleteUserId = acc.userId;
-      if (confirmTitle) confirmTitle.textContent = 'Xác nhận xóa mềm tài khoản ' + acc.userId;
+      if (confirmTitle) confirmTitle.textContent = 'Xóa mềm ' + acc.fullName + '?';
       if (confirmDesc) {
-        confirmDesc.textContent = 'Tài khoản "' + acc.fullName + '" (' + acc.email + ') sẽ chuyển sang trạng thái deleted và bị chặn mọi quyền ghi tức thì.';
+        confirmDesc.textContent = 'Tài khoản "' + acc.fullName + '" (' + acc.email + ') sẽ bị chặn quyền ghi ngay. Bạn có thể khôi phục sau.';
       }
       if (confirmReason) confirmReason.value = 'Thu hồi quyền theo quyết định quản trị';
       confirmModal.hidden = false;
@@ -889,11 +914,11 @@
           D.clear(lockedBanner);
           lockedBanner.appendChild(D.el('strong', {
             className: 'font-body text-title-md text-error block',
-            textContent: 'CẢNH BÁO BẢO MẬT: TÀI KHOẢN ĐANG BỊ KHÓA (ACCOUNT_LOCKED)'
+            textContent: 'Tài khoản đang bị khóa'
           }));
           lockedBanner.appendChild(D.el('p', {
             className: 'font-body text-body-md text-on-surface mt-xs',
-            textContent: 'Phiên đang đóng vai "' + lockedActor.fullName + '" ở trạng thái ' + lockedActor.status + '. Mọi thao tác Tạo / Sửa / Khóa / Xóa tài khoản đã bị vô hiệu hóa tức thì.'
+            textContent: 'Bạn đang xem với vai trò "' + lockedActor.fullName + '" và tài khoản này đang bị khóa. Mọi thao tác tạo, sửa, khóa hoặc xóa đã bị vô hiệu hóa.'
           }));
         } else {
           lockedBanner.hidden = true;
@@ -920,13 +945,13 @@
         var lockCnt = all.filter(function (a) { return a.status === 'locked' || a.status === 'deleted'; }).length;
         [
           { label: 'Tổng tài khoản', val: String(all.length), tone: 'text-primary-strong' },
-          { label: 'Nhánh USER (Con người)', val: String(userCnt), tone: 'text-primary-strong' },
-          { label: 'Nhánh SYSTEM (Không login web)', val: String(sysCnt), tone: 'text-error' },
-          { label: 'Đang khóa / Thu hồi', val: String(lockCnt), tone: 'text-error' }
+          { label: 'Con người', val: String(userCnt), tone: 'text-primary-strong' },
+          { label: 'Hệ thống tự động', val: String(sysCnt), tone: 'text-error' },
+          { label: 'Đang khóa hoặc đã thu hồi', val: String(lockCnt), tone: 'text-error' }
         ].forEach(function (k) {
-          kpiBar.appendChild(D.el('div', { className: 'rounded-lg border border-outline bg-surface-card p-md' }, [
+          kpiBar.appendChild(D.el('div', { className: 'au-kpi-card rounded-lg border border-outline bg-surface-card p-md' }, [
             D.el('span', { className: 'font-body text-label-sm text-on-surface-muted block', textContent: k.label }),
-            D.el('strong', { className: 'font-mono text-headline-md ' + k.tone, textContent: k.val })
+            D.el('strong', { className: 'au-kpi-value font-body text-headline-md ' + k.tone, textContent: k.val })
           ]));
         });
       }
@@ -956,22 +981,21 @@
           tr.appendChild(D.el('td', { className: 'py-md pr-md align-top' }, [
             D.el('div', { className: 'font-body text-label-lg text-on-surface font-medium', textContent: acc.fullName }),
             D.el('div', { className: 'font-body text-label-sm text-on-surface-muted', textContent: acc.email }),
-            D.el('div', { className: 'font-mono text-mono-sm text-primary-strong mt-xs', textContent: acc.userId })
           ]));
 
           // Cột 2: Nhánh & 41 Vai trò
           tr.appendChild(D.el('td', { className: 'py-md pr-md align-top' }, [
             D.el('div', { className: 'flex flex-wrap items-center gap-xs' }, [
               D.el('span', {
-                className: 'inline-flex items-center px-sm py-xs rounded-full border font-mono text-mono-sm ' +
+                className: 'inline-flex items-center px-sm py-xs rounded-full border font-body text-label-sm ' +
                   (isSys ? 'bg-error text-on-error border-error' : 'bg-surface border-outline text-primary-strong'),
-                textContent: isSys ? '[SYSTEM]' : '[USER]'
+                textContent: actorLabel(acc.actorType)
               }),
-              D.el('span', { className: 'font-body text-label-sm text-on-surface font-medium', textContent: rMeta.label })
+              D.el('span', { className: 'font-body text-label-sm text-on-surface font-medium', textContent: cleanText(rMeta.label) })
             ]),
-            D.el('div', { className: 'font-mono text-mono-sm text-on-surface-muted mt-xs', textContent: acc.personaId + ' · bậc ' + acc.roleId }),
+            D.el('div', { className: 'font-body text-label-sm text-on-surface-muted mt-xs', textContent: cleanText(rMeta.groupLabel || tierLabel(acc.roleId)) }),
             acc.loginAllowed === false
-              ? D.el('span', { className: 'inline-block mt-xs font-mono text-mono-sm text-error', textContent: 'Không đăng nhập web' })
+              ? D.el('span', { className: 'inline-block mt-xs font-body text-label-sm text-error', textContent: 'Không đăng nhập trang web' })
               : null
           ]));
 
@@ -979,64 +1003,75 @@
           tr.appendChild(D.el('td', { className: 'py-md pr-md align-top font-body text-body-md text-on-surface-muted' }, [
             D.el('div', { className: 'text-on-surface font-medium text-label-sm', textContent: acc.station || '—' }),
             D.el('div', { className: 'text-label-sm', textContent: 'Vùng: ' + (acc.regionScope || 'Toàn ĐBSCL') }),
-            D.el('div', { className: 'text-label-sm', textContent: 'Loài: ' + (acc.taxonScope || 'Tất cả') }),
-            D.el('div', { className: 'font-mono text-mono-sm mt-xs', textContent: 'Hạn: ' + (acc.delegationExpiry || '2027-12-31') })
           ]));
 
           // Cột 4: Trạng thái
           tr.appendChild(D.el('td', { className: 'py-md pr-md align-top' }, [
             D.el('span', { className: stMeta.cls, textContent: stMeta.label }),
             acc.coiDeclared
-              ? D.el('span', { className: 'block mt-xs font-mono text-mono-sm text-primary-strong', textContent: 'COI: Đã khai báo' })
-              : D.el('span', { className: 'block mt-xs font-mono text-mono-sm text-on-surface-muted', textContent: 'COI: Chưa' })
+              ? D.el('span', { className: 'block mt-xs font-body text-label-sm text-primary-strong', textContent: 'Xung đột lợi ích: đã khai báo' })
+              : D.el('span', { className: 'block mt-xs font-body text-label-sm text-on-surface-muted', textContent: 'Xung đột lợi ích: chưa khai báo' })
           ]));
 
-          // Cột 5: Thao tác CRUD
+          // Một hành động chính; các thao tác còn lại thu gọn nhưng vẫn có nhãn rõ.
           var btnView = D.el('button', {
             type: 'button',
-            className: 'min-h-11 px-sm rounded border border-outline bg-surface hover:border-primary font-body text-label-sm text-on-surface',
+            className: 'min-h-11 px-md rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-sm',
             textContent: 'Xem',
+            'aria-label': 'Xem hồ sơ ' + acc.fullName,
             onClick: function () { openDetailDrawer(acc.userId); }
           });
-          var btnEdit = D.el('button', {
-            type: 'button',
-            disabled: !canWrite,
+          var secondaryActions = [D.el('button', {
+            type: 'button', disabled: !canWrite,
             className: 'min-h-11 px-sm rounded border border-outline bg-surface-card hover:border-primary font-body text-label-sm text-primary-strong disabled:opacity-50',
             textContent: 'Sửa',
+            'aria-label': 'Sửa tài khoản ' + acc.fullName,
             onClick: function () { openAccountFormModal(acc.userId); }
-          });
-
-          var actionList = [btnView, btnEdit];
+          })];
           if (acc.status !== 'deleted') {
             var targetLock = acc.status === 'locked' ? 'active' : 'locked';
-            actionList.push(D.el('button', {
-              type: 'button',
-              disabled: !canWrite || isProtected,
+            secondaryActions.push(D.el('button', {
+              type: 'button', disabled: !canWrite || isProtected,
               className: 'min-h-11 px-sm rounded border font-body text-label-sm disabled:opacity-50 ' +
                 (acc.status === 'locked' ? 'border-primary text-primary-strong' : 'border-outline text-error hover:border-error'),
               textContent: acc.status === 'locked' ? 'Mở khóa' : 'Khóa',
+              'aria-label': (acc.status === 'locked' ? 'Mở khóa ' : 'Khóa ') + acc.fullName,
               onClick: function () {
                 var res = root.WIKI_STORE.setAccountStatus(acc.userId, targetLock, 'Cập nhật từ Quản trị tài khoản');
-                if (!res.ok) {
-                  notify('Thao tác bị chặn', res.error, true);
-                  return;
-                }
-                notify(targetLock === 'locked' ? 'Đã khóa tài khoản' : 'Đã mở khóa tài khoản', acc.fullName + ' (' + acc.userId + ') đã ghi AuditLog.');
+                if (!res.ok) { notify('Thao tác bị chặn', cleanText(res.error), true); return; }
+                notify(targetLock === 'locked' ? 'Đã khóa tài khoản' : 'Đã mở khóa tài khoản', acc.fullName + ' · Thay đổi đã được ghi vào nhật ký.');
                 renderUsersTable();
               }
             }));
-
-            actionList.push(D.el('button', {
-              type: 'button',
-              disabled: !canWrite || isProtected,
+            secondaryActions.push(D.el('button', {
+              type: 'button', disabled: !canWrite || isProtected,
               className: 'min-h-11 px-sm rounded border border-outline text-error hover:border-error font-body text-label-sm disabled:opacity-50',
-              textContent: isProtected ? 'Bảo vệ' : 'Xóa',
+              textContent: isProtected ? 'Được bảo vệ' : 'Xóa mềm',
+              'aria-label': 'Xóa mềm ' + acc.fullName,
               onClick: function () { openConfirmDeleteModal(acc); }
             }));
+          } else {
+            secondaryActions.push(D.el('button', {
+              type: 'button', disabled: !canWrite,
+              className: 'min-h-11 px-sm rounded border border-primary text-primary-strong font-body text-label-sm disabled:opacity-50',
+              textContent: 'Khôi phục',
+              'aria-label': 'Khôi phục ' + acc.fullName,
+              onClick: function () {
+                var res = root.WIKI_STORE.setAccountStatus(acc.userId, 'active', 'Khôi phục từ Quản trị tài khoản');
+                if (!res.ok) { notify('Không thể khôi phục', cleanText(res.error), true); return; }
+                notify('Đã khôi phục tài khoản', acc.fullName);
+                renderUsersTable();
+              }
+            }));
           }
-
           tr.appendChild(D.el('td', { className: 'py-md align-top' }, [
-            D.el('div', { className: 'flex flex-wrap gap-xs' }, actionList)
+            D.el('div', { className: 'au-row-actions flex flex-wrap items-start gap-xs' }, [
+              btnView,
+              D.el('details', { className: 'au-more-actions' }, [
+                D.el('summary', { 'aria-label': 'Thao tác khác cho ' + acc.fullName }, 'Thao tác khác'),
+                D.el('div', { className: 'au-more-actions-body' }, secondaryActions)
+              ])
+            ])
           ]));
 
           tbody.appendChild(tr);
@@ -1044,7 +1079,7 @@
       }
 
       if (statusTextEl) {
-        statusTextEl.textContent = 'Đang hiển thị ' + filtered.length + ' / ' + all.length + ' tài khoản (29 USER & 12 SYSTEM) · Đồng bộ WIKI_STORE & AuditLog.';
+        statusTextEl.textContent = 'Đang hiển thị ' + filtered.length + ' trong ' + all.length + ' tài khoản.';
       }
     }
 
@@ -1085,7 +1120,7 @@
           notify('Không thể xóa mềm', res.error, true);
           return;
         }
-        notify('Đã xóa mềm tài khoản', res.account.fullName + ' (' + res.account.userId + ') đã chuyển sang deleted.');
+        notify('Đã xóa mềm tài khoản', res.account.fullName + ' · Có thể khôi phục từ bộ lọc trạng thái.');
         renderUsersTable();
       });
     }
@@ -1126,7 +1161,7 @@
         var actionMsg = editingUserId ? 'Đã cập nhật tài khoản' : 'Đã tạo tài khoản mới';
         closeAccountFormModal();
         renderUsersTable();
-        notify(actionMsg, res.account.fullName + ' (' + res.account.userId + ')');
+        notify(actionMsg, res.account.fullName);
       });
     }
 

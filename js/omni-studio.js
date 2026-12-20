@@ -14,19 +14,19 @@
   var TRIP_PLAN_KEY = 'wiki_field_plans_v1';
 
   var DEFAULT_FLAGS = [
-    { key: 'ai_rag_enabled', label: 'Chat AI RAG (BR-28)', desc: 'Trả lời có trích dẫn DOI & kho 4 mắt' },
-    { key: 'yolo_edge_fastpath', label: 'YOLOv12 Edge Fast-Path', desc: 'Ưu tiên mô hình biên Jetson 192 FPS' },
-    { key: 'mask_5km_strict', label: 'Ẩn tọa độ 5×5 km (BR-02)', desc: 'Bắt buộc làm mờ loài VU / EN / CR' },
-    { key: 'auto_remediation', label: 'AIOps Tự chữa lành', desc: 'Tự ngắt Circuit Breaker & chuyển hướng dự phòng' },
-    { key: 'shadow_traffic', label: 'Shadow Traffic 1%', desc: 'Thử nghiệm ngầm bản mới không ảnh hưởng người dùng' }
+    { key: 'ai_rag_enabled', label: 'Hỏi đáp có trích dẫn', desc: 'Trả lời kèm nguồn khoa học và dữ liệu đã kiểm duyệt' },
+    { key: 'yolo_edge_fastpath', label: 'Nhận diện ảnh tại thiết bị', desc: 'Ưu tiên xử lý nhanh ngay trên thiết bị thực địa' },
+    { key: 'mask_5km_strict', label: 'Ẩn tọa độ nhạy cảm', desc: 'Làm mờ vị trí loài nguy cấp theo lưới 5×5 km' },
+    { key: 'auto_remediation', label: 'Tự phục hồi khi có sự cố', desc: 'Tự chuyển sang hướng dự phòng để giữ dịch vụ ổn định' },
+    { key: 'shadow_traffic', label: 'Thử nghiệm ngầm 1%', desc: 'Kiểm tra bản mới mà không ảnh hưởng người dùng' }
   ];
 
-  var PLANE_SHORT_LINKS = [
-    { id: 'external', label: 'P1 Người dùng', href: 'pages/community.html' },
-    { id: 'security', label: 'P2 Bảo mật', href: 'pages/rbac-matrix.html' },
-    { id: 'data', label: 'P3 Dữ liệu', href: 'pages/explore.html' },
-    { id: 'observability', label: 'P4 AIOps', href: 'pages/system-status.html' },
-    { id: 'control', label: 'P5 Điều khiển', href: 'pages/portal.html' }
+  var ARCHITECTURE_LINKS = [
+    { id: 'external', code: 'P13', label: 'Người dùng', href: 'pages/community.html' },
+    { id: 'security', code: 'P36', label: 'Bảo mật', href: 'pages/rbac-matrix.html' },
+    { id: 'data', code: 'P02', label: 'Dữ liệu', href: 'pages/explore.html' },
+    { id: 'observability', code: 'P90', label: 'Giám sát', href: 'pages/system-status.html' },
+    { id: 'control', code: 'P43', label: 'Điều hành', href: 'pages/portal.html' }
   ];
 
   // Định nghĩa 12 Siêu Trang hợp nhất
@@ -48,7 +48,7 @@
       defaultHash: '#tab-collections',
       tabs: [
         { hash: '#tab-collections', label: 'Bộ sưu tập', note: 'Quản lý các bộ sưu tập loài và chia sẻ qua liên kết cục bộ.' },
-        { hash: '#tab-watchlist', label: 'Watchlist theo dõi', note: 'Chế độ hợp nhất: theo dõi tối đa 50 loài đồng bộ WIKI_STORE.' },
+        { hash: '#tab-watchlist', label: 'Loài đang theo dõi', note: 'Theo dõi tối đa 50 loài trên thiết bị này.' },
         { hash: '#tab-detail', label: 'Chi tiết bộ sưu tập', note: 'Chế độ hợp nhất: sắp xếp và xuất JSON bộ sưu tập trên máy.' },
         { hash: '#tab-searches', label: 'Tìm kiếm đã lưu', note: 'Chế độ hợp nhất: mở lại nhanh các bộ lọc yêu thích.' }
       ]
@@ -66,14 +66,14 @@
       title: 'Trung tâm Biên tập Đóng góp',
       defaultHash: '#tab-species',
       tabs: [
-        { hash: '#tab-species', label: 'Hồ sơ loài (EAV)', note: 'Đề xuất chỉnh sửa thông tin hình thái, sinh thái và DOI.' },
+        { hash: '#tab-species', label: 'Hồ sơ loài', note: 'Đề xuất chỉnh sửa thông tin hình thái, sinh thái và DOI.' },
         { hash: '#tab-plant', label: 'Cây trồng', note: 'Chế độ hợp nhất: gửi đề xuất cập nhật hồ sơ thực vật/cây trồng.' },
-        { hash: '#tab-disease', label: 'Bệnh lý cây', note: 'Chế độ hợp nhất: bổ sung triệu chứng và phác đồ IPM.' },
+        { hash: '#tab-disease', label: 'Bệnh lý cây', note: 'Chế độ hợp nhất: bổ sung triệu chứng và phác đồ bảo vệ cây trồng.' },
         { hash: '#tab-taxon', label: 'Nút phân loại', note: 'Chế độ hợp nhất: đề xuất thêm/sửa nút phân loại tránh trùng tên.' }
       ]
     },
     'login.html': {
-      title: 'Cổng Đăng nhập Zero-Trust',
+      title: 'Đăng nhập',
       defaultHash: '#tab-password',
       tabs: [
         { hash: '#tab-password', label: 'Mật khẩu', note: 'Đăng nhập bằng email/mật khẩu chuẩn Argon2id.' },
@@ -106,7 +106,7 @@
       tabs: [
         { hash: '#tab-step1', label: 'Bước 1 · Chọn vai trò', note: 'Chọn vai trò học thuật / cộng tác viên thực địa.' },
         { hash: '#tab-step2', label: 'Bước 2 · Minh chứng', note: 'Chế độ hợp nhất: đính kèm minh chứng đơn vị công tác.' },
-        { hash: '#tab-step3', label: 'Bước 3 · Cam kết COI', note: 'Chế độ hợp nhất: ký cam kết đạo đức & bảo vệ tọa độ 5×5 km.' },
+        { hash: '#tab-step3', label: 'Bước 3 · Cam kết đạo đức', note: 'Chế độ hợp nhất: ký cam kết đạo đức & bảo vệ tọa độ 5×5 km.' },
         { hash: '#tab-otp', label: 'Xác minh OTP', note: 'Chế độ hợp nhất: nhập mã xác thực 6 chữ số.' }
       ]
     },
@@ -116,7 +116,7 @@
       tabs: [
         { hash: '#tab-catalog', label: 'Danh mục phát hành', note: 'Quản lý gói dữ liệu DwC-A, GeoJSON và CSV kèm nguồn gốc.' },
         { hash: '#tab-detail', label: 'Chi tiết bộ dữ liệu', note: 'Chế độ hợp nhất: kiểm tra phiên bản, giấy phép, FAIR và checksum.' },
-        { hash: '#tab-download', label: 'Tải dataset theo loài', note: 'Chế độ hợp nhất: chọn nhiều loài và tải gói ZIP công khai chuẩn DwC.' }
+        { hash: '#tab-download', label: 'Tải dữ liệu theo loài', note: 'Chế độ hợp nhất: chọn nhiều loài và tải gói ZIP công khai chuẩn DwC.' }
       ]
     },
     'import-data.html': {
@@ -128,11 +128,11 @@
       ]
     },
     'review.html': {
-      title: 'Cổng Kiểm duyệt Hợp nhất 4 Mắt',
+      title: 'Kiểm duyệt bốn mắt',
       defaultHash: '#tab-4eyes',
       tabs: [
-        { hash: '#tab-4eyes', label: 'Duyệt 4 mắt (BR-06)', note: 'Hàng đợi thẩm định chuyên môn độc lập hai bước, chống tự duyệt.' },
-        { hash: '#tab-image-review', label: 'Kiểm tra ảnh dataset', note: 'Chế độ hợp nhất: danh sách kiểm 5 mục trước khi ảnh công khai.' },
+        { hash: '#tab-4eyes', label: 'Kiểm duyệt bốn mắt', note: 'Hàng đợi thẩm định chuyên môn độc lập hai bước, chống tự duyệt.' },
+        { hash: '#tab-image-review', label: 'Kiểm tra ảnh đóng góp', note: 'Chế độ hợp nhất: danh sách kiểm 5 mục trước khi ảnh công khai.' },
         { hash: '#tab-feedback', label: 'Góp ý & báo lỗi', note: 'Chế độ hợp nhất: xử lý góp ý, báo lỗi và đề xuất sửa.' }
       ]
     },
@@ -239,8 +239,8 @@
     eventbus: 'CLOSED'
   };
   var telemetry = readJson(sessionStorage, TELEMETRY_KEY, [
-    { at: '00:00:01', kind: 'INFO', msg: 'Khởi tạo Multi-Plane 5 tầng · 114 Siêu Trang (55 chuyển hướng)' },
-    { at: '00:00:02', kind: 'OK', msg: 'Policy Engine (ABAC/ReBAC) đồng bộ 41 vai trò (BR-06 đang bật)' }
+    { at: '00:00:01', kind: 'INFO', msg: 'Hệ thống đã sẵn sàng với 115 trang' },
+    { at: '00:00:02', kind: 'OK', msg: 'Quyền của 41 vai trò đã được đồng bộ' }
   ]);
 
   function getScaleTelemetry() {
@@ -277,9 +277,9 @@
 
   function formatCircuitVi(state) {
     var s = String(state || 'CLOSED').toUpperCase();
-    if (s === 'OPEN') return 'MỞ';
-    if (s === 'HALF_OPEN') return 'NỬA MỞ';
-    return 'ĐÓNG';
+    if (s === 'OPEN') return 'Đang ngắt để bảo vệ';
+    if (s === 'HALF_OPEN') return 'Đang kiểm tra lại';
+    return 'Ổn định';
   }
 
   function setFlag(key, val) {
@@ -290,7 +290,7 @@
       stTel.recordLatency('feature_flag:' + key, 1.4, true);
     }
     pushTelemetry('FLAG', key + ' → ' + (flags[key] ? 'BẬT' : 'TẮT'));
-    notify('Cập nhật Feature Flag', key + ' = ' + (flags[key] ? 'BẬT' : 'TẮT'));
+    notify('Đã cập nhật công tắc tính năng', flags[key] ? 'Tính năng đã bật.' : 'Tính năng đã tắt.');
   }
 
   function setCanary(pct) {
@@ -300,8 +300,8 @@
     if (stTel && typeof stTel.recordLatency === 'function') {
       stTel.recordLatency('canary_rollout', 2.1, true);
     }
-    pushTelemetry('CANARY', 'Điều phối lưu lượng Canary → ' + canaryPct + '%');
-    notify('Phát hành Canary', 'Đã đặt tỷ lệ lưu lượng: ' + canaryPct + '%');
+    pushTelemetry('CANARY', 'Tỷ lệ phát hành thử: ' + canaryPct + '%');
+    notify('Đã cập nhật phát hành thử', 'Tỷ lệ người dùng nhận bản mới: ' + canaryPct + '%.');
   }
 
   function runSelfHeal(reason) {
@@ -311,8 +311,8 @@
       if (typeof stTel.resetCircuit === 'function') stTel.resetCircuit();
       if (typeof stTel.recordLatency === 'function') stTel.recordLatency('self_heal_check', 4.5, true);
     }
-    pushTelemetry('HEAL', reason || 'Kiểm tra 4/4 dịch vụ ĐẠT · Tất cả mạch ngắt ĐÓNG');
-    notify('Tự chữa lành hoàn tất', '4/4 dịch vụ ổn định (SLA 99.98%)');
+    pushTelemetry('HEAL', reason || 'Cả bốn dịch vụ chính đều ổn định');
+    notify('Hệ thống đã ổn định', 'Cả bốn dịch vụ chính đang hoạt động bình thường.');
   }
 
   function triggerChaos(target, label) {
@@ -322,20 +322,20 @@
       if (typeof stTel.tripCircuit === 'function') stTel.tripCircuit(label);
       if (typeof stTel.recordLatency === 'function') stTel.recordLatency('chaos:' + target, 420, false);
     }
-    pushTelemetry('ALERT', 'Diễn tập sự cố: ' + label + ' → Mạch ngắt ' + target.toUpperCase() + ' MỞ');
+    pushTelemetry('ALERT', 'Diễn tập sự cố: ' + label);
     syncAllOmniUI();
     if (flags.auto_remediation) {
       setTimeout(function () {
         circuits[target] = 'HALF_OPEN';
         if (stTel && typeof stTel.attemptHalfOpen === 'function') stTel.attemptHalfOpen();
-        pushTelemetry('PROBE', 'Thăm dò phục hồi (HALF_OPEN) cho ' + target.toUpperCase());
+        pushTelemetry('PROBE', 'Đang kiểm tra khả năng phục hồi của ' + label);
         setTimeout(function () {
           circuits[target] = 'CLOSED';
           if (stTel && typeof stTel.recordLatency === 'function') {
             stTel.recordLatency('recover:' + target, 14.2, true);
           }
-          pushTelemetry('AUTO-HEAL', 'Tự chữa lành hoàn tất: Chuyển dự phòng/Khôi phục cho ' + target.toUpperCase());
-          notify('Tự chữa lành tự động', label + ' đã khôi phục về trạng thái ĐÓNG!');
+          pushTelemetry('AUTO-HEAL', 'Đã chuyển dự phòng và khôi phục ' + label);
+          notify('Đã tự phục hồi', label + ' đang hoạt động bình thường trở lại.');
         }, 700);
       }, 900);
     }
@@ -364,10 +364,10 @@
 
   function mountControlDrawer() {
     drawerBackdrop = el('div', { id: 'wiki-control-drawer', className: 'omni-drawer-backdrop', hidden: true });
-    var drawer = el('aside', { className: 'omni-drawer', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Điều khiển Tự trị & Tự chữa lành' });
+    var drawer = el('aside', { className: 'omni-drawer', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Điều hành tự động và tự phục hồi' });
 
     var head = el('div', { className: 'omni-drawer-head' });
-    head.appendChild(el('h2', null, 'Điều khiển Tự trị & Tự chữa lành'));
+    head.appendChild(el('h2', null, 'Điều hành tự động'));
     var closeBtn = el('button', { type: 'button', className: 'omni-chip-btn omni-drawer-close', 'aria-label': 'Đóng bảng điều khiển' }, 'Đóng ×');
     closeBtn.addEventListener('click', closeControlDrawer);
     head.appendChild(closeBtn);
@@ -377,7 +377,7 @@
 
     // Feature Flags
     var flagBox = el('div', { className: 'omni-panel-box' });
-    flagBox.appendChild(el('p', { className: 'omni-panel-title' }, 'Feature Flags (Tắt nóng 1 giây)'));
+    flagBox.appendChild(el('p', { className: 'omni-panel-title' }, 'Công tắc tính năng'));
     DEFAULT_FLAGS.forEach(function (f) {
       var row = el('div', { className: 'omni-flag-row' });
       var meta = el('div', { className: 'omni-flag-meta' });
@@ -393,7 +393,7 @@
 
     // Canary
     var canaryBox = el('div', { className: 'omni-panel-box' });
-    canaryBox.appendChild(el('p', { className: 'omni-panel-title' }, 'Điều phối lưu lượng Canary'));
+    canaryBox.appendChild(el('p', { className: 'omni-panel-title' }, 'Phát hành thử theo tỷ lệ'));
     var cRow = el('div', { className: 'omni-canary-row' });
     [1, 10, 50, 100].forEach(function (pct) {
       var b = el('button', { type: 'button', className: 'omni-chip-btn', 'data-omni-canary': String(pct), 'aria-pressed': String(canaryPct === pct) }, pct + '%');
@@ -405,8 +405,8 @@
 
     // Circuit Breakers & SLO
     var cbBox = el('div', { className: 'omni-panel-box' });
-    cbBox.appendChild(el('p', { className: 'omni-panel-title' }, 'Circuit Breaker & Tự chữa lành'));
-    var sloLine = el('div', { id: 'omni-drawer-slo', style: 'font-family:var(--font-mono);font-size:0.75rem;color:var(--primary-strong);margin-bottom:6px;' }, 'SLI/SLO: Đang đo...');
+    cbBox.appendChild(el('p', { className: 'omni-panel-title' }, 'Cơ chế tự bảo vệ và phục hồi'));
+    var sloLine = el('div', { id: 'omni-drawer-slo', style: 'font-family:var(--font-mono);font-size:0.75rem;color:var(--primary-strong);margin-bottom:6px;' }, 'Đang đo độ ổn định…');
     cbBox.appendChild(sloLine);
     var cbGrid = el('div', { className: 'omni-cb-grid', id: 'omni-drawer-cb-grid' });
     cbBox.appendChild(cbGrid);
@@ -414,7 +414,7 @@
     var healBtn = el('button', { type: 'button', className: 'omni-btn omni-btn--primary', style: 'flex:1;' }, 'Kiểm tra Tự chữa lành');
     healBtn.addEventListener('click', function () { runSelfHeal(); });
     var drillBtn = el('button', { type: 'button', className: 'omni-btn', style: 'flex:1;' }, 'Diễn tập chuyển dự phòng');
-    drillBtn.addEventListener('click', function () { triggerChaos('rag', 'Gián đoạn RAG Sidecar'); });
+    drillBtn.addEventListener('click', function () { triggerChaos('rag', 'Gián đoạn hỏi đáp'); });
     actRow.appendChild(healBtn);
     actRow.appendChild(drillBtn);
     cbBox.appendChild(actRow);
@@ -422,7 +422,7 @@
 
     // Luồng Telemetry
     var logBox = el('div', { className: 'omni-panel-box' });
-    logBox.appendChild(el('p', { className: 'omni-panel-title' }, 'Luồng Telemetry Trực tiếp'));
+    logBox.appendChild(el('p', { className: 'omni-panel-title' }, 'Nhật ký vận hành gần đây'));
     logBox.appendChild(el('div', { className: 'omni-log-list', id: 'omni-drawer-log-list' }));
     body.appendChild(logBox);
 
@@ -464,8 +464,14 @@
       var st = circuits[k];
       var open = st !== 'CLOSED';
       var card = el('div', { className: 'omni-cb-card' + (open ? ' is-open' : '') });
-      card.appendChild(el('span', { style: 'color:var(--muted);' }, k.toUpperCase()));
-      card.appendChild(el('span', { className: 'omni-cb-state' }, formatCircuitVi(st) + ' (' + st + ')'));
+      var serviceLabels = {
+        data: 'Dữ liệu',
+        vision: 'Nhận diện ảnh',
+        rag: 'Hỏi đáp',
+        eventbus: 'Luồng sự kiện'
+      };
+      card.appendChild(el('span', { style: 'color:var(--muted);' }, serviceLabels[k] || 'Dịch vụ'));
+      card.appendChild(el('span', { className: 'omni-cb-state' }, formatCircuitVi(st)));
       host.appendChild(card);
     });
   }
@@ -475,7 +481,12 @@
     host.replaceChildren();
     telemetry.forEach(function (ev) {
       var item = el('div', { className: 'omni-log-item' });
-      item.appendChild(el('strong', { style: 'color:' + (ev.kind === 'ALERT' ? '#C94040' : 'var(--primary-strong)') }, '[' + ev.at + '] ' + ev.kind));
+      var kindLabels = {
+        INFO: 'Thông tin', OK: 'Ổn định', FLAG: 'Công tắc', CANARY: 'Phát hành thử',
+        HEAL: 'Tự phục hồi', 'AUTO-HEAL': 'Tự phục hồi', ALERT: 'Cảnh báo',
+        PROBE: 'Kiểm tra lại', WATCH: 'Theo dõi'
+      };
+      item.appendChild(el('strong', { style: 'color:' + (ev.kind === 'ALERT' ? '#C94040' : 'var(--primary-strong)') }, ev.at + ' · ' + (kindLabels[ev.kind] || 'Vận hành')));
       item.appendChild(el('span', null, ev.msg));
       host.appendChild(item);
     });
@@ -486,9 +497,9 @@
     var stTel = getScaleTelemetry();
     if (stTel && typeof stTel.getSLOStats === 'function') {
       var s = stTel.getSLOStats();
-      node.textContent = 'SLI/SLO: p50 ' + s.p50 + 'ms · p95 ' + s.p95 + 'ms · Tỷ lệ lỗi ' + (s.errorRate * 100).toFixed(2) + '% · Ngân sách lỗi còn ' + s.budgetRemaining + '%';
+      node.textContent = 'Phản hồi thường gặp ' + s.p50 + ' ms · Phản hồi chậm ' + s.p95 + ' ms · Tỷ lệ lỗi ' + (s.errorRate * 100).toFixed(2) + '% · Biên an toàn còn ' + s.budgetRemaining + '%';
     } else {
-      node.textContent = 'SLI/SLO: SLA mục tiêu 99.98% · Mạch ngắt ' + formatCircuitVi(getOverallCircuitState());
+      node.textContent = 'Độ ổn định mục tiêu 99,98% · Trạng thái: ' + formatCircuitVi(getOverallCircuitState());
     }
   }
 
@@ -510,8 +521,8 @@
       var txt = slaBtn.querySelector('[data-omni-sla-txt]');
       if (txt) {
         txt.textContent = deg
-          ? 'Mạch ngắt: ' + formatCircuitVi(overall) + ' (Đang chữa lành)'
-          : 'SLA 99.98% · Mạch ngắt: ĐÓNG';
+          ? 'Đang tự phục hồi'
+          : 'Hệ thống ổn định';
       }
     }
     renderSloSummary(document.getElementById('omni-drawer-slo'));
@@ -524,7 +535,7 @@
     renderTelemetryList(document.getElementById('omni-aiops-log-list'));
   }
 
-  // --- 1. Gắn Multi-Plane Context Bar dưới Header ---
+  // --- 1. Ngữ cảnh kiến trúc: mặc định ẩn, chỉ hiện khi người dùng bật chế độ kiến trúc ---
   function mountPlaneBar() {
     if (document.getElementById('wiki-plane-bar')) return;
     var header = document.querySelector('body > header');
@@ -532,28 +543,51 @@
 
     var route = isSubPage() ? 'pages/' + currentFileName() : 'index.html';
     var page = typeof window.WIKI_MANIFEST.getPage === 'function' ? window.WIKI_MANIFEST.getPage(route) : null;
-    var planeId = (page && (page.plane || page.domain)) || 'data';
-    var stageNum = (page && page.stage) || 1;
-    var code = (page && page.code) || 'P01';
-    var planeLabel = (page && page.domainLabel) || '3. Lõi Dữ liệu (Data Plane)';
+    var domainId = (page && (page.plane || page.domain)) || 'data';
+    var domainLabel = (page && page.domainLabel) || 'Dữ liệu';
+    var spaceLabel = (page && page.presentationSpaceLabel) || 'Sử dụng';
+    var sectionLabel = (page && page.presentationSectionLabel) || 'Tra cứu loài & tri thức';
+    var pageTitle = (page && page.title) || 'Trang hiện tại';
+    var role = window.WIKI_SHELL && typeof window.WIKI_SHELL.getCurrentRole === 'function'
+      ? window.WIKI_SHELL.getCurrentRole()
+      : 'guest';
+    var architectureOn = document.documentElement.dataset.architectureMode === 'on';
 
-    var bar = el('div', { id: 'wiki-plane-bar', className: 'omni-plane-bar', role: 'region', 'aria-label': 'Ngữ cảnh kiến trúc Multi-Plane' });
+    var bar = el('div', {
+      id: 'wiki-plane-bar',
+      className: 'omni-plane-bar',
+      role: 'region',
+      'aria-label': 'Ngữ cảnh kiến trúc của trang hiện tại',
+      hidden: !architectureOn
+    });
     var inner = el('div', { className: 'omni-plane-bar-inner' });
 
     var left = el('div', { className: 'omni-pb-left' });
-    left.appendChild(el('span', { className: 'omni-pb-badge' }, planeLabel));
-    left.appendChild(el('span', { className: 'omni-pb-stage' }, code + ' · Nấc ' + stageNum));
+    left.appendChild(el('span', { className: 'omni-pb-badge' }, 'Chế độ kiến trúc'));
+    left.appendChild(el('span', { className: 'omni-pb-stage' }, spaceLabel + ' · ' + sectionLabel));
+    left.appendChild(el('span', { className: 'omni-pb-stage' }, 'Lĩnh vực ' + domainLabel));
+    left.appendChild(el('span', { className: 'omni-pb-page' }, pageTitle));
     inner.appendChild(left);
 
     var right = el('div', { className: 'omni-pb-right' });
-    PLANE_SHORT_LINKS.forEach(function (pl) {
-      right.appendChild(el('a', { href: relHref(pl.href), className: 'omni-pb-link' + (pl.id === planeId ? ' is-active' : '') }, pl.label));
+    ARCHITECTURE_LINKS.forEach(function (link) {
+      if (link.code && typeof window.WIKI_MANIFEST.isPageAllowed === 'function' &&
+          !window.WIKI_MANIFEST.isPageAllowed(role, link.code)) return;
+      right.appendChild(el('a', {
+        href: relHref(link.href),
+        className: 'omni-pb-link' + (link.id === domainId ? ' is-active' : '')
+      }, link.label));
     });
-    var slaBtn = el('button', { type: 'button', id: 'omni-sla-trigger', className: 'omni-sla-btn', 'aria-label': 'Mở bảng điều khiển Tự trị và Feature Flags' });
-    slaBtn.appendChild(el('span', { className: 'omni-dot-live', 'aria-hidden': 'true' }));
-    slaBtn.appendChild(el('span', { 'data-omni-sla-txt': '1' }, 'SLA 99.98% · Mạch ngắt: ĐÓNG'));
-    slaBtn.addEventListener('click', openControlDrawer);
-    right.appendChild(slaBtn);
+    var statusBtn = el('button', {
+      type: 'button',
+      id: 'omni-sla-trigger',
+      className: 'omni-sla-btn',
+      'aria-label': 'Mở bảng điều hành tự động'
+    });
+    statusBtn.appendChild(el('span', { className: 'omni-dot-live', 'aria-hidden': 'true' }));
+    statusBtn.appendChild(el('span', { 'data-omni-sla-txt': '1' }, 'Hệ thống ổn định'));
+    statusBtn.addEventListener('click', openControlDrawer);
+    right.appendChild(statusBtn);
 
     inner.appendChild(right);
     bar.appendChild(inner);
@@ -564,7 +598,7 @@
   function renderOtpInteractivePanel(host, channelLabel, targetLabel) {
     var box = el('div', { className: 'omni-studio-card', style: 'margin-top:12px;' });
     box.appendChild(el('h3', { style: 'font-family:var(--font-serif);font-size:1.1rem;margin:0 0 6px;' }, channelLabel));
-    box.appendChild(el('p', { style: 'font-size:0.85rem;color:var(--muted);margin:0 0 12px;' }, 'Nhập ' + targetLabel + ' để nhận mã xác thực 6 chữ số (mô phỏng Zero-Trust cục bộ).'));
+    box.appendChild(el('p', { style: 'font-size:0.85rem;color:var(--muted);margin:0 0 12px;' }, 'Nhập ' + targetLabel + ' để nhận mã xác thực 6 chữ số (mô phỏng trên thiết bị này).'));
 
     var row = el('div', { style: 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;' });
     var targetInp = el('input', { type: 'text', className: 'omni-pill-input', placeholder: targetLabel, 'aria-label': targetLabel, style: 'flex:1 1 180px;min-width:0;max-width:100%;box-sizing:border-box;' });
@@ -605,7 +639,7 @@
         return;
       }
       status.style.color = 'var(--primary-strong)';
-      status.textContent = 'Xác thực OTP thành công! Phiên làm việc Zero-Trust đã sẵn sàng.';
+      status.textContent = 'Xác thực OTP thành công! Phiên làm việc đã sẵn sàng.';
       notify('Xác thực thành công', channelLabel + ' đã xác nhận hợp lệ.');
     });
 
@@ -647,8 +681,8 @@
         } else {
           host.hidden = false;
           var fallbackCard = el('div', { className: 'omni-studio-card' });
-          fallbackCard.appendChild(el('h3', null, 'Đóng gói Dataset Công khai theo nhiều loài (DwC-A / ZIP)'));
-          fallbackCard.appendChild(el('p', null, 'Khung #dataset-download sẽ tự động gắn danh sách loài đã duyệt và xuất tệp ZIP không chứa tọa độ nhạy cảm.'));
+          fallbackCard.appendChild(el('h3', null, 'Đóng gói dữ liệu công khai theo loài'));
+          fallbackCard.appendChild(el('p', null, 'Khu vực tải dữ liệu sẽ tự động gắn danh sách loài đã duyệt và xuất tệp ZIP không chứa tọa độ nhạy cảm.'));
           host.appendChild(fallbackCard);
         }
         return;
@@ -676,8 +710,8 @@
         tbl.appendChild(thead);
         var tb = el('tbody');
         [
-          ['taxon.csv', 'DwC Taxon Core', String(listSp.length) + ' loài (mẫu 1.310)', 'Đầy đủ tác giả & GBIF Key (BR-28)'],
-          ['occurrence.csv', 'DwC Occurrence', '28.450 bản ghi', 'Làm mờ lưới 5×5 km loài VU/EN/CR (BR-02)'],
+          ['taxon.csv', 'DwC Taxon Core', String(listSp.length) + ' loài (mẫu 1.310)', 'Đầy đủ tác giả và mã đối chiếu GBIF'],
+          ['occurrence.csv', 'DwC Occurrence', '28.450 bản ghi', 'Làm mờ lưới 5×5 km đối với loài nguy cấp'],
           ['eml.xml', 'GBIF EML 1.1', '1 hồ sơ metadata', 'Chuẩn xuất bản IPT quốc tế']
         ].forEach(function (r) {
           var tr = el('tr');
@@ -782,9 +816,9 @@
         card.appendChild(el('h3', { style: 'font-family:var(--font-serif);margin:0 0 8px;' }, 'Lộ trình Học tập Đa dạng Sinh học ĐBSCL'));
         var prog = readJson(localStorage, LEARN_PROGRESS_KEY, {});
         [
-          { id: 'ipm', title: '1. Côn trùng & Thiên địch ruộng lúa', desc: 'Nhận biết rầy nâu, nhện sói, ong ký sinh và ngưỡng phòng trừ IPM.' },
+          { id: 'ipm', title: '1. Côn trùng & Thiên địch ruộng lúa', desc: 'Nhận biết rầy nâu, nhện sói, ong ký sinh và ngưỡng phòng trừ tổng hợp.' },
           { id: 'wetland', title: '2. Thực vật rừng tràm & ngập mặn', desc: 'Đước đôi, tràm cừ, sen hồng và bảo tồn vùng đệm Vườn Quốc gia.' },
-          { id: 'aiops', title: '3. AI Nhận diện & Chuẩn dữ liệu Darwin Core', desc: 'Quy trình chụp mẫu thực địa, YOLOv12 trên Jetson và kiểm duyệt 4 mắt.' }
+          { id: 'aiops', title: '3. AI Nhận diện & Chuẩn dữ liệu Darwin Core', desc: 'Quy trình chụp mẫu thực địa, nhận diện ảnh tại thiết bị và kiểm duyệt bốn mắt.' }
         ].forEach(function (path) {
           var row = el('div', { className: 'omni-panel-box', style: 'margin-top:8px;' });
           row.appendChild(el('strong', null, path.title));
@@ -854,9 +888,9 @@
       var st = (window.WIKI_STORE && typeof window.WIKI_STORE.getState === 'function') ? window.WIKI_STORE.getState() : { watchlist: [], collections: { savedSearches: [] } };
       if (tabHash === '#tab-watchlist') {
         var wl = Array.isArray(st.watchlist) ? st.watchlist : [];
-        colCard.appendChild(el('h3', { style: 'font-family:var(--font-serif);margin:0 0 8px;' }, 'Watchlist Theo dõi Loài (' + wl.length + '/50)'));
+        colCard.appendChild(el('h3', { style: 'font-family:var(--font-serif);margin:0 0 8px;' }, 'Loài đang theo dõi (' + wl.length + '/50)'));
         if (!wl.length) {
-          colCard.appendChild(el('p', null, 'Chưa có loài nào trong Watchlist. Hãy bấm biểu tượng tim trên trang Khám phá để thêm.'));
+          colCard.appendChild(el('p', null, 'Chưa có loài nào đang theo dõi. Hãy bấm biểu tượng tim trên trang Khám phá để thêm.'));
         } else {
           wl.forEach(function (sid) {
             var sp = spList.find(function (x) { return x.id === sid; });
@@ -872,7 +906,7 @@
               if (window.WIKI_STORE && typeof window.WIKI_STORE.toggleWatchlist === 'function') {
                 var wlRes = window.WIKI_STORE.toggleWatchlist(sid);
                 if (wlRes && wlRes.ok === false) {
-                  notify('Watchlist', wlRes.error || 'Không thể cập nhật Watchlist.', true);
+                  notify('Danh sách theo dõi', wlRes.error || 'Không thể cập nhật danh sách theo dõi.', true);
                   return;
                 }
                 renderSuperHubTabContent(file, tabHash, host, main);
@@ -973,13 +1007,13 @@
       var edCard = el('div', { className: 'omni-studio-card' });
       var titleMap = {
         '#tab-plant': 'Đề xuất Cập nhật Hồ sơ Cây trồng & Thực vật',
-        '#tab-disease': 'Đề xuất Bổ sung Bệnh lý Cây & Phác đồ IPM',
+        '#tab-disease': 'Đề xuất bổ sung bệnh lý cây và phác đồ bảo vệ',
         '#tab-taxon': 'Đề xuất Thêm / Sửa Nút Phân loại (TaxonGraph)'
       };
       edCard.appendChild(el('h3', { style: 'font-family:var(--font-serif);margin:0 0 8px;' }, titleMap[tabHash] || 'Biên tập đóng góp'));
       var nameInp = el('input', { type: 'text', className: 'omni-pill-input', placeholder: 'Tên loài / nút phân loại / bệnh hại...', style: 'width:100%;margin-bottom:8px;' });
       var noteInp = el('textarea', { rows: '3', className: 'omni-pill-input', placeholder: 'Mô tả chi tiết nguồn DOI hoặc đặc điểm nhận dạng...', style: 'width:100%;margin-bottom:8px;' });
-      var subBtn = el('button', { type: 'button', className: 'omni-btn omni-btn--primary' }, 'Gửi vào hàng đợi duyệt 4 mắt');
+      var subBtn = el('button', { type: 'button', className: 'omni-btn omni-btn--primary' }, 'Gửi kiểm duyệt bốn mắt');
       var edRes = el('p', { style: 'font-size:0.84rem;color:var(--primary-strong);margin-top:8px;' });
       subBtn.addEventListener('click', function () {
         if (!nameInp.value.trim()) {
@@ -1005,7 +1039,7 @@
           window.WIKI_STORE.addAudit({ action: 'PROPOSE_EDIT', target: tabHash + ': ' + nameInp.value.trim() });
         }
         edRes.style.color = 'var(--primary-strong)';
-        edRes.textContent = 'Đã ghi nhận đề xuất "' + nameInp.value.trim() + '" ở trạng thái Chờ duyệt vòng 1 (BR-06).';
+        edRes.textContent = 'Đã ghi nhận đề xuất "' + nameInp.value.trim() + '" ở trạng thái chờ duyệt vòng một.';
         notify('Đã gửi đề xuất biên tập', nameInp.value.trim());
       });
       edCard.appendChild(nameInp);
@@ -1025,7 +1059,7 @@
       if (tabHash === '#tab-sent') {
         var sentCard = el('div', { className: 'omni-studio-card' });
         sentCard.appendChild(el('h3', { style: 'font-family:var(--font-serif);margin:0 0 6px;' }, 'Đã gửi liên kết khôi phục mật khẩu'));
-        sentCard.appendChild(el('p', { style: 'font-size:0.86rem;color:var(--muted);' }, 'Kiểm tra hộp thư đến hoặc thư rác. Liên kết có hiệu lực trong 15 phút theo chuẩn Zero-Trust.'));
+        sentCard.appendChild(el('p', { style: 'font-size:0.86rem;color:var(--muted);' }, 'Kiểm tra hộp thư đến hoặc thư rác. Liên kết có hiệu lực trong 15 phút để bảo vệ tài khoản.'));
         host.appendChild(sentCard);
       } else {
         renderOtpInteractivePanel(host, tabHash === '#tab-email-otp' ? 'Khôi phục qua Email OTP' : 'Khôi phục qua SMS OTP', tabHash === '#tab-email-otp' ? 'email đã đăng ký' : 'số điện thoại đã đăng ký');
@@ -1037,7 +1071,7 @@
         renderOtpInteractivePanel(host, 'Xác minh OTP nâng hạng hồ sơ', 'email / số điện thoại đơn vị');
       } else {
         var vCard = el('div', { className: 'omni-studio-card' });
-        vCard.appendChild(el('h3', { style: 'font-family:var(--font-serif);margin:0 0 8px;' }, tabHash === '#tab-step2' ? 'Bước 2 · Đính kèm Minh chứng Công tác' : 'Bước 3 · Cam kết Đạo đức COI & Bảo vệ Tọa độ 5×5 km'));
+        vCard.appendChild(el('h3', { style: 'font-family:var(--font-serif);margin:0 0 8px;' }, tabHash === '#tab-step2' ? 'Bước 2 · Đính kèm Minh chứng Công tác' : 'Bước 3 · Cam kết đạo đức và bảo vệ tọa độ'));
         if (tabHash === '#tab-step2') {
           var orgInp = el('input', { type: 'text', className: 'omni-pill-input', placeholder: 'Tên Viện / Trường / Trạm quan trắc ĐBSCL...', style: 'width:100%;margin-bottom:8px;' });
           var btn2 = el('button', { type: 'button', className: 'omni-btn omni-btn--primary' }, 'Lưu minh chứng Bước 2');
@@ -1052,11 +1086,11 @@
           var chk = el('input', { type: 'checkbox', id: 'omni-coi-agree' });
           var lb = el('label', { for: 'omni-coi-agree', style: 'display:flex;gap:8px;align-items:flex-start;margin-bottom:10px;cursor:pointer;' });
           lb.appendChild(chk);
-          lb.appendChild(el('span', null, 'Tôi cam kết tuân thủ quy trình duyệt 4 mắt (BR-06), khai báo xung đột lợi ích (COI) và không tiết lộ tọa độ chính xác loài VU/EN/CR (BR-02).'));
-          var btn3 = el('button', { type: 'button', className: 'omni-btn omni-btn--primary' }, 'Ký cam kết COI');
+          lb.appendChild(el('span', null, 'Tôi cam kết tuân thủ quy trình kiểm duyệt bốn mắt, khai báo xung đột lợi ích và không tiết lộ tọa độ chính xác của loài nguy cấp.'));
+          var btn3 = el('button', { type: 'button', className: 'omni-btn omni-btn--primary' }, 'Ký cam kết đạo đức');
           var msg3 = el('p', { style: 'font-size:0.84rem;color:var(--primary-strong);margin-top:8px;' });
           btn3.addEventListener('click', function () {
-            msg3.textContent = chk.checked ? 'Đã ghi nhận chữ ký cam kết đạo đức COI.' : 'Vui lòng đánh dấu đồng ý cam kết trước khi ký.';
+            msg3.textContent = chk.checked ? 'Đã ghi nhận chữ ký cam kết đạo đức.' : 'Vui lòng đánh dấu đồng ý cam kết trước khi ký.';
           });
           vCard.appendChild(lb);
           vCard.appendChild(btn3);
@@ -1087,9 +1121,9 @@
     if (file === 'review.html') {
       var revCard = el('div', { className: 'omni-studio-card' });
       if (tabHash === '#tab-image-review') {
-        revCard.appendChild(el('h3', { style: 'font-family:var(--font-serif);margin:0 0 8px;' }, 'Kiểm tra Ảnh Dataset (Checklist 5 mục BR-17)'));
+        revCard.appendChild(el('h3', { style: 'font-family:var(--font-serif);margin:0 0 8px;' }, 'Kiểm tra ảnh đóng góp'));
         var mediaList = Array.isArray(window.WIKI_MEDIA) ? window.WIKI_MEDIA.slice(0, 4) : [];
-        ['1. Ảnh rõ đặc trưng định danh', '2. Không chứa watermark/chữ quảng cáo', '3. EXIF đã lọc thông tin riêng tư', '4. Giấy phép CC BY 4.0 hợp lệ', '5. Đối chiếu nhãn loài YOLOv12 chính xác'].forEach(function (ck) {
+        ['1. Ảnh rõ đặc trưng định danh', '2. Không chứa watermark/chữ quảng cáo', '3. EXIF đã lọc thông tin riêng tư', '4. Giấy phép CC BY 4.0 hợp lệ', '5. Đối chiếu nhãn loài chính xác'].forEach(function (ck) {
           var lb = el('label', { style: 'display:flex;align-items:center;gap:8px;padding:4px 0;' });
           lb.appendChild(el('input', { type: 'checkbox', checked: 'checked' }));
           lb.appendChild(el('span', null, ck));
@@ -1099,7 +1133,7 @@
           var row = el('div', { style: 'display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--border);font-size:0.85rem;' });
           row.appendChild(el('span', null, (m.title || m.speciesId || m.id) + ' · Trạng thái: ' + statusLabel(m.status)));
           var okBtn = el('button', { type: 'button', className: 'omni-chip-btn' }, 'Đạt chuẩn 5/5');
-          okBtn.addEventListener('click', function () { notify('Đã xác nhận ảnh', m.id || 'Mẫu ảnh đạt chuẩn BR-17'); });
+          okBtn.addEventListener('click', function () { notify('Đã xác nhận ảnh', m.id || 'Mẫu ảnh đạt chuẩn'); });
           row.appendChild(okBtn);
           revCard.appendChild(row);
         });
@@ -1135,7 +1169,7 @@
         : (Array.isArray(window.WIKI_OBSERVATIONS) ? window.WIKI_OBSERVATIONS : []);
       var appCnt = allObs.filter(function (o) { return isApproved(o.status); }).length;
       repCard.appendChild(el('h3', { style: 'font-family:var(--font-serif);margin:0 0 8px;' }, 'Chi tiết Báo cáo Tổng hợp Sinh quyển ĐBSCL'));
-      repCard.appendChild(el('p', null, 'Tổng số loài mẫu: ' + spList.length + ' · Tổng quan sát khả dụng: ' + allObs.length + ' · Đã duyệt: ' + appCnt + ' · Tuân thủ BR-02 & BR-06: 100%.'));
+      repCard.appendChild(el('p', null, 'Tổng số loài mẫu: ' + spList.length + ' · Tổng quan sát khả dụng: ' + allObs.length + ' · Đã duyệt: ' + appCnt + ' · Kiểm duyệt và bảo vệ tọa độ: đạt.'));
       var prBtn = el('button', { type: 'button', className: 'omni-btn omni-btn--primary' }, 'In báo cáo A4');
       prBtn.addEventListener('click', function () { window.print(); });
       repCard.appendChild(prBtn);
@@ -1218,8 +1252,8 @@
         var listText = wl.length ? wl.map(function (id) {
           var sp = (window.WIKI_SPECIES || []).find(function (s) { return s.id === id; });
           return sp ? sp.name : id;
-        }).join(' · ') : 'Chưa có loài nào trong Watchlist.';
-        noteBox.appendChild(el('strong', { style: 'font-family:var(--font-mono);font-size:0.75rem;color:var(--primary-strong);' }, 'Watchlist (' + wl.length + '/50): ' + listText));
+        }).join(' · ') : 'Chưa có loài nào đang theo dõi.';
+        noteBox.appendChild(el('strong', { style: 'font-family:var(--font-mono);font-size:0.75rem;color:var(--primary-strong);' }, 'Đang theo dõi (' + wl.length + '/50): ' + listText));
       }
 
       renderSuperHubTabContent(file, chosen.hash, panelHost, main);
@@ -1254,7 +1288,7 @@
     var hero = el('div', { className: 'omni-studio-hero' });
     var hCopy = el('div');
     hCopy.appendChild(el('span', { style: 'font-family:var(--font-mono);font-size:0.72rem;letter-spacing:0.08em;' }, 'PLANE 3 · LÕI DỮ LIỆU · KHÁM PHÁ 3.0'));
-    hCopy.appendChild(el('h2', null, 'Lưới Khám Phá 36 Loài ĐBSCL (Watchlist & Xem nhanh)'));
+    hCopy.appendChild(el('h2', null, 'Khám phá loài Đồng bằng sông Cửu Long'));
     hCopy.appendChild(el('p', null, 'Lọc đa chiều tức thì theo từ khóa, nhóm sinh thái, 13 tỉnh thành và mức bảo tồn IUCN.'));
     hero.appendChild(hCopy);
     wrap.appendChild(hero);
@@ -1313,14 +1347,14 @@
         if (window.WIKI_STORE && typeof window.WIKI_STORE.toggleWatchlist === 'function') {
           var res = window.WIKI_STORE.toggleWatchlist(sp.id);
           if (res && res.ok === false) {
-            notify('Watchlist đạt giới hạn', res.error || 'Đã đạt giới hạn tối đa 50 loài trên thiết bị.', true);
+            notify('Danh sách theo dõi đã đầy', res.error || 'Đã đạt giới hạn tối đa 50 loài trên thiết bị.', true);
             return;
           }
           var added = !!(res && res.added);
           hb.classList.toggle('is-saved', added);
           hb.setAttribute('aria-pressed', String(added));
           hb.replaceChildren(createHeartSvg(added));
-          pushTelemetry('WATCH', (added ? 'Thêm Watchlist: ' : 'Bỏ Watchlist: ') + sp.name);
+          pushTelemetry('WATCH', (added ? 'Thêm theo dõi: ' : 'Bỏ theo dõi: ') + sp.name);
         }
       });
       media.appendChild(hb);
@@ -1426,8 +1460,8 @@
     var hero = el('div', { className: 'omni-studio-hero' });
     var hc = el('div');
     hc.appendChild(el('span', { style: 'font-family:var(--font-mono);font-size:0.72rem;letter-spacing:0.08em;' }, 'PLANE 5 · ĐIỀU KHIỂN & NỀN TẢNG'));
-    hc.appendChild(el('h2', null, 'Bảng điều khiển Tự trị 3.0 (5 Plane & Canary)'));
-    hc.appendChild(el('p', null, 'Tách biệt hoàn toàn khỏi Data Plane: quản lý Feature Flags, phát hành Canary và Circuit Breaker thời gian thực.'));
+    hc.appendChild(el('h2', null, 'Bảng điều hành'));
+    hc.appendChild(el('p', null, 'Quản lý công tắc tính năng, phát hành thử và cơ chế tự bảo vệ trong một nơi.'));
     hero.appendChild(hc);
     var openD = el('button', { type: 'button', className: 'omni-btn', style: 'background:#FAF6ED;color:#0D6847;border-color:#FAF6ED;' }, 'Mở ngăn Điều khiển');
     openD.addEventListener('click', openControlDrawer);
@@ -1448,11 +1482,11 @@
     wrap.appendChild(pCard);
 
     var rowCard = el('div', { className: 'omni-studio-card' });
-    rowCard.appendChild(el('p', { className: 'omni-panel-title' }, 'Điều phối lưu lượng Canary & Circuit Breakers (Đồng bộ 2 chiều)'));
-    rowCard.appendChild(el('div', { id: 'omni-portal-slo', style: 'font-family:var(--font-mono);font-size:0.75rem;color:var(--primary-strong);margin-bottom:8px;' }, 'SLI/SLO: Đang đo...'));
+    rowCard.appendChild(el('p', { className: 'omni-panel-title' }, 'Phát hành thử và cơ chế tự bảo vệ'));
+    rowCard.appendChild(el('div', { id: 'omni-portal-slo', style: 'font-family:var(--font-mono);font-size:0.75rem;color:var(--primary-strong);margin-bottom:8px;' }, 'Đang đo độ ổn định…'));
     var cRow = el('div', { className: 'omni-canary-row' });
     [1, 10, 50, 100].forEach(function (pct) {
-      var b = el('button', { type: 'button', className: 'omni-chip-btn', 'data-omni-canary': String(pct), 'aria-pressed': String(canaryPct === pct) }, 'Canary ' + pct + '%');
+      var b = el('button', { type: 'button', className: 'omni-chip-btn', 'data-omni-canary': String(pct), 'aria-pressed': String(canaryPct === pct) }, 'Thử ' + pct + '%');
       b.addEventListener('click', function () { setCanary(pct); });
       cRow.appendChild(b);
     });
@@ -1501,12 +1535,12 @@
     var main = document.querySelector('main');
     if (!main) return;
 
-    var wrap = el('section', { id: 'omni-aiops-studio', className: 'omni-studio-wrap', 'aria-label': 'Phòng diễn tập AIOps và Tự chữa lành' });
+    var wrap = el('section', { id: 'omni-aiops-studio', className: 'omni-studio-wrap', 'aria-label': 'Diễn tập giám sát và tự phục hồi' });
     var hero = el('div', { className: 'omni-studio-hero' });
     var hc = el('div');
     hc.appendChild(el('span', { style: 'font-family:var(--font-mono);font-size:0.72rem;letter-spacing:0.08em;' }, 'PLANE 4 · GIÁM SÁT & TỰ CHỮA LÀNH (AIOPS)'));
     hc.appendChild(el('h2', null, 'Phòng Diễn Tập Tự Chữa Lành & Diễn tập sự cố 3.0'));
-    hc.appendChild(el('p', null, 'Kích hoạt kịch bản lỗi mô phỏng để kiểm chứng phát hiện bất thường, Circuit Breaker và tự chữa lành.'));
+    hc.appendChild(el('p', null, 'Kích hoạt sự cố mô phỏng để kiểm chứng khả năng phát hiện, chuyển dự phòng và tự phục hồi.'));
     hero.appendChild(hc);
     wrap.appendChild(hero);
 
@@ -1514,9 +1548,9 @@
     card.appendChild(el('p', { className: 'omni-panel-title' }, '3 Kịch bản Diễn tập sự cố 1 chạm'));
     var cGrid = el('div', { className: 'omni-chaos-grid' });
     [
-      { target: 'rag', title: 'Gián đoạn RAG Sidecar', desc: 'Tự ngắt Circuit Breaker & chuyển dự phòng sang tìm kiếm nội bộ.' },
+      { target: 'rag', title: 'Gián đoạn hỏi đáp', desc: 'Tự chuyển dự phòng sang tìm kiếm nội bộ.' },
       { target: 'data', title: 'Tăng độ trễ Primary DB', desc: 'Tự chuyển lưu lượng đọc sang Read Replica.' },
-      { target: 'vision', title: 'Lỗi đột biến mô hình Canary', desc: 'Tự động hoàn nguyên về phiên bản ổn định YOLOv12.' }
+      { target: 'vision', title: 'Bản nhận diện thử gặp lỗi', desc: 'Tự động trở về phiên bản ổn định.' }
     ].forEach(function (sc) {
       var box = el('div', { className: 'omni-panel-box' });
       box.appendChild(el('strong', { style: 'font-size:0.9rem;' }, sc.title));
@@ -1528,7 +1562,7 @@
     });
     card.appendChild(cGrid);
     card.appendChild(el('p', { id: 'omni-aiops-slo', style: 'font-family:var(--font-mono);font-size:0.78rem;color:var(--primary-strong);margin:4px 0 8px;' }));
-    card.appendChild(el('p', { className: 'omni-panel-title' }, 'Nhật ký Tự chữa lành (AIOps Telemetry)'));
+    card.appendChild(el('p', { className: 'omni-panel-title' }, 'Nhật ký tự phục hồi'));
     card.appendChild(el('div', { className: 'omni-log-list', id: 'omni-aiops-log-list' }));
     wrap.appendChild(card);
 

@@ -140,7 +140,7 @@ globalThis.tailwind.config = {
         </button>
         <button type="button" id="rbac-open-grant-btn" data-rbac-func="F_GRANT_ROLE" class="inline-flex items-center gap-xs px-sm sm:px-md py-sm min-h-10 rounded bg-primary text-on-primary font-body text-label-sm hover:bg-primary-strong transition-colors min-w-0">
           <span class="material-symbols-outlined text-[16px] shrink-0" aria-hidden="true">person_add</span>
-          <span class="truncate">Cấp role nội bộ</span>
+          <span class="truncate">Cấp vai trò</span>
         </button>
       </div>
     </div>
@@ -152,14 +152,14 @@ globalThis.tailwind.config = {
     <section class="flex flex-col lg:flex-row lg:items-end justify-between gap-lg pb-lg border-b border-outline min-w-0">
       <div class="flex flex-col gap-xs max-w-3xl min-w-0">
         <div class="flex flex-wrap items-center gap-sm">
-          <span class="font-mono text-mono-sm text-primary-strong">SYSTEM · RBAC + ABAC · 5 BẢNG · 41 VAI TRÒ</span>
-          <span class="px-sm py-0.5 rounded-full bg-surface-card border border-outline font-mono text-mono-sm text-primary-strong">ZERO-LOAD NAVIGATION</span>
+          <span class="font-mono text-mono-sm text-primary-strong">Vận hành · Quản trị quyền</span>
+          <span class="px-sm py-0.5 rounded-full bg-surface-card border border-outline font-mono text-mono-sm text-primary-strong">Chỉ hiện trang được phép xem</span>
         </div>
         <h1 class="font-headline text-headline-lg text-on-surface">
-          Ma trận Phân quyền RBAC/ABAC &amp; Hệ Role USER / SYSTEM
+          Phân quyền theo vai trò và phạm vi
         </h1>
         <p class="font-body text-body-md text-on-surface-muted text-pretty">
-          Kết nối trực tiếp với 5 bảng <code class="font-mono text-mono-sm text-primary-strong">Pages · Roles · RolePages · UserRoles · PageFunctions</code> trên 5 Plane / 10 nhóm (<strong class="text-on-surface">114 Siêu Trang hoạt động</strong> + 55 redirect tương thích) và 41 vai trò chi tiết (<strong class="text-on-surface">29 USER con người</strong> + <strong class="text-on-surface">12 SYSTEM máy/hệ thống</strong>).
+          Quản lý 115 trang và 41 vai trò: 29 vai trò con người, 12 vai trò hệ thống tự động. Quyền còn phụ thuộc vùng, nhóm loài, mức nhạy cảm tọa độ, trạng thái kiểm duyệt và quyền sở hữu; mặc định từ chối.
         </p>
       </div>
 
@@ -176,29 +176,29 @@ globalThis.tailwind.config = {
     </section>
 
     <!-- 4 nguyên tắc bảo mật cốt lõi -->
-    <section class="role-principles-grid" aria-label="4 nguyên tắc phân quyền cốt lõi">
+    <details class="rbac-disclosure"><summary>Nguyên tắc phân quyền</summary><section class="role-principles-grid" aria-label="4 nguyên tắc phân quyền cốt lõi">
       <div class="bg-surface-card border border-outline rounded-lg px-md py-sm soft-card min-w-0">
-        <p class="font-mono text-mono-sm text-primary-strong">4-EYES (BR-06)</p>
-        <p class="font-body text-label-sm text-on-surface-muted">Duyệt bốn mắt · AI không tự duyệt</p>
+        <p class="font-mono text-mono-sm text-primary-strong">Kiểm duyệt bốn mắt</p>
+        <p class="font-body text-label-sm text-on-surface-muted">Hai người duyệt độc lập; hệ thống tự động không tự duyệt</p>
       </div>
       <div class="bg-surface-card border border-outline rounded-lg px-md py-sm soft-card min-w-0">
-        <p class="font-mono text-mono-sm text-primary-strong">ABAC</p>
-        <p class="font-body text-label-sm text-on-surface-muted">Vùng · Nhóm loài · Tọa độ 5km</p>
+        <p class="font-mono text-mono-sm text-primary-strong">Phạm vi truy cập</p>
+        <p class="font-body text-label-sm text-on-surface-muted">Vùng · Nhóm loài · Tọa độ nhạy cảm</p>
       </div>
       <div class="bg-surface-card border border-outline rounded-lg px-md py-sm soft-card min-w-0">
-        <p class="font-mono text-mono-sm text-primary-strong">USER (29) / SYSTEM (12)</p>
-        <p class="font-body text-label-sm text-on-surface-muted">Tách bạch Con người &amp; Service Principal</p>
+        <p class="font-mono text-mono-sm text-primary-strong">Con người và hệ thống tự động</p>
+        <p class="font-body text-label-sm text-on-surface-muted">29 vai trò con người · 12 vai trò tự động, không đăng nhập trang web</p>
       </div>
       <div class="bg-surface-card border border-outline rounded-lg px-md py-sm soft-card min-w-0">
-        <p class="font-mono text-mono-sm text-primary-strong">ZERO-LOAD</p>
-        <p class="font-body text-label-sm text-on-surface-muted">Lọc Manifest 114 Siêu Trang trước khi tải</p>
+        <p class="font-mono text-mono-sm text-primary-strong">Không tải trang cấm</p>
+        <p class="font-body text-label-sm text-on-surface-muted">Trang ngoài quyền không xuất hiện trong menu và không được tải nội dung</p>
       </div>
     </section>
 
-    <!-- Strip thống kê 5 bậc quyền nền tảng -->
-    <section aria-label="Thống kê số trang được cấp phép theo 5 bậc quyền nền tảng" class="min-w-0">
+    <section aria-label="Thống kê số trang được cấp phép theo mức quyền" class="min-w-0">
       <div id="rbac-role-stats" class="role-stats-grid"></div>
     </section>
+    </details>
 
     <!-- Desktop Split-Workbench: Main Matrix (8 cols) + Right Inspector (4 cols) -->
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-xl items-start min-w-0">
@@ -209,21 +209,21 @@ globalThis.tailwind.config = {
         <!-- Thanh Tab & Bộ lọc -->
         <section class="bg-surface-card border border-outline rounded-xl p-md sm:p-lg flex flex-col gap-md soft-card min-w-0">
           <div class="flex flex-wrap items-center gap-xs border-b border-outline pb-md min-w-0" role="tablist" aria-label="Chế độ xem phân quyền">
-            <button type="button" id="rbac-tab-rolepages" role="tab" aria-selected="true" data-rbac-tab="rolepages" class="px-md py-xs rounded-full bg-primary text-on-primary font-body text-label-sm transition-colors text-left max-w-full">1. Ma trận RolePages (114 Siêu Trang)</button>
-            <button type="button" id="rbac-tab-functions" role="tab" aria-selected="false" data-rbac-tab="functions" class="px-md py-xs rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary font-body text-label-sm transition-colors text-left max-w-full">2. Quyền nút PageFunctions</button>
-            <button type="button" id="rbac-tab-userroles" role="tab" aria-selected="false" data-rbac-tab="userroles" class="px-md py-xs rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary font-body text-label-sm transition-colors text-left max-w-full">3. Hồ sơ UserRoles &amp; ABAC</button>
-            <button type="button" id="rbac-tab-roles41" role="tab" aria-selected="false" data-rbac-tab="roles35" class="px-md py-xs rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary font-body text-label-sm transition-colors text-left max-w-full">4. Hệ Role USER (29) &amp; SYSTEM (12)</button>
+            <button type="button" id="rbac-tab-rolepages" role="tab" aria-selected="true" data-rbac-tab="rolepages" class="px-md py-xs rounded-full bg-primary text-on-primary font-body text-label-sm transition-colors text-left max-w-full">Trang theo vai trò</button>
+            <button type="button" id="rbac-tab-functions" role="tab" aria-selected="false" data-rbac-tab="functions" class="px-md py-xs rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary font-body text-label-sm transition-colors text-left max-w-full">Hành động theo vai trò</button>
+            <button type="button" id="rbac-tab-userroles" role="tab" aria-selected="false" data-rbac-tab="userroles" class="px-md py-xs rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary font-body text-label-sm transition-colors text-left max-w-full">Tài khoản và phạm vi</button>
+            <button type="button" id="rbac-tab-roles41" role="tab" aria-selected="false" data-rbac-tab="roles35" class="px-md py-xs rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary font-body text-label-sm transition-colors text-left max-w-full">41 vai trò</button>
           </div>
 
           <div id="rbac-filter-bar" class="flex flex-wrap items-center justify-between gap-sm min-w-0">
             <div class="flex-1 min-w-0 basis-[200px]">
-              <label for="rbac-search" class="sr-only">Tìm mã trang hoặc tên trang</label>
-              <input id="rbac-search" type="search" placeholder="Tìm mã (P28, P36...), tên trang hoặc tên hàm..." class="w-full min-w-0 rounded bg-surface border border-outline px-md py-xs font-body text-body-md text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <label for="rbac-search" class="sr-only">Tìm trang hoặc công việc</label>
+              <input id="rbac-search" type="search" placeholder="Tìm trang, chức năng hoặc công việc…" class="w-full min-w-0 rounded bg-surface border border-outline px-md py-xs font-body text-body-md text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             </div>
             <div class="min-w-0 w-full sm:w-auto">
-              <label for="rbac-group-filter" class="sr-only">Lọc theo phân hệ và nhóm menu</label>
+              <label for="rbac-group-filter" class="sr-only">Lọc theo lĩnh vực</label>
               <select id="rbac-group-filter" class="w-full max-w-full min-w-0 rounded bg-surface border border-outline pl-md pr-8 py-xs font-body text-body-md text-on-surface">
-                <option value="all">Tất cả 5 Plane &amp; 10 nhóm (114 Siêu Trang)</option>
+                <option value="all">Tất cả lĩnh vực (115 trang)</option>
                 <optgroup label="1. Người dùng (External)">
                   <option value="Cổng Khám phá &amp; Cộng đồng">Cổng Khám phá &amp; Cộng đồng</option>
                   <option value="Tài khoản, Hồ sơ &amp; Cá nhân">Tài khoản, Hồ sơ &amp; Cá nhân</option>
@@ -264,57 +264,57 @@ globalThis.tailwind.config = {
           <section class="bg-surface-card border border-outline rounded-xl p-md sm:p-lg soft-card flex flex-col gap-md min-w-0" aria-label="Bộ lọc và tìm kiếm 41 vai trò">
             <div id="rbac-active-persona-banner" class="rounded-lg border border-outline bg-surface p-md flex flex-wrap items-center justify-between gap-sm min-w-0">
               <div class="flex flex-col gap-xs min-w-0">
-                <span class="font-mono text-mono-sm text-primary-strong">TRẠNG THÁI ĐÓNG VAI HIỆN TẠI (PERSONA)</span>
-                <p id="rbac-active-persona-text" class="font-body text-title-md text-on-surface">[USER] Viện trưởng · Bậc nền: Viện trưởng (Toàn quyền)</p>
+                <span class="font-mono text-mono-sm text-primary-strong">Vai trò đang xem thử</span>
+                <p id="rbac-active-persona-text" class="font-body text-title-md text-on-surface">Viện trưởng · Toàn quyền</p>
               </div>
               <span id="rbac-active-persona-scope" class="px-sm py-xs rounded-full bg-surface-card border border-outline font-mono text-mono-sm text-primary-strong">Điều hành viện nghiên cứu</span>
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-sm min-w-0">
-              <div class="flex flex-wrap items-center gap-xs min-w-0" role="group" aria-label="Lọc theo nhánh USER hoặc SYSTEM">
-                <button type="button" data-role-branch-filter="all" aria-pressed="true" class="px-md py-xs rounded-full bg-primary text-on-primary font-body text-label-sm transition-colors">Tất cả 41 Role</button>
-                <button type="button" data-role-branch-filter="USER" aria-pressed="false" class="px-md py-xs rounded-full bg-surface border border-outline text-on-surface-muted hover:border-primary font-body text-label-sm transition-colors">USER · Con người (29)</button>
-                <button type="button" data-role-branch-filter="SYSTEM" aria-pressed="false" class="px-md py-xs rounded-full bg-surface border border-outline text-on-surface-muted hover:border-primary font-body text-label-sm transition-colors">SYSTEM · Máy/Hệ thống (12)</button>
+              <div class="flex flex-wrap items-center gap-xs min-w-0" role="group" aria-label="Lọc theo loại vai trò">
+                <button type="button" data-role-branch-filter="all" aria-pressed="true" class="px-md py-xs rounded-full bg-primary text-on-primary font-body text-label-sm transition-colors">Tất cả 41 vai trò</button>
+                <button type="button" data-role-branch-filter="USER" aria-pressed="false" class="px-md py-xs rounded-full bg-surface border border-outline text-on-surface-muted hover:border-primary font-body text-label-sm transition-colors">Con người (29)</button>
+                <button type="button" data-role-branch-filter="SYSTEM" aria-pressed="false" class="px-md py-xs rounded-full bg-surface border border-outline text-on-surface-muted hover:border-primary font-body text-label-sm transition-colors">Hệ thống tự động (12)</button>
               </div>
 
               <div class="flex-1 min-w-0 basis-[210px]">
                 <label for="rbac-role-catalog-search" class="sr-only">Tìm kiếm trong 41 vai trò</label>
-                <input id="rbac-role-catalog-search" type="search" placeholder="Tìm vai trò, mã role, nhóm hoặc serviceScope..." class="w-full min-w-0 rounded bg-surface border border-outline px-md py-xs font-body text-body-md text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <input id="rbac-role-catalog-search" type="search" placeholder="Tìm vai trò hoặc nhóm công việc…" class="w-full min-w-0 rounded bg-surface border border-outline px-md py-xs font-body text-body-md text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
               </div>
             </div>
           </section>
 
-          <!-- PHÂN KHU 1: Nhóm role USER — Mọi role là con người (29 vai trò · 6 phân nhóm) -->
+          <!-- Vai trò con người -->
           <section id="rbac-branch-user-section" class="bg-surface-card border-2 border-primary/40 rounded-xl overflow-hidden soft-card flex flex-col min-w-0" aria-labelledby="rbac-branch-user-heading">
             <header class="px-md sm:px-lg py-md bg-primary-strong text-on-primary-strong flex flex-wrap items-center justify-between gap-sm min-w-0">
               <div class="flex flex-col gap-xs min-w-0">
                 <div class="flex flex-wrap items-center gap-xs">
-                  <span class="px-sm py-0.5 rounded bg-surface text-primary-strong font-mono text-mono-sm font-medium">[USER] CON NGƯỜI</span>
+                  <span class="px-sm py-0.5 rounded bg-surface text-primary-strong font-mono text-mono-sm font-medium">Con người</span>
                   <span id="rbac-user-count-badge" class="font-mono text-mono-sm text-surface">29 vai trò · 6 phân nhóm</span>
                 </div>
                 <h2 id="rbac-branch-user-heading" class="font-headline text-headline-md text-on-primary-strong">
-                  PHÂN KHU 1: Nhóm role USER — Mọi role là con người (29 vai trò · 6 phân nhóm)
+                  Vai trò con người
                 </h2>
               </div>
-              <span class="font-mono text-mono-sm px-sm py-xs rounded-full border border-accent text-surface">DUYỆT 4 MẮT &amp; ABAC VÙNG/LOÀI</span>
+              <span class="font-mono text-mono-sm px-sm py-xs rounded-full border border-accent text-surface">Kiểm duyệt bốn mắt · Theo vùng và nhóm loài</span>
             </header>
 
             <div id="rbac-branch-user-groups" class="p-md sm:p-lg flex flex-col gap-lg min-w-0"></div>
           </section>
 
-          <!-- PHÂN KHU 2: Nhóm role SYSTEM — Mọi role là máy/hệ thống (12 vai trò · 3 phân nhóm · Không tự duyệt khoa học BR-06) -->
+          <!-- Vai trò hệ thống tự động -->
           <section id="rbac-branch-system-section" class="bg-surface-card border-2 border-error/40 rounded-xl overflow-hidden soft-card flex flex-col min-w-0" aria-labelledby="rbac-branch-system-heading">
             <header class="px-md sm:px-lg py-md system-wash border-b border-outline flex flex-wrap items-center justify-between gap-sm min-w-0">
               <div class="flex flex-col gap-xs min-w-0">
                 <div class="flex flex-wrap items-center gap-xs">
-                  <span class="px-sm py-0.5 rounded bg-error text-on-error font-mono text-mono-sm font-medium">[SYSTEM] SERVICE PRINCIPAL</span>
+                  <span class="px-sm py-0.5 rounded bg-error text-on-error font-mono text-mono-sm font-medium">Hệ thống tự động</span>
                   <span id="rbac-system-count-badge" class="font-mono text-mono-sm text-error">12 vai trò · 3 phân nhóm</span>
                 </div>
                 <h2 id="rbac-branch-system-heading" class="font-headline text-headline-md text-on-surface">
-                  PHÂN KHU 2: Nhóm role SYSTEM — Mọi role là máy/hệ thống (12 vai trò · 3 phân nhóm · Không tự duyệt khoa học BR-06)
+                  Vai trò hệ thống tự động
                 </h2>
               </div>
-              <span class="font-mono text-mono-sm px-sm py-xs rounded-full bg-surface-card border border-error text-error">KHÔNG TỰ DUYỆT KHOA HỌC (BR-06)</span>
+              <span class="font-mono text-mono-sm px-sm py-xs rounded-full bg-surface-card border border-error text-error">Không đăng nhập trang web · Chỉ đề xuất</span>
             </header>
 
             <div id="rbac-branch-system-groups" class="p-md sm:p-lg flex flex-col gap-lg min-w-0"></div>
@@ -332,40 +332,40 @@ globalThis.tailwind.config = {
 
         <section class="bg-surface-card border border-outline rounded-xl p-md sm:p-lg soft-card flex flex-col gap-md min-w-0">
           <div class="flex flex-wrap items-center justify-between border-b border-outline pb-sm gap-sm min-w-0">
-            <span class="font-mono text-mono-sm text-primary-strong">INSPECTOR · ROLE ĐANG CHỌN</span>
-            <select id="rbac-inspector-role" aria-label="Chọn role xem thử trong Inspector" class="max-w-full min-w-0 rounded bg-surface border border-outline pl-sm pr-8 py-xs font-mono text-mono-sm text-on-surface">
-              <option value="guest">guest · Khách</option>
-              <option value="member">member · Thành viên</option>
-              <option value="expert">expert · Chuyên gia</option>
-              <option value="admin">admin · Quản trị</option>
-              <option value="director" selected>director · Viện trưởng</option>
+            <span class="font-mono text-mono-sm text-primary-strong">Vai trò đang xem</span>
+            <select id="rbac-inspector-role" aria-label="Chọn vai trò để xem thử" class="max-w-full min-w-0 rounded bg-surface border border-outline pl-sm pr-8 py-xs font-mono text-mono-sm text-on-surface">
+              <option value="guest">Khách</option>
+              <option value="member">Thành viên</option>
+              <option value="expert">Chuyên gia</option>
+              <option value="admin">Quản trị viên</option>
+              <option value="director" selected>Viện trưởng</option>
             </select>
           </div>
           <div id="rbac-inspector-body" class="flex flex-col gap-md min-w-0"></div>
         </section>
 
-        <!-- JSON Navigation Manifest Preview -->
+        <details class="rbac-disclosure"><summary>Chi tiết danh sách trang và nhật ký</summary><!-- Danh sách trang được phép -->
         <section class="bg-surface-card border border-outline rounded-xl p-md sm:p-lg soft-card flex flex-col gap-sm min-w-0">
           <div class="flex flex-wrap items-center justify-between border-b border-outline pb-sm gap-sm min-w-0">
-            <span class="font-mono text-mono-sm text-primary-strong">NAVIGATION MANIFEST JSON</span>
+            <span class="font-mono text-mono-sm text-primary-strong">Danh sách trang được phép xem</span>
             <button type="button" id="rbac-copy-json" class="px-sm py-0.5 rounded border border-outline bg-surface hover:border-primary font-mono text-mono-sm text-on-surface">Sao chép</button>
           </div>
           <p id="rbac-manifest-summary" class="font-body text-label-sm text-on-surface-muted"></p>
           <p class="font-body text-label-sm text-on-surface-muted">
-            Không có role hợp lệ = không trả về route cấm trong Manifest = không tải code/dữ liệu trang xuống client.
+            Trang ngoài quyền không được đưa vào menu và không tải nội dung xuống trình duyệt.
           </p>
           <pre id="rbac-manifest-json" class="max-h-60 overflow-auto rounded bg-surface border border-outline p-sm font-mono text-mono-sm text-on-surface whitespace-pre-wrap break-all min-w-0"></pre>
         </section>
 
-        <!-- Audit Log bất biến -->
+        <!-- Nhật ký thay đổi -->
         <section class="bg-surface-card border border-outline rounded-xl p-md sm:p-lg soft-card flex flex-col gap-md min-w-0">
           <div class="flex items-center justify-between border-b border-outline pb-sm gap-sm min-w-0">
-            <span class="font-mono text-mono-sm text-primary-strong">AUDIT LOG BẤT BIẾN</span>
+            <span class="font-mono text-mono-sm text-primary-strong">Nhật ký thay đổi quyền</span>
             <span class="material-symbols-outlined text-[18px] text-on-surface-muted shrink-0" aria-hidden="true">lock</span>
           </div>
           <div id="rbac-live-audit" class="flex flex-col gap-sm font-mono text-mono-sm min-w-0"></div>
         </section>
-
+        </details>
       </aside>
 
     </div>
@@ -374,42 +374,42 @@ globalThis.tailwind.config = {
     <section data-bento-crossnav="1" aria-label="Liên kết phân hệ liên quan" class="w-full mt-md min-w-0">
       <div class="bento-card flex flex-col gap-md min-w-0">
         <div class="flex flex-col gap-xs min-w-0">
-          <span class="ds-badge ds-badge--accent self-start">Kiến trúc Bảo mật One-Login &amp; Zero-Load Navigation</span>
-          <h2 class="font-headline text-headline-md text-on-surface text-balance">Liên thông OIDC One-Login, Phiên Bảo mật &amp; Sơ đồ trang</h2>
-          <p class="font-body text-body-md text-on-surface-muted max-w-[74ch]">Kiểm chứng luồng cấp quyền từ màn hình ủy quyền SSO OAuth2/PKCE tới quản lý phiên và sơ đồ toàn trang.</p>
+          <span class="ds-badge ds-badge--accent self-start">Bảo mật tài khoản và phiên đăng nhập</span>
+          <h2 class="font-headline text-headline-md text-on-surface text-balance">Đăng nhập, phiên và sơ đồ trang</h2>
+          <p class="font-body text-body-md text-on-surface-muted max-w-[74ch]">Kiểm tra đăng nhập một lần, quản lý phiên và các trang theo quyền.</p>
         </div>
         <div class="bento-grid">
           <article class="bento-card justify-between min-w-0">
             <div class="flex flex-col gap-xs">
-              <span class="ds-badge ds-badge--mono self-start">P74 · One-Login SSO</span>
-              <p class="font-body text-body-md text-on-surface-muted">Mô phỏng màn hình ủy quyền OAuth 2.1 + PKCE S256 (Access 15m/Resume 7d).</p>
+              <span class="ds-badge ds-badge--mono self-start">Đăng nhập một lần</span>
+              <p class="font-body text-body-md text-on-surface-muted">Mô phỏng màn hình ủy quyền đăng nhập an toàn.</p>
             </div>
             <div class="pt-sm border-t border-outline">
-              <a href="sso-authorize.html" class="ds-btn ds-btn-secondary ds-btn-sm">Mở SSO Authorize →</a>
+              <a href="sso-authorize.html" class="ds-btn ds-btn-secondary ds-btn-sm">Mở đăng nhập một lần</a>
             </div>
           </article>
           <article class="bento-card justify-between min-w-0">
             <div class="flex flex-col gap-xs">
-              <span class="ds-badge ds-badge--mono self-start">P75 · Phiên &amp; Passkey</span>
-              <p class="font-body text-body-md text-on-surface-muted">Quản lý thiết bị đăng nhập và đăng xuất mọi thiết bị khác.</p>
+              <span class="ds-badge ds-badge--mono self-start">Phiên và khóa đăng nhập</span>
+              <p class="font-body text-body-md text-on-surface-muted">Quản lý thiết bị đăng nhập và đăng xuất thiết bị khác.</p>
             </div>
             <div class="pt-sm border-t border-outline">
-              <a href="sessions-security.html" class="ds-btn ds-btn-secondary ds-btn-sm">Phiên &amp; Bảo mật →</a>
+              <a href="sessions-security.html" class="ds-btn ds-btn-secondary ds-btn-sm">Phiên và bảo mật</a>
             </div>
           </article>
           <article class="bento-card justify-between min-w-0">
             <div class="flex flex-col gap-xs">
-              <span class="ds-badge ds-badge--mono self-start">P76 · Điều tiết Ban</span>
-              <p class="font-body text-body-md text-on-surface-muted">Kiểm soát giới hạn tốc độ và lệnh ban phát sinh từ vi phạm.</p>
+              <span class="ds-badge ds-badge--mono self-start">Điều tiết và khóa truy cập</span>
+              <p class="font-body text-body-md text-on-surface-muted">Kiểm soát giới hạn tần suất và khóa truy cập vi phạm.</p>
             </div>
             <div class="pt-sm border-t border-outline">
-              <a href="admin-moderation.html" class="ds-btn ds-btn-secondary ds-btn-sm">Trung tâm Điều tiết →</a>
+              <a href="admin-moderation.html" class="ds-btn ds-btn-secondary ds-btn-sm">Mở điều tiết</a>
             </div>
           </article>
           <article class="bento-card justify-between min-w-0">
             <div class="flex flex-col gap-xs">
-              <span class="ds-badge ds-badge--mono self-start">P13 · Sơ đồ Atlas 5 Plane</span>
-              <p class="font-body text-body-md text-on-surface-muted">Kiểm tra trực tiếp số trang Allowed/Denied theo role từ WIKI_MANIFEST.</p>
+              <span class="ds-badge ds-badge--mono self-start">Sơ đồ trang</span>
+              <p class="font-body text-body-md text-on-surface-muted">Xem trang nào hiện với từng vai trò.</p>
             </div>
             <div class="pt-sm border-t border-outline">
               <a href="atlas.html" class="ds-btn ds-btn-secondary ds-btn-sm">Xem Sơ đồ trang →</a>
@@ -431,7 +431,7 @@ globalThis.tailwind.config = {
       <form id="rbac-grant-form" class="flex flex-col gap-md min-w-0">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-sm">
           <div class="min-w-0">
-            <label for="grant-user-name" class="block font-body text-label-sm text-on-surface-muted mb-xs">Họ tên cán bộ / chuyên gia hoặc tên Service</label>
+            <label for="grant-user-name" class="block font-body text-label-sm text-on-surface-muted mb-xs">Họ tên hoặc tên dịch vụ</label>
             <input id="grant-user-name" type="text" required value="TS. Huỳnh Minh Khôi" class="w-full min-w-0 min-h-10 rounded bg-surface border border-outline px-md py-xs font-body text-body-md text-on-surface">
           </div>
           <div class="min-w-0">
@@ -440,21 +440,21 @@ globalThis.tailwind.config = {
           </div>
         </div>
         <div>
-          <label for="grant-role-id" class="block font-body text-label-sm text-on-surface-muted mb-xs">Vai trò cấp phát (41 Role USER &amp; SYSTEM)</label>
+          <label for="grant-role-id" class="block font-body text-label-sm text-on-surface-muted mb-xs">Vai trò cấp phát</label>
           <select id="grant-role-id" class="w-full min-w-0 min-h-10 rounded bg-surface border border-outline px-md py-xs font-body text-body-md text-on-surface">
-            <option value="entomologist">[USER] Chuyên gia côn trùng (expert)</option>
-            <option value="data_steward">[USER] Data Steward (admin)</option>
-            <option value="field_contributor">[USER] Cộng tác viên đóng góp (member)</option>
-            <option value="sys_ai_vision">[SYSTEM] AI nhận diện (admin · BR-06)</option>
+            <option value="entomologist">Chuyên gia côn trùng · Con người</option>
+            <option value="data_steward">Quản trị chất lượng dữ liệu · Con người</option>
+            <option value="field_contributor">Cộng tác viên đóng góp · Con người</option>
+            <option value="sys_ai_vision">Nhận diện ảnh tự động · Không đăng nhập trang web</option>
           </select>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-sm">
           <div class="min-w-0">
-            <label for="grant-region" class="block font-body text-label-sm text-on-surface-muted mb-xs">Phạm vi vùng / Scope ABAC</label>
+            <label for="grant-region" class="block font-body text-label-sm text-on-surface-muted mb-xs">Phạm vi vùng</label>
             <input id="grant-region" type="text" value="Cà Mau · Bạc Liêu" class="w-full min-w-0 min-h-10 rounded bg-surface border border-outline px-md py-xs font-body text-body-md text-on-surface">
           </div>
           <div class="min-w-0">
-            <label for="grant-taxon-scope" class="block font-body text-label-sm text-on-surface-muted mb-xs">Phạm vi nhóm loài (Taxon)</label>
+            <label for="grant-taxon-scope" class="block font-body text-label-sm text-on-surface-muted mb-xs">Phạm vi nhóm loài</label>
             <input id="grant-taxon-scope" type="text" value="Côn trùng &amp; Thiên địch" class="w-full min-w-0 min-h-10 rounded bg-surface border border-outline px-md py-xs font-body text-body-md text-on-surface">
           </div>
           <div class="min-w-0">
@@ -463,7 +463,7 @@ globalThis.tailwind.config = {
           </div>
         </div>
         <button type="submit" class="inline-flex items-center justify-center px-lg py-xs min-h-11 rounded bg-primary text-on-primary hover:bg-primary-strong font-body text-label-lg text-center">
-          Xác nhận cấp quyền &amp; Ghi Audit Log
+          Xác nhận cấp quyền
         </button>
       </form>
     </div>
@@ -509,8 +509,8 @@ globalThis.tailwind.config = {
             <h3 class="font-body text-label-lg text-on-surface font-medium">Quản trị &amp; Kiểm toán</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li><a href="portal.html" class="hover:text-primary-strong">Bảng điều khiển</a></li>
-              <li><a href="quota-ai.html" class="hover:text-primary-strong">Giám sát AI Quota</a></li>
-              <li><a href="audit-log.html" class="hover:text-primary-strong">Audit Log bất biến</a></li>
+              <li><a href="quota-ai.html" class="hover:text-primary-strong">Hạn mức xử lý thông minh</a></li>
+              <li><a href="audit-log.html" class="hover:text-primary-strong">Nhật ký thay đổi</a></li>
               <li><a href="institute.html" class="hover:text-primary-strong">Viện Nghiên cứu</a></li>
             </ul>
           </div>
@@ -518,7 +518,7 @@ globalThis.tailwind.config = {
             <h3 class="font-body text-label-lg text-on-surface font-medium">Chuẩn và kiểm duyệt</h3>
             <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-muted">
               <li><a href="review.html" class="hover:text-primary-strong">Quy trình bốn mắt</a></li>
-              <li><a href="conflict.html" class="hover:text-primary-strong">Xung đột COI &amp; 24h</a></li>
+              <li><a href="conflict.html" class="hover:text-primary-strong">Xung đột lợi ích</a></li>
               <li><a href="rbac-matrix.html" class="hover:text-primary-strong">Phân quyền hệ thống</a></li>
               <li><a href="contribute.html" class="hover:text-primary-strong">Gửi quan sát</a></li>
             </ul>

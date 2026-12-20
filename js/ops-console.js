@@ -69,6 +69,65 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
   }
 
+
+  function cleanText(value) {
+    var text = String(value || '');
+    var reps = [
+      [/\bP\d{1,3}\b/g, ''], [/\bFR-\d+\b/g, ''], [/\bBR-\d+(?:\/\d+)?\b/g, ''],
+      [/360°/g, 'toàn cảnh'], [/\bSOC\b/g, 'bảo mật truy cập'], [/\bBI\b/g, 'phân tích điều hành'],
+      [/FinOps/g, 'chi phí vận hành'], [/Observability(?: 2\.0)?/g, 'giám sát hệ thống'],
+      [/\bSRE\b/g, 'độ ổn định'], [/SecOps/g, 'bảo mật vận hành'], [/War Room/g, 'phòng điều hành khẩn cấp'],
+      [/\bSLA\b/g, 'độ ổn định mục tiêu'], [/\bSLO\b/g, 'mục tiêu ổn định'],
+      [/Data Plane|Control Plane|Security Plane|Multi-Plane|\bPlane\b/g, 'lĩnh vực'],
+      [/AIOps/g, 'giám sát tự động'], [/Zero-Trust/g, 'xác thực mọi phiên'], [/Zero-Load/g, 'không tải trang cấm'],
+      [/admin\+/g, 'quản trị viên trở lên'], [/\bdirector\b/g, 'viện trưởng'], [/\bSYSTEM\b/g, 'hệ thống tự động'],
+      [/\bUSER\b/g, 'con người'], [/AuditLog|Audit Log/g, 'nhật ký thay đổi'],
+      [/\s+·\s+·\s+/g, ' · '], [/\(\s*\)/g, ''], [/\s{2,}/g, ' ']
+    ];
+    reps.forEach(function (pair) { text = text.replace(pair[0], pair[1]); });
+    return text.replace(/^\s*[·—-]\s*/, '').trim();
+  }
+  var OPS_WING_LABELS = {
+    bi: ['Người dùng và chi phí', 'Hành vi sử dụng, tìm kiếm và ngân sách vận hành.'],
+    obs: ['Dữ liệu và hiệu năng', 'Lưu lượng, tốc độ phản hồi, cơ sở dữ liệu và nguồn gốc dữ liệu.'],
+    ai: ['Trí tuệ nhân tạo và thiết bị', 'Độ tin cậy nhận diện, thiết bị thực địa, vị trí và sự cố.'],
+    sec: ['Bảo mật và điều hành', 'Phiên đăng nhập, truy cập bất thường, tuân thủ và điều hành khẩn cấp.']
+  };
+  var OPS_ROOM_LABELS = {
+    analytics: ['Tổng quan điều hành', 'Người dùng, đóng góp và hiệu quả kiểm duyệt'],
+    behavior: ['Hành vi người dùng', 'Thao tác bất thường và tải dữ liệu hàng loạt'],
+    traffic: ['Lưu lượng và kết nối', 'Tốc độ, lỗi và giới hạn tần suất'],
+    sessions: ['Phiên đăng nhập', 'Phiên rủi ro và thu hồi truy cập'],
+    geo: ['Vị trí truy cập', 'Di chuyển bất thường và vùng nhạy cảm'],
+    ipSoc: ['Truy cập bất thường', 'Bot, địa chỉ đáng ngờ và tường lửa'],
+    devices: ['Thiết bị', 'Máy tính, điện thoại và thiết bị thực địa'],
+    searchIntel: ['Tìm kiếm và nội dung', 'Từ khóa chưa có hồ sơ cần bổ sung'],
+    dbScale: ['Cơ sở dữ liệu', 'Dung lượng, độ trễ và sao lưu'],
+    finops: ['Chi phí vận hành', 'Ngân sách xử lý thông minh và hạ tầng'],
+    compliance: ['Tuân thủ và nhật ký', 'Quyền riêng tư, kiểm duyệt và lịch sử thay đổi'],
+    warroom: ['Điều hành khẩn cấp', 'Công tắc khẩn cấp dành cho viện trưởng'],
+    tracing: ['Truy vết yêu cầu', 'Đường đi và điểm chậm của yêu cầu'],
+    rumSynthetic: ['Trải nghiệm người dùng', 'Tốc độ tải và lỗi trên thiết bị thật'],
+    sloIncidents: ['Độ ổn định và sự cố', 'Mục tiêu ổn định, cảnh báo và xử lý sự cố'],
+    ebpfMap: ['Phụ thuộc dịch vụ', 'Kết nối giữa các thành phần hệ thống'],
+    aiDrift: ['Chất lượng nhận diện', 'Độ tin cậy, sai lệch mô hình và phản hồi'],
+    dataLineage: ['Nguồn gốc dữ liệu', 'Độ mới, thiếu dữ liệu và luồng xử lý'],
+    siemMitre: ['Cảnh báo bảo mật', 'Tương quan sự kiện và hành vi bất thường'],
+    sbomDr: ['Phần mềm và khôi phục', 'Lỗ hổng, chứng chỉ và diễn tập khôi phục']
+  };
+  function normalizeOpsPresentation(d) {
+    (d.WINGS || []).forEach(function (wing) {
+      var label = OPS_WING_LABELS[wing.id];
+      if (label) { wing.label = label[0]; wing.shortLabel = label[0]; wing.desc = label[1]; }
+    });
+    (d.NAV_ROOMS || []).forEach(function (room) {
+      var label = OPS_ROOM_LABELS[room.view];
+      if (label) { room.shortTitle = label[0]; room.title = label[0]; room.summary = label[1] + '. ' + cleanText(room.summary); }
+      room.metricHint = cleanText(room.metricHint);
+      room.planeLabel = room.minRole === 'director' ? 'Dành cho viện trưởng' : 'Vận hành · Giám sát';
+    });
+  }
+
   function fmtNum(n) {
     return Math.round(Number(n) || 0).toLocaleString('vi-VN');
   }
@@ -125,7 +184,7 @@
       };
       var res = window.WIKI_STORE.setOpsEmergencyLock(patch);
       if (!res || !res.ok) {
-        toast('Bị chặn (F_OPS_EMERGENCY_SWITCH)', (res && res.error) || 'Chỉ Viện trưởng (director) được thay đổi công tắc War Room.', true);
+        toast('Không đủ quyền', (res && res.error) || 'Chỉ viện trưởng được thay đổi công tắc điều hành khẩn cấp.', true);
         return false;
       }
     }
@@ -332,7 +391,6 @@
       if (!window.WIKI_MANIFEST || !window.WIKI_MANIFEST.isPageAllowed(role, room.code)) return;
       var cls = 'ops-subnav-link' + (room.code === activeCode ? ' is-active' : '');
       var a = el('a', { href: room.href, className: cls, 'aria-current': room.code === activeCode ? 'page' : null }, [
-        el('span', { className: 'ops-subnav-code', text: room.code }),
         el('span', { text: room.shortTitle })
       ]);
       nav.appendChild(a);
@@ -353,17 +411,17 @@
     jsonBtn.addEventListener('click', onExportJson);
     var refreshBtn = el('button', { type: 'button', className: 'ops-btn ops-btn--primary', text: 'Làm mới' });
     refreshBtn.addEventListener('click', function () {
-      toast('Đã làm mới số liệu', room.code + ' · Khung ' + state.range + ' (dữ liệu mô phỏng đồng bộ)');
+      toast('Đã làm mới số liệu', cleanText(room.title) + ' · Khung ' + state.range);
       rerender();
     });
     return el('header', { className: 'ops-hero' }, [
       el('div', { className: 'ops-hero-main' }, [
         el('div', { className: 'ops-hero-badges' }, [
-          el('span', { className: 'ops-sec-badge', text: room.minRole === 'director' ? 'ĐỘC QUYỀN VIỆN TRƯỞNG · ' + room.code : 'NỘI BỘ QUẢN LÝ · ' + room.code }),
+          el('span', { className: 'ops-sec-badge', text: room.minRole === 'director' ? 'Dành cho viện trưởng' : 'Vận hành · Giám sát' }),
           el('span', { className: 'ops-plane-badge', text: room.planeLabel })
         ]),
-        el('h1', { className: 'ops-title', text: room.title }),
-        el('p', { className: 'ops-subtitle', text: room.summary })
+        el('h1', { className: 'ops-title', text: cleanText(room.title) }),
+        el('p', { className: 'ops-subtitle', text: cleanText(room.summary) })
       ]),
       el('div', { className: 'ops-hero-actions' }, [rangeGroup, csvBtn, jsonBtn, refreshBtn])
     ]);
@@ -1430,11 +1488,11 @@
     d.NAV_ROOMS.forEach(function (room) {
       var a = el('a', { href: '#' + room.view, className: 'ops-room-card' }, [
         el('div', { className: 'ops-room-card-top' }, [
-          pill(room.code, room.minRole === 'director' ? 'danger' : 'ok'),
+          pill(room.minRole === 'director' ? 'Dành cho viện trưởng' : (/cảnh báo|bất thường|rủi ro|drift|CVE|chặn/i.test(room.metricHint || '') ? 'Cần chú ý' : 'Ổn định'), room.minRole === 'director' ? 'danger' : 'ok'),
           el('span', { className: 'ops-mono', style: 'color:#5A635E;', text: room.minRole === 'director' ? 'director' : 'admin+' })
         ]),
-        el('h3', { text: room.shortTitle }),
-        el('p', { text: room.summary })
+        el('h3', { text: cleanText(room.shortTitle) }),
+        el('p', { text: cleanText(room.summary) })
       ]);
       roomGrid.appendChild(a);
     });
@@ -1521,6 +1579,7 @@
     var root = document.getElementById('ops-console-root');
     if (!root || !window.WIKI_OPS_DATA) return;
     var d = window.WIKI_OPS_DATA;
+    normalizeOpsPresentation(d);
     var wings = d.WINGS || [];
     applyHashToStudio(d);
 
@@ -1530,7 +1589,7 @@
       if (!window.WIKI_MANIFEST || !window.WIKI_MANIFEST.isPageAllowed(role, 'P166')) {
         root.replaceChildren(el('div', { className: 'ops-shell' }, [
           el('div', { className: 'ops-card' }, [
-            el('h1', { className: 'ops-title', text: 'Khu vực quản trị nội bộ (403)' }),
+            el('h1', { className: 'ops-title', text: 'Trang này dành cho quản trị viên' }),
             el('p', { className: 'ops-subtitle', text: 'Tài khoản hiện tại không có quyền xem dữ liệu vận hành nội bộ.' })
           ])
         ]));
@@ -1553,18 +1612,18 @@
       var unifiedHeroRoom = {
         code: 'P166',
         minRole: role === 'director' ? 'director' : 'admin',
-        planeLabel: 'Unified Studio · 5 Plane · Observability 2.0',
-        title: 'Trung tâm Giám sát & SOC Hợp nhất 360° (' + allowedRooms.length + ' phân hệ)',
-        summary: 'Gom trọn ' + allowedRooms.length + ' phân hệ (BI, Hành vi, Lưu lượng, Phiên, Geo, IP/WAF, Thiết bị, CSDL Triệu thực thể, FinOps, Tracing, RUM, SRE SLO, eBPF, AI/LLM Drift, Data Lineage, SIEM/MITRE & SBOM/DR) vào 1 trang duy nhất — 0 tải lại trang.'
+        planeLabel: 'Vận hành · Giám sát',
+        title: 'Trung tâm giám sát',
+        summary: 'Bắt đầu từ việc cần xử lý trước, sau đó mở chi tiết từng phân hệ khi cần. Hiện có ' + allowedRooms.length + ' phân hệ trong phạm vi quyền của bạn.'
       };
 
       // Thanh chuyển 3 chế độ trình bày + lọc 4 Cánh + lọc nhanh mô-đun
       var modeBar = el('section', { className: 'ops-mode-bar', 'aria-label': 'Chế độ trình bày hợp nhất' });
       var modeTabs = el('div', { className: 'ops-mode-tabs', role: 'tablist' });
       [
-        ['wallboard', 'Toàn cảnh 360° (' + allowedRooms.length + ')', '#wallboard'],
-        ['focus', 'Tập trung từng Mô-đun', '#' + (studio.activeView || 'analytics')],
-        ['full', 'Tất cả 1 Trang Cuộn', '#full']
+        ['wallboard', 'Cần xử lý và tổng quan', '#wallboard'],
+        ['focus', 'Chi tiết từng phân hệ', '#' + (studio.activeView || 'analytics')],
+        ['full', 'Xem tất cả', '#full']
       ].forEach(function (pair) {
         var b = el('button', {
           type: 'button',
@@ -1583,7 +1642,7 @@
       });
 
       var wingFilters = el('div', { className: 'ops-wing-filters' });
-      var allChip = el('button', { type: 'button', className: 'ops-wing-chip' + (studio.wing === 'all' ? ' is-active' : ''), text: 'Tất cả 4 Cánh' });
+      var allChip = el('button', { type: 'button', className: 'ops-wing-chip' + (studio.wing === 'all' ? ' is-active' : ''), text: 'Tất cả nhóm' });
       allChip.addEventListener('click', function () {
         studio.wing = 'all';
         if (studio.mode === 'wallboard') navigateHash('#wallboard');
@@ -1600,7 +1659,7 @@
         });
         wingFilters.appendChild(chip);
       });
-      var filterInp = el('input', { type: 'search', className: 'ops-input', value: studio.moduleFilter, placeholder: 'Lọc nhanh mã/tên phân hệ (vd: P184, IP, Drift)...', 'aria-label': 'Lọc nhanh phân hệ giám sát', style: 'min-width:190px;max-width:290px;' });
+      var filterInp = el('input', { type: 'search', className: 'ops-input', value: studio.moduleFilter, placeholder: 'Tìm phân hệ theo tên hoặc việc cần làm…', 'aria-label': 'Lọc nhanh phân hệ giám sát', style: 'min-width:190px;max-width:290px;' });
       filterInp.addEventListener('input', function () {
         studio.moduleFilter = filterInp.value;
         var pos = filterInp.selectionStart;
@@ -1639,20 +1698,20 @@
             });
             wGrid.appendChild(el('article', { className: cardCls }, [
               el('div', { className: 'ops-room-card-top' }, [
-                pill(room.code, room.minRole === 'director' ? 'danger' : 'ok'),
-                el('span', { className: 'ops-mono', style: 'font-size:0.7rem;color:#5A635E;', text: room.minRole === 'director' ? 'Viện trưởng' : 'admin+' })
+                pill(room.minRole === 'director' ? 'Dành cho viện trưởng' : (/cảnh báo|bất thường|rủi ro|drift|CVE|chặn/i.test(room.metricHint || '') ? 'Cần chú ý' : 'Ổn định'), room.minRole === 'director' ? 'danger' : 'ok'),
+                el('span', { className: 'ops-mono', style: 'font-size:0.7rem;color:#5A635E;', text: room.minRole === 'director' ? 'Quyền cao nhất' : 'Quản trị viên' })
               ]),
-              el('h3', { text: room.shortTitle }),
-              el('div', { className: 'ops-wall-metric', text: room.metricHint || room.planeLabel }),
-              el('p', { style: 'margin:0;font-size:0.78rem;color:#5A635E;line-height:1.4;', text: room.summary }),
-              el('div', { className: 'ops-wall-actions' }, [openBtn, prevBtn])
+              el('h3', { text: cleanText(room.shortTitle) }),
+              el('div', { className: 'ops-wall-metric', text: cleanText(room.metricHint || room.planeLabel) }),
+              el('p', { style: 'margin:0;font-size:0.78rem;color:#5A635E;line-height:1.4;', text: cleanText(room.summary) }),
+              el('div', { className: 'ops-wall-actions' }, [openBtn, el('details', { className: 'au-more-actions' }, [el('summary', null, 'Xem nhanh'), el('div', { className: 'au-more-actions-body' }, [prevBtn])])])
             ]));
             if (isPrev) {
               var inlineHost = el('div', { className: 'ops-inline-preview' });
               var inlineHead = el('div', { className: 'ops-card-head' }, [
                 el('div', null, [
-                  el('h3', { className: 'ops-card-title', text: room.code + ' · ' + room.title }),
-                  el('p', { className: 'ops-card-note', text: 'Xem nhanh trực tiếp ngay trong bảng Toàn cảnh 360°' })
+                  el('h3', { className: 'ops-card-title', text: cleanText(room.title) }),
+                  el('p', { className: 'ops-card-note', text: 'Xem nhanh ngay trong trang tổng quan' })
                 ]),
                 el('button', { type: 'button', className: 'ops-btn', text: 'Thu gọn' })
               ]);
@@ -1664,8 +1723,8 @@
           });
           content.appendChild(el('section', { className: 'ops-wall-wing' }, [
             el('div', { className: 'ops-wall-wing-head' }, [
-              el('h2', { text: w.label }),
-              el('span', { text: w.desc })
+              el('h2', { text: cleanText(w.label) }),
+              el('span', { text: cleanText(w.desc) })
             ]),
             wGrid
           ]));
@@ -1680,14 +1739,13 @@
           var gRooms = allowedRooms.filter(function (r) { return r.wing === w.id; });
           if (!gRooms.length) return;
           var grp = el('div', { className: 'ops-rail-group' }, [
-            el('div', { className: 'ops-rail-heading', text: w.shortLabel })
+            el('div', { className: 'ops-rail-heading', text: cleanText(w.shortLabel) })
           ]);
           gRooms.forEach(function (r) {
             var isAct = targetRoom && r.view === targetRoom.view;
             var btn = el('button', { type: 'button', className: 'ops-rail-item' + (isAct ? ' is-active' : ''), 'aria-current': isAct ? 'true' : null }, [
               el('span', { className: 'ops-rail-item-left' }, [
-                el('span', { className: 'ops-rail-code', text: r.code }),
-                el('span', { text: r.shortTitle })
+                el('span', { text: cleanText(r.shortTitle) })
               ]),
               r.minRole === 'director' ? el('span', { className: 'ops-rail-code', text: '★' }) : null
             ]);
@@ -1704,18 +1762,18 @@
         var pane = el('div', { style: 'display:flex;flex-direction:column;gap:16px;min-width:0;' });
         if (targetRoom && !canAccessRoom(role, targetRoom)) {
           pane.appendChild(el('section', { className: 'ops-card', id: 'ops-director-locked' }, [
-            el('div', { className: 'ops-hero-badges' }, [pill('ĐỘC QUYỀN VIỆN TRƯỞNG · ' + targetRoom.code, 'danger')]),
-            el('h2', { className: 'ops-title', text: 'Phân hệ chỉ dành cho Viện trưởng (director)' }),
-            el('p', { className: 'ops-subtitle', text: 'Vai trò hiện tại không có quyền mở khóa công tắc khẩn cấp War Room.' })
+            el('div', { className: 'ops-hero-badges' }, [pill('Dành cho viện trưởng', 'danger')]),
+            el('h2', { className: 'ops-title', text: 'Phân hệ này dành cho viện trưởng' }),
+            el('p', { className: 'ops-subtitle', text: 'Vai trò hiện tại không có quyền mở công tắc điều hành khẩn cấp.' })
           ]));
         } else if (targetRoom) {
           pane.appendChild(el('div', { className: 'ops-card', style: 'padding:14px 18px;' }, [
             el('div', { className: 'ops-hero-badges' }, [
-              pill(targetRoom.code, targetRoom.minRole === 'director' ? 'danger' : 'ok'),
+              pill(targetRoom.minRole === 'director' ? 'Dành cho viện trưởng' : 'Vận hành · Giám sát', targetRoom.minRole === 'director' ? 'danger' : 'ok'),
               el('span', { className: 'ops-plane-badge', text: targetRoom.planeLabel })
             ]),
-            el('h2', { className: 'ops-card-title', style: 'font-size:1.35rem;', text: targetRoom.title }),
-            el('p', { className: 'ops-card-note', text: targetRoom.summary })
+            el('h2', { className: 'ops-card-title', style: 'font-size:1.35rem;', text: cleanText(targetRoom.title) }),
+            el('p', { className: 'ops-card-note', text: cleanText(targetRoom.summary) })
           ]));
           if (RENDERERS[targetRoom.view]) {
             exported = RENDERERS[targetRoom.view](pane, d, rf, render) || exported;
@@ -1726,7 +1784,7 @@
         // full: Báo cáo 1 trang cuộn toàn bộ phân hệ
         var toc = el('nav', { className: 'ops-full-toc', 'aria-label': 'Mục lục nhảy nhanh' });
         visibleRooms.forEach(function (r) {
-          var jump = el('button', { type: 'button', className: 'ops-wing-chip', text: r.code + ' · ' + r.shortTitle });
+          var jump = el('button', { type: 'button', className: 'ops-wing-chip', text: cleanText(r.shortTitle) });
           jump.addEventListener('click', function () {
             var sec = document.getElementById('ops-sec-' + r.view);
             if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1739,8 +1797,8 @@
         visibleRooms.forEach(function (r) {
           var sec = el('section', { id: 'ops-sec-' + r.view, className: 'ops-full-section' });
           sec.appendChild(el('div', { className: 'ops-wall-wing-head' }, [
-            el('h2', { text: r.code + ' · ' + r.title }),
-            el('span', { text: r.metricHint || r.planeLabel })
+            el('h2', { text: cleanText(r.title) }),
+            el('span', { text: cleanText(r.metricHint || r.planeLabel) })
           ]));
           if (RENDERERS[r.view]) RENDERERS[r.view](sec, d, rf, render);
           stack.appendChild(sec);
@@ -1754,6 +1812,33 @@
         function () { downloadFile('biosphere-unified-ops-' + state.range + '.json', JSON.stringify({ mode: studio.mode, view: studio.activeView, range: state.range, exportedAt: new Date().toISOString(), data: exported.raw }, null, 2), 'application/json;charset=utf-8'); },
         render
       ));
+
+      var priorityItems = [
+        ['sessions', '3 phiên rủi ro cao', 'Kiểm tra và thu hồi phiên đáng ngờ trước.'],
+        ['ipSoc', 'Truy cập tự động bất thường', 'Rà soát bot tải dữ liệu và địa chỉ bị chặn.'],
+        ['aiDrift', 'Chất lượng nhận diện cần kiểm tra', 'Xem sai lệch theo mùa và phản hồi chuyên gia.'],
+        ['sbomDr', 'Chứng chỉ sắp hết hạn', 'Lên lịch xoay chứng chỉ và diễn tập khôi phục.']
+      ].filter(function (item) { return allowedRooms.some(function (room) { return room.view === item[0]; }); });
+      var prioritySection = el('section', { className: 'ops-priority', 'aria-label': 'Việc cần xử lý trước' }, [
+        el('div', { className: 'ops-priority-head' }, [
+          el('div', null, [
+            el('h2', { text: 'Cần xử lý trước' }),
+            el('p', { text: 'Ưu tiên theo rủi ro vận hành; chi tiết kỹ thuật nằm trong từng phân hệ.' })
+          ]),
+          pill(priorityItems.length + ' việc ưu tiên', 'danger')
+        ]),
+        el('div', { className: 'ops-priority-grid' }, priorityItems.map(function (item) {
+          var btn = el('button', { type: 'button', className: 'ops-btn ops-btn--primary', text: 'Mở việc này' });
+          btn.addEventListener('click', function () {
+            studio.mode = 'focus'; studio.activeView = item[0]; navigateHash('#' + item[0]); render();
+          });
+          return el('article', { className: 'ops-priority-card' }, [
+            el('strong', { text: item[1] }), el('p', { text: item[2] }), btn
+          ]);
+        }))
+      ]);
+
+      shell.appendChild(prioritySection);
       shell.appendChild(modeBar);
       shell.appendChild(content);
       root.replaceChildren(shell);
