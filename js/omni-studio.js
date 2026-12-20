@@ -1462,20 +1462,27 @@
     rowCard.appendChild(el('div', { className: 'omni-log-list', id: 'omni-portal-log-list' }));
     wrap.appendChild(rowCard);
 
-    // Trung tâm 12 phòng Thống kê, Giám sát & SOC Nội bộ (chỉ hiện các phòng vai trò hiện tại được phép)
+    // Trung tâm Giám sát & SOC Hợp nhất 360° (1 Siêu Trang P166 chứa 20 phân hệ — ẩn hoàn toàn với user thường)
     var curRole = (window.WIKI_ROLES && typeof window.WIKI_ROLES.getRole === 'function') ? window.WIKI_ROLES.getRole() : 'guest';
-    var opsRooms = (window.WIKI_MANIFEST.Pages || []).filter(function (p) {
-      return p.adminOnly && window.WIKI_MANIFEST.isPageAllowed(curRole, p.code);
-    });
-    if (opsRooms.length) {
+    if (window.WIKI_MANIFEST.isPageAllowed(curRole, 'P166')) {
       var opsCard = el('div', { className: 'omni-studio-card', id: 'omni-portal-ops-suite' });
-      opsCard.appendChild(el('p', { className: 'omni-panel-title' }, 'Trung tâm Thống kê, Giám sát & SOC Nội bộ (' + opsRooms.length + ' phòng — Ẩn với user thường)'));
+      opsCard.appendChild(el('p', { className: 'omni-panel-title' }, 'Trung tâm Giám sát & SOC Hợp nhất 360° (P166 · ' + (curRole === 'director' ? '20' : '19') + ' phân hệ trên 1 trang duy nhất — Ẩn với user thường)'));
       var opsGrid = el('div', { className: 'omni-plane-health-grid' });
-      opsRooms.forEach(function (rm) {
-        var rHref = String(rm.route || '').replace(/^pages\//, '');
-        var tile = el('a', { href: rHref, className: 'omni-health-tile' });
-        tile.appendChild(el('span', { style: 'font-family:var(--font-mono);font-size:0.7rem;color:#C94040;font-weight:700;' }, rm.code + (rm.code === 'P177' ? ' · VIỆN TRƯỞNG' : ' · NỘI BỘ')));
-        tile.appendChild(el('strong', { style: 'font-family:var(--font-serif);font-size:0.95rem;' }, rm.title));
+      var shortcuts = [
+        { href: 'ops-command-analytics.html#wallboard', tag: 'TOÀN CẢNH 360°', title: 'Mở Trung tâm Hợp nhất P166' },
+        { href: 'ops-command-analytics.html#wing-bi', tag: 'CÁNH 1', title: 'BI, Hành vi & FinOps' },
+        { href: 'ops-command-analytics.html#wing-obs', tag: 'CÁNH 2', title: 'Observability 2.0 & Triệu Thực thể' },
+        { href: 'ops-command-analytics.html#wing-ai', tag: 'CÁNH 3', title: 'SRE, AI/LLM Drift, Geo & Thiết bị' },
+        { href: 'ops-command-analytics.html#wing-sec', tag: 'CÁNH 4', title: 'SecOps, WAF, SIEM & SBOM/DR' },
+        { href: 'ops-command-analytics.html#full', tag: '1 TRANG CUỘN', title: 'Xem toàn bộ nối tiếp' }
+      ];
+      if (curRole === 'director') {
+        shortcuts.push({ href: 'ops-command-analytics.html#warroom', tag: 'VIỆN TRƯỞNG', title: 'War Room & Công tắc khẩn cấp' });
+      }
+      shortcuts.forEach(function (sc) {
+        var tile = el('a', { href: sc.href, className: 'omni-health-tile' });
+        tile.appendChild(el('span', { style: 'font-family:var(--font-mono);font-size:0.7rem;color:#C94040;font-weight:700;' }, sc.tag));
+        tile.appendChild(el('strong', { style: 'font-family:var(--font-serif);font-size:0.95rem;' }, sc.title));
         opsGrid.appendChild(tile);
       });
       opsCard.appendChild(opsGrid);

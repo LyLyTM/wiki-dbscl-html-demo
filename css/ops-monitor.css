@@ -878,3 +878,339 @@ html.dark .ops-trace-btn.is-selected {
   border-color: #52A882;
   color: #FFFFFF;
 }
+
+/* Unified Single-Page Ops Command Studio 360° (P166 hợp nhất 20 phân hệ P166–P185) */
+.ops-mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid #E5DFD2;
+  border-radius: 14px;
+  background: #FFFFFF;
+  min-width: 0;
+}
+
+.ops-mode-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ops-mode-tab {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  border: 1px solid #E5DFD2;
+  background: #FAF6ED;
+  color: #161B19;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ops-mode-tab.is-active {
+  background: #0D6847;
+  border-color: #0D6847;
+  color: #FFFFFF;
+}
+
+.ops-wing-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.ops-wing-chip {
+  min-height: 36px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid #E5DFD2;
+  background: #FFFFFF;
+  color: #5A635E;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ops-wing-chip.is-active {
+  background: color-mix(in srgb, #0D6847 12%, #FAF6ED);
+  border-color: #0D6847;
+  color: #0D6847;
+}
+
+.ops-studio-layout {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+  min-width: 0;
+}
+
+.ops-rail {
+  position: sticky;
+  top: 82px;
+  max-height: calc(100vh - 104px);
+  overflow-y: auto;
+  border: 1px solid #E5DFD2;
+  border-radius: 14px;
+  background: #FFFFFF;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ops-rail-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ops-rail-heading {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #5A635E;
+  padding: 4px 8px 2px;
+}
+
+.ops-rail-item {
+  width: 100%;
+  min-height: 40px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #161B19;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.ops-rail-item:hover {
+  background: #FAF6ED;
+  border-color: #E5DFD2;
+}
+
+.ops-rail-item.is-active {
+  background: #0D6847;
+  color: #FFFFFF;
+}
+
+.ops-rail-item-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.ops-rail-code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  opacity: 0.78;
+  flex-shrink: 0;
+}
+
+.ops-wall-wing {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ops-wall-wing-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid color-mix(in srgb, #0D6847 28%, #E5DFD2);
+}
+
+.ops-wall-wing-head h2 {
+  margin: 0;
+  font-family: 'Newsreader', serif;
+  font-size: 1.25rem;
+  color: #161B19;
+}
+
+.ops-wall-wing-head span {
+  font-size: 0.8rem;
+  color: #5A635E;
+}
+
+.ops-wall-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(275px, 100%), 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+
+.ops-wall-card {
+  background: #FFFFFF;
+  border: 1px solid #E5DFD2;
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  transition: border-color 150ms ease, transform 150ms ease;
+}
+
+.ops-wall-card:hover {
+  border-color: #188058;
+  transform: translateY(-1px);
+}
+
+.ops-wall-card--director {
+  border-color: color-mix(in srgb, #C94040 45%, #E5DFD2);
+  background: color-mix(in srgb, #C94040 4%, #FFFFFF);
+}
+
+.ops-wall-card h3 {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #161B19;
+}
+
+.ops-wall-metric {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #0D6847;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: color-mix(in srgb, #0D6847 8%, #FAF6ED);
+}
+
+.ops-wall-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.ops-inline-preview {
+  grid-column: 1 / -1;
+  background: #FAF6ED;
+  border: 1px solid #0D6847;
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ops-full-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid #E5DFD2;
+  border-radius: 12px;
+  background: #FAF6ED;
+}
+
+.ops-full-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.ops-full-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 2px solid color-mix(in srgb, #0D6847 25%, #E5DFD2);
+  scroll-margin-top: 84px;
+  min-width: 0;
+}
+
+@media (max-width: 960px) {
+  .ops-studio-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ops-rail {
+    position: static;
+    max-height: none;
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 6px;
+    padding: 8px;
+  }
+  .ops-rail-group {
+    flex-direction: row;
+    align-items: center;
+    flex: 0 0 auto;
+    gap: 6px;
+  }
+  .ops-rail-heading {
+    display: none;
+  }
+  .ops-rail-item {
+    width: auto;
+    white-space: nowrap;
+    border-color: #E5DFD2;
+    background: #FAF6ED;
+  }
+}
+
+html.dark .ops-mode-bar,
+html.dark .ops-rail,
+html.dark .ops-wall-card,
+html.dark .ops-wing-chip {
+  background: #161B19;
+  border-color: color-mix(in srgb, #5A635E 45%, #161B19);
+  color: #FAF6ED;
+}
+
+html.dark .ops-mode-tab,
+html.dark .ops-full-toc,
+html.dark .ops-inline-preview {
+  background: color-mix(in srgb, #5A635E 24%, #161B19);
+  border-color: color-mix(in srgb, #5A635E 45%, #161B19);
+  color: #FAF6ED;
+}
+
+html.dark .ops-rail-item,
+html.dark .ops-wall-card h3,
+html.dark .ops-wall-wing-head h2 {
+  color: #FAF6ED;
+}
+
+html.dark .ops-rail-item:hover {
+  background: color-mix(in srgb, #5A635E 25%, #161B19);
+}
+
+html.dark .ops-rail-item.is-active,
+html.dark .ops-mode-tab.is-active {
+  background: #188058;
+  border-color: #52A882;
+  color: #FFFFFF;
+}
+
+html.dark .ops-wall-metric {
+  background: color-mix(in srgb, #52A882 18%, #161B19);
+  color: #FAF6ED;
+}

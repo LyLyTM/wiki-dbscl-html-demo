@@ -1,4 +1,4 @@
-# Đặc tả Page – Chức năng – Phân quyền RBAC/ABAC · Biosphere Wiki ĐBSCL (134 Trang)
+# Đặc tả Page – Chức năng – Phân quyền RBAC/ABAC · Biosphere Wiki ĐBSCL (115 Trang)
 
 > Nguồn chân lý cấu hình runtime: `js/roles.js` + `js/manifest.js` + `js/scale-engine.js` + `js/rbac-shell.js`.
 > Chuẩn hệ thống: **114 Siêu Trang hoạt động + 55 trang chuyển hướng tương thích = 169 tệp HTML** · **5 Plane / 10 Nhóm / 3 Nấc (70 / 29 / 15)** · **41 vai trò (`29 USER / 12 SYSTEM`)** · **17 `PageFunctions`**.
@@ -8,11 +8,11 @@
 
 | Vai trò (`id`) | Cấp (`level`) | Phạm vi truy cập mặc định (`RolePages`) | Quy định ABAC & Bảo vệ tọa độ |
 |---|---:|---|---|
-| `guest` | 0 | **88/134** trang công khai (26 trang bị khóa mặc định) | Chỉ xem dữ liệu `"Đã duyệt"` (mã nội bộ `DaDuyet`, **BR-02**); làm mờ tọa độ lưới `5×5 km` (`0.045°`) với loài IUCN `VU/EN/CR` |
-| `member` | 1 | **97/134** trang (mở Đóng góp, Chứng nhận, Sổ tay, Cài đặt/Phiên; 17 bị khóa) | Gửi quan sát nháp, xuất DwC-A cơ bản, chưa duyệt bài người khác |
-| `expert` | 2 | **103/134** trang (mở Kiểm duyệt 4 mắt BR-06, COI, Backbone C17; 11 bị khóa) | Xem WGS84 chính xác trong vùng/nhóm loài ABAC được giao; chống tự duyệt & trùng vòng 1–2 |
-| `admin` | 3 | **132/134** trang (mở Portal, AI Quota, Audit Log, API Keys, Điều tiết) | Quản trị vận hành toàn ĐBSCL; chỉ `P36` (Ma trận RBAC) khóa mặc định |
-| `director` | 4 | **134/134** trang (Toàn quyền) | Bật/tắt trực tiếp `RolePages` & `PageFunctions` theo thời gian thực; vẫn tuân thủ chặn tự duyệt **BR-06** |
+| `guest` | 0 | **88/115** trang công khai (26 trang bị khóa mặc định) | Chỉ xem dữ liệu `"Đã duyệt"` (mã nội bộ `DaDuyet`, **BR-02**); làm mờ tọa độ lưới `5×5 km` (`0.045°`) với loài IUCN `VU/EN/CR` |
+| `member` | 1 | **97/115** trang (mở Đóng góp, Chứng nhận, Sổ tay, Cài đặt/Phiên; 17 bị khóa) | Gửi quan sát nháp, xuất DwC-A cơ bản, chưa duyệt bài người khác |
+| `expert` | 2 | **103/115** trang (mở Kiểm duyệt 4 mắt BR-06, COI, Backbone C17; 11 bị khóa) | Xem WGS84 chính xác trong vùng/nhóm loài ABAC được giao; chống tự duyệt & trùng vòng 1–2 |
+| `admin` | 3 | **114/115** trang (mở Portal, AI Quota, Audit Log, API Keys, Điều tiết) | Quản trị vận hành toàn ĐBSCL; chỉ `P36` (Ma trận RBAC) khóa mặc định |
+| `director` | 4 | **115/115** trang (Toàn quyền) | Bật/tắt trực tiếp `RolePages` & `PageFunctions` theo thời gian thực; vẫn tuân thủ chặn tự duyệt **BR-06** |
 
 ---
 
@@ -73,7 +73,7 @@
 | Giám sát & bảo vệ | `sys_integrity_guard` | **Kiểm tra toàn vẹn dữ liệu** | `admin` | `sec:data.integrity` · Đối soát mã băm SHA-256 ảnh mẫu, chữ ký chuỗi Audit Log và ràng buộc khóa ngoại. |
 
 ---
-## 2. Danh mục 134 trang theo 5 Plane (Multi-Plane & Autonomous) & 10 Nhóm
+## 2. Danh mục 115 trang theo 5 Plane (Multi-Plane & Autonomous) & 10 Nhóm
 
 Danh sách dưới đây lấy trực tiếp từ `WIKI_MANIFEST.MENU_DOMAINS` và `WIKI_MANIFEST.Pages`. Khi thử đổi quyền trong trình duyệt, hãy mở trang Sơ đồ Atlas (`P13`) hoặc Ma trận RBAC (`P36`) để xem quyền hiện tại.
 
@@ -117,9 +117,9 @@ Danh sách dưới đây lấy trực tiếp từ `WIKI_MANIFEST.MENU_DOMAINS` v
 | `P77` | `pages/account-settings.html` | Cài đặt tài khoản & Riêng tư | `member` |
 | `P129` | `pages/onboarding.html` | Chào thành viên mới — 3 bước đầu | `guest` |
 
-### Plane 2. Bảo mật & Quản trị (Security) · 22 trang (2 nhóm)
+### Plane 2. Bảo mật & Quản trị (Security) · 17 trang (2 nhóm)
 
-#### Zero-Trust Auth & Cổng API · 12 trang
+#### Zero-Trust Auth & Cổng API · 11 trang
 
 | Mã | Route | Tiêu đề | Vai trò tối thiểu |
 |---|---|---|---|
@@ -134,9 +134,8 @@ Danh sách dưới đây lấy trực tiếp từ `WIKI_MANIFEST.MENU_DOMAINS` v
 | `P134` | `pages/privacy.html` | Chính sách quyền riêng tư | `guest` |
 | `P135` | `pages/terms.html` | Điều khoản sử dụng | `guest` |
 | `P158` | `pages/rag-eval-security.html` | Kiểm thử An toàn & Đánh giá RAG | `guest` |
-| `P169` | `pages/ops-access-sessions.html` | Giám sát Phiên Truy cập | `admin` |
 
-#### Policy Engine & Audit Log · 10 trang
+#### Policy Engine & Audit Log · 6 trang
 
 | Mã | Route | Tiêu đề | Vai trò tối thiểu |
 |---|---|---|---|
@@ -146,10 +145,6 @@ Danh sách dưới đây lấy trực tiếp từ `WIKI_MANIFEST.MENU_DOMAINS` v
 | `P61` | `pages/certificate-verify.html` | Xác minh mã chứng nhận | `guest` |
 | `P76` | `pages/admin-moderation.html` | Trung tâm điều tiết & Khiếu nại | `admin` |
 | `P156` | `pages/br-compliance-lab.html` | Phòng Thử nghiệm Luật BR-01..BR-30 | `guest` |
-| `P171` | `pages/ops-ip-threat-soc.html` | Điều tra IP & SOC/WAF | `admin` |
-| `P176` | `pages/ops-security-compliance.html` | Tuân thủ Bảo mật & Audit Integrity | `admin` |
-| `P184` | `pages/ops-siem-mitre-ueba.html` | SIEM, MITRE ATT&CK/ATLAS & UEBA | `admin` |
-| `P185` | `pages/ops-sbom-cve-dr.html` | SBOM, CVE, mTLS & DR (RPO/RTO) | `admin` |
 
 ### Plane 3. Lõi Dữ liệu (Data Plane) · 45 trang (2 nhóm)
 
@@ -208,9 +203,9 @@ Danh sách dưới đây lấy trực tiếp từ `WIKI_MANIFEST.MENU_DOMAINS` v
 | `P159` | `pages/etl-pipeline.html` | Đường ống ETL Dữ liệu Mở | `guest` |
 | `P163` | `pages/webhooks-integrations.html` | Webhook & Tích hợp GBIF / Zalo / Telegram | `admin` |
 
-### Plane 4. Giám sát & Tự chữa lành (AIOps) · 24 trang (2 nhóm)
+### Plane 4. Giám sát & Tự chữa lành (AIOps) · 13 trang (2 nhóm)
 
-#### Telemetry, Hạ tầng & Cảm biến · 15 trang
+#### Telemetry, Hạ tầng & Cảm biến · 6 trang
 
 | Mã | Route | Tiêu đề | Vai trò tối thiểu |
 |---|---|---|---|
@@ -220,17 +215,8 @@ Danh sách dưới đây lấy trực tiếp từ `WIKI_MANIFEST.MENU_DOMAINS` v
 | `P79` | `pages/system-status.html` | Trạng thái hạ tầng & SLA (.100) | `guest` |
 | `P117` | `pages/api-logs.html` | Nhật ký API | `admin` |
 | `P157` | `pages/ai-benchmark.html` | Benchmark YOLOv12-Insect20 (EXP-002/003) | `guest` |
-| `P167` | `pages/ops-user-behavior.html` | Giám sát Hành vi Người dùng | `admin` |
-| `P168` | `pages/ops-traffic-bandwidth.html` | Giám sát Lưu lượng & Endpoint | `admin` |
-| `P170` | `pages/ops-geo-location.html` | Giám sát Vị trí & Geofencing | `admin` |
-| `P172` | `pages/ops-device-telemetry.html` | Giám sát Thiết bị & Fingerprint | `admin` |
-| `P174` | `pages/ops-db-storage-scale.html` | Giám sát CSDL Triệu Thực thể | `admin` |
-| `P178` | `pages/ops-distributed-tracing.html` | Distributed Tracing & Profiling | `admin` |
-| `P179` | `pages/ops-rum-synthetic.html` | RUM Core Web Vitals & Synthetic | `admin` |
-| `P181` | `pages/ops-ebpf-servicemap.html` | eBPF Kernel & Service Map | `admin` |
-| `P183` | `pages/ops-data-lineage-obs.html` | Data Observability & OpenLineage | `admin` |
 
-#### Cảnh báo Bất thường & Tự chữa lành · 9 trang
+#### Cảnh báo Bất thường & Tự chữa lành · 7 trang
 
 | Mã | Route | Tiêu đề | Vai trò tối thiểu |
 |---|---|---|---|
@@ -241,12 +227,10 @@ Danh sách dưới đây lấy trực tiếp từ `WIKI_MANIFEST.MENU_DOMAINS` v
 | `P130` | `pages/alerts.html` | Cảnh báo dịch hại theo mùa vụ | `guest` |
 | `P132` | `pages/data-quality.html` | Chất lượng dữ liệu trong kho | `expert` |
 | `P133` | `pages/backup.html` | Sao lưu & khôi phục | `admin` |
-| `P180` | `pages/ops-slo-incidents.html` | SRE SLO, Burn Rate & Sự cố | `admin` |
-| `P182` | `pages/ops-ai-llm-drift.html` | AI/LLM Groundedness & Model Drift | `admin` |
 
-### Plane 5. Điều khiển & Nền tảng (Control) · 15 trang (2 nhóm)
+### Plane 5. Điều khiển & Nền tảng (Control) · 12 trang (2 nhóm)
 
-#### Backoffice, Kiểm duyệt & Quản trị · 10 trang
+#### Backoffice, Kiểm duyệt & Quản trị · 8 trang
 
 | Mã | Route | Tiêu đề | Vai trò tối thiểu |
 |---|---|---|---|
@@ -257,11 +241,9 @@ Danh sách dưới đây lấy trực tiếp từ `WIKI_MANIFEST.MENU_DOMAINS` v
 | `P90` | `pages/admin-users.html` | Quản trị người dùng | `admin` |
 | `P118` | `pages/scheduled-reports.html` | Lịch báo cáo | `admin` |
 | `P154` | `pages/impact-report.html` | Báo cáo Tác động Thường niên | `guest` |
-| `P166` | `pages/ops-command-analytics.html` | Phân tích Điều hành (BI) | `admin` |
-| `P173` | `pages/ops-search-content-intel.html` | Tình báo Tìm kiếm & Nội dung | `admin` |
-| `P177` | `pages/ops-executive-warroom.html` | Phòng Chỉ huy War Room (Viện trưởng) | `director` |
+| `P166` | `pages/ops-command-analytics.html` | Trung tâm Giám sát & SOC 360° | `admin` |
 
-#### Platform, GitOps & Phát hành · 5 trang
+#### Platform, GitOps & Phát hành · 4 trang
 
 | Mã | Route | Tiêu đề | Vai trò tối thiểu |
 |---|---|---|---|
@@ -269,7 +251,6 @@ Danh sách dưới đây lấy trực tiếp từ `WIKI_MANIFEST.MENU_DOMAINS` v
 | `P94` | `pages/changelog.html` | Nhật ký cập nhật | `guest` |
 | `P126` | `pages/model-versions.html` | Phiên bản mô hình & ánh xạ nhãn | `expert` |
 | `P164` | `pages/thesis-showcase.html` | Trình diễn Khóa luận & Bảo vệ IN4211 | `guest` |
-| `P175` | `pages/ops-ai-cost-finops.html` | Quản trị Chi phí AI (FinOps) | `admin` |
 
 ## 3. Quyền chức năng chi tiết (`PageFunctions` — 17 mã)
 - **Nhóm tra cứu & dữ liệu**: `F_VIEW_EXACT_GPS` (`expert+`), `F_EXPORT_DWC` (`member+`).

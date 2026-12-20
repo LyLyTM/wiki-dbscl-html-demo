@@ -3,11 +3,20 @@
 (function () {
   'use strict';
 
+  var WINGS = [
+    { id: 'bi', label: '1. Kinh doanh, Hành vi & FinOps', shortLabel: 'BI & FinOps', desc: 'Tăng trưởng thực thể, hành vi clickstream, tình báo tìm kiếm và ngân sách AI/Cloud.' },
+    { id: 'obs', label: '2. Observability 2.0 & Triệu Thực thể', shortLabel: 'Observability 2.0', desc: 'Lưu lượng API, OpenTelemetry Tracing, RUM/Synthetic, eBPF Service Map, PG16 và OpenLineage.' },
+    { id: 'ai', label: '3. SRE, AIOps, AI/LLM & Địa lý/Thiết bị', shortLabel: 'SRE & AI/LLM', desc: 'Error Budget Burn Rate, ảo giác LLM/YOLOv12 Drift, vị trí 13 tỉnh và vân tay thiết bị.' },
+    { id: 'sec', label: '4. SecOps, Bảo mật, Tuân thủ & Chỉ huy', shortLabel: 'SecOps & War Room', desc: 'Phiên Zero-Trust, WAF/IP, SIEM/MITRE/UEBA, AuditLog, SBOM/CVE/DR và War Room.' }
+  ];
+
   var NAV_ROOMS = [
     {
       code: 'P166',
       view: 'analytics',
-      href: 'ops-command-analytics.html',
+      wing: 'bi',
+      metricHint: 'DAU 3.140 · 1.25M thực thể · SLA 99.98%',
+      href: 'ops-command-analytics.html#analytics',
       shortTitle: 'Điều hành BI',
       title: 'Phân tích Điều hành Tổng hợp (Executive BI)',
       planeLabel: '5. Điều khiển · Control Plane',
@@ -17,7 +26,9 @@
     {
       code: 'P167',
       view: 'behavior',
-      href: 'ops-user-behavior.html',
+      wing: 'bi',
+      metricHint: '84.2k sự kiện · Dwell 88s · 4 bất thường',
+      href: 'ops-command-analytics.html#behavior',
       shortTitle: 'Hành vi User',
       title: 'Giám sát Hành vi Người dùng & Clickstream',
       planeLabel: '4. Giám sát · Observability',
@@ -27,7 +38,9 @@
     {
       code: 'P168',
       view: 'traffic',
-      href: 'ops-traffic-bandwidth.html',
+      wing: 'obs',
+      metricHint: 'Đỉnh 842 RPS · Cache 93.8% · 5xx 0.3%',
+      href: 'ops-command-analytics.html#traffic',
       shortTitle: 'Lưu lượng & API',
       title: 'Giám sát Lưu lượng, Băng thông & Endpoint',
       planeLabel: '4. Giám sát · Observability',
@@ -37,7 +50,9 @@
     {
       code: 'P169',
       view: 'sessions',
-      href: 'ops-access-sessions.html',
+      wing: 'sec',
+      metricHint: '14 phiên mở · 3 rủi ro cao · MFA bật',
+      href: 'ops-command-analytics.html#sessions',
       shortTitle: 'Phiên truy cập',
       title: 'Giám sát Phiên Truy cập & Đăng nhập Zero-Trust',
       planeLabel: '2. Bảo mật · Security Plane',
@@ -47,7 +62,9 @@
     {
       code: 'P170',
       view: 'geo',
-      href: 'ops-geo-location.html',
+      wing: 'ai',
+      metricHint: 'VN 78.4% · 5 Impossible Travel',
+      href: 'ops-command-analytics.html#geo',
       shortTitle: 'Vị trí & Geo',
       title: 'Giám sát Vị trí Địa lý, Di chuyển Bất thường & Geofencing',
       planeLabel: '4. Giám sát · Observability',
@@ -57,7 +74,9 @@
     {
       code: 'P171',
       view: 'ipSoc',
-      href: 'ops-ip-threat-soc.html',
+      wing: 'sec',
+      metricHint: '8.4k bot bị chặn · 0 SQLi/XSS lọt',
+      href: 'ops-command-analytics.html#ipSoc',
       shortTitle: 'IP & SOC/WAF',
       title: 'Điều tra IP, Bot Scraping & Tường lửa WAF (SOC)',
       planeLabel: '2. Bảo mật · Security Plane',
@@ -67,7 +86,9 @@
     {
       code: 'P172',
       view: 'devices',
-      href: 'ops-device-telemetry.html',
+      wing: 'ai',
+      metricHint: 'Desktop 52.4% · Mobile 36.8% · 12 Jetson',
+      href: 'ops-command-analytics.html#devices',
       shortTitle: 'Thiết bị & Mạng',
       title: 'Giám sát Thiết bị, Hệ điều hành, Trình duyệt & Fingerprint',
       planeLabel: '4. Giám sát · Observability',
@@ -77,7 +98,9 @@
     {
       code: 'P173',
       view: 'searchIntel',
-      href: 'ops-search-content-intel.html',
+      wing: 'bi',
+      metricHint: '48.9k lượt · CTR 76.8% · 10 từ khóa 0 KQ',
+      href: 'ops-command-analytics.html#searchIntel',
       shortTitle: 'Tìm kiếm & Nội dung',
       title: 'Tình báo Tìm kiếm, Từ khóa 0 kết quả & Độ nóng Loài',
       planeLabel: '5. Điều khiển · Control Plane',
@@ -87,7 +110,9 @@
     {
       code: 'P174',
       view: 'dbScale',
-      href: 'ops-db-storage-scale.html',
+      wing: 'obs',
+      metricHint: '1.25M+ dòng · 128.9 GB · Lag 18ms',
+      href: 'ops-command-analytics.html#dbScale',
       shortTitle: 'CSDL Triệu Thực thể',
       title: 'Giám sát CSDL, Partitioning, Cache & Lưu trữ Quy mô Triệu Thực thể',
       planeLabel: '4. Giám sát · Observability',
@@ -97,7 +122,9 @@
     {
       code: 'P175',
       view: 'finops',
-      href: 'ops-ai-cost-finops.html',
+      wing: 'bi',
+      metricHint: '$638 / $930 · Edge giảm -41% chi phí',
+      href: 'ops-command-analytics.html#finops',
       shortTitle: 'Chi phí FinOps',
       title: 'Quản trị Chi phí AI, GPU & Hạ tầng (FinOps)',
       planeLabel: '5. Điều khiển · Control Plane',
@@ -107,7 +134,9 @@
     {
       code: 'P176',
       view: 'compliance',
-      href: 'ops-security-compliance.html',
+      wing: 'sec',
+      metricHint: 'OWASP 96% · BR-02/06 100% · NĐ 13 Đạt',
+      href: 'ops-command-analytics.html#compliance',
       shortTitle: 'Tuân thủ & Audit',
       title: 'Trung tâm Tuân thủ Bảo mật, Quyền riêng tư & Audit Integrity',
       planeLabel: '2. Bảo mật · Security Plane',
@@ -117,7 +146,9 @@
     {
       code: 'P177',
       view: 'warroom',
-      href: 'ops-executive-warroom.html',
+      wing: 'sec',
+      metricHint: 'Độc quyền Viện trưởng · 4 công tắc khẩn cấp',
+      href: 'ops-command-analytics.html#warroom',
       shortTitle: 'War Room',
       title: 'Phòng Chỉ huy Hợp nhất & Công tắc Khẩn cấp (Độc quyền Viện trưởng)',
       planeLabel: '5. Điều khiển · Tối cao',
@@ -127,7 +158,9 @@
     {
       code: 'P178',
       view: 'tracing',
-      href: 'ops-distributed-tracing.html',
+      wing: 'obs',
+      metricHint: 'W3C 99.2% · Tail Sample -78% · 19Hz eBPF',
+      href: 'ops-command-analytics.html#tracing',
       shortTitle: 'Tracing & Profile',
       title: 'OpenTelemetry Distributed Tracing & Continuous Profiling',
       planeLabel: '4. Giám sát · Observability 2.0',
@@ -137,7 +170,9 @@
     {
       code: 'P179',
       view: 'rumSynthetic',
-      href: 'ops-rum-synthetic.html',
+      wing: 'obs',
+      metricHint: 'LCP 1.68s · INP 94ms · 8/8 Probes OK',
+      href: 'ops-command-analytics.html#rumSynthetic',
       shortTitle: 'RUM & Synthetic',
       title: 'Giám sát Trải nghiệm Thực (RUM), Lỗi JS & Synthetic Đa Vùng',
       planeLabel: '4. Giám sát · Observability 2.0',
@@ -147,7 +182,9 @@
     {
       code: 'P180',
       view: 'sloIncidents',
-      href: 'ops-slo-incidents.html',
+      wing: 'ai',
+      metricHint: '5/6 SLO khỏe · MTTR 19.2p · 1 Burn Warn',
+      href: 'ops-command-analytics.html#sloIncidents',
       shortTitle: 'SLO & Sự cố',
       title: 'Google SRE SLO Error Budget, Burn Rate & Incident Command',
       planeLabel: '4. Giám sát · AIOps & SRE',
@@ -157,7 +194,9 @@
     {
       code: 'P181',
       view: 'ebpfMap',
-      href: 'ops-ebpf-servicemap.html',
+      wing: 'obs',
+      metricHint: '8/8 Node eBPF · TCP 0.42% · Falco ON',
+      href: 'ops-command-analytics.html#ebpfMap',
       shortTitle: 'eBPF & Service Map',
       title: 'eBPF Kernel Telemetry, Sơ đồ Phụ thuộc & Falco Runtime',
       planeLabel: '4. Giám sát · Observability 2.0',
@@ -167,7 +206,9 @@
     {
       code: 'P182',
       view: 'aiDrift',
-      href: 'ops-ai-llm-drift.html',
+      wing: 'ai',
+      metricHint: 'Grounded 96.8% · Ảo giác 2.6% · 2 Drift',
+      href: 'ops-command-analytics.html#aiDrift',
       shortTitle: 'AI/LLM & Drift',
       title: 'AI/LLM Groundedness, RAG Tracing & YOLOv12 Model Drift',
       planeLabel: '4. Giám sát · LLMOps / MLOps',
@@ -177,7 +218,9 @@
     {
       code: 'P183',
       view: 'dataLineage',
-      href: 'ops-data-lineage-obs.html',
+      wing: 'obs',
+      metricHint: 'Freshness 99.4% · Null 0.24% · 8 DAG',
+      href: 'ops-command-analytics.html#dataLineage',
       shortTitle: 'Data Lineage',
       title: 'Data Observability 5 Trụ cột & OpenLineage (Triệu Thực thể)',
       planeLabel: '4. Giám sát · Data Reliability',
@@ -187,7 +230,9 @@
     {
       code: 'P184',
       view: 'siemMitre',
-      href: 'ops-siem-mitre-ueba.html',
+      wing: 'sec',
+      metricHint: '331 SIEM · 31 Prompt Inj · Canary Sạch',
+      href: 'ops-command-analytics.html#siemMitre',
       shortTitle: 'SIEM / MITRE',
       title: 'SIEM Threat Correlation, MITRE ATT&CK / ATLAS & UEBA',
       planeLabel: '2. Bảo mật · SecOps',
@@ -197,7 +242,9 @@
     {
       code: 'P185',
       view: 'sbomDr',
-      href: 'ops-sbom-cve-dr.html',
+      wing: 'sec',
+      metricHint: '6 CVE mở · 2 cert <=30d · RPO 2.1p',
+      href: 'ops-command-analytics.html#sbomDr',
       shortTitle: 'SBOM / CVE / DR',
       title: 'Chuỗi cung ứng SBOM/CVE, Chứng chỉ mTLS & Diễn tập DR (RPO/RTO)',
       planeLabel: '2. Bảo mật · Supply Chain',
@@ -728,6 +775,7 @@
   };
 
   window.WIKI_OPS_DATA = {
+    WINGS: WINGS,
     NAV_ROOMS: NAV_ROOMS,
     RANGE_FACTOR: RANGE_FACTOR,
     ANALYTICS: ANALYTICS,

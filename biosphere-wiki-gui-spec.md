@@ -1,7 +1,7 @@
 # Biosphere Wiki ĐBSCL — Tài liệu Tổng thể & Đặc tả GUI Chi tiết
 
 > **Phiên bản chuẩn hóa:** 20/12/2026 (đồng bộ Omni-Upgrade 3.0 & Chuẩn quốc tế 4 Trụ cột / Mở rộng hàng triệu thực thể trên nhánh `feat/wiki-168-pages-2026`)
-> **Người lập:** Ly Ly · **Chủ thể vận hành giai đoạn 1:** anh Trí · **Phạm vi:** Toàn bộ tầm nhìn, lộ trình, hai nhánh `USE` và Giám Sát/Phân tích siêu dữ liệu, hệ thống **41 vai trò Viện Nghiên cứu** (`USER`: 29 · `SYSTEM`: 12), kiến trúc/stack, AI ba nhánh, pháp lý Việt Nam, đối tác, đặc tả **189 tệp HTML** (**134 Siêu Trang hoạt động** + **55 trang chuyển hướng tương thích**), **5 Plane / 10 Nhóm / 3 Nấc (70 / 29 / 15)**, **Design System 9 màu**, **Ask Studio đa phương thức**, **Siêu Responsive 50 thể loại màn hình**, **4 Trụ cột chuẩn quốc tế (R2)**, **Kiến trúc mở rộng quy mô hàng triệu thực thể (R3 — `window.WIKI_SCALE`)**, hợp đồng tương thích 4 mặt GUI và phân công nhóm AI dev.
+> **Người lập:** Ly Ly · **Chủ thể vận hành giai đoạn 1:** anh Trí · **Phạm vi:** Toàn bộ tầm nhìn, lộ trình, hai nhánh `USE` và Giám Sát/Phân tích siêu dữ liệu, hệ thống **41 vai trò Viện Nghiên cứu** (`USER`: 29 · `SYSTEM`: 12), kiến trúc/stack, AI ba nhánh, pháp lý Việt Nam, đối tác, đặc tả **189 tệp HTML** (**115 Siêu Trang hoạt động** + **55 trang chuyển hướng tương thích**), **5 Plane / 10 Nhóm / 3 Nấc (70 / 29 / 15)**, **Design System 9 màu**, **Ask Studio đa phương thức**, **Siêu Responsive 50 thể loại màn hình**, **4 Trụ cột chuẩn quốc tế (R2)**, **Kiến trúc mở rộng quy mô hàng triệu thực thể (R3 — `window.WIKI_SCALE`)**, hợp đồng tương thích 4 mặt GUI và phân công nhóm AI dev.
 > **Trạng thái:** Tài liệu kỹ thuật tổng hợp làm việc từ thảo luận, docs phân tích 01–24 và kiểm chứng trực tiếp mã nguồn `wiki-dbscl-html-demo`; các mục pháp lý vẫn chờ luật sư rà soát trước vận hành chính thức.
 
 ## Mục lục tổng thể
@@ -9,7 +9,7 @@
 - **PHẦN I — Tổng thể Biosphere Wiki ĐBSCL:** tầm nhìn, lộ trình ba giai đoạn, hai nhánh `USE` + Giám Sát siêu dữ liệu, hệ 41 role Viện Nghiên cứu, kiến trúc/stack và ADR, AI ba nhánh, pháp lý Việt Nam, đối tác, checklist quốc tế hóa 9 bảng, vướng mắc, trạng thái triển khai.
 - **PHẦN II — Đặc tả GUI & Kiến trúc Production:**
   - `II.0` Nguồn chứng cứ đã kiểm chứng
-  - `II.1` Kiến trúc Khung Multi-Plane & Autonomous (**5 Plane / 10 Nhóm / 3 Nấc · 134 Siêu Trang + 55 trang redirect**)
+  - `II.1` Kiến trúc Khung Multi-Plane & Autonomous (**5 Plane / 10 Nhóm / 3 Nấc · 115 Siêu Trang + 55 trang redirect**)
   - `II.2` Phân quyền RBAC/ABAC 5 bảng, **41 vai trò** & **17 `PageFunctions`**
   - `II.3` Hợp đồng Design System 9 màu, 5 UI Skills, `WIKI_STORE`, `WIKI_ICONS` & Dữ liệu ĐBSCL
   - `II.4` Đặc tả **Ask Studio**, **Bản đồ 2026**, **Dataset `#dataset-download`** & các phân hệ trọng điểm
@@ -87,7 +87,7 @@ Thay vì mô hình phẳng `admin/user`, Biosphere Wiki ĐBSCL chuẩn hóa hệ
 | Worker hiệu năng | `Rust` | Tác vụ nặng, xử lý hàng đợi/media khi cần |
 | Cơ sở dữ liệu | `PostgreSQL 16` + `PostGIS` + `pgvector` | Quan hệ, không gian địa lý và vector embedding trong một hệ |
 | Frontend chính (tương lai) | `Next.js` + `TypeScript` + `Tailwind` + `shadcn/ui` | SEO trang loài SSR/SSG, bảo mật cookie HttpOnly, CSP |
-| Mẫu giao diện nguồn (hiện hành) | `wiki-dbscl-html-demo` (HTML5 + CSS Fluid 9 màu + JS ES5/ES6 thuần) | **134 Siêu Trang hoạt động** + **55 trang chuyển hướng tương thích** = **189 tệp HTML**, chạy offline `file://`, kiểm định 50 thể loại màn hình |
+| Mẫu giao diện nguồn (hiện hành) | `wiki-dbscl-html-demo` (HTML5 + CSS Fluid 9 màu + JS ES5/ES6 thuần) | **115 Siêu Trang hoạt động** + **55 trang chuyển hướng tương thích** = **189 tệp HTML**, chạy offline `file://`, kiểm định 50 thể loại màn hình |
 | Khai phá dữ liệu | Data mining + big data | Phân cụm, luật kết hợp, bất thường, mùa vụ, batch/streaming |
 
 ### ADR đã chốt
@@ -153,7 +153,7 @@ Dự thảo điều khoản đã soạn, **cần luật sư rà soát trước v
 
 - **Phân tích & Backend (mốc 17/12):** hoàn tất docs 01–24 ở fork; kiểm kê DB M0 chỉ đọc (`PostgreSQL 16.16`, `PostGIS 3.7.0`, ~`203,8 MB`; `public` 86 bảng/view, `kg` 12, `kanban` 2; `Taxon 4.157`, `Species 1.310`, `Occurrence 9.001` mới 7 đã duyệt, `Media 1.887`); đã sửa lỗi `IsPrimary` kèm 3 test C#; cổng tự động giấy phép/tọa độ (8 test) và khai phá dữ liệu (14 test) đạt; Next.js prototype build 16 trang tĩnh đạt.
 - **Siêu Frontend HTML (`wiki-dbscl-html-demo` — Omni-Upgrade 3.0 & Production Spec):**
-  - Hợp nhất thành **189 tệp HTML** (**134 Siêu Trang hoạt động** trong `WIKI_MANIFEST.Pages` chia theo **5 Plane / 10 Nhóm / 3 Nấc (70 / 29 / 15)** + **55 trang chuyển hướng tương thích** trong `WIKI_MANIFEST.Redirects`).
+  - Hợp nhất thành **189 tệp HTML** (**115 Siêu Trang hoạt động** trong `WIKI_MANIFEST.Pages` chia theo **5 Plane / 10 Nhóm / 3 Nấc (70 / 29 / 15)** + **55 trang chuyển hướng tương thích** trong `WIKI_MANIFEST.Redirects`).
   - Toàn bộ CSS tuân thủ tuyệt đối **Palette 9 màu bất biến**, bộ JS lõi gồm `data.js`, `scale-engine.js` (`window.WIKI_SCALE`), `wiki-store.js`, `roles.js`, `manifest.js`, `rbac-shell.js`, `omni-studio.js`, `ask-studio.js`, `dataset-download.js`, `illustrations.js`, `mekong-map.js`, `mekong-paths.js`.
   - Chuẩn hóa **hệ 41 vai trò 2 nhánh** (`USER` 29 + `SYSTEM` 12) với **5 bậc quyền nền (`88 / 97 / 103 / 113 / 114`)**, phân nhóm 5 Plane trong Mega Menu, `Ctrl+K` và Ma trận RBAC `pages/rbac-matrix.html`.
   - Mở rộng gấp 2–4× dữ liệu ĐBSCL, bổ sung đầy đủ metadata DwC/IUCN/DOI/`unit2026` cho 36 loài và nâng cấp 12 Super-Hub Mode Switcher cùng **7 Flagship 3.0**.
@@ -172,7 +172,7 @@ Dự thảo điều khoản đã soạn, **cần luật sư rà soát trước v
 
 | Nguồn | Quy mô & Nội dung đã kiểm chứng |
 |---|---|
-| Demo Siêu Frontend `wiki-dbscl-html-demo` (nhánh `feat/wiki-168-pages-2026`) | **`index.html` + 168 tệp trong `pages/` = 189 tệp HTML** (**134 Siêu Trang hoạt động** + **55 trang chuyển hướng tương thích**), **`22` tệp CSS**, **`32` tệp JS** (bao gồm `js/scale-engine.js`, `js/omni-studio.js`), **`7` tài liệu `docs/*.md`** |
+| Demo Siêu Frontend `wiki-dbscl-html-demo` (nhánh `feat/wiki-168-pages-2026`) | **`index.html` + 168 tệp trong `pages/` = 189 tệp HTML** (**115 Siêu Trang hoạt động** + **55 trang chuyển hướng tương thích**), **`22` tệp CSS**, **`32` tệp JS** (bao gồm `js/scale-engine.js`, `js/omni-studio.js`), **`7` tài liệu `docs/*.md`** |
 | Repo gốc `MinhTriTM/wiki_insect_plant_SongCuuLong-A` (`src/Kb.Web/`, Repo A — ASP.NET Core MVC `.NET 10`) | 81 file `.cshtml`, 50 file controller (kể cả partial), 45 file Models, 39 CSS, 34 JS, `AuthConstants.cs` (9 role gốc: 7 người + 2 máy), 28 theme Atlas |
 | Repo B (ASP.NET Web Forms `.NET Framework 4.8.1`) | Bản đồ port trong `docs/PORT-TO-NET481.md` (`Site.Master`, `Default.aspx`, `Species/Details.aspx`, `Analytics/Map.aspx` ngoài `UpdatePanel`) |
 | Prototype Next.js (`wiki-clean-arch-prototype/frontend`) | Next.js 15 + React 19 + TypeScript + Tailwind 4; route tiếng Việt không dấu (`/`, `/kham-pha`, `/loai/[id]`), build 16 trang tĩnh |
@@ -180,9 +180,9 @@ Dự thảo điều khoản đã soạn, **cần luật sư rà soát trước v
 
 ---
 
-## II.1. Kiến trúc Khung Multi-Plane & Autonomous (5 Plane / 10 Nhóm · 134 Siêu Trang + 55 redirect)
+## II.1. Kiến trúc Khung Multi-Plane & Autonomous (5 Plane / 10 Nhóm · 115 Siêu Trang + 55 redirect)
 
-> **Cập nhật 20/12/2026 (Omni-Upgrade 3.0):** Đã hợp nhất **10 cụm trang phân mảnh (-35 trang thừa → 55 trang redirect tương thích về 134 Siêu Trang, 0 link gãy)**, triển khai **Omni-Shell 3.0** (`css/omni-studio.css` + `js/omni-studio.js` tự nạp cho 100% 114/114 trang: Multi-Plane Context Bar, Feature Flags & Self-Healing Control Drawer, `Ctrl+K` lọc 5 Plane, Super-Hub Mode Switcher) và hoàn thiện **7 Flagship 3.0 phủ kín 5 Plane**: `index.html` (Hybrid 00×05), `pages/explore.html` (Discovery 3.0), `pages/taxonomy.html` (Taxonomy Studio 3.0), `pages/ask.html` (2 nhánh `ChatBot`/`Diễn đàn`), `pages/atlas.html` (Multi-Plane 5 tầng), `pages/portal.html` (Autonomous Control Console 3.0), `pages/system-status.html` (AIOps Chaos & Self-Healing Lab 3.0).
+> **Cập nhật 20/12/2026 (Omni-Upgrade 3.0):** Đã hợp nhất **10 cụm trang phân mảnh (-35 trang thừa → 55 trang redirect tương thích về 115 Siêu Trang, 0 link gãy)**, triển khai **Omni-Shell 3.0** (`css/omni-studio.css` + `js/omni-studio.js` tự nạp cho 100% 114/114 trang: Multi-Plane Context Bar, Feature Flags & Self-Healing Control Drawer, `Ctrl+K` lọc 5 Plane, Super-Hub Mode Switcher) và hoàn thiện **7 Flagship 3.0 phủ kín 5 Plane**: `index.html` (Hybrid 00×05), `pages/explore.html` (Discovery 3.0), `pages/taxonomy.html` (Taxonomy Studio 3.0), `pages/ask.html` (2 nhánh `ChatBot`/`Diễn đàn`), `pages/atlas.html` (Multi-Plane 5 tầng), `pages/portal.html` (Autonomous Control Console 3.0), `pages/system-status.html` (AIOps Chaos & Self-Healing Lab 3.0).
 
 ### II.1.1. Sơ đồ kiến trúc khung (Multi-Plane & Autonomous)
 
@@ -243,7 +243,7 @@ flowchart TB
 | **Nấc 2** | **Nấc 2 — Tách Plane & Tự động hóa** | Event-Driven + GitOps — Đưa Event Bus vào, tách hẳn Control Plane & Security Gateway, áp dụng Canary Release (1% → 10% → 100%) và Auto-scaling. | 29 |
 | **Nấc 3** | **Nấc 3 — Tự trị hoàn toàn** | AIOps & Self-Healing — Xây rule tự chữa lành (tự rollback, tự failover), thêm Shadow Traffic kiểm thử ngầm và Chaos Testing định kỳ. | 15 |
 
-### II.1.4. Bản đồ toàn bộ 134 Siêu Trang hoạt động theo 5 Plane & 10 Nhóm
+### II.1.4. Bản đồ toàn bộ 115 Siêu Trang hoạt động theo 5 Plane & 10 Nhóm
 
 #### 1. External / User Layer · 28 trang (2 nhóm)
 
@@ -421,7 +421,7 @@ flowchart TB
 
 ### II.1.5. Danh mục 55 trang chuyển hướng tương thích (`WIKI_MANIFEST.Redirects`)
 
-Toàn bộ 55 trang đã hợp nhất vào 10 cụm Super-Hub hoặc Siêu Trang chuẩn đều giữ tệp HTML redirect (meta refresh + JS) để bảo toàn liên kết cũ, đồng thời mọi liên kết nội bộ trên 134 Siêu Trang trỏ trực tiếp tới trang đích (kèm `#hash`):
+Toàn bộ 55 trang đã hợp nhất vào 10 cụm Super-Hub hoặc Siêu Trang chuẩn đều giữ tệp HTML redirect (meta refresh + JS) để bảo toàn liên kết cũ, đồng thời mọi liên kết nội bộ trên 115 Siêu Trang trỏ trực tiếp tới trang đích (kèm `#hash`):
 
 - **20 trang hợp nhất nền (giai đoạn đầu):** `P04 species-360` → `P03`; `P51 species-ecology` → `P03#sec-ecology`; `P52 species-lifestage` → `P03#sec-lifecycle`; `P53 taxonomic-backbone` → `P92`; `P56 media-gallery` → `P84`; `P57 dataset-builder` → `P16`; `P70 chatbot-rag` → `P14`; `P73 documents` → `P12`; `P80 about-sitemap` → `P13`; `P86 glossary` → `P30`; `P131 multi-approve` → `P39`; `P137 rice-calendar` → `P08`; `P142 pest-outbreak-radar` → `P130`; `P146 field-expeditions` → `P104`; `P149 farmer-portal` → `P136`; `P151 leaderboard-seasons` → `P59`; `P153 mentor-network` → `P69`; `P160 api-sandbox` → `P18`; `P161 data-quality-audit` → `P132`; `P162 storage-cdn` → `P133`.
 - **35 trang hợp nhất vào 10 cụm Super-Hub (Omni-Upgrade 3.0):**
@@ -467,7 +467,7 @@ Toàn bộ 55 trang đã hợp nhất vào 10 cụm Super-Hub hoặc Siêu Trang
 | Chuyên gia & biên tập | `pest_ipm_expert` | **Chuyên gia bệnh/hại/thiên địch** | `expert` | Thẩm định chuỗi cây trồng – bệnh hại – thiên địch & phác đồ IPM. |
 | Chuyên gia & biên tập | `science_editor` | **Biên tập khoa học** | `expert` | Chuẩn hóa hồ sơ loài, thuật ngữ, trích dẫn DOI & Tạp chí Mekong. |
 | Chuyên gia & biên tập | `taxonomy_curator` | **Quản trị phân loại** | `expert` | Quản trị cây phân loại 7 bậc, đồng danh & đối chiếu Backbone GBIF/COL/WFO. |
-| Điều hành viện nghiên cứu | `director` | **Viện trưởng** | `director` | Chủ thể vận hành tối cao, toàn quyền 134 Siêu Trang & cấu hình Ma trận RBAC/ABAC. |
+| Điều hành viện nghiên cứu | `director` | **Viện trưởng** | `director` | Chủ thể vận hành tối cao, toàn quyền 115 Siêu Trang & cấu hình Ma trận RBAC/ABAC. |
 | Điều hành viện nghiên cứu | `science_council` | **Hội đồng khoa học** | `expert` | Phê chuẩn tiêu chuẩn dữ liệu, định hướng khoa học & khai báo COI. |
 | Điều hành viện nghiên cứu | `ethics_council` | **Hội đồng đạo đức dữ liệu** | `admin` | Quyết định chính sách ẩn tọa độ Sách Đỏ, xử lý xung đột lợi ích & khiếu nại 24h. |
 | Điều hành viện nghiên cứu | `research_head` | **Trưởng phòng nghiên cứu** | `expert` | Điều phối chuyên môn theo phòng nhóm loài & kiểm soát chất lượng hồ sơ. |
@@ -603,7 +603,7 @@ Mọi sắc độ trung gian và **Dark Mode 3 tầng** phải dẫn xuất bằ
    - Khối **`#dataset-download`** (`#pack-filters`, `#pack-list`, `.pack-summary`, `#pack-zip`, `#pack-selected`, `#pack-status`, `#pack-empty`) được tích hợp trực tiếp trong `<main id="dataset-releases">` của `pages/data.html` (đạt Full-Width `>= 85%` khi mở `#tab-download`; đường dẫn cũ `pages/dataset-download.html` chuyển hướng tự động về `pages/data.html#tab-download`).
    - Lọc theo nhóm loài/tỉnh/giấy phép qua `WIKI_STORE.getVisibleObservations()` + `WIKI_SCALE.DarwinCore`, tự redact tọa độ loài `VU/EN/CR` (`0.045°`), xuất manifest và đóng gói ZIP Darwin Core / CSV / GeoJSON chỉ gồm bản ghi đã duyệt.
 5. **Global Omni-Shell 3.0 & 12 Super-Hub Mode Switcher (`css/omni-studio.css`, `js/omni-studio.js`):**
-   - Tự nạp trên 100% 134 Siêu Trang: Multi-Plane Context Bar, Self-Healing Control Drawer (Feature Flags + Circuit Breaker), `Ctrl+K` lọc 5 Plane, và 12 thanh chuyển tab Super-Hub hoạt động thực (`learn`, `collections`, `field-trips`, `species-edit`, `login`, `register`, `forgot-password`, `verify-identity`, `data`, `import-data`, `review`, `scheduled-reports`).
+   - Tự nạp trên 100% 115 Siêu Trang: Multi-Plane Context Bar, Self-Healing Control Drawer (Feature Flags + Circuit Breaker), `Ctrl+K` lọc 5 Plane, và 12 thanh chuyển tab Super-Hub hoạt động thực (`learn`, `collections`, `field-trips`, `species-edit`, `login`, `register`, `forgot-password`, `verify-identity`, `data`, `import-data`, `review`, `scheduled-reports`).
 6. **Ma trận phân quyền 41 vai trò (`pages/rbac-matrix.html`, `js/roles.js`, `js/manifest.js`):**
    - Phân nhóm `USER` (29) / `SYSTEM` (12) ánh xạ 5 bậc nền (`88 / 97 / 103 / 113 / 114`), bật/tắt trực tiếp `RolePages` & `PageFunctions` khi ở vai trò `director`, lưu ghi đè cục bộ `wiki_rbac_overrides_v1`.
 
@@ -664,13 +664,13 @@ Chi tiết đầy đủ nằm tại `docs/RESPONSIVE-50-SCREENS.md`. Hệ thốn
 # 1. Kiểm tra tĩnh: palette 9 màu, link nội bộ, không nhúng Data URI nội tuyến, không dùng liên kết neo rỗng, RBAC shell, viewport-fit=cover
 python tools/check.py
 
-# 2. Kiểm tra đồng bộ WIKI_MANIFEST (134 Siêu Trang hoạt động + 55 redirect + 0 trang mồ côi)
+# 2. Kiểm tra đồng bộ WIKI_MANIFEST (115 Siêu Trang hoạt động + 55 redirect + 0 trang mồ côi)
 node tools/manifest_check.cjs
 
 # 3. Kiểm định siêu responsive: 20 trang đại diện × 50 thể loại màn hình = 1.000 tổ hợp
 python -B tools/check_50_screens.py
 
-# 4. Quét toàn diện 134 Siêu Trang × 50 màn hình = 5.700 tổ hợp (trước phát hành lớn)
+# 4. Quét toàn diện 115 Siêu Trang × 50 màn hình = 5.700 tổ hợp (trước phát hành lớn)
 python -B tools/check_50_screens.py --all-pages --full50
 
 # 5. Kiểm thử luồng E2E, giao diện thực địa, mạng sinh thái & smoke UI
@@ -705,13 +705,13 @@ python -B tools/check_network_download.py
 ### Trụ cột 2 — Kiến trúc Hệ thống & AIOps (ISO/IEC 42010 & SRE)
 - **5 Architectural Viewpoints (ISO/IEC 42010):**
   1. *Context Viewpoint:* ĐBSCL 13 tỉnh / 5 đơn vị vùng lõi, cộng tác viên thực địa, chuyên gia viện nghiên cứu, trạm biên Jetson và đối tác quốc tế (GBIF, IUCN, VQG).
-  2. *Multi-Plane Functional Viewpoint:* 5 Plane độc lập (`External/User`, `Security & Governance`, `Data Plane`, `Observability & AIOps`, `Control & Platform`) với 134 Siêu Trang và Event Bus liên thông.
+  2. *Multi-Plane Functional Viewpoint:* 5 Plane độc lập (`External/User`, `Security & Governance`, `Data Plane`, `Observability & AIOps`, `Control & Platform`) với 115 Siêu Trang và Event Bus liên thông.
   3. *Information & DwC Viewpoint:* 48 bảng PostgreSQL 16 (`A–I + UserRole`), thuộc tính EAV, chuẩn Darwin Core và `pgvector` HNSW đơn cột.
   4. *Deployment Edge-Cloud Viewpoint:* Edge `Jetson Orin Nano E1–E10` (`192 FPS`), Backend `.NET 10` + `Python AI/RAG` + `Rust Worker` + `PostgreSQL 16 / PostGIS / SeaweedFS S3` tại cụm `.100`.
   5. *Operational SRE Viewpoint:* Theo dõi **SLI/SLO/Error Budget**, **Circuit Breaker 3 trạng thái (`CLOSED` / `OPEN` / `HALF_OPEN`)**, **Idempotency Key** ring-buffer 100 bản ghi và nhật ký Telemetry `WIKI_SCALE.Telemetry`.
 
 ### Trụ cột 3 — Giao diện & Trợ năng (WCAG 2.2 AA)
-- **Cấu trúc Landmark & Skip-link:** 100% 134 Siêu Trang giữ nguyên `main.id` hiện hữu (chỉ bổ sung `id="main-content"` khi thiếu) và có skip-link (`.skip` / `.skip-link`) trỏ đúng `#<main.id>`.
+- **Cấu trúc Landmark & Skip-link:** 100% 115 Siêu Trang giữ nguyên `main.id` hiện hữu (chỉ bổ sung `id="main-content"` khi thiếu) và có skip-link (`.skip` / `.skip-link`) trỏ đúng `#<main.id>`.
 - **Điều hướng bàn phím & Focus Trap:** Command Palette (`Ctrl+K` bao gồm `[data-cmd-plane]`), Species Drawer và Self-Healing Control Drawer khóa vòng lặp Tab/Shift+Tab và trả focus về nút mở khi nhấn `Escape`.
 - **Trạng thái động & Vùng chạm:** `aria-live="polite"` cho kết quả tìm kiếm/lọc; `aria-expanded` / `aria-pressed` / `aria-selected` đồng bộ; mọi control tương tác trên thiết bị cảm ứng/mobile bảo đảm kích thước tối thiểu `44×44px`.
 - **Tương phản màu trên Palette 9 màu:** Chỉ dùng `#0D6847`, `#161B19`, `#5A635E` làm chữ trên nền sáng `#FAF6ED`/`#FFFFFF`; dùng `#FAF6ED`/`#FFFFFF` trên nền đậm `#0D6847`/`#188058`/`#C94040`; không dùng `#52A882` làm chữ nhỏ trên nền kem.
@@ -746,7 +746,7 @@ Toàn bộ 6 lớp mở rộng quy mô lớn được thiết kế đồng nhấ
 |---|---|---|
 | Điều phối Ly Ly | Kiến trúc, ưu tiên, đối chiếu, quyết định kỹ thuật được ủy quyền | Kế hoạch, ADR, nghiệm thu cuối |
 | UI/UX & Design Engineering | Token 9 màu, Bento layout, `emil-design-eng`, responsive 50 màn hình, dark mode | Thiết kế + báo cáo `check_50_screens.py` |
-| Frontend (`HTML Demo` / `Next.js`) | 134 Siêu Trang + 55 redirect, Ask Studio, `WIKI_SCALE`, SEO, WCAG 2.2 AA | PR kèm test + ảnh chụp đa tỷ lệ |
+| Frontend (`HTML Demo` / `Next.js`) | 115 Siêu Trang + 55 redirect, Ask Studio, `WIKI_SCALE`, SEO, WCAG 2.2 AA | PR kèm test + ảnh chụp đa tỷ lệ |
 | Backend `.NET 10` / Web Forms `4.8.1` | Clean Architecture, RBAC+ABAC 41 vai trò, OpenAPI, port từ HTML Demo | Code + test âm phân quyền/tọa độ |
 | Dữ liệu / PostGIS | Schema SQL versioned (48 bảng), Darwin Core, provenance, giấy phép 4 quyền | Migration + kiểm kê + checksum |
 | AI / Python | YOLOv12 Jetson (`EXP-002`/`EXP-003`), router API, RAG `BR-28`, khai phá dữ liệu | Model card, benchmark, log siêu dữ liệu |
@@ -801,3 +801,5 @@ Hệ thống bổ sung **20 trang giám sát quản trị nội bộ** chỉ m�
 | `P175` | `pages/ops-ai-cost-finops.html` | Chi phí ChatBot AI, GPU Cloud vs Jetson Edge & AI Budget Guard | `admin` |
 | `P176` | `pages/ops-security-compliance.html` | Điểm OWASP ASVS L2, BR-02/BR-06, NĐ 13/2023 & kiểm toán Hash-Chain AuditLog | `admin` |
 | `P177` | `pages/ops-executive-warroom.html` | War Room hợp nhất 5 Plane & công tắc khẩn cấp cấp Viện trưởng | `director` |
+
+> **Cập nhật hợp nhất 1 trang duy nhất:** Toàn bộ 20 phân hệ giám sát (`P166–P185`) đã được gom về **1 Siêu Trang duy nhất** `pages/ops-command-analytics.html` (`P166`) với 3 chế độ trình bày không tải lại trang (`#wallboard` Toàn cảnh 360°, `#<view>` Tập trung Split Studio, `#full` 1 Trang Cuộn). 19 đường dẫn cũ `P167–P185` chuyển thành redirect tương thích (`115 Siêu Trang + 74 redirect = 189 tệp HTML`).

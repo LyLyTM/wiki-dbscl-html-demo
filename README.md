@@ -20,7 +20,7 @@ Trên máy tính, đổi vai trò ở góc dưới phải (Role/Persona Dock). T
 ## Quy mô hệ thống chuẩn hóa (Omni-Upgrade 3.0)
 
 - **Kiến trúc Multi-Plane & Autonomous:** **5 Plane / 10 Nhóm / 3 Nấc lộ trình** (Nấc 1: `70`, Nấc 2: `29`, Nấc 3: `15`).
-- **Tổng số tệp giao diện:** **134 Siêu Trang hoạt động + 55 trang chuyển hướng tương thích = 189 tệp HTML** (`index.html` + 168 `pages/*.html` trong `js/manifest.js`).
+- **Tổng số tệp giao diện:** **115 Siêu Trang hoạt động + 55 trang chuyển hướng tương thích = 189 tệp HTML** (`index.html` + 168 `pages/*.html` trong `js/manifest.js`).
 - **Phân quyền RBAC + ABAC:** **41 vai trò** (`29 USER` / `12 SYSTEM`), **5 bậc quyền nền** (`guest` 88/114, `member` 97/114, `expert` 103/114, `admin` 113/114, `director` 114/114) và **17 `PageFunctions`**.
 - **Global Omni-Shell 3.0:** Multi-Plane Context Bar, Feature Flags & Self-Healing Control Drawer, `Ctrl+K` lọc theo 5 Plane, 12 Super-Hub Mode Switcher và 7 Flagship 3.0 (`index.html`, `pages/explore.html`, `pages/taxonomy.html`, `pages/ask.html`, `pages/atlas.html`, `pages/portal.html`, `pages/system-status.html`).
 - **4 Trụ cột chuẩn quốc tế:** (1) Darwin Core / GBIF / IUCN Red List / FAIR (`BR-02`, `BR-18`, `BR-28`); (2) ISO/IEC 42010 (5 Architectural Viewpoints) & SRE; (3) WCAG 2.2 AA; (4) OWASP ASVS L2 & Kiểm duyệt 4 mắt (`BR-06`).
@@ -59,7 +59,7 @@ python -B tools/smoke_ui.py
 
 ```text
 index.html                      Trang chủ Hybrid Atlas × Discovery (P01)
-pages/                          Hệ sinh thái 134 Siêu Trang hoạt động + 55 trang chuyển hướng tương thích = 189 tệp HTML:
+pages/                          Hệ sinh thái 115 Siêu Trang hoạt động + 55 trang chuyển hướng tương thích = 189 tệp HTML:
                                 - Plane 1 · External / User Layer (28 trang: 20 Khám phá & Cộng đồng, 8 Tài khoản & Cá nhân)
                                 - Plane 2 · Security & Governance Plane (17 trang: 11 Zero-Trust Auth & API, 6 Policy & Audit)
                                 - Plane 3 · Data Plane Core Business (45 trang: 35 Tri thức Sinh học & Bản đồ, 10 AI, Dataset & Event Bus)
@@ -80,7 +80,7 @@ js/data.js                      Dữ liệu miền đồng bộ repo A (36 loài
 js/scale-engine.js              Lõi mở rộng quy mô hàng triệu thực thể window.WIKI_SCALE (DwC, SpatialGrid 0.045°, SearchIndex, VirtualGrid, TaxonGraph LCA, Telemetry SRE)
 js/wiki-store.js                Lõi State liên trang WIKI_STORE (BR-02, BR-06 chặn SYSTEM & tự duyệt, Idempotency Key, AuditLog hash chain)
 js/roles.js                     Bộ chuyển 41 vai trò Viện Nghiên cứu (29 USER / 12 SYSTEM) ánh xạ 5 bậc nền
-js/manifest.js                  Lõi 5 bảng RBAC+ABAC đăng ký 134 Siêu Trang hoạt động, 55 redirect tương thích & 17 PageFunctions
+js/manifest.js                  Lõi 5 bảng RBAC+ABAC đăng ký 115 Siêu Trang hoạt động, 55 redirect tương thích & 17 PageFunctions
 js/rbac-shell.js                Zero-Load guard, Mega Menu lọc nhanh, Ctrl+K, Role Dock, A11y, XSS-safe helpers
 js/omni-studio.js               Omni-Shell 3.0, 12 Super-Hub Mode Switcher, kết nối WIKI_SCALE & Self-Healing Drawer
 js/ask-studio.js                Engine Ask Studio (#ask-workspace, biosphere-rag / yolo-vision / ipm-advisor, trích xuất keyframes không nhúng Data URI nội tuyến)
@@ -93,7 +93,7 @@ js/community-pages.js           Tương tác nhóm Cộng đồng & Học tập
 js/community-extra.js           Tương tác cộng đồng & nông dân ĐBSCL
 js/platform-pages.js            Tương tác nhóm AI, Jetson & Quản trị
 js/platform-extra.js            Tương tác 48 bảng PG16, 30 BR, Benchmark & Bảo vệ khóa luận IN4211
-docs/PAGE-FUNCTION-ROLE-MAP.md  Đặc tả 134 Siêu Trang, 5 Plane / 10 Nhóm, 41 vai trò & 17 PageFunctions
+docs/PAGE-FUNCTION-ROLE-MAP.md  Đặc tả 115 Siêu Trang, 5 Plane / 10 Nhóm, 41 vai trò & 17 PageFunctions
 docs/DESIGN-SYSTEM-CONTRACT.md  Hợp đồng CSS classes, window.WIKI_* & window.WIKI_SCALE API
 docs/KIEN-TRUC-THONG-TIN.md     Kiến trúc thông tin 5 Plane, 4 Trụ cột quốc tế & 6 lớp mở rộng quy mô
 docs/RESPONSIVE-50-SCREENS.md   Kiến trúc Siêu Responsive 3 tầng & 50 thể loại màn hình
@@ -129,3 +129,5 @@ Hệ thống bổ sung **20 trang giám sát quản trị nội bộ** chỉ m�
 | `P175` | `pages/ops-ai-cost-finops.html` | Chi phí ChatBot AI, GPU Cloud vs Jetson Edge & AI Budget Guard | `admin` |
 | `P176` | `pages/ops-security-compliance.html` | Điểm OWASP ASVS L2, BR-02/BR-06, NĐ 13/2023 & kiểm toán Hash-Chain AuditLog | `admin` |
 | `P177` | `pages/ops-executive-warroom.html` | War Room hợp nhất 5 Plane & công tắc khẩn cấp cấp Viện trưởng | `director` |
+
+> **Cập nhật hợp nhất 1 trang duy nhất:** Toàn bộ 20 phân hệ giám sát (`P166–P185`) đã được gom về **1 Siêu Trang duy nhất** `pages/ops-command-analytics.html` (`P166`) với 3 chế độ trình bày không tải lại trang (`#wallboard` Toàn cảnh 360°, `#<view>` Tập trung Split Studio, `#full` 1 Trang Cuộn). 19 đường dẫn cũ `P167–P185` chuyển thành redirect tương thích (`115 Siêu Trang + 74 redirect = 189 tệp HTML`).

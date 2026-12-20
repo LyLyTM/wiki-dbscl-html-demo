@@ -79,3 +79,5 @@ Tất cả 20 trang đều gắn `adminOnly: true` trong `js/manifest.js`, ẩn 
 1. **Nấc 1 (Thu thập chuẩn mở):** Gắn OpenTelemetry SDK vào .NET 10 API & Python RAG Sidecar; gửi về OTel Collector (lọc PII, Tail-Based Sampling).
 2. **Nấc 2 (Lưu trữ tối ưu chi phí):** ClickHouse / Grafana Tempo + Loki + Prometheus (retention 30 ngày nóng, nén S3 SeaweedFS lạnh).
 3. **Nấc 3 (Tự trị & SecOps):** Bật eBPF Cilium/Falco trên node Linux, đẩy sự kiện Prompt Firewall & AuditLog sang SIEM/UEBA, tự động chạy DR Drill hàng quý.
+
+> **Cập nhật hợp nhất 1 trang duy nhất:** Toàn bộ 20 phân hệ giám sát (`P166–P185`) đã được gom về **1 Siêu Trang duy nhất** `pages/ops-command-analytics.html` (`P166`) với 3 chế độ trình bày không tải lại trang (`#wallboard` Toàn cảnh 360°, `#<view>` Tập trung Split Studio, `#full` 1 Trang Cuộn). 19 đường dẫn cũ `P167–P185` chuyển thành redirect tương thích (`115 Siêu Trang + 74 redirect = 189 tệp HTML`).

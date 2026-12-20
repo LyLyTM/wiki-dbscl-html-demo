@@ -1345,16 +1345,17 @@
     ]));
     var roomGrid = el('div', { className: 'ops-grid-3' });
     d.NAV_ROOMS.forEach(function (room) {
-      roomGrid.appendChild(el('a', { href: room.href, className: 'ops-room-card' }, [
+      var a = el('a', { href: '#' + room.view, className: 'ops-room-card' }, [
         el('div', { className: 'ops-room-card-top' }, [
           pill(room.code, room.minRole === 'director' ? 'danger' : 'ok'),
           el('span', { className: 'ops-mono', style: 'color:#5A635E;', text: room.minRole === 'director' ? 'director' : 'admin+' })
         ]),
         el('h3', { text: room.shortTitle }),
         el('p', { text: room.summary })
-      ]));
+      ]);
+      roomGrid.appendChild(a);
     });
-    host.appendChild(card('Chỉ huy Hợp nhất ' + d.NAV_ROOMS.length + ' Phòng Giám sát Nội bộ', 'Chuyển nhanh sang từng phòng nghiệp vụ (chuẩn Observability 2.0)', [roomGrid]));
+    host.appendChild(card('Chỉ huy Hợp nhất ' + d.NAV_ROOMS.length + ' Phân hệ Giám sát (1 Trang Duy Nhất)', 'Chuyển nhanh sang từng phân hệ ngay trong studio mà không tải lại trang', [roomGrid]));
     return {
       headers: ['Code', 'Title', 'MinRole', 'Href'],
       rows: d.NAV_ROOMS.map(function (r) { return [r.code, r.title, r.minRole, r.href]; }),
@@ -1385,17 +1386,65 @@
     sbomDr: renderSbomDr
   };
 
+  var studio = {
+    mode: 'wallboard', // 'wallboard' | 'focus' | 'full'
+    wing: 'all',
+    activeView: 'analytics',
+    previewView: '',
+    moduleFilter: ''
+  };
+
+  function canAccessRoom(role, room) {
+    if (!window.WIKI_MANIFEST || !window.WIKI_MANIFEST.isPageAllowed(role, 'P166')) return false;
+    if (room.minRole === 'director') return role === 'director';
+    return true;
+  }
+
+  function applyHashToStudio(d) {
+    var raw = String(window.location.hash || '').replace(/^#/, '').trim();
+    if (!raw || raw === 'wallboard') {
+      studio.mode = 'wallboard';
+      studio.wing = 'all';
+      return;
+    }
+    if (raw === 'full') {
+      studio.mode = 'full';
+      studio.wing = 'all';
+      return;
+    }
+    if (raw.indexOf('wing-') === 0) {
+      var wid = raw.slice(5);
+      if ((d.WINGS || []).some(function (w) { return w.id === wid; })) {
+        studio.mode = 'wallboard';
+        studio.wing = wid;
+        return;
+      }
+    }
+    var match = d.NAV_ROOMS.find(function (r) { return r.view === raw || r.code.toLowerCase() === raw.toLowerCase(); });
+    if (match) {
+      studio.mode = 'focus';
+      studio.activeView = match.view;
+      studio.wing = match.wing || 'all';
+    }
+  }
+
+  function navigateHash(hash) {
+    if (window.location.hash !== hash) {
+      window.location.hash = hash;
+    }
+  }
+
   function mount() {
     var root = document.getElementById('ops-console-root');
     if (!root || !window.WIKI_OPS_DATA) return;
-    var view = root.getAttribute('data-ops-view');
-    var room = window.WIKI_OPS_DATA.NAV_ROOMS.find(function (r) { return r.view === view; });
-    if (!room) return;
+    var d = window.WIKI_OPS_DATA;
+    var wings = d.WINGS || [];
+    applyHashToStudio(d);
 
     function render() {
       var role = currentRole();
-      // Phòng thủ hai lớp: nếu vai trò không được phép thì tuyệt đối không render dữ liệu nội bộ
-      if (!window.WIKI_MANIFEST || !window.WIKI_MANIFEST.isPageAllowed(role, room.code)) {
+      // Phòng thủ hai lớp: nếu vai trò không được phép P166 thì tuyệt đối không render dữ liệu nội bộ
+      if (!window.WIKI_MANIFEST || !window.WIKI_MANIFEST.isPageAllowed(role, 'P166')) {
         root.replaceChildren(el('div', { className: 'ops-shell' }, [
           el('div', { className: 'ops-card' }, [
             el('h1', { className: 'ops-title', text: 'Khu vực quản trị nội bộ (403)' }),
@@ -1405,24 +1454,229 @@
         return;
       }
 
-      var rf = window.WIKI_OPS_DATA.RANGE_FACTOR[state.range] || 1;
-      var shell = el('div', { className: 'ops-shell' });
-      var body = el('div', { style: 'display:flex;flex-direction:column;gap:16px;min-width:0;' });
-      var exported = { headers: [], rows: [], raw: {} };
-      var fn = RENDERERS[view];
-      if (fn) exported = fn(body, window.WIKI_OPS_DATA, rf, render) || exported;
+      var allowedRooms = d.NAV_ROOMS.filter(function (r) { return canAccessRoom(role, r); });
+      var mq = fold(studio.moduleFilter);
+      var visibleRooms = allowedRooms.filter(function (r) {
+        var mWing = studio.wing === 'all' || r.wing === studio.wing;
+        var mQ = !mq || fold(r.code + ' ' + r.shortTitle + ' ' + r.title + ' ' + r.summary).indexOf(mq) !== -1;
+        return mWing && mQ;
+      });
+      var rf = d.RANGE_FACTOR[state.range] || 1;
+      var exported = { headers: ['Code', 'Title', 'Wing', 'MinRole', 'Summary'], rows: allowedRooms.map(function (r) { return [r.code, r.title, r.wing, r.minRole, r.summary]; }), raw: allowedRooms };
 
-      shell.appendChild(makeSubnav(room.code));
+      var shell = el('div', { className: 'ops-shell' });
+
+      // Hero hợp nhất toàn trung tâm
+      var unifiedHeroRoom = {
+        code: 'P166',
+        minRole: role === 'director' ? 'director' : 'admin',
+        planeLabel: 'Unified Studio · 5 Plane · Observability 2.0',
+        title: 'Trung tâm Giám sát & SOC Hợp nhất 360° (' + allowedRooms.length + ' phân hệ)',
+        summary: 'Gom trọn ' + allowedRooms.length + ' phân hệ (BI, Hành vi, Lưu lượng, Phiên, Geo, IP/WAF, Thiết bị, CSDL Triệu thực thể, FinOps, Tracing, RUM, SRE SLO, eBPF, AI/LLM Drift, Data Lineage, SIEM/MITRE & SBOM/DR) vào 1 trang duy nhất — 0 tải lại trang.'
+      };
+
+      // Thanh chuyển 3 chế độ trình bày + lọc 4 Cánh + lọc nhanh mô-đun
+      var modeBar = el('section', { className: 'ops-mode-bar', 'aria-label': 'Chế độ trình bày hợp nhất' });
+      var modeTabs = el('div', { className: 'ops-mode-tabs', role: 'tablist' });
+      [
+        ['wallboard', 'Toàn cảnh 360° (' + allowedRooms.length + ')', '#wallboard'],
+        ['focus', 'Tập trung từng Mô-đun', '#' + (studio.activeView || 'analytics')],
+        ['full', 'Tất cả 1 Trang Cuộn', '#full']
+      ].forEach(function (pair) {
+        var b = el('button', {
+          type: 'button',
+          role: 'tab',
+          className: 'ops-mode-tab' + (studio.mode === pair[0] ? ' is-active' : ''),
+          'aria-selected': String(studio.mode === pair[0]),
+          text: pair[1]
+        });
+        b.addEventListener('click', function () {
+          studio.mode = pair[0];
+          if (pair[0] === 'wallboard' || pair[0] === 'full') studio.wing = 'all';
+          navigateHash(pair[2]);
+          render();
+        });
+        modeTabs.appendChild(b);
+      });
+
+      var wingFilters = el('div', { className: 'ops-wing-filters' });
+      var allChip = el('button', { type: 'button', className: 'ops-wing-chip' + (studio.wing === 'all' ? ' is-active' : ''), text: 'Tất cả 4 Cánh' });
+      allChip.addEventListener('click', function () {
+        studio.wing = 'all';
+        if (studio.mode === 'wallboard') navigateHash('#wallboard');
+        render();
+      });
+      wingFilters.appendChild(allChip);
+      wings.forEach(function (w) {
+        var cnt = allowedRooms.filter(function (r) { return r.wing === w.id; }).length;
+        var chip = el('button', { type: 'button', className: 'ops-wing-chip' + (studio.wing === w.id ? ' is-active' : ''), text: w.shortLabel + ' (' + cnt + ')' });
+        chip.addEventListener('click', function () {
+          studio.wing = w.id;
+          if (studio.mode === 'wallboard') navigateHash('#wing-' + w.id);
+          render();
+        });
+        wingFilters.appendChild(chip);
+      });
+      var filterInp = el('input', { type: 'search', className: 'ops-input', value: studio.moduleFilter, placeholder: 'Lọc nhanh mã/tên phân hệ (vd: P184, IP, Drift)...', 'aria-label': 'Lọc nhanh phân hệ giám sát', style: 'min-width:190px;max-width:290px;' });
+      filterInp.addEventListener('input', function () {
+        studio.moduleFilter = filterInp.value;
+        var pos = filterInp.selectionStart;
+        render();
+        var nextInp = root.querySelector('input[aria-label="Lọc nhanh phân hệ giám sát"]');
+        if (nextInp) { nextInp.focus(); try { nextInp.setSelectionRange(pos, pos); } catch (_) {} }
+      });
+      wingFilters.appendChild(filterInp);
+      modeBar.appendChild(modeTabs);
+      modeBar.appendChild(wingFilters);
+
+      // Vùng nội dung theo chế độ
+      var content = el('div', { style: 'display:flex;flex-direction:column;gap:18px;min-width:0;' });
+
+      if (studio.mode === 'wallboard') {
+        var showWings = wings.filter(function (w) { return studio.wing === 'all' || w.id === studio.wing; });
+        showWings.forEach(function (w) {
+          var wRooms = visibleRooms.filter(function (r) { return r.wing === w.id; });
+          if (!wRooms.length) return;
+          var wGrid = el('div', { className: 'ops-wall-grid' });
+          wRooms.forEach(function (room) {
+            var cardCls = 'ops-wall-card' + (room.minRole === 'director' ? ' ops-wall-card--director' : '');
+            var openBtn = el('button', { type: 'button', className: 'ops-btn ops-btn--primary', text: 'Mở chi tiết' });
+            openBtn.addEventListener('click', function () {
+              studio.mode = 'focus';
+              studio.activeView = room.view;
+              studio.previewView = '';
+              navigateHash('#' + room.view);
+              render();
+            });
+            var isPrev = studio.previewView === room.view;
+            var prevBtn = el('button', { type: 'button', className: 'ops-btn', text: isPrev ? 'Đóng xem nhanh' : 'Xem nhanh tại chỗ' });
+            prevBtn.addEventListener('click', function () {
+              studio.previewView = isPrev ? '' : room.view;
+              render();
+            });
+            wGrid.appendChild(el('article', { className: cardCls }, [
+              el('div', { className: 'ops-room-card-top' }, [
+                pill(room.code, room.minRole === 'director' ? 'danger' : 'ok'),
+                el('span', { className: 'ops-mono', style: 'font-size:0.7rem;color:#5A635E;', text: room.minRole === 'director' ? 'Viện trưởng' : 'admin+' })
+              ]),
+              el('h3', { text: room.shortTitle }),
+              el('div', { className: 'ops-wall-metric', text: room.metricHint || room.planeLabel }),
+              el('p', { style: 'margin:0;font-size:0.78rem;color:#5A635E;line-height:1.4;', text: room.summary }),
+              el('div', { className: 'ops-wall-actions' }, [openBtn, prevBtn])
+            ]));
+            if (isPrev) {
+              var inlineHost = el('div', { className: 'ops-inline-preview' });
+              var inlineHead = el('div', { className: 'ops-card-head' }, [
+                el('div', null, [
+                  el('h3', { className: 'ops-card-title', text: room.code + ' · ' + room.title }),
+                  el('p', { className: 'ops-card-note', text: 'Xem nhanh trực tiếp ngay trong bảng Toàn cảnh 360°' })
+                ]),
+                el('button', { type: 'button', className: 'ops-btn', text: 'Thu gọn' })
+              ]);
+              inlineHead.querySelector('button').addEventListener('click', function () { studio.previewView = ''; render(); });
+              inlineHost.appendChild(inlineHead);
+              if (RENDERERS[room.view]) RENDERERS[room.view](inlineHost, d, rf, render);
+              wGrid.appendChild(inlineHost);
+            }
+          });
+          content.appendChild(el('section', { className: 'ops-wall-wing' }, [
+            el('div', { className: 'ops-wall-wing-head' }, [
+              el('h2', { text: w.label }),
+              el('span', { text: w.desc })
+            ]),
+            wGrid
+          ]));
+        });
+        if (!visibleRooms.length) {
+          content.appendChild(el('div', { className: 'ops-card' }, [el('p', { className: 'ops-subtitle', text: 'Không tìm thấy phân hệ khớp từ khóa lọc.' })]));
+        }
+      } else if (studio.mode === 'focus') {
+        var targetRoom = d.NAV_ROOMS.find(function (r) { return r.view === studio.activeView; }) || allowedRooms[0];
+        var rail = el('aside', { className: 'ops-rail', 'aria-label': 'Danh mục phân hệ giám sát' });
+        wings.forEach(function (w) {
+          var gRooms = allowedRooms.filter(function (r) { return r.wing === w.id; });
+          if (!gRooms.length) return;
+          var grp = el('div', { className: 'ops-rail-group' }, [
+            el('div', { className: 'ops-rail-heading', text: w.shortLabel })
+          ]);
+          gRooms.forEach(function (r) {
+            var isAct = targetRoom && r.view === targetRoom.view;
+            var btn = el('button', { type: 'button', className: 'ops-rail-item' + (isAct ? ' is-active' : ''), 'aria-current': isAct ? 'true' : null }, [
+              el('span', { className: 'ops-rail-item-left' }, [
+                el('span', { className: 'ops-rail-code', text: r.code }),
+                el('span', { text: r.shortTitle })
+              ]),
+              r.minRole === 'director' ? el('span', { className: 'ops-rail-code', text: '★' }) : null
+            ]);
+            btn.addEventListener('click', function () {
+              studio.activeView = r.view;
+              navigateHash('#' + r.view);
+              render();
+            });
+            grp.appendChild(btn);
+          });
+          rail.appendChild(grp);
+        });
+
+        var pane = el('div', { style: 'display:flex;flex-direction:column;gap:16px;min-width:0;' });
+        if (targetRoom && !canAccessRoom(role, targetRoom)) {
+          pane.appendChild(el('section', { className: 'ops-card', id: 'ops-director-locked' }, [
+            el('div', { className: 'ops-hero-badges' }, [pill('ĐỘC QUYỀN VIỆN TRƯỞNG · ' + targetRoom.code, 'danger')]),
+            el('h2', { className: 'ops-title', text: 'Phân hệ chỉ dành cho Viện trưởng (director)' }),
+            el('p', { className: 'ops-subtitle', text: 'Vai trò hiện tại không có quyền mở khóa công tắc khẩn cấp War Room.' })
+          ]));
+        } else if (targetRoom) {
+          pane.appendChild(el('div', { className: 'ops-card', style: 'padding:14px 18px;' }, [
+            el('div', { className: 'ops-hero-badges' }, [
+              pill(targetRoom.code, targetRoom.minRole === 'director' ? 'danger' : 'ok'),
+              el('span', { className: 'ops-plane-badge', text: targetRoom.planeLabel })
+            ]),
+            el('h2', { className: 'ops-card-title', style: 'font-size:1.35rem;', text: targetRoom.title }),
+            el('p', { className: 'ops-card-note', text: targetRoom.summary })
+          ]));
+          if (RENDERERS[targetRoom.view]) {
+            exported = RENDERERS[targetRoom.view](pane, d, rf, render) || exported;
+          }
+        }
+        content.appendChild(el('div', { className: 'ops-studio-layout' }, [rail, pane]));
+      } else {
+        // full: Báo cáo 1 trang cuộn toàn bộ phân hệ
+        var toc = el('nav', { className: 'ops-full-toc', 'aria-label': 'Mục lục nhảy nhanh' });
+        visibleRooms.forEach(function (r) {
+          var jump = el('button', { type: 'button', className: 'ops-wing-chip', text: r.code + ' · ' + r.shortTitle });
+          jump.addEventListener('click', function () {
+            var sec = document.getElementById('ops-sec-' + r.view);
+            if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+          toc.appendChild(jump);
+        });
+        content.appendChild(toc);
+
+        var stack = el('div', { className: 'ops-full-stack' });
+        visibleRooms.forEach(function (r) {
+          var sec = el('section', { id: 'ops-sec-' + r.view, className: 'ops-full-section' });
+          sec.appendChild(el('div', { className: 'ops-wall-wing-head' }, [
+            el('h2', { text: r.code + ' · ' + r.title }),
+            el('span', { text: r.metricHint || r.planeLabel })
+          ]));
+          if (RENDERERS[r.view]) RENDERERS[r.view](sec, d, rf, render);
+          stack.appendChild(sec);
+        });
+        content.appendChild(stack);
+      }
+
       shell.appendChild(makeHero(
-        room,
-        function () { exportCsv('biosphere-' + room.code.toLowerCase() + '-' + state.range, exported.headers, exported.rows); },
-        function () { downloadFile('biosphere-' + room.code.toLowerCase() + '-' + state.range + '.json', JSON.stringify({ room: room.code, range: state.range, exportedAt: new Date().toISOString(), data: exported.raw }, null, 2), 'application/json;charset=utf-8'); },
+        unifiedHeroRoom,
+        function () { exportCsv('biosphere-unified-ops-' + state.range, exported.headers, exported.rows); },
+        function () { downloadFile('biosphere-unified-ops-' + state.range + '.json', JSON.stringify({ mode: studio.mode, view: studio.activeView, range: state.range, exportedAt: new Date().toISOString(), data: exported.raw }, null, 2), 'application/json;charset=utf-8'); },
         render
       ));
-      shell.appendChild(body);
+      shell.appendChild(modeBar);
+      shell.appendChild(content);
       root.replaceChildren(shell);
     }
 
+    window.addEventListener('hashchange', function () { applyHashToStudio(d); render(); });
     window.addEventListener('wiki:role-change', render);
     window.addEventListener('wiki:manifest-change', render);
     render();

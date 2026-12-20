@@ -1,78 +1,27 @@
-<!DOCTYPE html><html lang="vi"><head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Giám sát Thiết bị, Hệ điều hành & Fingerprint · Nội bộ Quản lý · Biosphere Wiki ĐBSCL</title>
-  <script>
-    (function () {
-      try {
-        var r = document.documentElement;
-        var sz = localStorage.getItem('kb-text-size');
-        if (sz === '100' || sz === '112' || sz === '125') r.dataset.kbTextSize = sz;
-        var lg = localStorage.getItem('kb-lang');
-        if (lg === 'vi' || lg === 'en') r.setAttribute('lang', lg);
-        var pr = localStorage.getItem('wiki_theme_preset');
-        if (pr) r.dataset.themePreset = pr;
-        var ct = localStorage.getItem('wiki_a11y_contrast');
-        if (ct) r.dataset.a11yContrast = ct;
-        var mt = localStorage.getItem('wiki_a11y_motion');
-        if (mt) r.dataset.a11yMotion = mt;
-      } catch (_) {}
-    })();
-  </script>
-  <link rel="stylesheet" href="../css/fluid.css">
-  <link rel="stylesheet" href="../assets/styles/5dcc1a66.css">
-  <link rel="stylesheet" href="../assets/fonts/fonts.css">
-  <link rel="stylesheet" href="../css/stitch-bridge.css">
-  <link rel="stylesheet" href="../css/ops-monitor.css">
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Khu vực Vận hành Nội bộ · Biosphere Wiki ĐBSCL</title>
+  <link rel="canonical" href="ops-command-analytics.html">
+  <script>location.replace('ops-command-analytics.html' + location.search + (location.hash || '#devices'));</script>
+  <noscript><meta http-equiv="refresh" content="0;url=ops-command-analytics.html#devices"></noscript>
   <style>
-    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
-    .glass-nav { background-color: color-mix(in srgb, #FAF6ED 92%, transparent); backdrop-filter: blur(12px); }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: clip; margin: 0; padding: 0; }
+    body { padding: 16px; background: #FAF6ED; color: #161B19; font-family: system-ui, -apple-system, sans-serif; line-height: 1.5; overflow-wrap: anywhere; }
+    main { max-width: 100%; }
+    a { display: inline-flex; align-items: center; min-height: 44px; color: #0D6847; font-weight: 600; overflow-wrap: anywhere; }
+    .wiki-role-dock, .wiki-role-dock details, .wiki-role-dock-body, .wiki-role-select { max-width: 100%; min-width: 0; }
+    .wiki-role-dock { margin-top: 16px; padding: 10px 12px; border: 1px solid #E5DFD2; border-radius: 12px; background: #FFFFFF; font-size: 13px; }
+    .wiki-role-dock summary { min-height: 44px; display: flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 600; overflow-wrap: anywhere; }
+    .wiki-role-dock-body { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .wiki-role-select { width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid #E5DFD2; border-radius: 8px; background: #FAF6ED; color: #161B19; font: inherit; }
   </style>
 </head>
-<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
-  <a href="#main-content" class="skip skip-link">Bỏ qua đến nội dung chính</a>
-
-  <header class="sticky top-0 z-30 glass-nav border-b border-outline">
-    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 h-[68px] flex items-center justify-between gap-4">
-      <a href="../index.html" class="flex items-center gap-2 shrink-0 rounded">
-        <img src="../assets/logo-mark.png" alt="Logo Biosphere Wiki ĐBSCL" class="h-9 w-9 object-contain">
-        <span class="font-body font-semibold text-sm sm:text-base text-on-surface">Biosphere Wiki ĐBSCL</span>
-      </a>
-      <nav aria-label="Điều hướng quản trị nội bộ" class="hidden lg:flex items-center gap-5">
-        <a href="portal.html" class="text-sm text-on-surface-muted hover:text-on-surface">Quản trị</a>
-        <a href="ops-command-analytics.html" class="text-sm text-on-surface-muted hover:text-on-surface">Điều hành BI</a>
-        <a href="ops-traffic-bandwidth.html" class="text-sm text-on-surface-muted hover:text-on-surface">Lưu lượng</a>
-        <a href="ops-ip-threat-soc.html" class="text-sm text-on-surface-muted hover:text-on-surface">IP &amp; SOC</a>
-        <a href="system-status.html" class="text-sm text-on-surface-muted hover:text-on-surface">Hạ tầng</a>
-      </nav>
-      <div class="flex items-center gap-2 shrink-0">
-        <button type="button" data-open-cmd class="hidden md:inline-flex items-center gap-2 px-3 min-h-[40px] rounded-full bg-surface-card border border-outline text-on-surface-muted hover:border-primary">
-          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
-          <span class="text-xs">Tìm kiếm</span>
-          <kbd class="ds-kbd">Ctrl K</kbd>
-        </button>
-        <a href="portal.html" class="inline-flex items-center justify-center px-3 min-h-[40px] rounded bg-primary text-on-primary text-sm hover:bg-primary-strong">Console</a>
-      </div>
-    </div>
-  </header>
-
-  <main id="main-content" tabindex="-1" class="flex-1 pb-12">
-    <div id="ops-console-root" data-ops-view="devices" data-ops-code="P172"></div>
-  </main>
-
-  <footer class="border-t border-outline bg-surface-card/60">
-    <div class="max-w-[min(1440px,96vw)] mx-auto px-4 sm:px-8 py-5 flex flex-wrap items-center justify-between gap-3 text-xs text-on-surface-muted">
-      <span>P172 · Khu vực giám sát nội bộ chỉ dành cho đội ngũ quản lý (Zero-Load RBAC)</span>
-      <span>Dữ liệu mô phỏng ẩn danh hóa theo Nghị định 13/2023/NĐ-CP &amp; GDPR</span>
-    </div>
-  </footer>
-
+<body>
+  <main><a href="ops-command-analytics.html#devices">Mở Trung tâm Vận hành Nội bộ</a></main>
   <script src="../js/roles.js"></script>
-  <script src="../js/manifest.js"></script>
-  <script src="../js/data.js"></script>
-  <script src="../js/scale-engine.js"></script>
-  <script src="../js/wiki-store.js"></script>
-  <script src="../js/ops-data.js"></script>
-  <script src="../js/ops-console.js"></script>
-  <script src="../js/rbac-shell.js"></script>
-</body></html>
+</body>
+</html>
